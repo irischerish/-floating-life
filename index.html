@@ -6483,7 +6483,7 @@ if (e && e.id && !OFREE.test(e.id) && !z6() && khOnSteppe() && !khEvOk(e)) retur
 					label: sv(Dd(e.id, typeof s.label == "function" ? s.label(n, t) : s.label)),
 					dis: (s.need && s.need(n, t)) || "",
 				}));
-				n.pending.push({ t: "ev", id: e.id, title: e.id==="rsAfter"?(V()?"恩公離去之前":"姑娘離去之前"):e.id==="pqGo"?deliveryTitle(n.flags.pq):(e.title && /\{[A-Za-z]+\}/.test(e.title) && typeof B5 == "function" ? B5(e.title, t) : e.title) || "", text: r, c: t,
+				n.pending.push({ t: "ev", id: e.id, title: e.id==="ryPrUncle"?(ce().emp.uncleTitle||"皇叔"):e.id==="rsAfter"?(V()?"恩公離去之前":"姑娘離去之前"):e.id==="pqGo"?deliveryTitle(n.flags.pq):(e.title && /\{[A-Za-z]+\}/.test(e.title) && typeof B5 == "function" ? B5(e.title, t) : e.title) || "", text: r, c: t,
 					opts: i,
 					w0: e.w ? (e.w(n) > 0 ? 1 : 0) : 1,
 					sp: e.force || e.key || e.sp ? 1 : 0,
@@ -6522,7 +6522,7 @@ if (e && e.id && !OFREE.test(e.id) && !z6() && khOnSteppe() && !khEvOk(e)) retur
 		try {
 			const result=ck(e,Zr.length-1);
    if(result?.ok&&!e.dead){
-    mirrorAge(e);settleFormerCourt(e,true);
+    mirrorAge(e);royalHouse(e,true);settleFormerCourt(e,true);
     e.yearReview={a:e.age,y:e.year,d:{...result.delta}};e.recent=[];}
    return result;
 		} finally {
@@ -106412,12 +106412,16 @@ if (N() === "sect" && typeof sxM7 == "function") return sxM7();
 			who: () => N() === "prince" && !(n.flags.roy && n.flags.roy.zong),
 			pal: 1,
 			prep: ["ry_read", "ry_ride", "ry_an"],
-			pr: () => (N() === "huangdi" ? 100 : Math.min(95, (n.flags.roy || {}).chu || 0)),
-			tx: () => (N() === "huangdi" ? "已登大寶" : `儲望 ${Math.round((n.flags.roy || {}).chu || 0)}`),
+			pr: () => (N() === "huangdi" ? 100 : Math.min(95, fatherOnThrone()?ce().chu||0:ce().dang||0)),
+			tx: () => (N() === "huangdi" ? "已登大寶" : !fatherOnThrone()?"門下勢力 "+Math.floor(ce().dang||0):`儲望 ${Math.round((n.flags.roy || {}).chu || 0)}`),
 			ok: () => N() === "huangdi",
-			steps: [
-				{
-					t: "讓父皇看見你",
+			steps:()=>mr()&&!fatherOnThrone()?[
+ {t:"新君即位",h:()=>"儲位之爭已定。先安頓府邸，量力而行。",a:["ry_an","ry_cha"],ok:()=>!!ce().fen},
+ {t:"培植門人",h:()=>ce().ban?"你正被圈禁，尚不能經營門下。":"十八歲起可在府邸培植門人。門下勢力 "+Math.floor(ce().dang||0)+"/55。",a:["ry_fu_men","ry_an"],ok:()=>ce().dang>=55},
+ {t:"另圖大位",h:()=>ce().ban?"你正被圈禁。":"年滿二十、門下勢力達 55，可在府邸起兵。兵敗可能圈禁或賜死，也可改立志向。",a:["ry_fu_rebel","ry_fu_men"],ok:()=>false}
+ ]:[
+    {
+     t: "讓父皇看見你",
 					h: () => "讀書、騎射、請安，一樣都不能落下。父皇的喜愛，是一切的起點。",
 					a: ["ry_read", "ry_ride", "ry_an"],
 					ok: () => ((n.flags.roy || {}).chu || 0) >= 30,
@@ -106543,11 +106547,11 @@ if (N() === "sect" && typeof sxM7 == "function") return sxM7();
 			steps: [
 				{
 					t: "封爵",
-					h: () => `辦差、得${n.flags.roy && n.flags.roy.zong ? "皇上" : "父皇"}歡心，一級級封上去。`,
+					h: () => `辦差、得${fatherOnThrone()?"父皇":"皇上"}歡心，一級級封上去。`,
 					a: ["ry_cha", "ry_an"],
 					ok: () => ((n.job || {}).lv || 0) >= 3,
 				},
-				{ t: "掌部院", h: () => `向${n.flags.roy && n.flags.roy.zong ? "皇上" : "父皇"}請一個衙門來管。`, a: ["ry_w_bu"], ok: () => !!ce().bu },
+				{ t: "掌部院", h: () => `向${fatherOnThrone()?"父皇":"皇上"}請一個衙門來管。`, a: ["ry_w_bu"], ok: () => !!ce().bu },
 				{
 					t: "立一樁大功",
 					h: () => "掛帥出征，或留京監國。",
@@ -106556,7 +106560,7 @@ if (N() === "sect" && typeof sxM7 == "function") return sxM7();
 				},
 				{
 					t: "晉封親王",
-					h: () => `品德要正（55 以上），${n.flags.roy && n.flags.roy.zong ? "皇上" : "父皇"}才放心把親王的帽子給你。`,
+					h: () => `品德要正（55 以上），${fatherOnThrone()?"父皇":"皇上"}才放心把親王的帽子給你。`,
 					a: ["ry_an"],
 					ok: () => ((n.job || {}).lv || 0) >= 4 && n.virtue >= 55,
 				},
@@ -112553,7 +112557,7 @@ need: () => (n.jail > 0 || wdKhG() ? "__hide" : ""),
 			d: "在大注的蟋蟀局裡，用自己養的蟲贏下了對手。",
 			g: "奇遇",
 		},
-		{ id: "lantern5", h: "五盞燈，五個謎，一個不錯。", n: "燈會魁首", d: "中秋猜燈謎，猜得滿堂喝彩。", g: "功名" },
+		{ id: "lantern5", h: "五盞燈，五個謎，一個不錯。", n: "燈會魁首", d: "燈會上連中五道燈謎，贏得滿堂喝彩。", g: "功名" },
 		{
 			id: "suitWin",
 			h: "沒有訟師，也沒有靠山，只有一張嘴和一堆實話。",
@@ -153911,7 +153915,7 @@ k({ id: "yrTree", title: "雷劈老樹", age: p(8, 90), w: yrW(yrOk(8, 90), 0.35
 ] });
 k({ id: "yrShehuo", title: "社火", age: p(8, 60), w: yrW(yrOk(8, 60), 0.4), text: () => "正月裡鬧社火，舞獅子、踩高蹺、跑旱船，鑼鼓從早響到晚。", choices: [
 	{ label: "擠進人群看熱鬧", run: () => (se(1), "你被人擠得腳不沾地，手裡的糖葫蘆也不知道被誰咬了一口。") },
-	{ label: "自己也踩上高蹺", need: () => (n.age > 45 ? "這把老骨頭，經不起摔" : ""), run: () => ((() => { const q = evMg(); return q != null ? q >= 0.6 : c(0.4 + n.body / 250, "body"); })() ? (se(2), a("fame", 1), "你踩著高蹺走了半條街，圍觀的人一路叫好。") : (a("health", -2), "沒走兩步，你就摔了個四腳朝天，引得滿街哄笑。")) },
+	{ label: "自己也踩上高蹺", need: () => (n.age > 45 ? "高蹺隊只收四十五歲及以下的街坊" : ""), run: () => ((() => { const q = evMg(); return q != null ? q >= 0.6 : c(0.4 + n.body / 250, "body"); })() ? (se(2), a("fame", 1), "你踩著高蹺走了半條街，圍觀的人一路叫好。") : (a("health", -2), "沒走兩步，你就摔了個四腳朝天，引得滿街哄笑。")) },
 ] });
 k({ id: "yrBorrow", title: "鄰居借錢", age: p(18, 90), w: yrW(yrOk(18, 90), 0.4), text: () => "鄰居紅著臉上門，說孩子病了，想借五兩銀子抓藥。", choices: [
 	{ label: "借給他", need: () => (n.money < 5 ? "銀兩不足（需 5 兩）" : ""), run: () => (a("money", -5), c(0.6) ? (a("money", 5), "年底他把錢還了，還提了一籃雞蛋來。") : "那五兩銀子，他一直沒提起，你也就沒再問。") },
@@ -156227,7 +156231,7 @@ function KW() {
 		G("ad_mg_pyx", "yh", "元宵宮中猜燈謎", "元宵夜，御花園裡掛滿宮燈，聖上親自出了謎題。", 14, pal, () => R3(rymgQ(), () => ((ee().fav = v(ee().fav + 4)), b("wit", 0.5), "你連猜中三題，聖上笑著賞了你一盞琉璃燈。"), () => (b("wit", 0.3), "猜中了一兩題。"), () => "一題也沒猜中，只好笑著看別人領賞。"), "後宮");
 		G("ad_mg_pqx", "gq", "七夕宮中乞巧", "七夕夜裡，各宮在庭中設香案，對月穿針。", 14, pal, () => R3(rymgQ(), () => (b("art", 1), a("luck", 1), "七根針一口氣穿完，宮女們都說娘娘乞得了巧。"), () => (b("art", 0.4), "穿了大半。"), () => "針眼老是對不準。"), "後宮");
 		G("ad_mg_pbb", "yh", "中秋宮中博餅", "中秋家宴後，聖上興起，讓六宮一起擲骰博餅。", 14, pal, () => R3(rymgQ(), () => ((ee().fav = v(ee().fav + 3)), a("luck", 1), "你擲出了狀元，聖上大笑，把狀元餅親手遞給了你。"), () => "博得了幾塊月餅。", () => "手氣平平。"), "後宮");
-		C({ id: "ry_mg_wl", place: "ryJc", cat: "騎射", n: "隨駕圍獵", d: "秋獮之時，皇子們隨駕入圍場，獵得越多，越得父皇歡心。", min: 12, cost: () => 1, hide: () => n.age < 12 || !(n.job && n.job.id === "prince") || !n.flags.roy, need: () => rymgDone("rywl"), run: () => (rymgSet("rywl"), R3(rymgQ(), () => (a("body", 1.5), a("fame", 3), "你獵得最多，父皇當眾誇你騎射了得，賞了一張好弓。"), () => (a("body", 1), "收穫還算不錯。"), () => (a("body", 0.5), "箭射了不少，獵物卻沒幾隻。"))) });
+		C({ id: "ry_mg_wl", place: "ryJc", cat: "騎射", n: "隨駕圍獵", d: "秋獮之時，皇子們隨駕入圍場，獵得越多，越得聖心。", min: 12, cost: () => 1, hide: () => n.age < 12 || !(n.job && n.job.id === "prince") || !n.flags.roy, need: () => rymgDone("rywl"), run: () => (rymgSet("rywl"), R3(rymgQ(), () => (a("body", 1.5), a("fame", 3), "你獵得最多，皇上當眾誇你騎射了得，賞了一張好弓。"), () => (a("body", 1), "收穫還算不錯。"), () => (a("body", 0.5), "箭射了不少，獵物卻沒幾隻。"))) });
 	}
 	{
 		const GNM = ["景仁宮", "承乾宮", "鍾粹宮", "延禧宮", "永和宮", "景陽宮", "永壽宮", "翊坤宮", "儲秀宮", "啟祥宮", "長春宮", "咸福宮"],
@@ -160034,7 +160038,7 @@ ${e.map(
 		},
 		zr = (e) => {
 			const t = e.hide;
-			((e.hide = () => !$o() || (t ? t() : !1)), (e.cat = e.cat || "天家"), (e.min = e.min || 3), C(e));
+			((e.hide = () => !$o() || (e.place==="ryFu"&&(!ce().fen||ce().ban)) || (t ? t() : !1)), (e.cat = e.cat || "天家"), (e.min = e.min || 3), C(e));
 		};
 	const bxL = () => {
 			const e = ce();
@@ -160086,7 +160090,7 @@ ${e.map(
 					return $([
 						`你挑了一方好硯送到${b.name}那裡，又陪他下了一盤棋。臨走時，他拍了拍你的肩膀：「往後有事，說一聲。」`,
 						`${b.name}的生母病了，你悄悄請了太醫院最好的大夫去瞧。${b.name}知道以後，專門來謝了你。`,
-						`你在父皇面前替${b.name}說了一句好話。這話後來傳到了他耳朵裡。`,
+						`你在${Ja()}面前替${b.name}說了一句好話。這話後來傳到了他耳朵裡。`,
 					]);
 				}
 				b.rel = v(b.rel - 3);
@@ -160107,7 +160111,7 @@ ${e.map(
 						? `${b.name}${e.tz === b.name ? "是當今太子" : "是兄弟裡呼聲最高的"}。讓旁人去父皇耳邊說些話，叫父皇對他起疑。`
 						: "";
 				},
-				hide: () => bxHide() || !mr() || (pl === "ryFu" && !ce().fen) || (pl === "ryAg" && ce().fen),
+				hide: () => bxHide() || !mr() || !fatherOnThrone() || (pl === "ryFu" && !ce().fen) || (pl === "ryAg" && ce().fen),
 				need: () => bxDone("split"),
 				run: () => {
 					const b = bxRv();
@@ -160136,7 +160140,7 @@ ${e.map(
 					const b = bxRv();
 					return b ? `設一個局，讓${b.name}犯下父皇不能容的錯。成了，他再也爭不了；敗了，萬劫不復的是你。` : "";
 				},
-				hide: () => bxHide() || !mr() || n.age < 16 || (pl === "ryFu" && !ce().fen) || (pl === "ryAg" && ce().fen),
+				hide: () => bxHide() || !mr() || !fatherOnThrone() || n.age < 16 || (pl === "ryFu" && !ce().fen) || (pl === "ryAg" && ce().fen),
 				need: () => bxDone("harm"),
 				run: () => {
 					const b = bxRv(),
@@ -160421,7 +160425,7 @@ ${e.map(
 			n: "監國理政",
 			d: "你是太子。聖駕不在的日子，朝政由你主持。",
 			min: 18,
-			hide: () => !mr() || n.job.lv < 5,
+			hide: () => !mr() || !fatherOnThrone() || n.job.lv < 5,
 			run: () => {
 				const e = ce();
 				return (
@@ -161033,7 +161037,7 @@ ${Ja()}問你：「你怎麼看？」`),
 				(n.marriedYear = n.year),
 				(n.widowed = !1),
 				(n.single = !1),
-				(n.flags.spStat = e.status));
+				(n.flags.spStat = e.status),royalHouse(n,true));
 		};
 	(k({
 		id: "ryZhiM",
@@ -161085,7 +161089,7 @@ ${t.map((r) => gtTie(r)).join(`
 			}))
 			.concat([
 				{
-					label: "求父皇讓自己再等等",
+					label: ()=>"求"+Ja()+"讓自己再等等",
 					run: () => (Ht(-4), (ce().zhi = n.year - 2), "皇上不大高興：「你倒挑剔。」這門親事，暫且擱下了。"),
 				},
 			]),
@@ -161147,7 +161151,7 @@ ${t.map((r) => gtTie(r)).join(`
 				}))
 				.concat([
 					{
-						label: "跪求父皇收回成命",
+						label: ()=>"跪求"+Ja()+"收回成命",
 						run: () => {
 							const e = ce();
 							return e.emp.rel >= 65 && c(0.5)
@@ -161182,7 +161186,7 @@ ${t.map((r) => gtTie(r)).join(`
 			}),
 			mr() && !e.zong && n.age >= 16 && (e.chu = v(e.chu + (e.emp.rel >= 70 ? 1 : e.emp.rel < 30 ? -2 : 0))),
 			mr() && n.age >= 15 && n.job.lv < 4 && XC(),
-			mr() && n.age >= 22 && !e.fen && c(0.4) && ((e.fen = n.year), x("你分府出宮，有了自己的府邸。", "m", 1)),
+			royalHouse(n,true),mr() && !e.ban && n.age >= 22 && !e.fen && c(0.4) && ((e.fen = n.year), x("你分府出宮，有了自己的府邸。", "m", 1)),
 			gi() &&
 				n.job.lv === 0 &&
 				n.age >= 15 &&
@@ -161249,7 +161253,7 @@ ${t.map((r) => gtTie(r)).join(`
 		if (
 			(n.fam.father && n.fam.father.emp && n.fam.father.alive !== !1 && r && plQ("father", 1),
 			n.fam.father && n.fam.father.emp && ((n.fam.father.alive = !1), (n.fam.father.job = "先帝")),
-			x(`${r ? "父皇" : t.kind === "bro" ? "皇兄" : "皇上"}駕崩了。`, "m", 1),
+			x(`${r ? "父皇" : t.kind === "bro" ? (t.age>=n.age?"皇兄":"皇弟") : "皇上"}駕崩了。`, "m", 1),
 			!r)
 		) {
 			const f = Co(e.sur || "趙", "m", null, !0);
@@ -161259,10 +161263,11 @@ ${t.map((r) => gtTie(r)).join(`
 				tr: $(Object.keys(Fl)),
 				age: y(16, 35),
 				kind: t.kind === "bro" ? "nep" : "other",
+ uncleTitle:t.kind==="bro"?(n.age>t.age?"皇伯":"皇叔"):"",
 			}),
 				(n.flags.emp = { tr: e.emp.tr, y: n.year, age: e.emp.age, sur: e.sur }),
 				(n.flags.ryEra = 1),
-				x(e.zong ? `新君${f}即位。${n.age >= e.emp.age + 15 ? "論輩分，你成了宗室裡的長輩。" : ""}` : `新君${f}即位。你成了${e.emp.kind === "nep" ? "皇叔" : "宗室長輩"}。`, "m", 1),
+				x(e.zong ? `新君${f}即位。${n.age >= e.emp.age + 15 ? "論輩分，你成了宗室裡的長輩。" : ""}` : `新君${f}即位。${e.emp.kind==="nep"?"你是新君的"+(n.age>t.age?"皇伯":"皇叔")+"。":"宗室諸王入朝道賀。"}`, "m", 1),
 				Ax());
 			return;
 		}
@@ -161307,7 +161312,7 @@ ${t.map((r) => gtTie(r)).join(`
 				(e.chu = 0),
 				(e.tz = ""),
 				x(`新君加封你為${Te()}。`, "m", 1),
-				O(B.ryNewKing));
+				royalHouse(n,true),O(B.ryNewKing));
 		}
 	}
 	function Ax() {
@@ -164034,7 +164039,39 @@ ${s[1]}${
 		});
 	}),
 		(E = !1));
-	const lI = (e) => {
+	const fatherOnThrone=()=>n.flags.roy?.emp?.kind==="fa"&&n.fam?.father?.alive!==false;
+const royalHouseEvents=new Set(["ryPrWife","ryPrIll","ryPrDisaster","ryPrKing",...[25,29,33,40,46,48,49,52,54,56,66,67,74,75,77,80].map(i=>"ryP"+i)]);
+function royalEventOK(id){
+ const R=n.flags?.roy;
+ if(id==="ryP01")return false;
+ if(!R||!$o())return true;
+ if(id==="ryYouthMom"||id==="ryP11")return !!n.fam?.mother&&n.fam.mother.alive===false;
+ if(id==="ryPrUncle")return R.emp.kind==="nep"&&n.age>R.emp.age&&!R.ban;
+ if(id==="ryP54"&&R.emp.kind!=="bro")return false;
+ if((royalHouseEvents.has(id)||id.startsWith("ryFu"))&&mr()&&(!R.fen||R.ban))return false;
+ if(!R.zong&&/^ryP(05|06|09|12|14|15|18|19|21|22|24|26|34|35|36|37|45|78)$/.test(id))return fatherOnThrone();
+ return true;
+}
+function royalHouse(st,log){
+ const R=st.flags?.roy;
+ if(!R||st.dead||st.job?.id!=="prince"||R.fen||R.ban||R.zong||R.out)return;
+ if((st.job.lv>=2&&st.job.lv<=4)||st.spouse?.alive){
+ R.fen=st.year||1;
+ if(log)x("你分府出宮，有了自己的府邸。","m",1);
+ }
+}
+function royalRestore(st){
+ if(!st.flags?.roy||st.dead||!$o())return;
+ royalHouse(st,false);
+ if(st.pending)st.pending=st.pending.filter(ev=>{
+ if(!ev.id?.startsWith("ry"))return true;
+ if(!royalEventOK(ev.id))return false;
+ if(ev.id==="ryP19"&&ev.text?.includes("新入宮的太妃"))ev.text="你在御花園裡碰見一位才進宮的年輕宮女。她捧著一匣花種，見了你便低頭行禮。";
+ return true;
+});
+}
+
+const lI = (e) => {
 			if (!n.flags.roy || !$o()) return !1;
 			const t = ce();
 			if (t.zong && /[nrz]/.test(e)) return !1;
@@ -164087,7 +164124,8 @@ ${s[1]}${
 			const t = ce(),
 				r = v5();
 			return String(e)
-				.replace(/\{E\}/g, Ja())
+ .replace(/父皇/g,!t.zong&&!fatherOnThrone()?"皇上":"父皇")
+ .replace(/\{E\}/g, Ja())
 				.replace(/\{B\}/g, r ? r.name : "一位兄弟")
 				.replace(/\{S\}/g, n.spouse ? n.spouse.name : "")
 				.replace(/\{N\}/g, t.rn || "");
@@ -164106,7 +164144,7 @@ ${s[1]}${
 				title: t,
 				cat: r,
 				age: p(1, 120),
-				w: () => (lI(r) && (!f || f()) ? i : 0),
+				w: () => (lI(r) && royalEventOK(e) && (!f || f()) ? i : 0),
 				text: () => ((ce().rn = ne(c(0.5) ? "m" : "f")), Ty(typeof s == "function" ? s() : s)),
 				choices: l.map((u) => ({
 					label: () => Ty(u[0]),
@@ -164373,7 +164411,7 @@ ${s[1]}${
 			],
 		),
 		Vr("ryPrUncle", "皇叔", "pna", 0.35, "新君年輕，朝中有人說你是長輩，應該出來主持大局。", [
-			["婉拒，避嫌", S("你說：「本王老了，只想種花。」皇上聽了，賞了你一座園子。", { rel: 8, dang: -6 })],
+			["婉拒，避嫌", S("你說：「本王不敢越俎代庖，只願在府中種花。」皇上聽了，賞了你一座園子。", { rel: 8, dang: -6 })],
 			[
 				"出來主持",
 				{
@@ -167779,7 +167817,12 @@ ${gtTie(s)}`;
 					}
 				}
 				if (!t || !t.length) return;
-				const pm = n.flags.palMail || (n.flags.palMail = {});
+				if($o()&&!ce().zong)t=t.filter(([from,,msg])=>
+ (from!=="母妃宮裡的嬤嬤"||n.fam?.mother?.alive===true)
+ &&(from!=="門人"||ce().fen)
+ &&(!/父皇|議論儲位/.test(msg)||fatherOnThrone()));
+ if(!t.length)return;
+const pm = n.flags.palMail || (n.flags.palMail = {});
 				t = t.filter(
 					(s) =>
 						(s[3] == null || n.age >= s[3]) && (s[4] == null || n.age <= s[4]) && !(pm[s[2]] && n.year - pm[s[2]] < 12),
@@ -168341,7 +168384,7 @@ ${gtTie(s)}`;
 			"ryP19",
 			"御花園",
 			"py",
-			"你在御花園裡碰見了一位新入宮的太妃，比你還小兩歲。她低著頭，給你行禮。",
+			"你在御花園裡碰見一位才進宮的年輕宮女。她捧著一匣花種，見了你便低頭行禮。",
 			[
 				["回禮，走開", S("你走出很遠，回頭看了一眼。她還站在那裡，像一株沒開的花。", {})],
 				["問她想不想家", S("她眼圈一紅，說：「不敢想。」你們都沒再說話。", { v: 1 })],
@@ -168763,7 +168806,7 @@ ${gtTie(t)}
 			"ryP54",
 			"姪兒",
 			"pn",
-			"新君的太子來你府裡讀書，說是皇上讓他跟皇叔學學。",
+			"新君的太子來你府裡讀書，說是皇上讓他來向你求教。",
 			[
 				["用心教他", S("那孩子很聰明。你在他身上，看見了自己年輕時的影子。", { rel: 6, v: 1 })],
 				["客客氣氣，保持距離", S("你只教他讀書，不談政事。", { rel: 2 })],
@@ -240092,7 +240135,9 @@ const t = Xn(e),
 				cour: !!n.flags.cour,
 				married: n.marriedYear > 0,
 			};
-		let r = Gl.find((T) => T.c(t)),
+		const rebelDeath=mr()&&n.causeKind==="exec"&&/謀逆|起兵|奪位|逼宮/.test(n.cause||"");
+ const rebelLine=/兵敗|起兵/.test(n.cause)?"你起兵爭奪帝位，兵敗後奉旨自盡。王府朱門落鎖，再沒有人來投名帖。":"新君登基，你以謀逆之罪被賜死。那日宮門緊閉，府中人等到天黑，也沒等到你回來。";
+ let r = rebelDeath?{id:"ryRebelEnd",t:/兵敗|起兵/.test(n.cause)?"兵敗宮門":"玉牒蒙塵",h:"因謀逆之罪被賜死的宗室",d:()=>rebelLine}:Gl.find((T) => T.c(t)),
 			i = r.t;
 		const AL = ["long", "nqOld", "widow", "penitent", "hermit", "homeward", "friendEnd", "begRise", "veteranEnd", "giveAway", "collectorEnd", "depEnd"]
 			.map((T) => Gl.find((K) => K.id === T))
@@ -240239,13 +240284,13 @@ d.push(["旁人稱你", KJ ? (KJ.id === "tj" ? (KJ.lv >= 4 ? "大汗" : "台吉"
 		return {
 			id: r.id,
 			title: i,
-			line: r.d(t) + (j ? j.line : ""),
+			line: r.d(t) + (!rebelDeath&&j ? j.line : ""),
 			grade: u,
 			score: f,
 			facts: d,
 			epitaph: _,
 			hint: r.h,
-			eulogy: A,
+			eulogy: rebelDeath?{title:i,grade:"",top:"",body:[_,rebelLine],ming:["九門月落，王府燈殘。","一紙朱批，夢斷金鑾。"]}:A,
 			also: AL,
 		};
 	}
@@ -244405,7 +244450,7 @@ C({ id: "ry_zg_out", place: "ryLb", cat: "謀生", n: "另謀出路", d: "閒散
 			},
 			prune: (state) => {
  mirrorAge(state);
- n=state;innRestore(state);familyRestore(state);
+ n=state;innRestore(state);familyRestore(state);royalRestore(state);
     syncRoom(state);
 				n = state;
 				const court = H();
@@ -250603,6 +250648,7 @@ function itemIcon(q, it, na) {
 
 		const UPD = [
  {v:"v2.0.5",d:"江月照人",t:"客棧故人",s:[
+ ["宮牆之內",["母妃忌日、隨父皇上朝與皇叔議政會核對親屬和在位者。新君加封後同步分府，兵敗賜死另有結局。","週歲抓周不再重選，元宵與中秋共用的燈謎成就改用通稱。"]],
  ["年節與家人",["社火踩高蹺換上花燈與高蹺，依腳步穩不穩結算。父母說往事時按年歲稱呼。","手足初入行先從學習、幫工做起，日後才有機會獨當一面。"]],
  ["客棧來客",["老店東、老旅人與各路客商的年歲、身分和初見對話相互照應。舊名冊中年齡明顯不符的客棧人物也會校正。"]],
  ["從業與志向",["「前往從業」直達本行。賬房未滿二十歲也能先看盤店條件，升掌櫃另列所需謀略與口碑。","遇險相救之後，依誰出手相救顯示道別稱謂。"]]
