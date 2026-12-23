@@ -4930,6 +4930,14 @@ ${s}——這些本事沒有白學。你一入行，就是${Te()}。`
 				x("生死一線之際，你竟奇蹟般地緩了過來——大夫說，這是福大命大。", "m", 1));
 			return;
 		}
+const scene={
+ "意外墜馬":"轉過路口，一陣鑼聲驚了馬。你伸手去攏韁繩，身子卻已跌出鞍外。路人趕忙請來郎中，你再也沒有醒來。",
+ "誤食毒物":"吃過點心，你忽然腹痛難忍。郎中趕來，才發現餡裡混進了有毒的野果。藥湯煎好時，你的手已慢慢涼了。",
+ "失足落水":"雨後石階濕滑。腳下一空，水聲便淹沒了呼喊。岸邊有人拋下長繩，卻遲了一步。",
+ "高熱不退":"夜裡，你發起高熱。額上的濕巾換了一條又一條。天快亮時，床邊的人輕聲喚你，再也等不到回答。",
+ "一場急病":"入夜你忽然病倒。床邊的燈燃了一宿，窗紙初白時，你的呼吸漸漸停了。"
+}[r.t]||(["染上急症","暴病而亡","突發惡疾"].includes(r.t)?"這一天原與平常無異。你忽然眼前發黑，扶著桌沿倒了下去。郎中趕來時，已經回天乏術。":"");
+if(scene){n.lastScene=scene;x(scene,"d",1)}
 		((n.dead = !0),
 			(n.pending = []),
 			(n.cause = r.t),
@@ -6473,7 +6481,7 @@ if (e && e.id && !OFREE.test(e.id) && !z6() && khOnSteppe() && !khEvOk(e)) retur
 		Uy();
 		let r;
 		try {
-			r = Ig(Dd(e.id, e.text(n, t)));
+			r = e.id==="wzCase"?e.text(n,t):Ig(Dd(e.id, e.text(n, t)));
 		} finally {
 			r = ek(r, Zy(e.id));
 		}
@@ -35174,7 +35182,7 @@ ${i}藝進了一層。`
 							return (
 								a("money", f),
 								b("art", 1.5),
-								`你趕了整個上午，把一對荷包繡好交給${t.boss}，驗過之後她點頭，數給你 ${f} 兩工錢。`
+								`你趕了整個上午，把一對荷包繡好交給${t.boss}，驗過之後她點頭，議定工錢 ${f} 兩。`
 							);
 						},
 					},
@@ -57973,16 +57981,38 @@ function innAge(st,o,fresh){
  if(o.wk==="innkeeper")o.age0=o.a0;
 }
 function innRestore(st){
- for(const o of st.net||[])innAge(st,o,false);
+ for(const o of st.net||[]){innAge(st,o,false);tradeInit(st,o,false)}
  for(const ev of st.pending||[]){
   if(ev.id==="rsAfter")ev.title=st.gender==="f"?"恩公離去之前":"姑娘離去之前";
   if(ev.id!=="netAskMeet")continue;
   const o=(st.net||[]).find(r=>r.name===ev.c?.who);
+if(o?.tent&&st.flags.nAsk?.[0]===o.name&&Object.hasOwn(tradeTalk,o.rel)&&
+ (ev.c.npc?.age!==Xn(o)||ev.c.npc?.g!==o.g||!ev.c.tradeV))ev.text=B.netAskMeet.text(st,ev.c);
   const prof=innProfile(o);if(!prof||!o.tent||st.flags.nAsk?.[0]!==o.name||ev.c.innV)continue;
   ev.text=B.netAskMeet.text(st,ev.c);
  }
 }
 
+const tradeTalk={
+ "老繡娘":"線不能一味拉緊。留一點鬆，花瓣才像是活的。",
+ "老仵作":"先記下眼裡看見的，再去聽旁人怎麼說。順序可顛倒不得。",
+ "繡坊姊妹":"你看，這兩根線在屋裡一個色，拿到日頭底下就分出來了。"
+};
+function tradeInit(st,o,fresh){
+ if(!o||!Object.hasOwn(tradeTalk,o.rel))return;
+ if(o.rel==="繡坊姊妹"){
+  if(fresh||o.a0==null)o.a0=Math.max(1,st.age-(st.year-o.y));
+  o.g="f";
+ }else{
+  if(o.a0==null||o.a0<45)o.a0=fresh?y(48,66):50;
+  o.age0=o.a0;
+  if(o.rel==="老繡娘")o.g="f";
+  for(const k of o.rel==="老繡娘"?["art"]:["mind","wit"]){
+   o[k]=Math.max(o[k]||0,o.six?.[k]||0,k==="art"?80:68);
+   if(o.six)o.six[k]=o[k];
+  }
+ }
+}
 function uM(e, t, r, i, s) {
 		n.net = n.net || [];
 		let l = n.net.find((f) => f.name === e);
@@ -58011,7 +58041,7 @@ function uM(e, t, r, i, s) {
 			const u = e(t, r, i, s, l);
 			return (
 				u.a0 == null && typeof ev == "number" && (u.a0 = ev),
- innAge(n,u,true),
+ innAge(n,u,true),tradeInit(n,u,true),
 				xw.includes(i)
 					? (x(`結識${i}${t}。`, "m"), u)
 					: (u.tr || (u.tr = (typeof nv == "string" && nv) || $(Pd)),
@@ -60441,7 +60471,7 @@ ${l}說起一位老相識${f}，叮囑你日後有難處可去找他，還替你
 				? `消息是獄卒隔著柵欄告訴你的。${i}已經不在了。
 你出不去，不能奔喪，連最後一面也沒見上。喪事只能托家裡人去辦，銀子也只能從牢裡捎出去。`
 				: `${s}
-${e.age >= 12 ? "喪事怎麼辦，該由你拿主意。" : "你年紀還小，只能披著麻衣跪在靈前。"}${
+${e.age>=12&&e.age<16?"你還未成年，可以請族人主理，也可以自己幫忙操辦。":e.age >= 12 ? "喪事怎麼辦，該由你拿主意。" : "你年紀還小，只能披著麻衣跪在靈前。"}${
 						r.kind === "parent" || r.kind === "spouse"
 							? `
 依禮要守制，期間不宜婚嫁、宴樂。`
@@ -60509,7 +60539,7 @@ ${e.age >= 12 ? "喪事怎麼辦，該由你拿主意。" : "你年紀還小，�
 			},
 			{
 				label: "年幼，由族人料理",
-				need: (e) => (e.age >= 12 ? "你已成年，當自己操辦" : ""),
+				need: (e) => (e.jail>0?"__hide":e.age >= 16 ? "你已成年，當自己操辦" : ""),
 				run: (e, t) => (
 					a("virtue", 1),
 					x(`族人替你料理了${t.f.rel}${t.f.name}的喪事。`, "f"),
@@ -63140,7 +63170,7 @@ ${li()}沒有進來，只是站在牆根的陰影裡，披著一件舊斗篷，�
 				? Math.max(y(22, 48), n.age + y(-3, 6))
 				: Math.max(n.age < 14 ? n.age - 1 : 14, n.age + y(-3, 6));
 	function Ln(e, t, r) {
-		const i = c(0.7) ? n.gender : n.gender === "m" ? "f" : "m",
+		const i = t==="老繡娘"?"f": c(0.7) ? n.gender : n.gender === "m" ? "f" : "m",
 			s = ne(i),
 			l = $(Pd);
 		const NR = (n.net = n.net || []).filter((w) => !w.ryRole && !w.pRole && !w.mir && !w.khRole);
@@ -84162,12 +84192,13 @@ ${u.qs[u.i].q}`,
 			if (!r) return "";
 			t.who = r.name;
 			const i = r.g === "f" ? "她" : "他";
+if(Object.hasOwn(tradeTalk,r.rel))t.tradeV=1;
 			if(innProfile(r))t.innV=1;
 t.npc = { name: r.name, g: r.g, age: Xn(r), looks: r.looks || 50, call: r.name, title: r.rel, tr: r.tr || "" };
 			const s =
 					Xn(r) < 16
 						? ""
-						: innProfile(r)||r.path && r.path !== "ord"
+						: !Object.hasOwn(tradeTalk,r.rel)&&(innProfile(r)||r.path && r.path !== "ord")
 							? `是${Bi(r)}，`
 							: Bi(r) === "鄉里耆老"
 								? "是鄉里的耆老，"
@@ -102717,6 +102748,7 @@ const g = y(2, 7);
 
 function M7() {
 		const e = ge[N()];
+if(N()==="wuzuo")return {name:"從業・仵作",desc:"你現在是「"+Te()+"」。"+wzHint()};
 		if(N()==="innkeeper")return {name:"從業・客棧",desc:"你現在是「"+Te()+"」。"+innHint()};
 if (N() === "sect" && typeof sxM7 == "function") return sxM7();
 		return e
@@ -124469,14 +124501,14 @@ emei: { n: "峨眉派", mas: "師太座下", jue: "金頂穿雲劍", feel: "劍�
 											? (a("fame", 1),
 												b("art", 1),
 												(g += `
-主顧捧著繡品愛不釋手，又多給了 ${Math.max(1, j)} 兩。`))
+主顧捧著繡品愛不釋手，笑著誇了好一會兒。`))
 											: u < 0.4
 												? (g += `
-可針腳歪歪扭扭，主顧挑剔了半天，${j < 0 ? `扣了 ${-j} 兩` : "勉強收下"}。`)
+可針腳歪歪扭扭，主顧挑剔了半天，總算收下。`)
 												: u >= 0.65 &&
 													(g += `
 主顧看了看，點頭收下了。`),
-										g
+g+"\n底薪 "+w+" 兩，描線"+(j>0?"加賞 "+j:j<0?"扣去 "+(-j):"加扣 0")+" 兩，實收 "+(n.money-d)+" 兩。"
 									);
 								},
 							})
@@ -145648,7 +145680,7 @@ if (!e || e.legit) return;
 					o.wk = J;
 					o.wkB = boss ? 1 : 0;
 					o.aff = boss ? 35 : 45;
-					o.age0 = J==="innkeeper"?o.a0:boss ? e.age + y(12, 25) : e.age + y(-4, 6);
+					o.age0 = J==="innkeeper"||r==="老仵作"?o.a0:boss ? e.age + y(12, 25) : e.age + y(-4, 6);
 					return nm;
 				};
 			n.flags.wkP = { j: J, b: mk(R[0], 1), m: mk(R[1], 0) };
@@ -151373,6 +151405,7 @@ Ib.use(
 Bi.use(
 	(f) =>
 		function (o) {
+if(o&&Object.hasOwn(tradeTalk,o.rel))return o.rel==="繡坊姊妹"?"繡坊學徒":o.rel;
 			if(innProfile(o))return innProfile(o).job;
 if (o && (o.mir || o.pRole || o.ryRole) && o.rel) return String(o.rel).replace(/・宮中姊妹$/, "").replace(/的郎中$/, "郎官");
 			const r = f.apply(this, arguments);
@@ -152036,6 +152069,15 @@ const infRoy = () => n.origin === "tianhuang",
 	infPoor = () => infCom() && n.fam && n.fam.wealth < 35,
 	infRich = () => infCom() && n.fam && n.fam.wealth >= 65,
 	infMF = (m, f) => () => (n.gender === "m" ? m : f);
+const craftItems={
+ 木匠:["木馬","木紋","推刨子"],裁縫:["布老虎","針腳","裁衣裳"],鐵匠:["小鐵鈴","錘印","打鐵"],
+ 陶匠:["陶兔","釉色","拉坯"],銀匠:["銀鎖","花紋","鏨花"],漆匠:["漆盒","漆紋","髹漆"],瓦匠:["小瓦貓","瓦紋","排瓦"],
+ 繡娘:["繡球","繡紋","繡花"],織女:["彩絛","織紋","織布"]};
+function homeCraft(){
+ const p=todPar().find(a=>Object.hasOwn(craftItems,a.o.job));
+ const [toy,mark,work]=p?craftItems[p.o.job]:["小玩意","花紋","做活"];
+ return {toy,mark,work,call:p?.c||"家裡人",parent:p?.t,wood:p?.o.job==="木匠"};
+}
 function infPool(id, age, pool) {
 	const e = B[id];
 	if (!e) return;
@@ -152383,13 +152425,13 @@ infPool("zhuazhou", 1, [
 	{
 		pri: 1,
 		ok: infO("craft"),
-		t: "週歲抓周，{k}把作坊的條凳搬到堂屋，擺上一本舊賬簿、一把小斧頭、一把曲尺、一塊刨得光溜溜的木頭、一尊魯班爺的小像。",
+t:()=>`週歲抓周，{k}在桌上擺好一本舊賬簿、一隻小鼓、一把尺、一件作坊裡做的${homeCraft().toy}和一塊福糕。`,
 		ch: [
 			["mind", "抓起舊賬簿", "你把賬簿翻得嘩嘩響。{k}說：「好，識了字，將來看得懂圖樣。」"],
-			["body", "抓起小斧頭", "你抓起小斧頭往條凳上一砍，砍出一道白印子。{k}笑說：「手上有勁，是塊學手藝的料。」"],
-			["wit", "抓起曲尺", "你抓著曲尺左比右比，像在量什麼。作坊裡的師傅們都笑了：「這是要當掌墨師傅的。」"],
-			["art", "摸那塊木頭", "你摸著那塊木頭不放，翻來覆去地看上頭的紋路，看了好半天。"],
-			["virtue", "抱起魯班像", "你抱著魯班爺的小像，學大人的樣子拜了拜。{k}說，敬祖師的孩子，手藝不會差。"],
+["body","拍小鼓","你把小鼓敲得咚咚響。{k}笑說：「好大的手勁！」"],
+["wit","拿起尺","你把尺往桌沿上一靠，竟有模有樣地量了起來。"],
+["art",()=>"摸摸"+homeCraft().toy,()=>`你伸手去摸${homeCraft().toy}上的${homeCraft().mark}，指尖順著紋路走了一圈又一圈。`],
+["virtue","把福糕分給旁人","你掰下半塊，先往大人嘴邊送。"],
 		],
 	},
 	{
@@ -152621,11 +152663,11 @@ infPool("infG1", 1, [
 	{
 		pri: 1,
 		ok: infO("craft"),
-		t: "週歲這天，{k}抱著你到魯班廟上香，要在祖師爺面前替你求一樣東西。這一回，由你自己定。",
+t:()=>`週歲這天，{k}抱著你到廟裡上香，帶來作坊裡新做的${homeCraft().toy}，想替你求一樣福氣。`,
 		ch: [
-			["tal", "求一顆巧心", "你盯著廟裡的斗拱看個不停，小手還跟著比劃。廟祝說，這孩子心裡有樣子。"],
+["tal","求一顆巧心",()=>`你用手描著${homeCraft().toy}上的${homeCraft().mark}。廟祝笑了：「這孩子眼裡看得細，心裡也記得牢。」`],
 			["vit", "求一雙穩當的手", "那一年你抓什麼都抓得牢。{k}說，這是一雙拿得住工具的手。"],
-			["looks", "求一副好相貌", "廟祝笑說，這孩子模樣周正，像祖師爺座前的童子。"],
+			["looks", "求一副好相貌", "廟祝笑說，這孩子模樣周正，像菩薩座前的童子。"],
 			["luck", "求一輩子不缺活計", "那年家裡的活計接都接不完，{k}說，是你帶來的。"],
 		],
 	},
@@ -152858,10 +152900,23 @@ const TDH = [
 				{ label: "一個勁兒往下沉", run: () => (a("luck", 1), tLp(3), `鄰船的漁婦一個猛子扎下去，把你托了上來。${tc()}抱著你渾身發抖，半天說不出話。`) },
 			],
 		},
+{
+ id:"craftYard",own:1,ok:()=>og("craft")()&&!homeCraft().wood,title:"作坊門口",
+ text:()=>`你坐在門檻外，看師傅${homeCraft().work}。日頭一寸寸移過來，曬暖了你的鞋尖。`,
+ choices:[
+ {label:"扶著牆走幾步",run:()=>(a("body",1),"走到第三步，你鬆開手，穩穩站住了。門裡傳來一陣喝彩。")},
+ {label:"學師傅的手勢",run:()=>(a("art",1),"你的小手一板一眼，連師傅停下來擦汗的樣子也學了去。")}]
+},{
+ id:"craftKeepsake",own:1,ok:()=>og2("craft")()&&!homeCraft().wood,title:"收工後的禮物",
+ text:()=>{const h=homeCraft();return `${h.call}收了工，從身後變出一件親手做的${h.toy}，放在你面前。`},
+ choices:[
+ {label:"笑著撲進懷裡",run:()=>{const h=homeCraft();if(h.parent)Lp({t:h.parent},2);else tLp(2);return `${h.call}笑著摟緊你：「我就知道你會喜歡。」`}},
+ {label:"湊近了細看",run:()=>{a("wit",1);const h=homeCraft();return `你指著${h.toy}上的${h.mark}，咿咿呀呀，像是要問個究竟。`}}]
+},
 		{
 			id: "cTodShav",
 			own: 1,
-			ok: og("craft"),
+			ok: ()=>og("craft")()&&homeCraft().wood,
 			title: "刨花堆",
 			text: () => "作坊裡刨花堆得像座小山，滿屋子都是木頭的香味。你搖搖晃晃地走了進去。",
 			choices: [
@@ -152872,7 +152927,7 @@ const TDH = [
 		{
 			id: "cTodToy",
 			own: 1,
-			ok: og2("craft"),
+			ok: ()=>og2("craft")()&&homeCraft().wood,
 			title: "小木雞",
 			text: () => `${tc()}收了工，用邊角料給你做了一隻會點頭的小木雞。`,
 			choices: [
@@ -177547,11 +177602,20 @@ ${e.pal || "一個相熟的胡商"}悄悄告訴你：「${Iy[t].n}那邊，今�
 				},
 			},
 		};
-	((xi.wuzuo = (e) =>
-		jt().solved >= e * 2 + 1 &&
-		n.mind + n.wit >= 60 + e * 14 &&
-		(e < 2 || jt().tech.length >= 5) &&
-		(e < 4 || jt().tech.length >= 6)),
+function wzNeed(e){return {cases:e*2+1,score:60+e*14,tech:e>=4?6:e>=2?5:0}}
+function wzHint(){
+ const lv=n.job.lv+1,w=jt();
+ if(lv>=ge.wuzuo.lv.length)return "已至本行最高品級。";
+ const z=wzNeed(lv),need=j6(lv-1),xp=n.job.xp||0;
+ const show=(k,x,y)=>k+" "+Math.floor(x*100)/100+"／"+y+(x>=y?" ✓":"（尚差 "+Math.ceil((y-x)*100-1e-8)/100+"）");
+ return [show("進境",xp,+need.toFixed(2)),show("判對案件",w.solved,z.cases),show("學識與謀略",n.mind+n.wit,z.score),
+ ...(z.tech?[show("驗法",w.tech.length,z.tech)]:[])].join("、")+"。達標後於歲末評定，按目前學識，晉升機會約 "+Math.round(40+n.mind/2)+"%。";
+}
+((xi.wuzuo = (e) => {const z=wzNeed(e);return jt().solved>=z.cases&&n.mind+n.wit>=z.score&&jt().tech.length>=z.tech}),
+
+
+
+
 		Us("wuzuo", "去縣衙當仵作", "驗屍的差事是賤役，沒人搶。可一樁命案的冤直，往往就在仵作的一張屍格上。", {
 			run: () => (
 				(n.job = { id: "wuzuo", lv: 0, xp: 0 }),
@@ -177860,7 +177924,7 @@ ${e.pal || "一個相熟的胡商"}悄悄告訴你：「${Iy[t].n}那邊，今�
 			hide: () => !Hh(),
 			need: P(2),
 			run: () => (
-				a("money", -2),
+
 				a("virtue", 2),
 				(jt().exp += 0.2),
 				c(0.2) && a("fame", 1),
@@ -177906,7 +177970,7 @@ ${e.pal || "一個相熟的胡商"}悄悄告訴你：「${Iy[t].n}那邊，今�
 					r = Yh[t.k],
 					i = Object.keys(t.seen).map((s) => `・${Xy[s] || WZL[s] || "現場"}：${t.seen[s]}`).join(`
 `);
-				return `${r.t}
+				return `【案情】${r.t}
 
 ${
 	i
@@ -239751,7 +239815,7 @@ const t = Xn(e),
 					.replace(/\{名\}/g, e.name.slice(1)),
 			l = s($(jX[e.tr] || ["{他}說："]));
 		let f;
-		if(innProfile(e))f=$(innProfile(e).lines);
+		if(Object.hasOwn(tradeTalk,e.rel))f=tradeTalk[e.rel];else if(innProfile(e))f=$(innProfile(e).lines);
  else if (r < 12) f = $(AX);
 		else if (r < 16) f = $(CX);
 		else if (i < 12) f = $(BX);
@@ -250647,6 +250711,12 @@ function itemIcon(q, it, na) {
 		}
 
 		const UPD = [
+ {v:"v2.0.6",d:"江月照人",t:"針腳與屍格",s:[
+ ["初識故人",["繡坊姊妹、老繡娘與老仵作初見時便依身分定下年歲與談吐，名冊沿用同一份資料。"]],
+ ["匠家童年",["抓周、祈福和作坊小事隨家傳手藝變化。描線交件後列明工錢加扣與實收。"]],
+ ["縣衙驗案",["同類案件也會重述案情。無主屍收殮只收二兩，從業頁列出升任所需的判案、學識與謀略、驗法。"]],
+ ["生離死別",["未滿十六歲可以託族人主理喪事。墜馬、誤食等意外增添臨終片段，結局年表可切換大小事。"]]
+ ]},
  {v:"v2.0.5",d:"江月照人",t:"客棧故人",s:[
  ["宮牆之內",["母妃忌日、隨父皇上朝與皇叔議政會核對親屬和在位者。新君加封後同步分府，兵敗賜死另有結局。","週歲抓周不再重選，元宵與中秋共用的燈謎成就改用通稱。"]],
  ["年節與家人",["社火踩高蹺換上花燈與高蹺，依腳步穩不穩結算。父母說往事時按年歲稱呼。","手足初入行先從學習、幫工做起，日後才有機會獨當一面。"]],
@@ -251290,7 +251360,7 @@ function moonBag(s){
 }
 function snapshot(){
  Zt();
- return {app:"fsl",v:1,edition:"2.0.5",t:Date.now(),save:localLife(),meta:fe(Qe),end:fe(He),lin:fe(pa),ach:It(),gifts:aa(giftKey)||{},moon:moonStatus(localLife())};
+ return {app:"fsl",v:1,edition:"2.0.6",t:Date.now(),save:localLife(),meta:fe(Qe),end:fe(He),lin:fe(pa),ach:It(),gifts:aa(giftKey)||{},moon:moonStatus(localLife())};
 }
 function hasData(o){return !!(o.save||o.meta||o.end||o.lin||o.moon||Object.keys(o.ach||{}).length||Object.keys(o.gifts||{}).length)}
 function brief(o){
@@ -275526,6 +275596,12 @@ ${
 			);
 		}
 		function Cn(a) {
+if(p.lastScene&&!p.recorded){
+ ne();
+ Kt.innerHTML='<div class="card"><div class="kicker">'+M(p.age+" 歲・"+p.cause)+'</div><h2>那一日</h2><p class="story">'+M(p.lastScene)+'</p><button id="lastTurn" class="btn primary">翻閱此生</button></div>';
+ it("#lastTurn").onclick=()=>{delete p.lastScene;Cn(0)};
+ window.scrollTo(0,0);return;
+}
 			if ((nn(p), ne(), xe !== "end" && (ga = 0), (xe = "end"), typeof a == "number" && (ga = a), !p.recorded)) {
 				((p.recorded = !0), ka());
 				const c = q.calcPoints(p);
@@ -275582,13 +275658,13 @@ i && (i.onclick = () => ((gRoll = {}), Nn("rand")));
 				Kt.querySelectorAll("[data-heir]").forEach((c) => (c.onclick = () => Nn("heir", +c.dataset.heir))));
 			const d = it("#tl");
 			(d &&
-				(d.onclick = () => {
+				(d.onclick = function showLog(reset){if(reset)Ke=false;
 					((we = "log"),
 						(Kt.innerHTML =
 							El() +
 							Dl() +
 							'<div class="stack" style="margin-top:14px"><button class="btn primary" id="bk">返回結局</button></div>'),
-						(it("#bk").onclick = () => {
+						(it("#togacts").onclick=()=>{Ke=!Ke;showLog()}),(it("#bk").onclick = () => {
 							((xe = "end"), Cn(ga));
 						}));
 				}),
