@@ -3326,6 +3326,95 @@ html.dk #app .inkStart .row2 .btn{letter-spacing:.18em}
  .jadeHead svg{width:32px}
 }
 
+
+html:not(.lt) :is(.shell,.inkJournal,.sheet,.toast,.atoast,.veil,.end,.bookpg,[role=dialog],.popover){--paper:#162526;--bg:#101b1c;--ink:#f4ebd6;--ink2:#c1c7ba;--gold:#ebc888;--line:#344443;--frame:#495751;--raise:#223435;--paper2:#172626;--pn:#b4d8c6;--dim:#b5bbae;--t0:#adb6ab}
+html:not(.lt) body:has(.shell){background:#0d1719!important}
+html:not(.lt) .shell :is(.dkout,.leaf,header.top,.dock){background:var(--bg)!important;box-shadow:none!important}
+html:not(.lt) .shell .card,html:not(.lt) .shell .place{background:var(--paper)!important}
+html .shell .card{border:1px solid var(--line)!important;border-radius:9px!important;box-shadow:none!important}
+.shell .card:not(.ambg):before,.shell .card:not(.ambg):after,.shell .yrbig:before,.shell .yrbig:after,.shell .yrbig h2:after{display:none!important}
+.shell .leaf>.yrbig{background:#1e3939!important;border-radius:9px;min-height:94px;padding:12px 18px!important;align-items:center;margin:10px 0 12px!important}
+.shell .yrbig h2{color:#ffe9be!important;font-size:32px!important;line-height:1.18!important;text-shadow:0 1px 6px #122}
+.shell .yrbig small{display:block;color:#d2dfce;font:600 12px/1.8 var(--serif);letter-spacing:.14em}
+.shell .resmore>summary{color:var(--gold);padding:8px 0 10px;font-weight:600;min-height:40px}
+.shell .card:has(>.loglist){padding:13px 16px!important}
+.shell .card .loglist li{border-left:none!important;padding:0!important;font-size:16px;line-height:1.85}
+.shell .card .loglist li+li{border-top:1px solid var(--line);padding-top:12px!important;margin-top:12px}
+.shell .originTag{font:600 13px/1.65 var(--serif);border-radius:4px!important;padding:1px 6px!important}
+html:not(.lt) .shell .originTag{background:#284541!important;color:#bce4cd!important}
+.shell .mailb{border-radius:7px!important;color:var(--ink2)!important}
+.shell>header.top .meta{font-size:13px!important}
+.shell>header.top .meta span:last-child{color:var(--gold);margin-left:auto}
+.shell .bnav #endyear,.inkJournal .btn.primary{background:#e6c38a!important;color:#2d2417!important;border-radius:8px!important}
+.shell .plchips{display:flex;gap:4px!important;flex-wrap:wrap!important}
+.shell .plchip{min-height:38px!important;flex:auto;padding:3px 4px!important;font-size:13px!important;border-radius:6px!important}
+.shell .place{min-height:78px!important;border-radius:8px!important;box-shadow:none!important}
+.shell .place .pic{color:var(--gold)!important;border:0!important;box-shadow:none!important;background:transparent!important;font-size:21px!important}
+.shell .place:has(.pz){border-color:var(--gold)!important}
+.shell .place:has(.pz) .pic{background:#a24534!important;color:#ffe8ca!important;transform:rotate(-4deg)}
+.shell .place:hover,.shell .mailb:hover,.shell .tabs button:hover{border-color:var(--gold)!important}
+.shell button:focus-visible,.inkJournal button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+html.dk .shell.w3>.leaf,html.dk .shell.w3>.dkout{border:1px solid var(--frame)!important;border-radius:12px!important;box-shadow:none!important}
+html.dk .shell .tabs button[aria-selected=true]{color:var(--gold)!important;background:var(--paper)!important}
+html:not(.lt) .panel:has(.inkJournal){background:#142222!important;border-color:#495750!important}
+.inkJournal .jHeading:first-child{margin-top:0}
+.inkJournal .jadeBox{border-radius:10px;padding:12px 15px}
+.inkJournal .inkSection h3{color:var(--gold)}
+.inkJournal .inkSection p{line-height:1.85}
+@media(max-width:600px){
+.shell .leaf>.yrbig{min-height:78px;background-size:auto 78px!important;padding:8px 13px!important}
+.shell .yrbig h2{font-size:27px!important}
+.shell .card:has(>.loglist){padding:12px!important}
+.shell .dock{border-top:1px solid var(--frame)!important}
+.shell .bnav .bt[aria-selected=true]{color:var(--gold)!important}
+.shell .bnav .bt:after{display:none!important}
+.shell .hpl{font-size:12px!important}
+}
+@media(max-width:365px){.shell .leaf>.yrbig{background-size:auto 62px!important}.shell .yrbig h2{font-size:23px!important}}
+.shell .card .loglist li+li{margin-top:0!important;padding-top:8px!important}
+.shell .card .loglist li:not(:last-child){margin-bottom:8px!important}
+.shell .card .loglist li.stg{color:var(--seal-lite)!important;font-size:14px!important}
+html.dk .shell .leaf>.yrbig{margin-top:48px!important}
+html.dk .shell .dkout .place{min-height:76px!important;padding-block:7px!important}
+html.lt .shell .place .pic{color:#76452e!important}
+html.lt .shell .place:has(.pz) .pic{color:#fff5d6!important}
+@media(max-width:500px){.shell .plchips{display:grid!important;grid-template-columns:repeat(4,1fr)!important}.shell .plchip{min-height:42px!important}}
+.shell .bnav #endyear:after{display:none!important}
+html:not(.lt) .shell .spine{background-color:#122021!important}
+html:not(.lt) .shell .spine #endyear{background-color:#e6c38a!important;color:#2d2417!important}
+html:not(.lt) .sheet{background:rgba(3,13,15,.76)!important;color:var(--ink)}
+html:not(.lt) .sheet .panel:not(.inkPanel){background:linear-gradient(155deg,#1d3433 0,#152626 210px,#132122)!important;color:var(--ink);border-color:#566660!important}
+.sheet:not(.chfull) .panel{box-shadow:0 18px 70px #0005!important;overscroll-behavior:contain}
+.sheet .panel :is(.btn,.opt,.bbtile,.bbcard,.bbq,.bbsec,.mrow,.bagtile,.bagcard,.fbtn,.svNote,.npcb){border-radius:8px!important}
+.sheet .panel .kicker{font-size:13px;letter-spacing:.14em;padding-right:35px}
+.sheet .panel .sx{width:38px;height:38px}
+.sheet .panel .bbtitle{letter-spacing:.12em;font-size:25px}
+.sheet .panel .bbtile small{font-size:12px;overflow-wrap:anywhere}
+.sheet .panel :is(.bbtile,.bbq,.bbquick,.bbgrid,.bbsrch,.bbfs){min-width:0}
+.sheet .panel :is(input,textarea,select){max-width:100%;accent-color:var(--gold)}
+.sheet .panel :is(button,input,textarea):focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+html:not(.lt) .sheet .panel .kicker{color:var(--gold)}
+html:not(.lt) .sheet .panel :is(.bbtile,.bbq,.bbcard,.bagtile,.bagcard,.npcb,.bbsec,.bbfsb){background:#1d3332!important;border-color:#405651!important;color:var(--ink)}
+html:not(.lt) .sheet .panel .bbtile i{background:#30504a;color:#ffdc9a;border:1px solid #58746a;border-radius:7px}
+html:not(.lt) .sheet .panel .bbq.on{border-color:#c7ac76!important;color:#f8da9a;background:#293e36!important}
+html:not(.lt) .sheet .panel .btn.primary:not(.danger){background:#e6c38a!important;color:#2d2417!important;border-color:#e6c38a!important}
+html:not(.lt) .sheet .panel :is(.sx,#bbq){background:#122222!important;border-color:#506760!important;color:var(--ink)}
+html:not(.lt) .sheet .panel .opt:not([disabled]):hover{border-color:var(--gold)!important}
+.sheet .panel .lwbox{border-radius:9px!important;background:linear-gradient(145deg,#faf1d9,#e8d9b6)!important;border:1px solid #b4a277!important;box-shadow:inset 0 0 0 4px #fff4,inset 0 0 0 5px #78633d44!important}
+.sheet .lwbox .mrow:before{background:#357065}
+.sheet .lwbox .mrow.new:before{background:#ab452f}
+.sheet .panel .lwbox h3{padding-right:36px}
+html:not(.lt) :is(.toast,.atoast){background:#203c39!important;color:#fff1d8!important;border:1px solid #a79568!important;border-radius:10px!important;box-shadow:0 8px 32px #0006}
+@media(max-width:699px){.sheet:not(.chfull) .panel{border-radius:16px 16px 0 0!important}}
+@media(min-width:700px){.sheet:not(.chfull) .panel{border-radius:13px!important}}
+@media(max-width:375px){.sheet .panel .bbgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.sheet .panel .bbquick{gap:4px}.sheet .panel .bbcard{padding:8px}.inkJournal header span{font-size:11px}}
+.shell .leaf>.yrbig{position:relative;isolation:isolate;overflow:hidden}
+.shell .yrbig .yrLandscape{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:-1;pointer-events:none}
+.shell .yrbig h2{position:relative;z-index:1}
+.shell .rgs.vista{overflow:hidden;border:1px solid var(--frame);border-radius:9px;isolation:isolate}
+.vista .rgs-in img{display:block;max-width:none;width:100%;height:100%;pointer-events:none}
+.vista .rgs-t{position:absolute!important;top:10px;left:10px;margin:0;padding:4px 11px;line-height:1.6;background:#102d30e8;color:#fbdfaa;border:1px solid #ffdda464!important;border-left:3px solid #bf543b!important}
+.vista .rgs-t i{color:#faf0d9}
 </style>
 <div id="app"></div>
 <div id="layer"></div>
@@ -248083,24 +248172,174 @@ function itemIcon(q, it, na) {
 	const Ta = { south: "江南", plain: "中原", north: "北地", shu: "巴蜀", coast: "嶺南", cap: "京畿" },
 		ha = (P) => (P >= 70 ? "盛世" : P >= 50 ? "承平" : P >= 32 ? "動盪" : "亂世"),
 		ma = (P) => (P >= 75 ? "富庶" : P >= 58 ? "殷實" : P >= 42 ? "尋常" : P >= 28 ? "清苦" : "凋敝");
-	function an(P) {
-		const E = Ta[P.region] ? P.region : "south",
-			C = Ke(E, P),
-			_ =
-				P.order < 38
-					? ""
-					: `<circle class="sl" cx="${E === "north" ? 1560 : E === "coast" ? 420 : 1480}" cy="${E === "shu" ? 54 : 46}" r="${P.order >= 70 ? 20 : 15}" opacity="${P.order >= 70 ? 0.88 : 0.7}"/>`,
-			X = '<rect x="0" y="0" width="1800" height="210" fill="url(#rgsk)" />',
-			tt = P.order < 38 ? '<rect class="k" x="0" y="0" width="1800" height="210" opacity=".08"/>' : "";
-		return `<div class="rgs ${E} s${P.season} ${P.order < 38 ? "war" : ""}" data-r="${E}"><div class="rgs-v" tabindex="0" role="group" aria-label="${Ta[E]}城景橫卷，可左右滑動"><div class="rgs-in"><div class="rgs-t" aria-hidden="true"><b>${Ta[E]}</b><i>${ha(P.order)}・${ma(P.prosp)}</i></div>
-      <svg viewBox="0 0 1800 210" width="1800" height="210" role="img" aria-label="${Ta[E]}${ha(P.order)}，${ma(P.prosp)}，${Xe[P.season]}景"><defs><linearGradient id="rgsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--paper)" stop-opacity="0"/><stop offset=".7" stop-color="var(--w)" stop-opacity=".16"/><stop offset="1" stop-color="var(--w)" stop-opacity=".3"/></linearGradient></defs>
-      ${X}${_}${C.back}${C.mid}${C.fore}${C.top}${tt}</svg></div></div><div class="rgs-e l"></div><div class="rgs-e r"></div></div>`;
-	}
-	const Fa = {};
+	// Separate compositions for the year heading and the draggable local scroll.
+// Drawing has an independent seed and never advances game time or randomness.
+const localViews=new Map();
+function landscape(state,heading=false){try{return drawView(state,heading)}catch(err){console.warn(err);return "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E"}}
+function drawView(state,heading){
+ const region=Object.hasOwn(Ta,state.region)?state.region:'cap',wide=matchMedia('(min-width:960px)').matches,
+ season=state.season??(((state.year||1)+(state.age||0))%4),rich=state.prosp??state.rg?.[region]?.p??55,
+ poor=rich<36,busy=rich>=60,war=state.order<38,peace=state.order>=70,
+ key=[wide,heading,region,season,poor,busy,war,peace].join('/');
+ if(localViews.has(key))return localViews.get(key);
+ const W=heading?(wide?1120:760):(wide?1640:920),H=heading?180:240,
+ cvs=document.createElement('canvas');cvs.width=W*2;cvs.height=H*2;
+ const c=cvs.getContext('2d');c.scale(2,2);
+ const [sky,haze,mid,deep,base]={
+ south:['#345864','#f4ccb0','#557e79','#183c40','#71a398'],
+ plain:['#646067','#ffd69c','#987346','#423e2e','#cc993d'],
+ north:['#544357','#fcab79','#986052','#402e36','#b27552'],
+ shu:['#294656','#c4e0bb','#487878','#122f38','#49807a'],
+ coast:['#1c4c68','#ffc89e','#437b89','#123542','#4d92a0'],
+ cap:['#523d52','#ffd3a2','#986059','#3e2834','#af6050']
+ }[region],snow=season===3,land=['plain','north','cap'].includes(region),ink='#142c30',gold='#ffcd78',sun='#fff0bd',
+ horizon=H*(heading?.72:.70),mx=W*(heading?(wide?.68:.72):(wide?.62:.33));
+ let seed=11261+region.charCodeAt(1)*521+(wide?732:0)+(heading?52:0);
+ const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+ function mark(col,x,y,w,h){c.fillStyle=col;c.fillRect(x,y,w,h)}
+ function oval(col,x,y,r,b=r){c.fillStyle=col;c.beginPath();c.ellipse(x,y,r,b,0,0,Math.PI*2);c.fill()}
+ function path(col,d,line=0){const p=new Path2D(d);if(line){c.lineWidth=line;c.strokeStyle=col;c.stroke(p)}else{c.fillStyle=col;c.fill(p)}}
+ function at(x,y,z,fn){c.save();c.translate(x,y);c.scale(z,z);fn();c.restore()}
+ function grad(y,end,...colors){const g=c.createLinearGradient(0,y,0,end);colors.forEach((k,i)=>g.addColorStop(i/(colors.length-1),k));return g}
+ const glow=c.createRadialGradient(mx,54,8,mx,54,115);glow.addColorStop(0,'#ffe5acb0');glow.addColorStop(1,'#ffe8ba00');
+ mark(grad(0,horizon,war?'#34333e':sky,snow?'#a4b6c2':haze,war?'#d09980':'#ffedce'),0,0,W,H);
+ mark(glow,0,0,W,H);oval(war?'#df805e':sun,mx,54,peace?30:24);
+ for(let i=0;i<W/7;i++)oval('#fff1c625',W*rand(),20+rand()*88,rand()*85,.4+rand()*1.6);
+ // broken ridgelines, successive layers of ink wash
+ const ridges=region==='shu'?4:3;
+ for(let j=0;j<ridges;j++){
+ const amp=({north:96,shu:156,plain:48,cap:74,coast:59,south:70})[region]*(1-j*.16);
+ const phase=rand()*10;
+ let prev=0;
+ for(let x=0;x<W;x++){
+ let a=.54+.3*Math.sin(x/(wide?89:57)+phase)+.15*Math.sin(x/27+j)+.1*Math.sin(x/12)+.05*Math.cos(x/7);
+ prev=.89*prev+(rand()-.5)*4;
+ let h=8+amp*(region==='shu'?Math.pow(Math.max(0,a),1.32):a)+prev;
+ if(region==='coast')h*=Math.max(0,Math.sin(x/119+.3));
+ let y=horizon-h;
+ mark([mid+'66',mid+'a0',deep+'a8',deep+'c9'][j],x,y,1,h+1);
+ if(rand()<.4)mark('#fcf2d826',x,y,1,rand()*h*.68);
+ if(snow)mark('#f5fcffac',x,y,1,rand()*3);
+ }
+ mark(grad(50,horizon,'#fff2d500',snow?'#dce9ecc0':'#fff1d5a4'),0,50,W,horizon-50)
+ }
+ mark(grad(horizon,H,snow&&land?'#dfe5df':base,deep),0,horizon,W,H-horizon);
+ for(let i=0;i<W*.83;i++){
+ const x=W*rand(),y=horizon+rand()*(H-horizon),bright=Math.abs(x-mx)<rand()*62;
+ mark(bright?'#ffde8aaf':rand()<.5?'#f6e6bd49':'#152e3526',x,y,3+rand()*30,.25+rand()*1.6);
+ }
+ function tree(x,y,s,pine=false){at(x,y,s,()=>{
+ path(deep,'M-3 0Q2-38 -3-56L1-65Q1-27 4 0Z');
+ if(pine){for(let i=0;i<11;i++){let r=4+i*1.4;at(0,-86+i*6,1,()=>path(i%2?ink:deep,'M0 -14L'+(-r)+' 4L-2 2L'+r+' 5Z'))}return}
+ for(let i=0;i<24;i++){
+ let dx=rand()*54-27,dy=-40-rand()*27-Math.cos(dx/18)*17;
+ path(deep,'M0 -21L'+dx+' '+dy,1.1);
+ for(let t=0;t<6;t++)oval([['#dd9683','#ffd7ba'],['#386451','#718349'],['#a44828','#dc812d'],['#c7d9d9','#fff7ec']][season][t%2],dx+rand()*14-7,dy+rand()*10-5,2+rand()*5,1+rand()*4);
+ }
+ })}
+ function roof(x,y,s,royal=false){at(x,y,s,()=>{
+ const trim=royal?'#d19442':'#486160';
+ path(ink,'M-83 -23Q-63 -14 -35 -44L35 -44Q63 -14 83 -23L69 -12H-69Z');
+ for(let k=-13;k<=13;k++)path(trim,'M'+k*2.65+' -42Q'+k*3.7+' -26 '+k*5.55+' -18',1.5);
+ path(snow?'#fff8df':royal?gold:'#93a095','M-83 -24Q-69 -13 0 -17Q69 -13 83 -24M-42 -49Q-40 -43 -32 -44H32Q40 -43 42 -49',snow?4:2);
+ mark('#753829',-63,-13,126,6);mark(gold,-62,-10,124,1);
+ for(let i of [-56,56]){mark(ink,i,-9,1,6);oval('#bf4322',i,1,4,6);mark(gold,i-1,-3,2,8)}
+ })}
+ function hall(x,y,s,n=1,royal=false){at(x,y,s,()=>{
+ mark(ink,-75,-6,150,6);
+ for(let j=0;j<n;j++)at(0,-j*45,1-j*.075,()=>{
+ mark(royal?'#933b2b':'#e1c9a6',-56,-45,112,40);
+ for(let k=-4;k<=4;k++){mark(ink,k*11-4,-36,9,29);mark(war?deep:gold,k*11-3,-34,6,18);mark(ink,k*11,-34,1,19);mark(ink,k*11-3,-26,7,1)}
+ mark(royal?'#ba4f2a':deep,-14,-37,28,31);
+ roof(0,-31,1,royal);
+ })
+ })}
+ function boat(x,y,z,junk=false){at(x,y,z,()=>{
+ path(ink,'M-55 -12Q0 -6 57 -16L40 0H-35Z');mark('#8e5030',-29,-20,60,10);
+ for(let i=-21;i<=24;i+=10)mark(gold,i,-18,5,5);
+ if(junk)for(let i=0;i<2;i++)at(i*34-20,-16,1-i*.25,()=>{
+ mark(ink,-1,-91,2,95);path('#b45330','M2 -87Q-35 -76 -29 -8L4 -2Z');
+ for(let j=0;j<7;j++)mark('#693125',-28+j*j*.41,-9-j*10,30-j*j*.4,1.5);
+ });else path(ink,'M-32 -18Q-15 -39 13 -18Z');
+ for(let j=0;j<7;j++)mark('#21363987',-40+rand()*22,j*3+2,rand()*64,1.6)
+ })}
+ function bridge(x,y,s){at(x,y,s,()=>{
+ path(deep,'M-134 0Q0 -105 134 0H56A57 42 0 0 0-56 0Z');
+ path('#f1ce94','M-134 -4Q0 -111 134 -4',3);
+ for(let k=-6;k<=6;k++)mark(ink,k*20-1,-65+k*k*1.2,3,15);
+ path(ink,'M-123 -18Q0 -115 123 -18',2);
+ })}
+ function tower(x,y,s){at(x,y,s,()=>{
+ path('#824a34','M-41 0L-33 -74H33L41 0Z');mark(deep,-37,-79,74,12);
+ for(let j=-3;j<=3;j++){mark(deep,10*j-3,-85,6,9);mark(ink,8*j-1,-55,3,9)}
+ mark(ink,0,-129,2,54);path('#b03c22','M2 -128Q16 -138 42 -123L29 -119L34 -112Q12 -121 2 -111Z')
+ })}
+ const x=W*(heading?(wide?.84:.87):(wide?.44:.57)),y=horizon+4;
+ const size=heading?.81:1;
+ // On narrow screens the landmarks form a close pair. Wide landscapes unfold in three groups.
+ if(region==='plain'){
+ for(let j=0;j<9;j++)path(snow?'#ede6ce':'#dbaf53',`M${j*W/9} ${y}l${(j-4)*85} 80`,3);
+ for(let i=0;i<W;i+=140){tree(i,y,.84);hall(i+52,y,.58)}
+ for(let i=0;i<5;i++)hall(x-132+i*62,y+8,.55+i%2*.22);
+ hall(x,y+8,size*.75,3);tree(x+85,y+22,1.15)
+ }else if(region==='north'){
+ for(let i=0;i<W;i+=9){let a=y-33+Math.sin(i/102)*12;mark('#714638',i,a,9,H-a-52);mark('#a47550',i,a-5,6,8);mark('#d69c68',i,a+5,10,2)}
+ for(let i=80;i<W;i+=wide?399:312)if(Math.abs(i-x)>120&&Math.abs(i-x+(wide?239:160))>93)tower(i,y-12,.6);
+ tower(x,y+6,size*1.15);tower(x-(wide?239:160),y-5,.73);
+ for(let i=0;i<10;i++)oval('#dfae7d28',W*rand(),y+rand()*30,130,5)
+ }else if(region==='coast'){
+ for(let i=0;i<W;i+=248)boat(i+44,y+12,.38,true);
+ boat(x,y+39,size*1.18,true);boat(x-(wide?168:103),y+27,size*.76,true);
+ if(!heading)boat(wide?1230:175,y+52,1.24,true)
+ }else if(region==='cap'){
+ for(let i=0;i<W;i+=115)hall(i,y-23,.67,1,true);
+ mark('#9b4034',0,y-24,W,32);mark('#39272a',0,y-27,W,7);mark(gold,0,y-27,W,2);
+ for(let i=20;i<W;i+=44)mark('#74342c',i,y-19,2,26);
+ for(let j of [-1,1])hall(x+j*(wide?174:128),y,.78,1,true);
+ hall(x,y,size*1.15,2,true);
+ path(ink,`M${x-11} ${y+7}v-20a11 11 0 0 1 22 0v20Z`);
+ if(wide&&!heading)hall(1290,y,1.12,2,true);
+ }else if(region==='shu'){
+ for(let i=0;i<W;i+=31)tree(i,y-16,rand()*.5+.32,true);
+ for(let i=0;i<W;i+=150)hall(i,y-6,.47);
+ bridge(x-(wide?196:122),y+18,size*.78);hall(x,y,size*.64,4);
+ for(let j=0;j<6;j++)tree(x+49+j*12,y+8,rand()*.8+.72,true);
+ if(!heading)boat(x-165,y+49,.53)
+ }else{
+ for(let i=0;i<W;i+=92){hall(i+22,y-3,.61);if(rand()<.5)tree(i+65,y,.7)}
+ bridge(x-(wide?175:122),y+23,size);hall(x,y+6,size*.85,2);boat(x-40,y+38,.63);
+ if(!heading){bridge(wide?1280:176,y+17,.94);boat(wide?1170:286,y+49,.92)}
+ }
+ if(!land&&!poor&&!war)for(let j=0;j<(busy?6:2);j++)boat(rand()*W,y+rand()*26,.27+rand()*.21);
+ if(!war)for(let j=0;j<(peace?12:5);j++)at(mx-55-rand()*105,20+rand()*42,.4+rand()*.65,()=>path(ink,'M-10 0Q-3 -1 0 5Q4 -3 10 -3',1.6));
+ if(busy&&!war&&land)for(let i=0;i<W;i+=22){oval(gold,i,y-8,2,3);oval('#ffb55a35',i,y-8,6)}
+ if(war||poor)mark(war?'#37233560':'#46465040',0,0,W,H);
+ if(war)for(let j=0;j<9;j++){const i=rand()*W;for(let t=0;t<24;t++)oval('#422c3044',i+t*2+rand()*10,y-23-t*4,7+t*.5,8)}
+ for(let j=0;j<7;j++){
+ const l=j%2===0?0:W;oval(ink,l,H,80+rand()*100,rand()*27+6);
+ if(region!=='north')tree(l+(l?-1:1)*rand()*57,H-5,rand()+.75,region!=='south'&&region!=='plain')
+ }
+ if(snow)for(let i=0;i<W*.39;i++)oval('#fffef49c',rand()*W,rand()*H,.5+rand()*1.45);
+ for(let i=0;i<W*15;i++)mark(i%2?'#fff3ce18':'#05171e14',rand()*W,rand()*H,rand()*3,rand()*2);
+ if(heading){const g=c.createLinearGradient(0,0,W*.65,0);g.addColorStop(0,'#112f30');g.addColorStop(.4,'#142d2ef3');g.addColorStop(1,'#102e3012');mark(g,0,0,W,H)}
+ const url=cvs.toDataURL('image/webp',.91);
+ if(localViews.size>=16)localViews.delete(localViews.keys().next().value);
+ localViews.set(key,url);return url
+}
+
+function an(P) {
+ const E=Object.hasOwn(Ta,P.region)?P.region:'cap',wide=matchMedia('(min-width:960px)').matches,
+ caption=Ta[E]+Xe[P.season]+"景";
+ return `<div class="rgs vista ${E} s${P.season} ${P.order<38?'war':''}" data-r="${E}">
+ <div class="rgs-v" tabindex="0" role="group" aria-label="${caption}，可左右滑動"><div class="rgs-in" style="width:${wide?1230:690}px;height:180px">
+ <img alt="${caption}，${ha(P.order)}，${ma(P.prosp)}" src="${landscape(P)}" draggable="false"></div></div>
+ <div class="rgs-t" aria-hidden="true"><b>${Ta[E]}</b><i>${Xe[P.season]}・${ha(P.order)}・${ma(P.prosp)}</i></div></div>`;
+}
+const Fa = {};
 	function Na(P, E) {
 		const C = P.querySelector(".rgs-v");
 		if (!C) return;
-		const _ = E.region,
+		const _ = E.region+(matchMedia("(min-width:960px)").matches?"D":"M"),
 			X = () => Math.max(0, C.scrollWidth - C.clientWidth);
 		((C.scrollLeft = Fa[_] != null ? Fa[_] : Math.round(X() * Math.min(1, Math.max(0, E.age / 85)))),
 			C.addEventListener(
@@ -249774,7 +250013,7 @@ function itemIcon(q, it, na) {
 		}
 		requestAnimationFrame(frame);
 	}
-	window.RGSCROLL = { scroll: an, bind: Na, paint: Ke, zd: (I) => (I ? zd25(I) : "") };
+	window.RGSCROLL = { heading: s=>landscape(s,true), scroll: an, bind: Na, paint: Ke, zd: (I) => (I ? zd25(I) : "") };
 })(),
 	(function () {
 		"use strict";
@@ -250711,7 +250950,13 @@ function itemIcon(q, it, na) {
 		}
 
 		const UPD = [
- {v:"v2.0.6",d:"江月照人",t:"針腳與屍格",s:[
+ {v:"v2.0.7",d:"江月照人",t:"江月入卷",s:[
+ ["六地長卷",["本年與自身頁的景色隨所在地變化。手機近看樓臺舟楫，電腦展開遠山城郭。在自身頁左右滑動或拖曳，便能看遍長卷。"]],
+ ["月下翻書",["翻開本年，年歲旁多了一幅當地小景。夜間換上墨青底色，白天仍可在百寶書裡切回明亮紙色。"]],
+ ["案頭小物",["百寶書、行囊與信匣換了新裝。外出的地點分類更好點選，與志向有關的去處添了朱印。"]],
+ ["一卷在手",["電腦版保留直排書脊。手機上的本年瑣事減少了邊框，留給文字更多空間。"]]
+ ]},
+ {v:"v2.0.6",d:"江月照人",t:"一針一線",s:[
  ["初識故人",["繡坊姊妹、老繡娘與老仵作初見時便依身分定下年歲與談吐，名冊沿用同一份資料。"]],
  ["匠家童年",["抓周、祈福和作坊小事隨家傳手藝變化。描線交件後列明工錢加扣與實收。"]],
  ["縣衙驗案",["同類案件也會重述案情。無主屍收殮只收二兩，從業頁列出升任所需的判案、學識與謀略、驗法。"]],
@@ -251085,9 +251330,9 @@ function itemIcon(q, it, na) {
  const help=`<div class="inkBackup"><h3>單機版 · 本機自動存檔</h3><p>同一瀏覽器回到原網址，按「繼續此生」。換機、換網址或清除資料前，請先下載備份。</p><button id="toSaves">存檔搬家 · 下載與上傳 ›</button></div>`;
  const search=(ph)=>`<input type="search" aria-label="${ph}" id="bookSearch" placeholder="${ph}"><p class="small" hidden id="emptyBook">找不到相符內容，換個詞試試。</p>`;
  let body;
- if(tab==="new")body=localWarning()+help+moonCard()+`
+ if(tab==="new")body=localWarning()+`
  <div class="jHeading"><h3>${M(u.v)} · ${M(u.t)}</h3><small>${M(u.d)}</small></div>
- ${u.s.map(card).join("")}
+ ${moonCard()}${u.s.map(card).join("")}${help}
  <div class="jHeading"><h3>歷代紀要</h3><small>共 ${UPD.length-1} 版</small></div>
  ${search("找舊版本或關鍵字，例如「師門」")}
  ${UPD.slice(1).map(v=>`<details class="handbook oldEdition"><summary>${M(v.v)}　${M(v.d)}</summary>${v.s.map(card).join("")}</details>`).join("")}`;
@@ -251096,7 +251341,7 @@ function itemIcon(q, it, na) {
  <button id="firstSteps" class="btn primary">第一次遊玩 · 看開局三步</button>
  ${ABOUT.map(faq).join("")}${help}`;
  else body=search("查攻略，例如「拜師」「選秀」「存檔」")+GUIDE.map(faq).join("");
- ee(`<div class="inkJournal"><header><h2 id="inkTitle">浮生手冊</h2><span>江月照人 · 2.0</span></header>
+ ee(`<div class="inkJournal"><header><h2 id="inkTitle">浮生手冊</h2><span>江月照人 · ${M(u.v)}</span></header>
  <nav aria-label="手冊分類">${tabs.map(([id,title])=>`<button data-cl="${id}" aria-pressed="${id===tab}">${title}</button>`).join("")}</nav>
  <div class="inkRead" tabindex="0">${body}</div>
  <footer>${au?`<label><input type="checkbox" id="clhide" ${hid?"checked":""}>今日不再顯示</label>`:""}<button class="btn primary" id="chlogx">知道了</button></footer></div>`);
@@ -251360,7 +251605,7 @@ function moonBag(s){
 }
 function snapshot(){
  Zt();
- return {app:"fsl",v:1,edition:"2.0.6",t:Date.now(),save:localLife(),meta:fe(Qe),end:fe(He),lin:fe(pa),ach:It(),gifts:aa(giftKey)||{},moon:moonStatus(localLife())};
+ return {app:"fsl",v:1,edition:"2.0.7",t:Date.now(),save:localLife(),meta:fe(Qe),end:fe(He),lin:fe(pa),ach:It(),gifts:aa(giftKey)||{},moon:moonStatus(localLife())};
 }
 function hasData(o){return !!(o.save||o.meta||o.end||o.lin||o.moon||Object.keys(o.ach||{}).length||Object.keys(o.gifts||{}).length)}
 function brief(o){
@@ -251520,7 +251765,7 @@ const vl = (a, f) => `<div class="rollbar">${f || ""}<button class="btn primary"
 		}
 		function El() {
 			const a = p.health < 35;
-			return `<header class="top"><div class="tq" aria-hidden="true" style="--th:${Math.max([...p.name].length * 40, [...q.eraLabel(p)].length * 18) + 12}px"><i>命</i><span>${M(p.name)}</span><em>${M(q.eraLabel(p))}</em></div><div class="who">${ke(p.name, p.gender, p.age, p.looks, { cls: "sm", dress: q.dress(p, "me"), gear: q.gearWorn(p) })}<span class="wnm"><b>${M(p.name)}</b><span class="muted"><span class="gx">${p.gender === "m" ? "男" : "女"} · </span>${_(p.age)}</span></span><span class="hbtns"><button class="mailb thmb bbsys" id="bbsysg" aria-label="百寶書" title="百寶書（設定・收藏・攻略）">${BB_SYS}</button><button class="mailb" id="homeb" aria-label="回封面" title="回封面（進度已自動存檔）"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M5.8 9.6V20h12.4V9.6"/><path d="M10 20v-5.5h4V20"/></svg></button><button class="mailb" id="bagb" aria-label="行囊" title="行囊"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 7.2C8.5 4.6 10 3.5 12 3.5s3.5 1.1 3.5 3.7"/><path d="M8.2 7.2h7.6c2.4 1.8 4.2 5.3 4.2 8.6 0 3-2.3 4.7-5 4.7H9c-2.7 0-5-1.7-5-4.7 0-3.3 1.8-6.8 4.2-8.6z"/><path d="M9.6 11.3h4.8"/></svg>${(p.items || []).some((f) => !f.seen) ? '<i class="dot"></i>' : ""}</button><button class="mailb" id="mailb" aria-label="信匣" title="信匣"><span class="mlg">✉</span>${(p.letters || []).some((f) => !f.read) ? `<i>${p.letters.filter((f) => !f.read).length}</i>` : ""}</button></span></div>
+			return `<header class="top"><div class="tq" aria-hidden="true" style="--th:${Math.max([...p.name].length * 40, [...q.eraLabel(p)].length * 18) + 12}px"><i>命</i><span>${M(p.name)}</span><em>${M(q.eraLabel(p))}</em></div><div class="who">${ke(p.name, p.gender, p.age, p.looks, { cls: "sm", dress: q.dress(p, "me"), gear: q.gearWorn(p) })}<span class="wnm"><b>${M(p.name)}</b><span class="muted"><span class="gx">${p.gender === "m" ? "男" : "女"} · </span>${_(p.age)}</span></span><span class="hbtns"><button class="mailb thmb bbsys" id="bbsysg" aria-label="百寶書" title="百寶書（設定・收藏・攻略）">${BB_SYS}</button><button class="mailb" id="homeb" aria-label="回封面" title="回封面（進度已自動存檔）"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M5.8 9.6V20h12.4V9.6"/><path d="M10 20v-5.5h4V20"/></svg></button><button class="mailb" id="bagb" aria-label="行囊" title="行囊"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 7.2C8.5 4.6 10 3.5 12 3.5s3.5 1.1 3.5 3.7"/><path d="M8.2 7.2h7.6c2.4 1.8 4.2 5.3 4.2 8.6 0 3-2.3 4.7-5 4.7H9c-2.7 0-5-1.7-5-4.7 0-3.3 1.8-6.8 4.2-8.6z"/><path d="M9.6 11.3h4.8"/></svg>${(p.items || []).some((f) => !f.seen) ? '<i class="dot"></i>' : ""}</button><button class="mailb" id="mailb" aria-label="信匣" title="信匣"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M3 6l9 7 9-7"/></svg>${(p.letters || []).some((f) => !f.read) ? `<i>${p.letters.filter((f) => !f.read).length}</i>` : ""}</button></span></div>
     <div class="meta"><span>${q.eraLabel(p)} · ${M((p.regionName || "").slice(0, 2))}${q.eraName(p.order)}</span><span>${M(q.jobTitle(p))}</span><span><b>${Math.round(p.money)}</b> 兩</span>${q.mood(p) ? `<span>心情：${q.mood(p)}</span>` : ""}${p.mourning > 0 ? `<span>守孝 ${p.mourning} 年</span>` : ""}</div>
     <div class="hp ${a ? "low" : ""}" title="康健"><i style="width:${p.health}%"></i></div><div class="hpl${a ? " low" : ""}">康健 ${Math.round(p.health)}</div>${(() => {
 				const S = [["容貌", "looks"], ["體魄", "body"], ["學識", "mind"], ["才藝", "art"], ["謀略", "wit"], ["品德", "virtue"]].filter(([, k]) => typeof p[k] == "number");
@@ -252850,7 +253095,7 @@ const separation=a.find(item=>item.id==="divorce");
 				),
 				n = t.filter(Vn),
 				l = t.filter((o) => !Vn(o));
-			let i = `<div class="yr yrbig"><h2>${p.age === 0 ? "襁褓之年" : q.cn(p.age) + " 歲"}</h2></div>`;
+			let i = `<div class="yr yrbig"><img class="yrLandscape" alt="" src="${window.RGSCROLL.heading(p)}"><h2><small>浮 生 年 記</small>${p.age === 0 ? "襁褓之年" : q.cn(p.age) + " 歲"}</h2></div>`;
 			(p.digest && p.digest.length && p.age > 0 && (i += `<p class="digest">去歲回顧：${M(p.digest.join(" "))}</p>`),
 				p.wd &&
 					p.year <= p.wd.to &&
@@ -257478,7 +257723,7 @@ function gsLbl(p) {
 			["商", "輪迴商店", "用輪迴點數換加成", () => yl()],
 			["寶", "金御寶閣", "收藏的珍寶", () => si()],
 			["譜", "家譜", "歷代先人", () => fl()],
-			["誌", "更新紀要", UPD[0].v + "・" + UPD[0].d, () => chlogOpen()],
+			["誌", "更新紀要", UPD[0].v + "・" + UPD[0].t, () => chlogOpen()],
 		];
 		const bbIdx = () => {
 			const L = [];
@@ -257516,7 +257761,7 @@ function gsLbl(p) {
 			}
 			const T = bbTiles();
 			ee(
-				`<div class="kicker">百寶書</div><h3 class="bbtitle">百寶書 <small>設定・收藏・攻略，一頁全收</small></h3>
+				`<div class="kicker">浮生錄 · ${M(UPD[0].v)}</div><h3 class="bbtitle">百寶書 <small>${M(UPD[0].t)}</small></h3>
 <div class="bbsrch"><input id="bbq" type="search" placeholder="找什麼？例如：存檔、行醫證、麻將、衣裳" autocomplete="off"><div id="bbres"></div></div>
 <div class="bbcard">
   <div class="bbquick">
