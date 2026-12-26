@@ -151223,7 +151223,7 @@ Rr.push(function () {
 	C({ id: "kid_mg_calc", place: "school", cat: "童年", n: "算學課", d: "先生出了一頁算題，誰先找出錯處，誰就不用挨戒尺。", min: 6, cost: () => 1, hide: kd(6, 14), need: () => rymgDone("kcalc"), run: () => (rymgSet("kcalc"), R3(rymgQ(), () => (b("wit", 1), a("mind", 1), "你第一個找出了錯處。先生點點頭：「這孩子心細。」"), () => (b("wit", 0.5), "找是找出來了，比同窗慢了一步。"), () => (a("mind", 0.3), "你盯著算題看了半天，手心挨了一記戒尺。"))) });
 	C({ id: "kid_mg_recite", place: "school", cat: "童年", n: "站起來背書", d: "先生點到誰，誰就得站起來背。背不出來，要罰抄十遍。", min: 6, cost: () => 1, hide: kd(6, 14), need: () => rymgDone("krecite"), run: () => (rymgSet("krecite"), R3(rymgQ(), () => (a("mind", 1.5), a("fame", 0.5), "你一口氣背完了，一個字也沒錯。先生讓全班都學你。"), () => (a("mind", 0.5), "背到一半卡了一下，好在接上了。"), () => (a("mind", 0.2), se(-1), "你一緊張，背串了行，被罰抄十遍。"))) });
 	C({ id: "kid_mg_arch", place: "dojo", cat: "童年", n: "學騎射", d: "武館師父牽來一匹小馬，教孩子們在馬上射靶。", min: 8, cost: () => 1, hide: kd(8, 14), need: () => rymgDone("karch"), run: () => (rymgSet("karch"), R3(rymgQ(), () => (a("body", 1.5), "五箭中了四箭。師父拍著你的肩說：是塊料子。"), () => (a("body", 1), "中了兩箭。師父說：手還穩，就是馬一快就慌。"), () => (a("body", 0.5), "一箭都沒中，還差點從馬上摔下來。"))) });
-	C({ id: "kid_mg_hua", place: "home", cat: "童年", n: "翻花繩", d: "一根紅繩，兩雙小手，翻出降落傘、麵條、牛槽。", min: 5, cost: () => 1, hide: kd(5, 13), need: () => rymgDone("khua"), run: () => (rymgSet("khua"), R3(rymgQ(), () => (a("mind", 1), se(2), "四式翻下來繩子沒斷過，連大人都湊過來看。"), () => (se(1), "翻到第三式，繩子在指頭上纏住了。"), () => (a("mind", 0.3), "繩子纏成一團，解了半天才解開。"))) });
+	C({ id: "kid_mg_hua", place: "home", cat: "童年", n: "翻花繩", d: "一根紅繩，兩雙小手，翻出蝴蝶、小船、雙菱。", min: 5, cost: () => 1, hide: kd(5, 13), need: () => rymgDone("khua"), run: () => (rymgSet("khua"), R3(rymgQ(), () => (a("mind", 1), se(2), "紅繩在指間翻出好幾個花樣，連大人都湊過來看。"), () => (se(1), "翻出了花樣，也有幾回纏住了手指。"), () => (a("mind", 0.3), "繩子纏成一團，解了半天才解開。"))) });
 	C({ id: "kid_mg_zhua", place: "street", cat: "童年", n: "抓石子", d: "五顆圓石子，拋一顆、抓一把，比誰手快眼尖。", min: 5, cost: () => 1, hide: kd(5, 12), need: () => rymgDone("kzhua"), run: () => (rymgSet("kzhua"), R3(rymgQ(), () => (a("body", 0.5), b("wit", 0.5), se(2), "一抓四也沒失手，巷子裡的孩子都喊你「快手」。"), () => (se(1), "抓到一抓三，母石落了地。"), () => (se(-1), "母石一次也沒接住，石子撒了一地。"))) });
 	C({ id: "ad_mg_piao", place: "post", cat: "閒趣", n: "在河邊打水漂", d: "撿幾片扁平的石子，貼著水面擲出去，看它能漂幾下。", min: 6, cost: () => 1, hide: kd(6, 200), need: () => rymgDone("apiao"), run: () => (rymgSet("apiao"), R3(rymgQ(), () => (a("luck", 1), se(2), "石子一路點著水漂到了河心，碼頭上的船家都吹了聲口哨。"), () => (se(1), "漂了幾下，水面上一串漣漪。"), () => "石子一頭栽進水裡，撲通一聲。")) });
 	C({ id: "ad_mg_chui", place: "street", cat: "閒趣", n: "到城外草坪捶丸", d: "拿木桿把丸子擊進插著小旗的窩裡，桿數少的贏。", min: 10, cost: () => 1, hide: kd(10, 200), need: () => rymgDone("achui"), run: () => (rymgSet("achui"), R3(rymgQ(), () => (a("body", 1), a("fame", 1), se(1), "三個窩打下來桿數最少，旁人都來向你討教握桿的訣竅。"), () => (a("body", 0.5), "打得中規中矩。"), () => (se(-1), "丸子老往石頭上撞，打得一身汗。"))) });
@@ -243928,8 +243928,48 @@ C({ id: "ry_zg_out", place: "ryLb", cat: "謀生", n: "另謀出路", d: "閒散
 		};
 	}
 	Qm.use(NX).use(TX).use(OX);
+const playIds=new Set("kid_mg_tug kid_mg_kick kid_mg_hua kid_mg_zhua ad_mg_kz ad_mg_qq ad_mg_hr ad_mg_cg ad_mg_jz ad_mg_nm ad_mg_ct ad_mg_piao ad_mg_chui ad_mg_jl ad_mg_yz ad_mg_sl ad_mg_dc ry_mg_tug ry_mg_kick ry_mg_kickG kh_mg_tug".split(" "));
+function rotatePlay(s,list){
+ if(s.age<4||s.age>14||s.dead)return list;
+ const pool=list.filter(x=>playIds.has(x.id));
+ if(!pool.length)return list;
+ const b=s.flags.childPlay??={seen:{},records:{},shapes:[],ids:[]};
+ if(b.year!==s.year||b.age!==s.age){
+  const hash=id=>{
+   let h=2166136261;
+   for(const ch of [s.name,s.origin,s.region,s.year,s.age,id].join("|")) h=Math.imul(h^ch.charCodeAt(0),16777619);
+   h=Math.imul(h^h>>>16,0x7feb352d);h=Math.imul(h^h>>>15,0x846ca68b);
+   return ((h^h>>>16)>>>0)/4294967296;
+  };
+  const weight=id=>{
+   const home=/^(craft|artist|scholar|doc|official)$/.test(s.origin);
+   return (b.ids.includes(id)?-5:0)+(b.seen[id]==null?4:0)+hash(id)
+     +(home===/_(hua|qq|hr|jl|jz|nm|ct|cg)$/.test(id)?.22:0)
+     +(/^(ry_|kh_)/.test(id)?.36:0);
+  };
+  const pick=pool.map(x=>x.id).sort((a,c)=>weight(c)-weight(a));
+  const ids=new Set(pool.filter(x=>x.used||s.done[x.id]).map(x=>x.id));
+  if(pick.includes(b.fav))ids.add(b.fav);delete b.fav;
+  const count=s.age<6?2:hash('count')<.35?2:3;
+  for(const id of pick)if(ids.size<count)ids.add(id);
+  b.ids=[...ids];b.age=s.age;b.year=s.year;
+  for(const id of ids)b.seen[id]=s.age;
+ }
+ return list.filter(x=>!playIds.has(x.id)||b.ids.includes(x.id));
+}
+function recordPlay(s,action,mg){
+ const b=s.flags.childPlay,id=action.id;
+ if(!b||s.age>14||(!playIds.has(id)&&!/^ad_mg_(lz|yx|fz|qx|bb|dg)$/.test(id)))return;
+ const r=b.records[id]??={name:action.name,n:0,first:s.age};
+ r.n++;r.last=s.age;
+ if(mg?.k==='rymg'&&mg.y===s.year){
+  r.best=Math.max(r.best||0,Math.round(100*mg.q));
+  if(id==='kid_mg_hua')b.shapes=[...new Set([...b.shapes,...(mg.shapes||[])])];
+  if(id==='ad_mg_fz')r.peak=Math.max(r.peak||0,mg.peak||0);
+ }
+}
 	function Qm(...e) {
-		return (Qm._f || QB).apply(this, e);
+return rotatePlay(e[0],(Qm._f || QB).apply(this,e));
 	}
 	const FX = {
 			"FSL-DEV-2026": (e) => (
@@ -244268,7 +244308,7 @@ C({ id: "ry_zg_out", place: "ryLb", cat: "謀生", n: "另謀出路", d: "閒散
 		let l = "",
 			f = "";
 		try {
-			l = Ig(r.run() || "");
+const playResult=e.flags.mgR;			l = Ig(r.run() || "");recordPlay(e,i,playResult);
 		} finally {
 			f = Zy("a:" + t);
 		}
@@ -244992,7 +245032,7 @@ C({ id: "ry_zg_out", place: "ryLb", cat: "謀生", n: "另謀出路", d: "閒散
 		})());
 })(typeof globalThis < "u" ? globalThis : this);
 </script>
-<script src="./fsl-210-ui.js"></script>
+<script src="./fsl-211-ui.js"></script>
 <script>
 /* 數字鍵：1 本年、2 外出、3 自身、4 名冊、5 年表、6 過年；面板開著時改選選項 */
 document.addEventListener("keydown", function (ev) {
