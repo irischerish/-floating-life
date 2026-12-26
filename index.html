@@ -5883,11 +5883,14 @@ function M6() {
 	}
 	function E6() {
 		const e = n.spouse,
-			t = n.flags.tryNext,
+            wedding = !!e?.newlywed,
+            t = n.flags.tryNext || (wedding && !n.flags.delayNext),
 			r = n.flags.delayNext,
 			i = n.flags.tonicNext,
 			lo = n.flags.tryLow;
 		n.flags.tryLow = 0;
+        if(wedding){delete e.newlywed;e.weddingRoll=n.year}
+        else if(e?.weddingRoll===n.year-1&&!n.flags.preg){n.flags.tryNext=n.flags.delayNext=n.flags.tonicNext=0;return}
 		if (
 			((n.flags.tryNext = 0),
 			(n.flags.delayNext = 0),
@@ -5907,13 +5910,13 @@ function M6() {
 		}
 		if (n.flags.preg) return;
 		const s = nc();
-		if (s < 17 || s > 43) return;
+		if (!Number.isFinite(s) || (!wedding && s < 17) || s > 43) return;
 		const l = s > 33 ? Math.max(0.15, 1 - (s - 33) * 0.07) : 1;
 		if (!t) return;
 		let f = 0.5;
 		((f *= (0.7 + e.aff / 160) * l), i && (f *= 1.3), lo && (f *= 0.45));
 		const u = e.kidAtt || "ok";
-		(u === "eager" && !r && !t && (f *= 1.4), u === "reluctant" && !t && (f *= 0.7), c(Math.min(0.8, f)) && Vb());
+		(u === "eager" && !r && !t && (f *= 1.4), u === "reluctant" && wedding && (f *= 0.7), c(Math.min(0.8, f)) && Vb());
 	}
 	function HS(e) {
 		return function () {
@@ -6168,6 +6171,7 @@ function M6() {
 				n.job.id === "courtesan" &&
 				((n.job = { id: "home", lv: 0, xp: 0 }), (n.flags.crEx = 1), (n.flags.freed = n.year)),
 			(i.yuan = 0),
+            (i.newlywed = true),
 			(i.yuanWhy =
 				n.age < 18 || (i.age != null && i.age < 18) ? "young" : t === "elope" ? "elope" : n.nqSkip ? "nq" : "talk"),
 			(n.spouse = i),
@@ -20766,6 +20770,10 @@ ${f1[t.k].t()}`;
 		})),
 	});
 	const u1 = () => {
+        if(n.spouse?.newlywed&&n.spouse.alive&&!u_()&&!n.flags.preg){
+          E6();
+          if(n.flags.preg)n.spouse.weddingJoy=true,x("新婚不久，家中傳來了喜訊。","m",1);
+        }
 		n.bond && n.bond.alive && q1();
 	};
 	(k({
@@ -43081,7 +43089,7 @@ d:"望聞問切不耗時辰，每人結案用一時辰，義診亦同。上門�
 						"多喝了幾杯，酩酊睡去",
 						0,
 						s.done.night ? "已過" : "",
-						() => ((s.done.night = 1), u1(), Z(-3), "你醉得不省人事，翌日醒來，只見對方側身向裡，神色難辨。"),
+						() => ((s.done.night = 1), (n.spouse && delete n.spouse.newlywed),u1(), Z(-3), "你醉得不省人事，翌日醒來，只見對方側身向裡，神色難辨。"),
 					),
 					l
 				);
@@ -86146,7 +86154,7 @@ ${r.name}輕輕嘆了口氣，像是被說中了心事。`
 					: ((r.aff += Et(r, 2)), (r.mood += 3));
 		let u = "";
 		i.wed &&
-			f >= 2 &&
+			f >= 2 && !n.flags.preg && r.weddingRoll!==n.year &&
 			(n.flags.delayNext ||
 				((n.flags.tryNext = 1),
 				(u = `
@@ -86208,7 +86216,7 @@ ${r.name}輕輕嘆了口氣，像是被說中了心事。`
 			const e = n.spouse;
 			return e &&
 				e.alive &&
-				e.yuan === 0 &&
+				e.yuan === 0 && !n.flags.preg && !e.weddingJoy &&
 				n.age >= 18 &&
 				(e.age == null || e.age >= 18) &&
 				!(n.jail > 0) &&
@@ -86221,9 +86229,9 @@ ${r.name}輕輕嘆了口氣，像是被說中了心事。`
 			const e = n.spouse,
 				t = Bl(e),
 				r = e.yuanWhy;
-			return r === "young"
-				? `成親那年你們都還小，這些年同在一個屋簷下，${t}睡裡間，你睡外間，像一對過分客氣的玩伴。
-如今兩人都已成年。今晚${e.name}在燈下替你縫衣裳，縫著縫著，忽然抬頭看了你一眼，又飛快地低下頭去。`
+			return r === "young" && !n.kids.length && !n.flags.preg
+				? `成親那年婚事匆匆，如今想起那對紅燭，仍像是昨日的事。
+今晚${e.name}在燈下替你縫衣裳，縫著縫著，忽然抬頭看了你一眼，又飛快地低下頭去。`
 				: r === "elope"
 					? `當年私奔那夜走得匆忙，連一對紅燭都沒來得及點。後來日子東躲西藏，這件事一拖再拖。
 今晚${e.name}從集上回來，懷裡竟揣著一對小小的紅燭，有些不好意思地擺在了桌上。`
@@ -151049,20 +151057,20 @@ ${gtTie(H)}
 	},
 	rymgSet = (id) => ((n.flags.rymg = n.flags.rymg || {})[id] = n.year);
 Rr.push(function () {
-zr({ id: "ry_mg_tug", place: "ryYh", n: "鬥草", d: "跟兄弟姊妹在假山後頭找草莖，兩根勾在一起往後拉，誰的先斷誰輸。", min: 4, hide: rymgKid(4, 14), need: () => rymgDone("tug"), run: () => {
+zr({ id: "ry_mg_tug", place: "ryYh", n: "鬥草", d: "跟玩伴在假山後頭找草莖，兩根勾在一起往後拉，誰的先斷誰輸。", min: 4, hide: rymgKid(4, 14), need: () => rymgDone("tug"), run: () => {
 	rymgSet("tug");
 	const q = rymgQ();
-	return q >= 0.8 ? (a("luck", 1), se(2), a("wit", 0.5), "你的草莖韌得出奇，一連贏了五個。弟弟妹妹們圍著你，非要看你的草是從哪兒拔的。") : q >= 0.4 ? (se(1), "贏了兩局，輸了兩局。太監在一旁喊：該回去用點心了。") : (se(-1), "你的草一拉就斷。旁邊的小太監憋著笑，被你瞪了一眼。");
+	return q >= 0.8 ? (a("luck", 1), se(2), a("wit", 0.5), "你的草莖韌得出奇，一連贏了五個。玩伴們圍著你，非要看你的草是從哪兒拔的。") : q >= 0.4 ? (se(1), "贏了兩局，輸了兩局。太監在一旁喊：該回去用點心了。") : (se(-1), "你的草一拉就斷。旁邊的小太監憋著笑，被你瞪了一眼。");
 } });
 zr({ id: "ry_mg_kick", place: "ryAg", n: "在院裡踢毽子", d: "下了學，阿哥所的院子裡，大家比誰踢的花樣多。", min: 5, hide: () => rymgKid(5, 14)() || gi(), need: () => rymgDone("kick"), run: () => {
 	rymgSet("kick");
 	const q = rymgQ();
-	return q >= 0.8 ? (a("body", 1), se(2), "盤、拐、磕、繃，一套花樣踢下來，毽子沒落過地。兄弟們都叫好。") : q >= 0.4 ? (a("body", 0.5), se(1), "踢了十幾下，毽子落了地。不過也不算丟人。") : (se(-1), "第二腳就踢歪了，毽子飛到了房簷上。");
+	return q >= 0.8 ? (a("body", 1), se(2), "盤、拐、磕、繃，一套花樣踢下來，毽子沒落過地。玩伴們都叫好。") : q >= 0.4 ? (a("body", 0.5), se(1), "踢了十幾下，毽子落了地。不過也不算丟人。") : (se(-1), "第二腳就踢歪了，毽子飛到了房簷上。");
 } });
-zr({ id: "ry_mg_kickG", place: "ryGz", n: "在院裡踢毽子", d: "公主所的院子裡，姊妹們比誰踢的花樣多。", min: 5, hide: () => rymgKid(5, 14)() || !gi(), need: () => rymgDone("kick"), run: () => {
+zr({ id: "ry_mg_kickG", place: "ryGz", n: "在院裡踢毽子", d: "公主所的院子裡，玩伴們比誰踢的花樣多。", min: 5, hide: () => rymgKid(5, 14)() || !gi(), need: () => rymgDone("kick"), run: () => {
 	rymgSet("kick");
 	const q = rymgQ();
-	return q >= 0.8 ? (a("body", 1), se(2), "一套花樣踢下來，毽子沒落過地。嬤嬤看了都說，比宮女踢得還好。") : q >= 0.4 ? (a("body", 0.5), se(1), "踢了十幾下，毽子落了地。姊妹們笑成一團。") : (se(-1), "第二腳就踢歪了，毽子落進了魚缸裡。");
+	return q >= 0.8 ? (a("body", 1), se(2), "一套花樣踢下來，毽子沒落過地。嬤嬤看了都說，比宮女踢得還好。") : q >= 0.4 ? (a("body", 0.5), se(1), "踢了十幾下，毽子落了地。玩伴們笑成一團。") : (se(-1), "第二腳就踢歪了，毽子落進了魚缸裡。");
 } });
 zr({ id: "ry_mg_calc", place: "rySf", n: "算學課", d: "師傅出了一頁算題。上書房裡，誰先找出錯處，誰就得一句誇。", min: 6, hide: rymgKid(6, 14), need: () => rymgDone("calc"), run: () => {
 	rymgSet("calc");
@@ -160097,8 +160105,8 @@ ${e.map(
 		},
 		jx = () => mr() && !ce().zong && !ce().ban && ce().emp.kind === "fa",
 		v5 = () =>
-			ce()
-				.bros.filter((e) => e.alive && !e.ban)
+            householdBrothers()
+
 				.sort((e, t) => t.chu - e.chu)[0],
 		Ey = (e, t) => ({
 			name: Co(e, "m", null, !0),
@@ -160276,6 +160284,7 @@ ${e.map(
 			const pl = e.job.lv || 0,
 				nl = Math.max(0, pl - 1);
 			((g.xi = r.year), (g.xiF = pl), (g.xiY = r.year), (r.job.lv = nl), (g.job.lv = nl), (g.fen = g.fen || r.year));
+ honorMother(r);
 			nl >= 3 && (g.hao = (u && u.hao) || $(["雍", "誠", "恆", "淳", "履", "睿", "恭", "怡", "慎", "和", "成", "裕"]));
 			pl >= 1 && x(nl >= 1 ? `阿瑪的爵位傳到了你身上。按祖制降一等，你承襲了${Te()}。` : "阿瑪只是個貝子，降一等，到你這一代，就只剩一條黃帶子了。", "m", 1);
 			pl >= 1 && B.ryP58 && O(B.ryP58);
@@ -160553,10 +160562,10 @@ ${e.map(
 			place: "ryAg",
 			n: () => (gi() ? "和姊妹兄弟們一起玩" : "去兄弟們那裡走動"),
 			d: "天家的兄弟，從小一塊長大，長大了，就不一定了。",
-			hide: () => !ce().bros.some((e) => e.alive) && mr(),
+            hide:()=>ce().zong?!v5():!ce().bros.some(e=>e.alive)&&mr(),
 			run: () => {
 				const e = ce(),
-					t = $(e.bros.filter((r) => r.alive)) || null;
+                    t = $(e.zong?householdBrothers():e.bros.filter(r=>r.alive))||null;
 				return t
 					? ((t.rel = v(t.rel + y(2, 8))),
 						n.age < 14
@@ -160682,14 +160691,14 @@ ${e.map(
 			n: "比試騎射",
 			d: "和兄弟們比一比。贏了有面子，輸了也有面子——看你怎麼輸。",
 			min: 12,
-			hide: () => gi() || !ce().bros.some((e) => e.alive && !e.ban),
+            hide:()=>gi()||!v5(),
 			run: () => {
 				const e = ce(),
-					t = $(e.bros.filter((r) => r.alive && !r.ban));
+                    t=$(householdBrothers());
 				return c(0.3 + n.body / 160, "body")
 					? ((e.chu = v(e.chu + 3)),
 						(t.rel = v(t.rel - 5)),
-						`你和${t.name}各射十箭。你中了九箭，他中了七箭。圍場那頭，${Ja()}的鑾駕停了一會兒才走。`)
+						`你和${t.name}各射十箭。你中了九箭，他中了七箭。${e.zong?"圍場那頭，教頭鼓掌叫好。":"圍場那頭，"+Ja()+"的鑾駕停了一會兒才走。"}`)
 					: ((t.rel = v(t.rel + 3)), `${t.name}贏了。他拍了拍你的肩膀，笑得很開心。`);
 			},
 		}),
@@ -164363,10 +164372,26 @@ ${s[1]}${
 		(E = !1));
 	const fatherOnThrone=()=>n.flags.roy?.emp?.kind==="fa"&&n.fam?.father?.alive!==false;
 const royalHouseEvents=new Set(["ryPrWife","ryPrIll","ryPrDisaster","ryPrKing",...[25,29,33,40,46,48,49,52,54,56,66,67,74,75,77,80].map(i=>"ryP"+i)]);
+function householdBrothers(){
+ const R=ce();
+ if(!R.zong)return R.bros.filter(b=>b.alive&&!b.ban);
+ return (n.fam?.sibs||[]).filter(b=>b.g==="m"&&b.alive!==false&&!b.ban).map(b=>{
+   b.rel??=55;b.chu??=0;return b
+ });
+}
+function honorMother(st){
+ const R=st.flags?.roy,m=st.fam?.mother;
+ if(!R?.zong||!R.xiF||st.job?.id!=="prince"||!(st.job.lv>=3)||st.fam?.father?.alive!==false||!m||m.alive===false||! /^(側|嫡)?福晉$/.test(m.job))return;
+ m.beforeHonor=m.job;m.job="太福晉";return true;
+}
 function royalEventOK(id){
  const R=n.flags?.roy;
  if(id==="ryP01")return false;
  if(!R||!$o())return true;
+ if(R.zong){
+ if(!v5()&&/^(ryP(02|08|18|20)|ryKidCricket)$/.test(id))return false;
+ if(n.fam?.father?.alive===false&&/^ry(P(05|06|09|12|14|15|18|19|21|22|24|26|34|35|36|37|45|78)|KidFall|Quiz|G52|GzHelp|GzFuma|GzInlaw)$/.test(id))return false;
+ }
  if(id==="ryYouthMom"||id==="ryP11")return !!n.fam?.mother&&n.fam.mother.alive===false;
  if(id==="ryPrUncle")return R.emp.kind==="nep"&&n.age>R.emp.age&&!R.ban;
  if(id==="ryP54"&&R.emp.kind!=="bro")return false;
@@ -164384,6 +164409,7 @@ function royalHouse(st,log){
 }
 function royalRestore(st){
  if(!st.flags?.roy||st.dead||!$o())return;
+ honorMother(st);
  royalHouse(st,false);
  if(st.pending)st.pending=st.pending.filter(ev=>{
  if(!ev.id?.startsWith("ry"))return true;
@@ -164448,7 +164474,7 @@ const lI = (e) => {
 			return String(e)
  .replace(/父皇/g,!t.zong&&!fatherOnThrone()?"皇上":"父皇")
  .replace(/\{E\}/g, Ja())
-				.replace(/\{B\}/g, r ? r.name : "一位兄弟")
+				.replace(/\{B\}/g, r ? r.name : t.zong?(n.age<16?"一位伴讀":"一位宗親"):"一位兄弟")
 				.replace(/\{S\}/g, n.spouse ? n.spouse.name : "")
 				.replace(/\{N\}/g, t.rn || "");
 		},
@@ -166498,7 +166524,7 @@ ${gtTie(s)}`;
 			Y(
 				"cricket",
 				"鬥蛐蛐",
-				"秋天在牆根下抓蛐蛐，抓到了就找兄弟比一比。",
+				"秋天在牆根下抓蛐蛐，抓到了就找玩伴比一比。",
 				5,
 				13,
 				() => (O(B.ryKCricket), "你捧著蛐蛐罐，躡手躡腳地出了門。"),
@@ -166522,7 +166548,7 @@ ${gtTie(s)}`;
 				const b = v5();
 				(b && (b.rel = v(b.rel + 3)), a("health", 2));
 				return $([
-					`你和${b ? b.name : "兄弟們"}打了一下午的雪仗，滾得渾身是雪。回去時嬤嬤一邊替你換衣裳，一邊直念阿彌陀佛。`,
+					`你和${b ? b.name : "玩伴們"}打了一下午的雪仗，滾得渾身是雪。回去時嬤嬤一邊替你換衣裳，一邊直念阿彌陀佛。`,
 					"你堆了一個雪人，給它戴上小太監的帽子，插上兩根枯枝當手。路過的宮女都捂著嘴笑。",
 					"你們在冰面上溜冰，你摔了好幾跤，屁股都摔麻了，還是不肯回去。",
 				]);
@@ -166598,7 +166624,7 @@ ${gtTie(s)}`;
 			Y(
 				"polo",
 				"打小馬球",
-				"兄弟們在校場上打小馬球，騎的是矮腳馬。",
+				"玩伴們在校場上打小馬球，騎的是矮腳馬。",
 				9,
 				15,
 				() => (O(B.ryKPolo), "諳達給你挑了一根短球桿。"),
@@ -181366,7 +181392,7 @@ ${t ? "你看著那行字，忽然笑了——那孩子要的，你好歹做到�
 			"mdGray",
 			"第一根白頭髮",
 			Ya(30, 42),
-			() => (Zn().gray ? 0 : 0.45),
+			() => (n.flags.ageless || Zn().gray ? 0 : 0.45),
 			"早上梳頭，你在鬢角發現了一根白頭髮，在鏡子裡亮得刺眼。",
 			[
 				["拔了它", () => ((Zn().gray = 1), "你把它拔了下來，捏在指尖看了好久。過了幾天，那裡又長出了兩根。")],
@@ -182405,7 +182431,7 @@ ${
 		k({
 			id: "agRumor",
 			title: "茶館裡的老頭",
-			age: p(18, 60),
+			age: p(16, 60),
 			once: 1,
 			w: () => (!Vy() && !n.flags.agQ ? 0.06 + (n.luck >= 60 ? 0.03 : 0) : 0),
 			text: () => `茶館角落坐著一個缺了兩根手指的老頭，喝多了，拉著人說古。
@@ -182426,6 +182452,10 @@ ${
 				{ label: "一笑置之", run: () => "你也跟著笑了笑，喝完茶就走了。" },
 			],
 		}),
+        C({id:"ag_ask",place:"tea",cat:"奇遇",n:"打聽北山女冠墓",min:16,
+        d:"茶館角落那位缺了兩指的老人，似乎聽過駐顏秘要的來歷。備兩銀子請他喝酒。",
+        hide:()=>n.age>60||Vy()||!!pi()||!!n.seen?.agRumor||n.pending.some(e=>e.id==="agRumor"),
+        run:()=> (O(B.agRumor),"你在老人旁邊坐下，問起北山的舊事。")}),
 		C({
 			id: "ag_dig",
 			place: "wild",
@@ -182438,6 +182468,7 @@ ${
 			min: 16,
 			hide: () => !pi() || pi().done || pi().st >= 2 || (Vy() && hd() >= 0),
 			need: () =>
+                pi().st>=1 && n.age<17 ? "十七歲起可備工具開墓" :
 				n.health < 35
 					? "身子太虛，爬不動山"
 					: pi().st >= 1 && !pi().tool && n.money < 10
@@ -182446,7 +182477,7 @@ ${
 			run: () => {
 				const e = pi();
 				if (((e.n = (e.n || 0) + 1), e.st === 0))
-					return c(0.3 + n.wit / 300 + n.luck / 400 + e.n * 0.08, "wit,luck")
+					return e.n>=2 || c(0.3 + n.wit / 300 + n.luck / 400 + e.n * 0.08, "wit,luck")
 						? ((e.st = 1),
 							b("wit", 0.5),
 							`你沿著溪走了大半天，找到了那棵歪脖子松。往北三百步，荒草底下壓著一片亂石，石縫裡露出半截殘碑，上頭的字被風雨磨得只剩一個「觀」字。
@@ -182461,7 +182492,7 @@ ${
 							]));
 				e.tool || (a("money", -10), (e.tool = 1));
 				const t = ke();
-				return c(0.35 + n.body / 250 + e.n * 0.05, "body")
+				return e.n>=3 || c(0.35 + n.body / 250 + e.n * 0.05, "body")
 					? ((e.st = 2),
 						O(B.agDoor),
 						"你搬開亂石，往下挖了一人多深，鋤頭忽然磕到了石板。石板底下，是一道往下的台階，台階盡頭，是一扇石門。")
@@ -186645,6 +186676,22 @@ ${Ga()}又開始去坤寧宮了。有人說，娘娘如今站在${Nr().gfN}貴�
 	}
 	function m(e, t, r, i, s, l, f) {
 		i = i || {};
+        const elapsed=()=>n.year-n.flags.swordDraw?.year;
+        const ready=()=>t==="maGray"?!n.flags.ageless:t==="stA22"?n.flags.swordDraw?.sect===Q().sect&&elapsed()>=10:true;
+        const sectLine=line=>{
+            if(e!=="sect"||typeof line!=="string")return line;
+            const key=Q().sect,school=Z3();
+            if(key==="emei"&&["stA10","stA22"].includes(t))line=line.replaceAll("峨眉派","青城劍派").replaceAll("青城派和","峨眉派和");
+            line=line.replaceAll("青城派",school).replaceAll("青城服",school+(key==="jingyue"?"月白":"")+"弟子服").replaceAll("青城劍」",(Bt[key]?.jue||"本門劍法")+"」");
+            line=line.replaceAll("青城山","師門所在的山").replaceAll("青城的",school+"的").replaceAll("代表青城","代表"+school).replaceAll("青城秘笈",school+"秘笈");
+            if(key==="jingyue"){
+                if(t==="stA25"||line.includes("師兄贏了"))line=line.replace(/他/g,"她");
+                line=line.replaceAll("師兄","師姊").replaceAll("師弟","師妹");
+                if(t==="stA05")line=line.replaceAll("他","她").replaceAll("好小子","好身手");
+            }
+            if(t==="stA22")line=line.replace("你回去又練了十年。","你回去後重新練起基本功。").replace("十年前",elapsed()+"年前").replace("十年了",elapsed()+"年了").replace("這十年","這"+elapsed()+"年");
+            return line;
+        };
 		const u = i.age || (e ? [16, 80] : [40, 90]),
 			d = (g) => {
 				const w = g.flags.jeQ;
@@ -186656,17 +186703,17 @@ ${Ga()}又開始去坤寧宮了。有人說，娘娘如今站在${Nr().gfN}貴�
 			jbJob: e || "",
 			age: p(u[0], u[1]),
 			once: i.rep ? 0 : 1,
-			w: i.due ? () => 0 : () => (RB(e, i) ? (f ?? 0.45) : 0),
+			w: i.due ? () => 0 : () => (ready() && RB(e, i) ? (f ?? 0.45) : 0),
 			force: i.due
-				? (g) => (!d(g) || g.age < u[0] || g.age > u[1] || g.dead || !RB(e, i) ? !1 : (delete g.flags.jeQ[t], !0))
+				? (g) => (!d(g) || g.age < u[0] || g.age > u[1] || g.dead || !ready() && RB(e, i) ? !1 : (delete g.flags.jeQ[t], !0))
 				: void 0,
 			text: (g, w) => {
 				((w.ng = i.ng === "r" || !i.ng ? (c(0.5) ? "m" : "f") : i.ng), (w.N = ne(w.ng)));
 				const j = nk();
-				return (j && (w.K = j.name), B5(typeof s == "function" ? s(w) : s, w));
+				return (j && (w.K = j.name), sectLine(B5(typeof s == "function" ? s(w) : s, w)));
 			},
 			choices: l.map((g) => ({
-				label: (w, j) => B5(typeof g[0] == "function" ? g[0](j) : g[0], j),
+				label: (w, j) => sectLine(B5(typeof g[0] == "function" ? g[0](j) : g[0], j)),
 				ck: g[1] && g[1].sk,
 				need: (w, j) => {
 					if (g[2]) {
@@ -186676,7 +186723,7 @@ ${Ga()}又開始去坤寧宮了。有人說，娘娘如今站在${Nr().gfN}貴�
 					const _ = yX(g[1]);
 					return _ && n.money < _ ? "銀兩不足" : "";
 				},
-				run: (w, j) => vX(g[1], j || {}),
+				run: (w, j) => sectLine(vX(g[1], j || {})),
 			})),
 		});
 	}
@@ -227028,7 +227075,7 @@ ${Ga()}又開始去坤寧宮了。有人說，娘娘如今站在${Nr().gfN}貴�
 							xp: 7,
 							fm: 3,
 							fn: () => {
-								(Ri(), jn().rep++);
+								(n.flags.swordDraw={year:n.year,sect:Q().sect}, Ri(), jn().rep++);
 							},
 						}),
 						no: o("第三十招，她的劍貼著你的耳朵過去，削下了一縷頭髮。你輸了。", { xp: 3, md: -3 }),
@@ -243635,6 +243682,8 @@ d.push(["旁人稱你", KJ ? (KJ.id === "tj" ? (KJ.lv >= 4 ? "大汗" : "台吉"
 				if (typeof s != "string" || !ZG()) return s;
 				if (id && ZRP[id]) for (const [a, b] of ZRP[id]) s = s.replace(a, b);
 				for (const [a, b] of ZM1.concat(full === 2 ? ZE : full ? ZK : ZA)) s = s.replace(a, b);
+                if(n.fam?.father?.alive===false)s=s.replace(/(?:阿瑪|皇上|父皇)在看台上點了點頭/g,"教頭在看台上點了點頭");
+                if(!v5())s=s.replaceAll("兄弟們","同伴們");
 				n.job.id === "gongzhu" && (n.flags.roy.he ? (s = s.replace(/格格府/g, "公主府")) : (s = s.replace(/公主/g, "格格").replace(/宗學/g, "家塾")));
 				return s;
 			},
@@ -243663,6 +243712,7 @@ d.push(["旁人稱你", KJ ? (KJ.id === "tj" ? (KJ.lv >= 4 ? "大汗" : "台吉"
 					((e.xiF = fl), (e.xiY = n.year), (e.fen = e.fen || n.year));
 					nl > (n.job.lv || 0) &&
 						((n.job.lv = nl), e.job && (e.job.lv = nl), nl >= 3 && !e.hao && (e.hao = $(["雍", "誠", "恆", "淳", "履", "睿", "恭", "怡", "慎", "和", "成", "裕"])));
+ if(honorMother(n))x("你承襲王爵，府中改尊額娘為太福晉。","m",1);
 					x(nl >= 1 ? `阿瑪的爵位傳到了你身上。按祖制降一等，你承襲了${Te()}。` : "阿瑪只是個貝子，降一等，到你這一代，就只剩一條黃帶子了。", "m", 1);
 					B.ryP58 && O(B.ryP58);
 				};
@@ -243758,6 +243808,7 @@ C({ id: "ry_zg_out", place: "ryLb", cat: "謀生", n: "另謀出路", d: "閒散
 								e = ce();
 							return (
 								ZG() && typeof s == "string" && /爵位保住了/.test(s) && e.xiF && n.job.lv < e.xiF && ((n.job.lv = e.xiF), e.job && (e.job.lv = e.xiF), x(`你保住了阿瑪的${Te()}爵位。`, "m", 1)),
+ honorMother(n),
 								s
 							);
 						});
@@ -245079,7 +245130,7 @@ const playResult=e.flags.mgR;			l = Ig(r.run() || "");recordPlay(e,i,playResult)
 		})());
 })(typeof globalThis < "u" ? globalThis : this);
 </script>
-<script src="./fsl-2113-ui.js"></script>
+<script src="./fsl-2114-ui.js"></script>
 <script>
 /* 數字鍵：1 本年、2 外出、3 自身、4 名冊、5 年表、6 過年；面板開著時改選選項 */
 document.addEventListener("keydown", function (ev) {
