@@ -53890,6 +53890,7 @@ ${r.intro}`
 			r = Or(e.sc, () => ({}));
 const annualCase=i=>{
  if(e.sc!=="biz2"){
+  if(e.sc==="wood2"&&i.o)i.o=e.list.find(x=>x.id===i.o.id&&x.t===i.o.t)||i.o;
   if(!i.o){i.o=$(e.list.filter(x=>x.lv<=(n.job?.lv||0)));i.stage=0}
   return i.o;
  }
@@ -53935,7 +53936,7 @@ ${l.intro}`
 							u(
 								"o" + g,
 								d[0],
-e.sc==="biz2"?(i.stage!==1||i.done?"尚不可選":l.id==="hoard"&&g===1&&n.money<5?"小量囤貨需備 5 兩":""):"",
+e.sc==="wood2"&&(i.stage!==1||i.done)?"議事已了":e.sc==="biz2"?(i.stage!==1||i.done?"尚不可選":l.id==="hoard"&&g===1&&n.money<5?"小量囤貨需備 5 兩":""):"",
 								() => {
 									((i.stage = 9), (i.done = 1));
 									const w = t();
@@ -53955,7 +53956,7 @@ e.sc==="biz2"?(i.stage!==1||i.done?"尚不可選":l.id==="hoard"&&g===1&&n.money
 											b(d[1], 1),
 											d[5] >= 1.5 && a("fame", 2),
 											d[6] && d[6](!0),
-											d[3])
+											d[3]+(e.sc==="wood2"&&l.id==="rob"&&g===0?`（追緝 ${n.heat}，案底 ${n.flags.crimes}。）`:""))
 										: (w.fail++,
 											d[1] === "body" && a("health", -2),
 											n.job && (n.job.xp = (n.job.xp || 0) + 0.2),
@@ -54706,6 +54707,7 @@ annualCase(i),
 							"你帶人劫了官糧，滿山歡呼。只是官府的鷹犬，也盯上了這座山。",
 							"官糧守衛太強，折了好幾個弟兄。",
 							1.6,
+              ok=>{if(ok)wd("raid",0,22,0)},
 						],
 						[
 							"劫行商，只取財不傷人",
@@ -58117,6 +58119,25 @@ const merchantPeople={
  "同行的掌櫃":{min:23,max:53,job:"掌櫃",line:"上月那船貨耽擱了十日，我才知道庫裡留點餘貨有多要緊。"},
  "商友":{min:18,max:48,job:"行商",line:"我剛從南邊回來，茶價倒穩，綢緞卻比去年貴了不少。"}
 };
+function jiangRole(o){
+ if(o?.wk==="bandit"||/^(山寨兄弟|大當家)$/.test(o?.rel))return "bandit";
+ if(o?.wk==="sect"||o?.rel==="同門師兄弟")return "sect";
+ return "";
+}
+function jiangInit(st,o){
+ const role=jiangRole(o);
+ if(!role)return;
+ const boss=o.wkB||o.rel==="大當家"||o.rel==="師父";
+ if(role==="bandit"){o.tradeJob=boss?"山寨大當家":o.g==="f"?"山寨好手":"山寨兄弟";return}
+ const wl=st.flags.wl;
+ if(!o.sectName&&st.job?.id==="sect"&&wl)o.sectName=wl.own||Bt[wl.sect]?.n;
+ o.tradeJob=(o.sectName||"門中")+(boss?"師父":"弟子");
+}
+function jiangLine(o){
+ const role=jiangRole(o),boss=o.wkB||o.rel==="大當家"||o.rel==="師父";
+ if(role==="bandit")return boss?"寨裡這麼多張嘴，得先把過冬的糧備足。":"後山那條小路，我閉著眼都能走。哪天起了霧，你就跟著我。";
+ if(role==="sect")return boss?"這一式先求站得穩。明早來找我，我再拆給你看。":o.sectName==="幽冥教"?"教裡那卷心法，越練越覺得凶險。你若也在參悟，咱們不妨對一對口訣。":"方才練到第三式，我總覺得轉身慢了半拍。咱們一道拆拆招？";
+}
 function netInit(st,o,fresh,seed={}){
  if(!o||o.ghost)return;
  o.y??=st.year;
@@ -58140,6 +58161,7 @@ function netInit(st,o,fresh,seed={}){
    if(o.wk&&!o.tradeJob&&!/同窗|同袍|師兄弟|姊妹|兄弟|同僚|同伴|夥伴|詩友|同行$|畫友|弟兄/.test(o.rel))o.tradeJob=o.rel;
   }
  }
+ jiangInit(st,o);
  if(o.a0==null)o.a0=o.age0??(fresh?Math.max(14,playerThen+y(-4,9)):Math.max(14,playerThen));
  if(o.wk||o.age0!=null)o.age0=o.a0;
  if(o.mar===undefined)o.mar=o.spn?{n:o.spn,g:o.g==="m"?"f":"m",net:1}:g0(o)||0;
@@ -58159,7 +58181,7 @@ if(ev.id==="fsxTruth"&&st.flags.fsx&&ev.opts?.[0])ev.opts[0].label=B.fsxTruth.ch
   if(ev.id!=="netAskMeet")continue;
   const o=(st.net||[]).find(r=>r.name===ev.c?.who);
 if(o?.tent&&st.flags.nAsk?.[0]===o.name&&
- (ev.c.npc?.age!==Xn(o)||ev.c.npc?.g!==o.g||ev.c.npc?.job!==Bi(o)||ev.c.npc?.mar!==!!g0(o))){
+ ((jiangRole(o)&&!ev.c.jiangV)||ev.c.npc?.age!==Xn(o)||ev.c.npc?.g!==o.g||ev.c.npc?.job!==Bi(o)||ev.c.npc?.mar!==!!g0(o))){
 const rs=st.rs;try{ev.text=B.netAskMeet.text(st,ev.c)}finally{st.rs=rs}
 }
 
@@ -58455,7 +58477,7 @@ netInit(n,u,true,seed),
 					(s.foe = i.name),
 					(i.foeY = s.foeY = n.year),
 					x(
-						`聽說${i.name}與${s.name}為了${{ off: "一個缺額", lit: "一篇文章的評語", biz: "一筆生意", mil: "一樁軍功", ord: "一塊田界", gong: "一份差事", chen: "一道摺子", wei: "一回當值", ru: "一段經義", mama: "一樁宮務", roy: "一處莊子", royf: "一件賞賜" }[i.path] || "一件小事"}翻了臉，從此不相往來。`,
+						`聽說${i.name}與${s.name}為了${{ off: "一個缺額", lit: "一篇文章的評語", biz: "一筆生意", mil: jiangRole(i)||jiangRole(s)?"一場比試":"一樁軍功", ord: "一塊田界", gong: "一份差事", chen: "一道摺子", wei: "一回當值", ru: "一段經義", mama: "一樁宮務", roy: "一處莊子", royf: "一件賞賜" }[i.path] || "一件小事"}翻了臉，從此不相往來。`,
 						"m",
 						1,
 					));
@@ -59152,7 +59174,7 @@ netInit(n,u,true,seed),
 				const g = 20 + f * 40 + y(0, 30);
 				(a("money", g), (d = `${l}聽完你的難處，爽快地取出 ${g} 兩：「先用著，不急還。」`));
 			} else if (i.path === "mil")
-				(b("body", 2), b("wit", 1), a("fame", 1), (d = `${l}領你到營外練了半日，把幾招實戰的竅門傳給了你。`));
+				(b("body", 2), b("wit", 1), a("fame", 1), (d = `${l}領你到${jiangRole(i)?"林間":"營外"}練了半日，把幾招實戰的竅門傳給了你。`));
 			else {
 				const g = y(8, 25);
 				(a("money", g), a("health", 1), (d = `${l}拿出攢下的 ${g} 兩，又給你煮了碗熱湯麵。`));
@@ -60185,6 +60207,8 @@ ${l}說起一位老相識${f}，叮囑你日後有難處可去找他，還替你
 		},
 		mF = { off: "official", lit: "scholar", biz: "merchant", mil: "soldier", ord: "farmer" };
 	function cF(e, t) {
+  if(/^山寨/.test(e))return "bandit";
+  if(/(?:門中|幽冥教|少林寺|武當山|鏡月宗|峨眉派|崆峒派|青城派|丐幫)(?:師父|弟子)$/.test(e))return "sect";
 		const r = fF.find((i) => i[1].test(e || ""));
 		return r ? r[0] : mF[t] || "home";
 	}
@@ -84377,13 +84401,13 @@ ${u.qs[u.i].q}`,
 			if (!r) return "";
 			t.who = r.name;
 			const i = r.g === "f" ? "她" : "他";
-if(Object.hasOwn(tradeTalk,r.rel))t.tradeV=1;
+if(jiangRole(r))t.jiangV=1;if(Object.hasOwn(tradeTalk,r.rel))t.tradeV=1;
 			if(innProfile(r))t.innV=1;
 t.npc = { ...netFacts(r), looks: r.looks || 50, call: r.name, title: r.rel==="上司"?"上司・"+Bi(r):r.rel };
 			const s =
 					Xn(r) < 16
 						? ""
-						: r.rel==="上司"?`官居${Bi(r)}，`: Bi(r)!==r.rel&&!Object.hasOwn(tradeTalk,r.rel)&&(r.tradeJob||innProfile(r)||r.path && r.path !== "ord")
+						: r.wk==="sect"&&r.sectName?`出自${r.sectName}，`:r.rel==="上司"?`官居${Bi(r)}，`: Bi(r)!==r.rel&&!Object.hasOwn(tradeTalk,r.rel)&&(r.tradeJob||innProfile(r)||r.path && r.path !== "ord")
 							? `是${Bi(r)}，`
 							: Bi(r) === "鄉里耆老"
 								? "是鄉里的耆老，"
@@ -122178,8 +122202,8 @@ emei: { n: "峨眉派", mas: "師太座下", jue: "金頂穿雲劍", feel: "劍�
 					);
 				}
 				return $([
-					`你翻來覆去地讀，悟到了 ${Math.min(99, Math.round(e.bp))} 成，總覺得還隔著一層紙。`,
-					"有一句口訣你讀了一百遍也不懂，乾脆放下，去山後砍了一下午柴。回來再看，竟明白了一半。",
+					`你翻來覆去地讀，悟到了 ${Math.min(99, Math.round(e.bp))}%，總覺得還隔著一層紙。`,
+					"有一句口訣你讀了一百遍也不懂，乾脆放下，去山後砍了一下午柴。回來再看，忽然明白了那句口訣。",
 				]);
 			},
 		}),
@@ -128651,7 +128675,7 @@ g+"\n底薪 "+w+" 兩，描線"+(j>0?"加賞 "+j:j<0?"扣去 "+(-j):"加扣 0")+
 					const t = K4(e);
 					if (!t) return "";
 					const r = sn().mj[t];
-					return `${kt(t)}（${Xt[t].k}，已悟 ${Math.round(r.p)} 成${r.miss ? `，缺 ${r.miss} 頁` : ""}）`;
+					return `${kt(t)}（${Xt[t].k}，已悟 ${Math.round(r.p)}%${r.miss ? `，缺 ${r.miss} 頁` : ""}）`;
 				},
 				need: () => (K4(e) ? "" : "__hide"),
 				run: () => {
@@ -128669,16 +128693,16 @@ g+"\n底薪 "+w+" 兩，描線"+(j>0?"加賞 "+j:j<0?"扣去 "+(-j):"加扣 0")+
 							? ((i.p = Math.min(l, i.p + f)),
 								(r.evilArt = (r.evilArt || 0) + 0.5),
 								a("health", -5),
-								`你練到一半，眼前忽然一片血紅，耳邊有人在笑。你回過神來，桌子已經被你劈成了兩半。${kt(t)}悟到了 ${Math.round(i.p)} 成。`)
+								`你練到一半，眼前忽然一片血紅，耳邊有人在笑。你回過神來，桌子已經被你劈成了兩半。${kt(t)}悟到了 ${Math.round(i.p)}%。`)
 							: ((i.p = Math.min(l, i.p + f)),
 								i.p >= 100
 									? R9(t)
 									: i.p >= l && i.miss
-										? `你悟到了 ${Math.round(i.p)} 成，再往下讀，書頁斷了。缺的那${i.miss > 1 ? "幾" : "一"}頁，不找回來是悟不通的。`
+										? `你悟到了 ${Math.round(i.p)}%，再往下讀，書頁斷了。缺的那${i.miss > 1 ? "幾" : "一"}頁，不找回來是悟不通的。`
 										: $([
-												`你把${kt(t)}讀到三更，悟到了 ${Math.round(i.p)} 成。`,
-												`有一句口訣你讀了一百遍也不懂。第二天劈柴時，一斧子下去，忽然懂了。${kt(t)}悟到了 ${Math.round(i.p)} 成。`,
-												`你照著圖譜比劃到天亮，${kt(t)}悟到了 ${Math.round(i.p)} 成。`,
+												`你把${kt(t)}讀到三更，悟到了 ${Math.round(i.p)}%。`,
+												`有一句口訣你讀了一百遍也不懂。第二天劈柴時，一斧子下去，忽然懂了。${kt(t)}悟到了 ${Math.round(i.p)}%。`,
+												`你照著圖譜比劃到天亮，${kt(t)}悟到了 ${Math.round(i.p)}%。`,
 											]))
 					);
 				},
@@ -130344,7 +130368,7 @@ g+"\n底薪 "+w+" 兩，描線"+(j>0?"加賞 "+j:j<0?"扣去 "+(-j):"加扣 0")+
 			r.push({
 				key: "sx:" + t.books[0],
 				n: `《${t.books[0]}》`,
-				note: t.bookDone ? "師門秘笈・已悟通" : `師門秘笈・已悟 ${Math.min(99, Math.round(t.bp || 0))} 成`,
+				note: t.bookDone ? "師門秘笈・已悟通" : `師門秘笈・已悟 ${Math.min(99, Math.round(t.bp || 0))}%`,
 				smj: 1,
 			}),
 			t &&
@@ -130357,7 +130381,7 @@ g+"\n底薪 "+w+" 兩，描線"+(j>0?"加賞 "+j:j<0?"扣去 "+(-j):"加扣 0")+
 							key: "mj:" + s,
 							n: kt(s),
 							mjid: s,
-							note: `${f.k}・${l.done ? "已練成" : `已悟 ${Math.round(l.p)} 成`}${l.miss ? `・缺 ${l.miss} 頁` : ""}${f.evil ? "・邪功" : ""}。${f.lore}`,
+							note: `${f.k}・${l.done ? "已練成" : `已悟 ${Math.round(l.p)}%`}${l.miss ? `・缺 ${l.miss} 頁` : ""}${f.evil ? "・邪功" : ""}。${f.lore}`,
 						});
 				}));
 		const i = r.map((s) => s.key);
@@ -132273,7 +132297,7 @@ ${Q9[e.t]}全通。下一重的門，開了。`),
 							Me(6),
 							x(`你練成了祖傳的《${e.ownMj.n}》。`, "c", 1),
 							`你終於把《${e.ownMj.n}》練成了。最後一式打完，你忽然明白了祖上為什麼要這樣寫。`)
-						: `祖傳的《${e.ownMjAnc.n}》，你悟到了 ${Math.min(99, e.ancP)} 成。`
+						: `祖傳的《${e.ownMjAnc.n}》，你悟到了 ${Math.min(99, e.ancP)}%。`
 				);
 			},
 		}),
@@ -132445,7 +132469,7 @@ ${Q9[e.t]}全通。下一重的門，開了。`),
 						`你終於悟通了「${e.jue}」。`
 					);
 				}
-				return `你讀到深夜，悟到了 ${Math.min(99, Math.round(e.bp))} 成。`;
+				return `你讀到深夜，悟到了 ${Math.min(99, Math.round(e.bp))}%。`;
 			},
 		}),
 		C({
@@ -153594,7 +153618,7 @@ const NWS_FL = [
 	[(c) => c.path === "biz", (A) => `${A}算錯了一筆賬，多找了人家十兩銀子，心疼了一個月。`],
 	[(c) => c.path === "biz", (A) => `${A}進了一批貨，打開一看，全發了霉。`],
 	[(c) => c.path === "off", (A) => `${A}在衙門裡打瞌睡，被上司逮了個正著。`],
-	[(c) => c.path === "mil", (A) => `${A}在營裡比武，一拳打掉了教頭的門牙。`],
+	[(c) => c.path === "mil"&&!jiangRole(c), (A) => `${A}在營裡比武，一拳打掉了教頭的門牙。`],
 	[(c) => c.path === "ord", (A) => `${A}家的牛跑了，全村人找了一天，在別人家的菜地裡找到。`],
 	[(c) => Xn(c) >= 18, (A) => `${A}賭錢輸光了，被人追著打了兩條街。`, 0.4],
 	[(c) => Xn(c) >= 18 && Xn(c) <= 45, (A) => `${A}被人撞見和戲班的人私會，傳得滿城風雨。`, 0.35],
@@ -240035,7 +240059,7 @@ const t = Xn(e),
 					.replace(/\{名\}/g, e.name.slice(1)),
 			l = s($(jX[e.tr] || ["{他}說："]));
 		let f;
-		if(merchantPeople[e.rel])f=merchantPeople[e.rel].line;else if(Object.hasOwn(tradeTalk,e.rel))f=tradeTalk[e.rel];else if(innProfile(e))f=$(innProfile(e).lines);
+		if(jiangRole(e))f=jiangLine(e);else if(merchantPeople[e.rel])f=merchantPeople[e.rel].line;else if(Object.hasOwn(tradeTalk,e.rel))f=tradeTalk[e.rel];else if(innProfile(e))f=$(innProfile(e).lines);
  else if (r < 12) f = $(AX);
 		else if (r < 16) f = $(CX);
 		else if (i < 12) f = $(BX);
@@ -245032,7 +245056,7 @@ const playResult=e.flags.mgR;			l = Ig(r.run() || "");recordPlay(e,i,playResult)
 		})());
 })(typeof globalThis < "u" ? globalThis : this);
 </script>
-<script src="./fsl-2111-ui.js"></script>
+<script src="./fsl-2112-ui.js"></script>
 <script>
 /* 數字鍵：1 本年、2 外出、3 自身、4 名冊、5 年表、6 過年；面板開著時改選選項 */
 document.addEventListener("keydown", function (ev) {
