@@ -5283,6 +5283,24 @@ if(scene){n.lastScene=scene;x(scene,"d",1)}
 			l
 		);
 	}
+// Active membership ends on resignation. Keep the martial record and old acquaintances.
+function leaveFullSect(st,quit=false){
+ const w=st.flags?.wl;
+ if(!w||st.dead||st.job?.id==="sect"||w.away||w.own||w.sect==="own")return "";
+ const demon=w.sect==="youming"||!!w.evil;
+ if(!demon&&(!w.sect||w.lay||!Bt[w.sect]))return "";
+ if(!quit&&!demon&&st.job&&st.job.id!=="home")return "";
+ const name=demon?"幽冥教":Bt[w.sect].n;
+ if(demon)w.formerYouming=1;
+ for(const person of st.net||[])if(person.wk==="sect"){
+   person.sectName ||= name;
+   person.formerSect=true;
+   delete person.wk;
+ }
+ if(st.flags.wkP?.j==="sect")delete st.flags.wkP;
+ Object.assign(w,{sect:"",evil:0,lay:0,gate:0,boss:0,mas:"",ppl:null,pk:"",moonLeader:0});
+ return name;
+}
 	function mirrorAge(st){
  const w=st.flags?.wl;
  if(st.dead||st.job?.id!=="sect"||w?.sect!=="jingyue"||w.own||w.evil||w.moonBranch||st.age<=30||mirrorExempt(st))return;
@@ -7152,7 +7170,11 @@ when: () => examWait("t3")===0,
 			hide: () => Fg() || fr() || !n.job || n.job.id === "home",
 			run: () => {
 				const e = Te();
-				return ((n.job = null), x(`你辭去了${e}之職。`, "c"), "辭去了職業，一身輕鬆，也斷了進項。");
+        const sect=n.job?.id==="sect";
+        n.job=null;
+        const left=sect&&leaveFullSect(n,true);
+        x(`你辭去了${e}之職。`, "c");
+        return left?`你交還信物，離開了${left}。一身所學還在，往日的恩怨也未消。`:"辭去了職業，一身輕鬆，也斷了進項。";
 			},
 		}),
 		C({
@@ -58121,7 +58143,7 @@ const merchantPeople={
 };
 function jiangRole(o){
  if(o?.wk==="bandit"||/^(山寨兄弟|大當家)$/.test(o?.rel))return "bandit";
- if(o?.wk==="sect"||o?.rel==="同門師兄弟")return "sect";
+ if(o?.formerSect||o?.wk==="sect"||o?.rel==="同門師兄弟")return "sect";
  return "";
 }
 function jiangInit(st,o){
@@ -122263,7 +122285,7 @@ emei: { n: "峨眉派", mas: "師太座下", jue: "金頂穿雲劍", feel: "劍�
 			(t.evil = 1),
 			t.sect && t.sect !== "youming" && (t.oldSect = t.sect),
 			(t.sect = "youming"),
-			(t.own = ""),
+            (t.lay=0),			(t.own = ""),
 			(t.men = t.men || 0),
 			(t.no = t.no || 0),
 			t.books.includes("幽冥秘錄") || t.books.push("幽冥秘錄"),
@@ -122306,7 +122328,7 @@ emei: { n: "峨眉派", mas: "師太座下", jue: "金頂穿雲劍", feel: "劍�
 				N() === "sect" ||
 				xn() ||
 				!!(n.job && ["official", "soldier", "eunuch"].includes(n.job.id)) ||
-				!!(n.flags.wl && n.flags.wl.evil),
+				!!((n.flags.wl?.evil||n.flags.wl?.formerYouming)),
 			run: () => (O(B.sxEvSeek), "你挑了個角落的位子坐下，給鄰桌的江湖客添了一壺酒。"),
 		}),
 		k({
@@ -123817,7 +123839,7 @@ emei: { n: "峨眉派", mas: "師太座下", jue: "金頂穿雲劍", feel: "劍�
 			"lkDemonHunt",
 			"正道追殺",
 			p(30, 100),
-			() => (n.flags.wl && n.flags.wl.evil && N() !== "sect" && ta("lkDemonHunt", 5) ? 0.35 : 0),
+			() => ((n.flags.wl?.evil||n.flags.wl?.formerYouming) && N() !== "sect" && ta("lkDemonHunt", 5) ? 0.35 : 0),
 			"你離開幽冥教已經有些年頭了。可今天，幾個背劍的年輕人堵在了你家門口：「幽冥教的魔頭，總算找到你了。」",
 			[
 				[
@@ -124025,7 +124047,7 @@ emei: { n: "峨眉派", mas: "師太座下", jue: "金頂穿雲劍", feel: "劍�
 					: "當過鴇母，屬賤業，不得應會試"
 				: Fe("bd") >= 0
 					? "落過草、為過寇，不得應會試"
-					: n.flags.wl && n.flags.wl.evil
+					: (n.flags.wl?.evil||n.flags.wl?.formerYouming)
 						? "入過幽冥教，案底在冊，不得應會試"
 						: (n.flags.jailed || 0) > 0
 							? "坐過牢，有罪籍在身，不得應會試"
@@ -131350,8 +131372,9 @@ ${Q9[e.t]}全通。下一重的門，開了。`),
 				const J = n.job && PKJ[n.job.id];
 				J && add(J);
 				if(mirrorPath(n)&&w.moonDepth){
- const chance=25+w.moonDepth*7;
- add({n:"七情引",k:"inner",pow:0,cost:10,eff:"moon",chance,d:"引動心魔，"+chance+"% 使對手當場認輸"});
+ const rank=w.moonBranch?5:Math.max(0,Math.min(4,n.job.lv|0));
+ const base=[8,15,22,30,42,12][rank],bonus=3*(Math.min(7,w.moonDepth)-1),chance=base+bonus;
+ add({n:"七情引",k:"inner",pow:0,cost:10,eff:"moon",chance,d:`令對手認輸 ${chance}%（${["新徒","內門弟子","親傳弟子","掌鏡使","教主","旁支"][rank]} ${base}%＋心法 ${bonus}%），每場限一次`});
 }
 // 門派的招：只會自己那一派的。入門學第一招，內門學第二招，親傳學第三招
 				// 叛入幽冥教的人，原本門派學過的招還留著
@@ -133049,7 +133072,7 @@ C({id:"moon_join",place:"shanmen",cat:"擇業",n:"叩鏡月宗山門",d:"只收�
  run:()=>{if(mirrorBlock())return mirrorBlock();O(B.moonGate);return "月洞門前，一面銅鏡照見了你。"}});
 k({id:"moonGate",title:"鏡中問心",age:p(18,150),force:()=>false,
  text:()=>V()?"守門女子解下腰間的銅鏡。「三十一歲那年，無論弟子還是教主，都得交回這面鏡子，去山下旁支。你可願意？」":"鏡中浮起一輪不缺的月。守門人側身讓路。「祖師留過一句話，歲月留不住的人，不受山門年限。」",
- choices:[{label:"辭去原職，拜入鏡月宗",need:mirrorBlock,run:()=>{
+ choices:[{label:()=>n.job&&n.job.id!=="home"?"辭去原職，拜入鏡月宗":"拜入鏡月宗",need:mirrorBlock,run:()=>{
  if(mirrorBlock())return mirrorBlock();
  const msg=sxJoin("jingyue","月門開了。師父牽你到池畔，指著水裡的月亮說：「先學會讓自己的心靜下來。」");
  Object.assign(Q(),{moonDepth:0,moonEarly:!!(mirrorExempt(n)&&n.age<20&&n.flags.agUseY<=n.year),moonBranch:0,moonLeader:0,moonYear:null,moonVote:null});
@@ -145903,7 +145926,7 @@ if (!e || e.legit) return;
 							? "biz"
 							: "ord",
 				mk = (r, boss) => {
-					const g = ["courtesan", "midwife", "matchmaker", "jiaofang", "nvguan"].includes(J)
+					const g = J==="sect"&&e.flags.wl?.sect==="jingyue"?"f":["courtesan", "midwife", "matchmaker", "jiaofang", "nvguan"].includes(J)
 							? "f"
 							: J === "eunuch"
 								? "m"
@@ -145911,7 +145934,7 @@ if (!e || e.legit) return;
 									? "f"
 									: "m",
 						nm = ne(g),
-o = an(nm,g,r,path,0,{wk:J,boss});
+o = an(nm,g,J==="sect"&&!boss&&e.flags.wl?.sect==="jingyue"?"同門師姊妹":r,path,0,{wk:J,boss});
 
 
 					o.aff = boss ? 35 : 45;
@@ -244798,7 +244821,7 @@ const playResult=e.flags.mgR;			l = Ig(r.run() || "");recordPlay(e,i,playResult)
 				return { ok: 1, text };
 			},
 			prune: (state) => {
- mirrorAge(state);
+ leaveFullSect(state); mirrorAge(state);
  n=state;innRestore(state);familyRestore(state);royalRestore(state);
     syncRoom(state);
 				n = state;
@@ -245056,7 +245079,7 @@ const playResult=e.flags.mgR;			l = Ig(r.run() || "");recordPlay(e,i,playResult)
 		})());
 })(typeof globalThis < "u" ? globalThis : this);
 </script>
-<script src="./fsl-2112-ui.js"></script>
+<script src="./fsl-2113-ui.js"></script>
 <script>
 /* 數字鍵：1 本年、2 外出、3 自身、4 名冊、5 年表、6 過年；面板開著時改選選項 */
 document.addEventListener("keydown", function (ev) {
