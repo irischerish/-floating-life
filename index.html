@@ -58260,6 +58260,11 @@ if(o.rel==="上司"&&st.job?.id==="official"){
   }
  }
 }
+
+ const rosterMax=60;
+ function rosterOrdinary(w){return !!w&&w.starId==null&&!w.kin&&!w.pal&&!w.ryRole&&!w.pRole&&!w.mir&&!w.khRole&&!w.ghost&&!w.dead}
+ function rosterCount(s){return (s.net||[]).filter(o=>rosterOrdinary(o)&&!o.tent).length}
+ function rosterRoom(s){return rosterCount(s)<rosterMax}
 function uM(e, t, r, i, s) {
 		n.net = n.net || [];
 		let l = n.net.find((f) => f.name === e);
@@ -58268,7 +58273,7 @@ function uM(e, t, r, i, s) {
 				((l = { name: e, g: t, rel: r, path: i, aff: 45, y: n.year, bias: s || 0, rk: 0, iy: {} }),
 				n.net.push(l),
 				(n.flags.metN = (n.flags.metN || 0) + 1),
-				n.net.length > 24 && n.net.shift()),
+				void 0),
 			l
 		);
 	}
@@ -60204,7 +60209,7 @@ ${l}說起一位老相識${f}，叮囑你日後有難處可去找他，還替你
 離開時你又與${u.name}聊了幾句。`
 					);
 				}
-				if (c(0.3) && (n.net || []).length < 20) {
+				if (c(0.3) && rosterRoom(n)) {
 					const u = i[2].filter((w) => !(n.net || []).some((j) => j.name === w)),
 						d = e === "house2" || e === "poetry" ? "f" : "m",
 						g = u.length && c(0.3) ? be(u) : hF(d);
@@ -63424,12 +63429,12 @@ let ua="";
 		const i = t==="老繡娘"?"f": c(0.7) ? n.gender : n.gender === "m" ? "f" : "m",
 			s = ne(i),
 			l = $(Pd);
-		const NR = (n.net = n.net || []).filter((w) => !w.ryRole && !w.pRole && !w.mir && !w.khRole);
-		if (NR.length >= 24) {
-			const g = NR.reduce((w, j) => (j.aff < w.aff ? j : w), NR[0]);
-			if (g.aff >= 40) return "";
-			n.net.splice(n.net.indexOf(g), 1);
-		}
+ if(!rosterRoom(n))return "";
+
+
+
+
+
 
 const f = an(s,i,t,e,y(0,6),{age:FM(t),tr:l});
 f.src=ua;
@@ -84474,6 +84479,7 @@ t.npc = { ...netFacts(r), looks: r.looks || 50, call: r.name, title: r.rel==="�
 		choices: [
 			{
 				label: "結交，往後常來常往",
+ need:(s,t)=>!rosterRoom(s)&&rosterOrdinary((s.net||[]).find(o=>o.name===t.who))?"交友名額已滿（60 位）":"",
 				run: (e, t) => {
 					const r = (n.net || []).find((i) => i.name === t.who);
 					return (
@@ -152115,7 +152121,7 @@ const dftGet = () => {
 		n.flags.dft = (n.flags.dft || []).filter((z) => z !== d);
 		n.flags.dftCur = null;
 	},
-	dftRoom = () => (n.net || []).filter((w) => !w.ryRole && !w.pRole && !w.mir && !w.khRole).length < 24;
+ dftRoom=()=>rosterRoom(n);
 k({
 	id: "dftMeet",
 	title: "故人",
@@ -168059,7 +168065,7 @@ ${gtTie(s)}`;
 				hold: 1,
 				a0: Math.max(0, (f ?? n.age + 10) - (s || 0)),
 			};
-			if (
+			
 				(n.net.push(u),
 				(() => {
 					try {
@@ -168076,12 +168082,12 @@ ${gtTie(s)}`;
 						};
 						x((T[e] || ((k) => `${e}${k}從此在你身邊當差。`))(u.name), "m", 1);
 					} catch {}
-				})(),
-				n.net.length > 24)
-			) {
-				const d = n.net.findIndex((g) => !g.kin && !g.pal && !g.pRole && !g.ryRole && !g.mir && !g.khRole);
-				d >= 0 && n.net.splice(d, 1);
-			}
+ })());
+
+
+
+
+
 			return u;
 		};
 	function Oy() {
@@ -244838,7 +244844,7 @@ people.forEach((p,i)=>{
  const show=()=>!!star(i)&&!star(i).closed;
  C({id:'ssmeet'+i,place:p.place,min:18,cat:'結緣',n:()=>star(i)?.stage?'緣 · '+p.title:'緣 · '+p.name,d:()=>star(i)?.stage?p.past:p.intro,
  hide:()=>!show()||star(i).stage>=2||!!spouse(i)||!!star(i).stage&&!friend(i),
- need:()=>star(i).y===n.year?'明年再敘':!star(i).stage&&(n.net||[]).length>=24?'名冊已滿，請先疏遠一位故交':'',
+ need:()=>star(i).y===n.year?'明年再敘':'',
  run:()=>{if(!star(i).stage){meet(i);first()}else second();return p.loc+'，你遇見了'+star(i).name+'。'}});
  C({id:'ssvow'+i,place:'home',min:18,cat:'結緣',n:()=>V()?'緣 · '+star(i)?.name+'登門遞帖':'緣 · 向'+star(i)?.name+'下聘',d:'兩情相悅，仍可暫緩或婉拒。',
  hide:()=>!show()||star(i).stage!==2||!!n.spouse||!friend(i)||friend(i).g===n.gender,
@@ -244890,6 +244896,7 @@ return {talents,people,init,start,inherit,birth,child,draw,annual,work,train,dam
 		}),
 		(Uh.Game = {
  fate,
+ rosterCount,rosterMax,
 			chaseInfo: (e) => ((n = e), QL()),
 			chaseNext: (e) => ((n = e), JL()),
 			chaseDo: (e, t) => ((n = e), UL(t)),
@@ -245538,7 +245545,7 @@ body:has(#ssDialog[open]){overflow:hidden}
 #ssDialog .ssCards .ssCard small{color:#563a22}
 @media(max-width:640px){#ssDialog .ssCards .ssPainting+b{font-size:10cqw}}
 
-</style><script src="./fsl-220-ui.js"></script>
+</style><script src="./fsl-221-ui.js"></script>
 <script>
 /* 數字鍵：1 本年、2 外出、3 自身、4 名冊、5 年表、6 過年；面板開著時改選選項 */
 document.addEventListener("keydown", function (ev) {
