@@ -5535,7 +5535,7 @@ function M6() {
 		const i = _S()+book.out;
   t+=book.out;
   (a("money", t - i),
-			(t || i) && e.push(`全年進項 ${t} 兩，開銷 ${i} 兩。`),
+			(t || i) && e.push(`歲末結算：進項 ${t} 兩，開銷 ${i} 兩（不含平日已收付的銀錢）。`),
 			n.money < 0 && (n.money = Math.max(-80, Math.round(n.money * 1.08))),
 			n.money < -20 && (a("health", -5), a("fame", -1), e.push("債務纏身，日子難熬。")),
 			L5(),
@@ -6598,7 +6598,7 @@ t = (!e && khOnSteppe() ? t0.filter((d) => khEvOk(d) || INFF.test(d.id)) : t0).f
 			O(B.quiet);
 	}
 	const EVREP = /^(wd_|hdWd_|nbEv|bandits|arrest|funeral|parLast|quiet|pq|amb|netAsk|npc|er[A-Z]|ill|sick|kin[A-Z]|letter)/;
-	const OFREE = /^(ssF|pq[A-Z]|er[A-Z]|dl[A-Z]|ndBuy[FMKB]?$|ndSell$|willEv$|funeral$|parLast$|infG1$|zhuazhou$|inf[23]b?$|zTod[A-Z])/;
+	const OFREE = /^(fmGrainSale$|ssF|pq[A-Z]|er[A-Z]|dl[A-Z]|ndBuy[FMKB]?$|ndSell$|willEv$|funeral$|parLast$|infG1$|zhuazhou$|inf[23]b?$|zTod[A-Z])/;
 	function O(e) {
 if(e&&denied(n,e.id))return;
 		if (e && !OFREE.test(e.id) && (mk || Ug)) {
@@ -18261,18 +18261,29 @@ ${n.kids.some((u) => u.alive && u.age < 16) ? "「孩子們都好，」" + f + "
 			min: 14,
 			hide: () => !fs("farmer"),
 			run: () => {
-				const e = n.order < 50 ? 2.2 : n.order < 70 ? 1.4 : 1,
-					t = Math.round((3 + n.job.lv * 3 + hu().seed) * e + y(0, 4));
-				return (
-					a("money", t),
-					e >= 2
-						? `今年年景壞，糧價翻了一倍多。你挑去的糧食一個時辰就賣光了，得 ${t} 兩。有個婦人只買得起半升，你多給了她一把。`
-						: `你在集上蹲了一天，糧價跟去年差不多。賣了 ${t} 兩，換了一包鹽、一塊布。`
-				);
-			},
-		}),
-		C({
-			id: "fm_rent",
+ O(B.fmGrainSale);
+ return "你把新糧挑到集上，先問了今日的價錢。";
+},
+}),
+k({
+ id:"fmGrainSale",title:"趕集賣糧",force:()=>false,age:[14,120],
+ text:(st,cx)=>{
+   const rate=st.order<50?2.2:st.order<70?1.4:1;
+   cx.quote=Math.round((3+st.job.lv*3+hu().seed)*rate+y(0,4));
+   return `糧商掂了掂穀粒：「${rate>1?"今年糧價高。":""}這擔糧，全賣算你${cx.quote}兩，賣一半算${Math.floor(cx.quote/2)}兩。」`;
+ },
+ choices:[1,0.5,0].map(r=>({
+   label:(st,cx)=>r?(r===1?"全賣":"賣一半")+"（得"+Math.floor(cx.quote*r)+"兩）":"不賣，挑回家留作口糧",
+   run:(st,cx)=>{
+     if(!r)return "你搖了搖頭，把糧挑回家留作口糧。";
+     const cash=Math.floor(cx.quote*r);
+     a("money",cash);
+     return (r===1?"這擔新糧全賣了":"賣了半擔，餘下的留作口糧")+`，得${cash}兩。`;
+   }
+ }))
+}),
+C({
+ id: "fm_rent",
 			place: "work",
 			cat: "謀生",
 			n: "收租",
@@ -106631,7 +106642,7 @@ if (N() === "sect" && typeof sxM7 == "function") return sxM7();
 				"farm",
 				"farmer",
 				"go_farmer",
-				"到「職業行坊」選「務農為生」，從佃農做起。",
+				"滿十五歲後，到「職業行坊」選「務農為生」，從佃農做起。",
 				[
 					[1, () => `靠勤儉攢下一點家底，才能買得起自家的地。${Ke("家財", n.money + n.assets, 30)}。`],
 					[2, () => `田要越買越多，人要越來越穩。${Ke("家財", n.money + n.assets, 120)}。`],
@@ -145990,7 +146001,7 @@ if (!e || e.legit) return;
 		});
 	});
 	const WK_R = {
-		farmer: ["地主老爺", "鄰田的佃戶"],
+		farmer: ["地主", "鄰田的佃戶"],
 		artisan: ["作坊師傅", "同坊的匠人"],
 		merchant: ["商號東家", "同行的掌櫃"],
 		doctor: ["坐堂老大夫", "藥鋪夥計"],
@@ -193768,7 +193779,7 @@ ${Ga()}又開始去坤寧宮了。有人說，娘娘如今站在${Nr().gfN}貴�
 			"farmer",
 			"fmA02",
 			"交租",
-			{ lv: [0, 1] },
+			{ lv: [0, 0] },
 			"秋收了，打下來的穀子堆在場院裡，金燦燦的一座小山。地主家的管家帶著兩個長工、一桿大秤來了。秤砣往秤桿上一掛，管家說：「六成。」你看著那座小山一筐一筐地矮下去。",
 			[
 				[
@@ -193942,7 +193953,7 @@ ${Ga()}又開始去坤寧宮了。有人說，娘娘如今站在${Nr().gfN}貴�
 			"farmer",
 			"fmA07",
 			"新帳房",
-			{ lv: [0, 1] },
+			{ lv: [0, 0] },
 			"地主的少爺從城裡讀書回來，帶了個戴眼鏡的帳房先生。帳房先生在祠堂前貼了一張告示：從今年起，佃租加一成。佃戶們圍在告示前，識字的念給不識字的聽，念完了，沒人說話。",
 			[
 				[
@@ -194604,7 +194615,7 @@ ${Ga()}又開始去坤寧宮了。有人說，娘娘如今站在${Nr().gfN}貴�
 		m("farmer", "fmA31", "雇工", { lv: [1, 4] }, "你家的地多了，到了農忙的時候，一家人忙不過來。你想雇幾個短工。", [
 			[
 				"在村口貼告示，按天給錢",
-				o("來了五個人，你每天給他們五十文，管兩頓飯。他們幹活很賣力，十天就把麥子割完了。", { m: -8, fn: Yr }),
+				o(()=>`五個短工忙了十天，把田裡的${Ia[H1().crop]?.n||"莊稼"}都收完了。連工錢帶飯食，共花八兩。`, { m: -8, fn: Yr }),
 			],
 			[
 				"跟鄰居換工",
@@ -240909,6 +240920,7 @@ d.push(["旁人稱你", KJ ? (KJ.id === "tj" ? (KJ.lv >= 4 ? "大汗" : "台吉"
 			(e.pending = e.pending.filter((t) => {
 				if (t.t !== "ev") return !0;
 				const r = B[t.id];
+    if((t.id==="fmA02"||t.id==="fmA07")&&(e.job?.id!=="farmer"||e.job.lv!==0))return false;
     if(t.id==="pqGo"&&e.flags.pq)t.title=deliveryTitle(e.flags.pq);
     if(t.id==="ghDream"&&!t.c?.deceased&&e.mournFor&&t.text.includes(e.mournFor.name)){
      t.c=t.c||{};
@@ -245372,6 +245384,7 @@ if(kinBlocked(e,k))return peek?null:{ok:0,why:kinStop};
 			},
 			prune: (state) => {
  leaveFullSect(state); mirrorAge(state);
+ for(const o of state.net||[])if(o.g==="f"&&o.rel==="地主老爺")o.rel="地主";
  n=state;if(!state.dead){fate.start(state); for(const kid of state.kids||[])fate.child(state,kid)}innRestore(state);familyRestore(state);royalRestore(state);
 nfSync(state);
 regLoad(state);
