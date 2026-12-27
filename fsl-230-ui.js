@@ -8299,7 +8299,7 @@ const separation=a.find(item=>item.id==="divorce");
 			}
 		});
 		function plPeople(a) {
-			const W = globalThis.__who ? globalThis.__who(p, a.id) : [];
+			const W = globalThis.__who ? globalThis.__who(p, a.id).filter(r=>presentHere(p,r)) : [];
 			plWhoYa();
 			let h = "";
 			if (!W.length)
@@ -8346,7 +8346,7 @@ const separation=a.find(item=>item.id==="divorce");
 			}
 			return { h, n: W.length, faces:sheetFor(a).length?populateRoll(a,W):"" };
 		}
-		let rollFaces="";function plBody(a) {
+		let rollFaces="";function plBody(a) {seatedKin=[];
 			let pp = { h: "", n: 0 };
 			try {
 				pp = plPeople(a);
@@ -8737,7 +8737,55 @@ document.addEventListener("click",ev=>{
   b.fav=b.fav===id?"":id; Vt();re();
  }else if(el.dataset.cplay)$a(el.dataset.cplay);
 });
-		function sheetFor(f){const rooms=window.rollDefs;
+		function presentHere(s,r){
+ const k=r.kind,i=r.i,o=k==='kid'?s.kids?.[i]:k==='sib'?s.fam?.sibs?.[i]:k==='net'?s.net?.[i]:k==='conc'?s.concs?.[i]:k==='father'||k==='mother'?s.fam?.[k]:s[k];
+ if(!o||o.dead||o.alive===false||o.gone||q.familyBlocked(s,r.key))return false;
+ if(r.pl==='home'&&(o.away||o.res?.place&&o.res.place!=='home'||o.married&&(k==='sib'||k==='kid'&&o.g==='f'&&o.res?.place!=='home')))return false;
+ return true;
+}
+let seatedKin=[];
+function regionIndex(reg){return ({south:0,north:1,shu:2,coast:3,cap:4,plain:5})[reg]??5}
+function furnish(wrap){
+ const room=wrap.querySelector('.rollView'),i=+room?.dataset.roomArt;
+ if(!(i>=24&&i<=29))return;
+ const area=regionIndex(p.region),[x,w,y,h]=[[34,37,0,80],[35,32,0,77],[37,32,0,80],[37,35,0,76],[39,31,0,75],[41,30,0,73]][i-24];
+ const garden=document.createElement('div');garden.className='garden';
+ garden.style.cssText='left:'+x+'%;width:'+w+'%;top:'+y+'%;height:'+h+'%;background-image:url('+window.paperPlates[3]+');background-position:'+(area%3*50)+'% '+((2+Math.floor(area/3))*100/3)+'%';
+ room.append(garden);
+ const group=seatedKin.filter(r=>!([p.spouse,...(p.net||[])].some(o=>o?.starId!=null&&o.name===r.name&&o.g===r.g)&&r.age<50)).slice(0,3);
+ if(!group.length)return;
+ const show=()=>{
+ if(!room.isConnected||!album.ready())return;
+ const count=group.length;
+ let html='';
+ for(const [j,r] of group.entries()){
+ const key=['spouse','bond'].includes(r.kind)?r.kind+':0':r.key;
+ const age=r.kind==='bond'?q.bondAge(p):r.age;
+ const width=(age<8?84:age<14?98:age<18?109:r.g==="f"?115:121)+(j===1?2:0);
+ const mid=[[254],[165,337],[109,243,391]][count-1][j];
+ const art=figure(r.name,r.g,age,r.looks??q.six(p,r.kind,r.i)?.looks??50,{dress:q.dress(p,r.kind,r.i)});
+ if(!art.includes('data-figure'))continue;
+ html+='<g class="seated" data-det="'+M(key)+'" role="button" tabindex="0" aria-label="'+M(plRel(r)+'・'+r.name)+'">'+chFig(art,0,[mid-width/2,220-width*1.5,width,width*1.5])+'<rect x="'+(mid-60)+'" y="'+(220-width*1.5)+'" width="120" height="'+(width*1.5-4)+'" rx="16" fill="transparent"/></g>';
+ }
+ if(!html)return;
+ const host=document.createElement('div');host.className='kinStage';
+ host.innerHTML='<svg viewBox="0 0 512 256"><defs><linearGradient id="woodtop" x2="0" y2="1"><stop stop-color="#654332"/><stop offset=".23" stop-color="#97674b"/><stop offset=".83" stop-color="#794b33"/><stop offset="1" stop-color="#472c21"/></linearGradient></defs>'+html+'<path d="M45 211H467L520 252V270H-8V252Z" fill="url(#woodtop)" stroke="#432b1b" stroke-width="3"/><path d="M40 216H473M3 248H509M1 254H512" stroke="#cc9967" opacity=".56"/><path d="M60 229Q191 225 300 229T460 227M103 238Q198 235 365 239" fill="none" stroke="#412b1c" opacity=".4"/><ellipse cx="256" cy="231" rx="29" ry="5" fill="#362214" opacity=".5"/><ellipse cx="256" cy="227" rx="25" ry="5" fill="#d7c8a4"/><path d="M240 210Q243 235 267 226L272 210Z" fill="#a6bdb0" stroke="#5c6b5c"/><ellipse cx="256" cy="210" rx="16" ry="4" fill="#805231" stroke="#efe3c5" stroke-width="2"/></svg>';
+ room.append(host);
+ const faces=wrap.querySelector('.rollWho');
+ if(faces?.childElementCount){
+ const more=document.createElement('details');more.className='kinNames';
+ more.innerHTML='<summary>在家親友（'+faces.childElementCount+'） · 查看頭像</summary>';
+ faces.replaceWith(more);more.append(faces);
+ }
+ for(const node of host.querySelectorAll('.seated')){
+ const open=()=>Da(node.dataset.det,false,'det');
+ node.onclick=open;node.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}};
+ }
+ };
+ if(album.ready())show();else album.loaded.then(show)
+}
+
+function sheetFor(f){const rooms=window.rollDefs;
  let k=f.id;
  if(k==='career')k=({innkeeper:'inn',merchant:'market',doctor:'clinic',scholar:'lib',artist:'arts',writer:'poetry',monk:'temple',official:'yamen',sect:'shanmen',bandit:'stronghold',courtesan:p.gender==='m'?'nanfeng':'house',madam:p.gender==='m'?'nanfeng':'house'})[p.job?.id]||k;
  const scenes=[];
@@ -8751,6 +8799,12 @@ function paintRoll(f){
  if(!scenes.length)return f.id==='tea'?'':ribbon(f.id);
  const acts=f.acts.filter(x=>!/^er[md]_/.test(x.id));
  const parts=scenes.map(([key,[i,left,right,re]],j)=>{
+ const area=regionIndex(p.region);
+ if(key==='wild')i=54+area;
+ if(key==='market')i=48+area;
+ if(key==='post')i=66+area;
+ if(key==='street')i=60+area;
+
  let group=acts.filter(x=>f.id!=='post'||/^(inn_go|hostInn|ik)/.test(x.id)===(key==='inn'));
  let split=[[left,group.filter(x=>!re.test(x.id)),24],[right,group.filter(x=>re.test(x.id)),78]];
  if(key==='wild')split=[['獵手',group.filter(x=>/hunt/.test(x.id)),19],['藥簍',group.filter(x=>/herb/.test(x.id)),48],['釣翁',group.filter(x=>/fish/.test(x.id)),81]];
@@ -8760,13 +8814,13 @@ function paintRoll(f){
  return '<button type="button" class="rollSpot" style="left:'+x+'%;width:'+(split.length===3?28:44)+'%;top:'+(title==='藥簍'?78:56)+'%" aria-expanded="false" aria-controls="'+id+'" aria-label="'+M(title)+'"><span>'+M(title)+'</span></button>';
  }).join('');
  const panel=split.map(([title,items],n)=>items.length?'<section hidden class="rollPanel" id="roll'+j+'x'+n+'"><div class="yr"><b>'+M(title)+'</b><button type="button" aria-label="收起" class="btn ghost rollClose">收起</button></div><div class="acts">'+Gl(items)+'</div></section>':'').join('');
- return '<div class="rollScene" '+(j?'hidden':'')+'><div class="rollView"><div class="rollPic" style="background-image:url('+window.paperPlates[Math.floor(i/12)]+');background-position:'+(i%3*50)+'% '+(Math.floor(i%12/3)*100/3)+'%"></div>'+spots+'</div>'+panel+'</div>'
+ return '<div class="rollScene" '+(j?'hidden':'')+'><div class="rollView" data-room-art="'+i+'"><div class="rollPic" style="background-image:url('+window.paperPlates[Math.floor(i/12)]+');background-position:'+(i%3*50)+'% '+(Math.floor(i%12/3)*100/3)+'%"></div>'+spots+'</div>'+panel+'</div>'
  });
  return '<div class="paintRoll" data-region="'+M(p.region)+'">'+(parts.length>1?'<div class="fcats">'+scenes.map(([k],j)=>'<button class="fcat rollTab" aria-pressed="'+(!j)+'">'+(k==='inn'?'客棧':'驛站碼頭')+'</button>').join('')+'</div>':'')+parts.join('')+'<div class="rollWho"></div></div>';
 }
 function bindRoll(){
  const wrap=Kt.querySelector('.paintRoll');if(!wrap)return;
- wrap.querySelector(".rollWho").innerHTML=rollFaces;const all=s=>Array.from(wrap.querySelectorAll(s));
+ wrap.querySelector(".rollWho").innerHTML=rollFaces;furnish(wrap);const all=s=>Array.from(wrap.querySelectorAll(s));
  function close(){all('.rollSpot').forEach(b=>b.setAttribute('aria-expanded','false'));all('.rollPanel').forEach(o=>o.hidden=true)}
  all('.rollClose').forEach(b=>b.onclick=()=>{wrap.querySelector('[aria-expanded=true]')?.focus();close()});
  all('.rollSpot').forEach(b=>b.onclick=()=>{
@@ -8776,9 +8830,8 @@ function bindRoll(){
  all('.rollTab').forEach((b,i)=>b.onclick=()=>{close();all('.rollTab').forEach((t,j)=>t.setAttribute('aria-pressed',String(i===j)));all('.rollScene').forEach((t,j)=>t.hidden=i!==j)});
 }
 function populateRoll(a,W){
- const list=W.filter(r=>{const key=['spouse','bond'].includes(r.kind)?r.kind+':0':r.key;
- const o=r.kind==='kid'?p.kids[r.i]:r.kind==='sib'?p.fam.sibs[r.i]:r.kind==='net'?p.net[r.i]:r.kind==='conc'?p.concs?.[r.i]:p.fam[r.kind]||p[r.kind];
- return Ya[key]&&!q.familyBlocked(p,key)&&!o?.dead&&o?.alive!==false&&!o?.gone&&!(a.id==='home'&&(o?.away||o?.res?.place&&o.res.place!=='home'))&&!(o?.married&&a.id==='home'&&(r.kind==='kid'&&o.g==='f'||r.kind==='sib'))});
+ const list=W.filter(r=>Ya[['spouse','bond'].includes(r.kind)?r.kind+':0':r.key]&&presentHere(p,r));
+ if(a.id==='home')seatedKin=list.filter(r=>['spouse','father','mother','sib','kid','conc','bond'].includes(r.kind)&&r.age>=3);
  return list.map(r=>{
  const key=['spouse','bond'].includes(r.kind)?r.kind+':0':r.key;
  return '<button type="button" class="rollFace" data-det="'+M(key)+'">'+ke(r.name,r.g,r.kind==='bond'?q.bondAge(p):r.age,r.looks??q.six(p,r.kind,r.i)?.looks??50,{dress:q.dress(p,r.kind,r.i)})+'<span>'+M(r.name)+' ›</span></button>'
