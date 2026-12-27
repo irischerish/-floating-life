@@ -8760,7 +8760,7 @@ function paintRoll(f){
  const panel=split.map(([title,items],n)=>items.length?'<section hidden class="rollPanel" id="roll'+j+'x'+n+'"><div class="yr"><b>'+M(title)+'</b><button type="button" aria-label="收起" class="btn ghost rollClose">收起</button></div><div class="acts">'+Gl(items)+'</div></section>':'').join('');
  return '<div class="rollScene" '+(j?'hidden':'')+'><div class="rollView"><div class="rollPic" style="background-image:url('+window.paperPlates[Math.floor(i/12)]+');background-position:'+(i%3*50)+'% '+(Math.floor(i%12/3)*100/3)+'%"></div>'+spots+'</div>'+panel+'</div>'
  });
- return '<div class="paintRoll">'+(parts.length>1?'<div class="fcats">'+scenes.map(([k],j)=>'<button class="fcat rollTab" aria-pressed="'+(!j)+'">'+(k==='inn'?'客棧':'驛站碼頭')+'</button>').join('')+'</div>':'')+parts.join('')+'<div class="rollWho"></div></div>';
+ return '<div class="paintRoll" data-region="'+M(p.region)+'">'+(parts.length>1?'<div class="fcats">'+scenes.map(([k],j)=>'<button class="fcat rollTab" aria-pressed="'+(!j)+'">'+(k==='inn'?'客棧':'驛站碼頭')+'</button>').join('')+'</div>':'')+parts.join('')+'<div class="rollWho"></div></div>';
 }
 function bindRoll(){
  const wrap=Kt.querySelector('.paintRoll');if(!wrap)return;
@@ -8775,11 +8775,11 @@ function bindRoll(){
 }
 function populateRoll(a,W){
  const list=W.filter(r=>{const key=['spouse','bond'].includes(r.kind)?r.kind+':0':r.key;
- const o=r.kind==='kid'?p.kids[r.i]:r.kind==='sib'?p.fam.sibs[r.i]:null;
- return Ya[key]&&!q.familyBlocked(p,key)&&!o?.away&&!(o?.married&&a.id==='home'&&(o.g==='f'||r.kind==='sib'))});
+ const o=r.kind==='kid'?p.kids[r.i]:r.kind==='sib'?p.fam.sibs[r.i]:r.kind==='net'?p.net[r.i]:r.kind==='conc'?p.concs?.[r.i]:p.fam[r.kind]||p[r.kind];
+ return Ya[key]&&!q.familyBlocked(p,key)&&!o?.dead&&o?.alive!==false&&!o?.gone&&!(a.id==='home'&&(o?.away||o?.res?.place&&o.res.place!=='home'))&&!(o?.married&&a.id==='home'&&(r.kind==='kid'&&o.g==='f'||r.kind==='sib'))});
  return list.map(r=>{
  const key=['spouse','bond'].includes(r.kind)?r.kind+':0':r.key;
- return '<button type="button" class="rollFace" data-det="'+M(key)+'">'+ke(r.name,r.g,r.kind==='bond'?q.bondAge(p):r.age,r.looks??q.six(p,r.kind,r.i)?.looks??50,{dress:q.dress(p,r.kind,r.i)})+'<span>'+M(r.name)+'</span></button>'
+ return '<button type="button" class="rollFace" data-det="'+M(key)+'">'+ke(r.name,r.g,r.kind==='bond'?q.bondAge(p):r.age,r.looks??q.six(p,r.kind,r.i)?.looks??50,{dress:q.dress(p,r.kind,r.i)})+'<span>'+M(r.name)+' ›</span></button>'
  }).join('');
 }
 
