@@ -15052,7 +15052,10 @@ if(kinBlocked(...e))return {ok:false,why:kinStop};if(boundReg(e[0])&&["propose",
 							? t.g === "f"
 								? "此志唯女子可立"
 								: "此志唯男子可立"
-							: t.who && !t.who()
+							: t.id==="csEnter" && V() && book(n) ? regName(n)+"不能參選，須先復良"
+ : t.id==="csEnter" && V() && n.flags.disowned ? "已被家族除名，無法參選"
+ : t.id==="csEnter" && V() && n.age>=18 && !csWindow().open ? "已無適齡選秀，最遲二十一歲"
+ : t.who && !t.who()
 								? "不合你的身分"
 								: xn() && !t.pal
 									? "紅牆之內，走不了這條路"
@@ -19548,7 +19551,7 @@ C({
 			n.concs && n.concs.length >= 2 && t(2, "譏", "aunt", `「${he()}家後院好幾位姨太太，不知道怎麼過日子。」`),
 			(n.flags.hvTotal || 0) >= 8 && t(3, "譏", "gossip", `「${he()}是花街的常客，風月場裡誰人不識。」`),
 			n.flags.stdRum && n.year - n.flags.stdRum <= 3 && t(4, "譏", "gossip", `「聽說${he()}得了那種髒病，身上都爛了……離遠些吧。」`),
-			n.flags.csHint && n.year - n.flags.csHint <= 1 && !n.spouse && t(2, "中", "aunt", `「明年宮裡選秀，${he()}這年紀、這模樣，名字怕是要報上去的。」`),
+			n.flags.csHint === n.year && csElig(1) && t(2, "中", "aunt", `「明年宮裡選秀，${he()}這年紀、這模樣，名字怕是要報上去的。」`),
 			n.kids.filter((re) => re.alive).length >= 4
 				? t(2, "贊", "aunt", `「${he()}兒女成群，老來有福了。」`)
 				: n.kids.length === 0 &&
@@ -63447,11 +63450,11 @@ if(n.amb==="healer"&&N()==="doctor"&&n.job.lv===0&&n.ambStgFor===n.amb&&n.ambStg
 		let r = t.findIndex((u) => !u.ok());
 		const i = !!n.ambDone || r < 0;
 		r < 0 && (r = t.length - 1);
-		const s = n.amb==="healer"&&N()==="doctor"&&n.job.lv===0?r:Math.max(r, (n.ambStgFor === n.amb && n.ambStg) || 0),
+		const s = n.amb==="csEnter"||n.amb==="healer"&&N()==="doctor"&&n.job.lv===0?r:Math.max(r, (n.ambStgFor === n.amb && n.ambStg) || 0),
 			l = i ? [] : Qm(n);
 		let f = i ? [] : t[r].a.map((u) => l.find((d) => d.id === u)).filter(Boolean);
 if(!i&&t[r].t==="考取行醫證"&&Object.keys(Wi).every(k=>Ma().books[k]))f=f.filter(o=>o.id!=="mkt_go");
-		if (!i && !f.some((u) => u.ok)) {
+		if (n.amb!=="csEnter" && !i && !f.some((u) => u.ok)) {
 			const u = (Hp[n.amb] || [])
 				.map((d) => l.find((g) => g.id === d && g.ok))
 				.filter(Boolean)
@@ -106726,16 +106729,19 @@ if (N() === "sect" && typeof sxM7 == "function") return sxM7();
 				fx: () => (a("body", 2), a("fame", 6), a("money", 50), ""),
 			},
 		}),
-		Qi("csEnter", "一入宮門", "應選入宮，殿選留了牌子，成為後宮的一員。", {
-			who: () => V() && n.age >= 12 && n.age <= 21 && !n.spouse && n.origin !== "tianhuang" && n.origin !== "zongshi" && !n.flags.roy && N() !== "consort" && N() !== "gongzhu",
-			pr: () => (N() === "consort" ? 100 : n.flags.csXY ? 70 : n.age >= 18 && !n.spouse ? 40 : 15),
-			tx: () => (N() === "consort" ? Te() : n.flags.csXY ? "已入冊待選" : "待字閨中"),
-			ok: () => N() === "consort",
-			steps: [
-				{ t: "待字閨中", h: () => "選秀只收未曾婚配的姑娘，親事先別急著定。", a: ["study", "rest"], ok: () => (n.age >= 18 && !n.spouse) || !!n.flags.csXY || N() === "consort" },
-				{ t: "名字報上去", h: () => "朝廷三年選一次秀，家世或容貌出眾的，名字才會報上去。", a: ["study", "rest"], ok: () => !!n.flags.csXY || N() === "consort" },
-				{ t: "殿選留牌子", h: () => "接了詔書便應選入京，殿選時的應對要拿捏好。", a: ["study", "rest"], ok: () => N() === "consort" },
-			],
+		Qi("csEnter", "一入宮門", "良籍女子十八至二十一歲逢選秀，應選入京，殿選留牌。", {
+ who:()=>V()&&n.age>=12&&n.age<=21&&!n.spouse&&!book(n)&&!n.flags.disowned&&!n.flags.roy&&!["tianhuang","zongshi"].includes(n.origin)&&!["consort","gongzhu"].includes(N())&&csWindow().open,
+ pr:()=>csWindow().progress,
+ tx:()=>csWindow().title,
+ ok:()=>N()==="consort",
+ steps:()=>{
+  const w=csWindow(),done=N()==="consort";
+  return [
+   {t:w.stage===0?w.title:"備選資格",h:()=>w.hint,a:w.actions,ok:()=>done||w.stage>0},
+   {t:w.stage===1?w.title:"等候選秀",h:()=>w.hint,a:w.actions,ok:()=>done||w.stage>1},
+   {t:w.stage===2?w.title:"殿選留牌",h:()=>w.hint,a:[],ok:()=>done}
+  ]
+ },
 		}),
 		Qi("csQueen", "母儀天下", "從秀女一步步走到中宮，或是讓自己的兒子登基、尊為母后皇太后。", {
 			who: () => N() === "consort",
@@ -141738,18 +141744,40 @@ const e = (n.flags.fei = n.flags.fei || {
 		},
 		hx = () => n.looks - Math.max(0, n.age - 28) * 1.2,
 		csElig = (ahead) =>
-			!book(n)&&V() &&
-			n.age >= 18 - ahead &&
-			n.age <= 21 - ahead &&
-			!n.spouse &&
-			!n.flags.disowned &&
-			!(n.jail > 0) &&
-			n.origin !== "tianhuang" &&
-			n.origin !== "zongshi" &&
-			!(n.job && /^(consort|monk|nvguan|courtesan|jiaofang|bandit|gongzhu|eunuch)$/.test(n.job.id)) &&
-			(!n.flags.csXY || n.year + ahead - n.flags.csXY >= 3) &&
-			(n.year + ahead) % 3 === 0 &&
-			(n.fam.status >= 35 || n.looks >= 65);
+  !csBlock() && n.age+ahead>=18 && n.age+ahead<=21 &&
+  (n.flags.csXY==null || n.year+ahead-n.flags.csXY>=3) &&
+  (n.year+ahead)%3===0 && (n.fam.status>=35 || n.looks>=65);
+function csBlock(){
+ if(book(n))return regName(n)+"尚未復良";
+ if(!V()||["tianhuang","zongshi"].includes(n.origin))return "身分不合";
+ if(n.spouse)return "已有婚配";
+ if(n.flags.disowned)return "已被家族除名";
+ if(n.jail>0)return "身陷囹圄";
+ if(n.job&&/^(consort|monk|nvguan|courtesan|jiaofang|bandit|gongzhu|eunuch)$/.test(n.job.id))return "目前身分不能參選";
+ return "";
+}
+function csWindow(){
+ const out=(title,hint,stage=0,actions=[],open=true)=>({title,hint,stage,actions,open,progress:[15,40,70,100][stage]});
+ if(N()==="consort")return out(Te(),"",3);
+ const queued=id=>n.pending?.some(e=>e.t==="ev"&&e.id===id);
+ if(!book(n)&&queued("csXuan2"))return out("入京待殿選","已應選，請依序處理本年事件，殿選時慎重作答。",2);
+ if(!book(n)&&queued("csXuan"))return out("已入冊，待應選","已收到詔書。選「應選，入京待選」方可參加殿選。",2);
+ // 開年時已造冊，下一屆必在往後的年份。
+ let wait=Math.max(1,18-n.age);
+ while((n.year+wait)%3!==0)wait++;
+ const last=n.flags.csXY,now=last===n.year;
+ const result=last==null?"":!now?"上屆已結束":({lost:"本屆落選",skip:"本屆未應選"})[n.flags.csOutcome]||"本屆已結束";
+ if(n.age>21||n.age+wait>21){
+  const title=n.age>21?"已逾選秀年齡":now&&result?result:"已無適齡選秀";
+  return out(title,(book(n)?regName(n)+"不能參選。":"")+(now&&result?result+"。":"")+"下屆已超過二十一歲，可另立志向。",0,["amb_change"],false);
+ }
+ const next="再過 "+wait+" 年，屆時 "+(n.age+wait)+" 歲。";
+ const block=csBlock();
+ if(block)return out(block,(book(n)?"十六歲起可赴戶房辦理復良。"+(regBar(n)?regBar(n)+"。":""):"")+ "下屆適齡選秀"+next,0,book(n)?["reg_silver","reg_bond","reg_merit","reg_grace"]:[]);
+ const low=n.fam.status<35&&n.looks<65;
+ return out(now?result:low?"家世或容貌尚不足":"距選秀 "+wait+" 年",(result?result+"。":"")+"下次適齡選秀"+next+"須保持未婚，家世達 35 或容貌達 65。"+(low?"目前家世 "+n.fam.status+"、容貌 "+n.looks+"。":""),n.age>=18?1:0,["study","rest"]);
+}
+
 	qt(() => {
 		!n.dead && csElig(1) && n.flags.csHint !== n.year && ((n.flags.csHint = n.year), x("聽說明年宮裡要選秀了。家裡有適齡姑娘的人家，都在四處打聽消息。", "h"));
 	});
@@ -141760,7 +141788,7 @@ const e = (n.flags.fei = n.flags.fei || {
 		w: () => 0,
 		force: () => csElig(0),
 		text: () => (
-			(n.flags.csXY = n.year),
+			(n.flags.csXY = n.year), delete n.flags.csOutcome,
 			`朝廷下了選秀的詔書：凡官民之家年滿十八、未曾婚配的女子，都要造冊備選。你的名字，已經報到了${n.fam.status >= 60 ? "戶部，排在頭一批" : "縣衙"}。${n.fam.father && n.fam.father.alive ? "父親捧著那張單子，半天沒說話。" : ""}`
 		),
 		choices: [
@@ -141774,14 +141802,14 @@ const e = (n.flags.fei = n.flags.fei || {
 				run: () => (
 					a("money", -30),
 					c(0.7)
-						? "銀子遞進去，你的名字從冊子上消失了。這一屆選秀，與你無關了。"
+						? (n.flags.csOutcome="skip","銀子遞進去，你的名字從冊子上消失了。這一屆選秀，與你無關了。")
 						: (a("fame", -3), O(B.csXuan2), "銀子收了，事沒辦成——你的名字，還是在冊子上。")
 				),
 			},
 			{
 				label: "稱病不去",
 				run: () =>
-					c(0.25)
+					(n.flags.csOutcome="skip",c(0.25))
 						? (a("fame", -4), J(6), "縣衙派人來驗看，說你裝病欺君。父親賠了好些銀子，才把事情壓了下去。")
 						: "大夫開了一張「體弱多病，不堪應選」的單子。你在家裡躲過了這一屆。",
 			},
@@ -141806,7 +141834,7 @@ if (n.gender !== "f") return "名冊上的名字弄錯了，太監核對了半�
 const t = hx() * 0.5 + n.fam.status * 0.2 + e + ke() * 20;
 		if (t < 55)
 			return (
-				a("fame", 1),
+				n.flags.csOutcome="lost",a("fame", 1),
 				"太監高唱一聲「撂牌子，賜花」。你捧著那朵絹花出了宮門，腿一軟，差點坐在地上。回家之後，媒人很快就上了門。"
 			);
 		const r = n.fam.status >= 70 || t >= 85 ? 3 : n.fam.status >= 45 || t >= 72 ? 2 : 1;
