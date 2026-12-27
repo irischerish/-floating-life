@@ -5959,27 +5959,12 @@ if(now-last<40||document.hidden){requestAnimationFrame(frame);return}
 				hHundred: "h_book",
 				hRegions: "h_map",
 			}));
-		function gt(a, f, e) {
-			const t = bt[a] || bt[Qt[a]] || ["gggg", "gggg"],
-				n = 10,
-				l = 10,
-				i = t.length,
-				o = Math.max(...t.map((d) => d.length)),
-				s = Math.floor((n - o) / 2),
-				r = Math.floor((l - i) / 2);
-			let h = "";
-			return (
-				t.forEach((d, c) => {
-					for (let u = 0; u < d.length; u++) {
-						const m = d[u];
-						m !== "." &&
-							(h += `<rect x="${u + s}" y="${c + r}" width="1.02" height="1.02" fill="${f ? "#9AA3A6" : lt[m]}"/>`);
-					}
-				}),
-				`<svg class="aic${f ? " lk" : ""}" viewBox="0 0 10 10" shape-rendering="crispEdges" style="${e ? `width:${e}px;height:${e}px` : ""}" aria-hidden="true">${h}</svg>`
-			);
-		}
-		function It() {
+		function gt(a,f,e=56){
+const j=window.achIndex?.[a];
+if(j==null)return '';
+return `<span class="aSeal aSheet${Math.floor(j/25)}" style="width:${e}px;height:${e}px;background-position:${j%5*25}% ${Math.floor(j%25/5)*25}%" aria-hidden="true"></span>`
+}
+function It() {
 			return fe(tt) || {};
 		}
 		function te() {
@@ -6049,7 +6034,7 @@ if(now-last<40||document.hidden){requestAnimationFrame(frame);return}
  list.innerHTML=L.slice(n*12,n*12+12).map(e=>{
  const t=a[e.id],hidden=tab&&!t;
  if(hidden)return `<div class="unlit">${icon(13)}<small>尚未揭曉</small></div>`;
- return `<details class="${t?'lit':'unlit'}"><summary>${icon(groups.indexOf(e.g))}<div><small>${M(e.g)} · ${e.pt} 點</small><b>${M(e.n)}</b><small>${t?M(t.who||'前世')+(t.age!=null?' · '+Number(t.age)+'歲':''):M(e.h||e.d)}</small></div></summary><p>${M(e.d)}</p></details>`
+ return `<details class="${t?'lit':'unlit'}"><summary>${gt(e.id,!t)}<div><small>${M(e.g)} · ${e.pt} 點</small><b>${M(e.n)}</b><small>${t?M(t.who||'前世')+(t.age!=null?' · '+Number(t.age)+'歲':''):M(e.h||e.d)}</small></div></summary><p>${t?gt(e.id,false,126):""}${M(e.d)}</p></details>`
  }).join('')||'<p>未找到相符的成就。</p>';
  foot.innerHTML=`<button ${n?'':'disabled'}>上一頁</button>${n+1} / ${Math.ceil(L.length/12)||1}　共 ${L.length} 項<button ${(n+1)*12>=L.length?'disabled':''}>下一頁</button>`;
  foot.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{draw(page+(i?1:-1));root.closest('.panel').scrollTop=0})
