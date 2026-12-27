@@ -7099,6 +7099,8 @@ function clDay() {
       <div class="row2"><button class="btn ${a&&!a.dead?"fresh":"primary"}" id="reborn">投胎轉世</button><button class="btn cont" id="cont" ${a&&(!a.dead||a.ending)?"":"disabled"}>${a?.dead&&a.ending?"回看此生":"繼續此生"}<small>${a&&(!a.dead||a.ending)?M(a.name)+" · "+a.age+"歲":a?"上一世已了":"尚無存檔"}</small></button></div>
       ${localWarning()}<div class="coverLinks" style="flex-wrap:wrap"><button id="stoneCover">留名碑</button><button id="saveHelp">本機自動存檔 ›</button><button id="aboutHelp">遊戲介紹</button><button id="guideHelp">攻略</button></div>
       <div class="inkGrid">${coverTools()}</div>
+      <a id="classicLink" href="./classic.html" style="display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;align-self:center;padding:0 18px;color:var(--brass);border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:26px;text-decoration:none;font:600 15px var(--serif);letter-spacing:.08em">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M5 9q2-1 4 0m6 0q2-1 4 0"/></svg>前往《浮生錄》一代 <span aria-hidden="true">›</span></a>
     </div><p class="lives lvfoot">帝王將相・嬪妃宦官・乞丐仵作・胡商女冠<br>三十餘種人生，卿家決定</p><p class="byline">創意・監製　c.renlotus</p></div>`;
 			{
 				window.__fslRe = () => {
