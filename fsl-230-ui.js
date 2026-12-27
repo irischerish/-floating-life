@@ -6026,28 +6026,45 @@ if(now-last<40||document.hidden){requestAnimationFrame(frame);return}
 				((m.pts += P), (m.achBk = 1), oe(Qe, m));
 			} catch (x) {}
 		}
-		function se() {
-			achBk();
-			const a = It(),
-				G = q.ACHS.filter((e) => !e.sec),
-				S = q.ACHS.filter((e) => e.sec),
-				f = q.ACHS.filter((e) => a[e.id]).length,
-				gN = G.filter((e) => a[e.id]).length,
-				sN = S.filter((e) => a[e.id]).length,
-				PT = q.ACHS.filter((e) => a[e.id]).reduce((s, e) => s + (e.pt || 0), 0),
-				card = (e) => {
-					const t = a[e.id];
-					return `<div class="ach ${t ? "" : "unk"}">${e.sec && !t ? `<div style="width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;font-size:24px;opacity:.45">？</div>` : gt(e.id, !t, 44)}<div><b>${t ? M(e.n) : "？？？"}${e.sec && t ? `<span style="font-size:11px;margin-left:6px;padding:0 5px;border:1px solid currentColor;border-radius:4px;opacity:.7">隱</span>` : ""}</b><small>${t ? M(e.d) : e.sec ? "隱藏成就，達成之前不留任何線索。" : M(e.d)}</small>${t ? `<em>${M(t.who)}・${t.age}歲　+${e.pt || 0} 點</em>` : `<em>${e.pt || 0} 點</em>`}</div></div>`;
-				};
-			(ee(
-				`<div class="kicker">傳世名冊</div><h3 style="font-size:22px;margin-bottom:6px">已留名 ${f} ／ ${q.ACHS.length} 項</h3><div class="muted small" style="margin-bottom:12px">成就第一次留名時，會把點數加進輪迴點數（一般 4 點、隱藏 8 點），可在投胎前的商店使用。累計已得 ${PT} 點。</div><div style="display:flex;gap:8px;margin:0 0 12px"><button class="btn ${se.tab === "s" ? "ghost" : "primary"}" data-acht="g" style="flex:1;padding:6px 0;font-size:14px">一般成就　${gN}／${G.length}</button><button class="btn ${se.tab === "s" ? "primary" : "ghost"}" data-acht="s" style="flex:1;padding:6px 0;font-size:14px">隱藏成就　${sN}／${S.length}</button></div><div class="achg">${(se.tab === "s" ? S : G).map(card).join("")}</div><button class="btn primary" id="cl" style="width:100%;margin-top:16px">關閉</button>`,
-			),
-				document.querySelectorAll("[data-acht]").forEach((b) => (b.onclick = () => ((se.tab = b.dataset.acht), se()))),
-				(it("#cl").onclick = () => {
-					xe === "end" || !p || xe === "start" ? ne() : re(!0);
-				}));
-		}
-		function bagK(a) {
+		function se(){
+ achBk();
+ const a=It(),all=q.ACHS,groups=[...new Set(all.map(e=>e.g))],count=L=>L.filter(e=>a[e.id]).length+'/'+L.length;
+ const icon=i=>`<i style="background-position:${i%4*100/3}% ${Math.floor(i/4)*100/3}%"></i>`;
+ ee(`<section id="aBook"><header>${icon(15)}<div><div class="kicker">傳世名冊</div><strong>成就圖鑑</strong>　${count(all)}<div style="height:4px;background:#b896632e;margin-top:6px"><div style="height:100%;background:#a15139;width:${100*countNum()/all.length}%"></div></div></div></header>
+ <small>歷世首次留名可得輪迴點。一般四點，隱藏八點。</small>
+ <nav>${['一般','隱藏'].map((t,i)=>`<button>${t} ${count(all.filter(e=>+!!e.sec===i))}</button>`).join('')}</nav>
+ <aside><select aria-label="成就類別"></select><select aria-label="收錄狀態"><option>全部</option><option>已收錄</option><option>未收錄</option></select></aside>
+ <input type="search" placeholder="搜尋成就、條件或留名者" aria-label="搜尋成就">
+ <div id="aList"></div><footer></footer><button id="cl">返回</button></section>`);
+ function countNum(){return all.filter(e=>a[e.id]).length}
+ let tab=0,page=0;
+ const root=it('#aBook'),[cat,status]=root.querySelectorAll('select'),search=root.querySelector('input'),tabs=root.querySelectorAll('nav button'),foot=root.querySelector('footer'),list=it('#aList');
+ function draw(n=0){
+ page=n;
+ const key=search.value.trim().toLowerCase(),L=all.filter(e=>{
+ const t=a[e.id];
+ if(+!!e.sec!==tab||status.selectedIndex===(t?2:1))return false;
+ if(!t&&tab)return !key&&!cat.value;
+ return (!cat.value||e.g===cat.value)&&[e.n,e.h,e.d,t?.who].some(x=>(x||'').toLowerCase().includes(key))});
+ list.innerHTML=L.slice(n*12,n*12+12).map(e=>{
+ const t=a[e.id],hidden=tab&&!t;
+ if(hidden)return `<div class="unlit">${icon(13)}<small>尚未揭曉</small></div>`;
+ return `<details class="${t?'lit':'unlit'}"><summary>${icon(groups.indexOf(e.g))}<div><small>${M(e.g)} · ${e.pt} 點</small><b>${M(e.n)}</b><small>${t?M(t.who||'前世')+(t.age!=null?' · '+Number(t.age)+'歲':''):M(e.h||e.d)}</small></div></summary><p>${M(e.d)}</p></details>`
+ }).join('')||'<p>未找到相符的成就。</p>';
+ foot.innerHTML=`<button ${n?'':'disabled'}>上一頁</button>${n+1} / ${Math.ceil(L.length/12)||1}　共 ${L.length} 項<button ${(n+1)*12>=L.length?'disabled':''}>下一頁</button>`;
+ foot.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{draw(page+(i?1:-1));root.closest('.panel').scrollTop=0})
+ }
+ tabs.forEach((b,i)=>b.onclick=()=>{
+ tab=i;tabs.forEach((x,j)=>x.setAttribute('aria-pressed',i===j));
+ cat.innerHTML='<option value="">全部類別</option>'+groups.map(g=>{
+ const L=all.filter(e=>e.g===g&&+!!e.sec===tab);
+ return tab&&!L.some(e=>a[e.id])?'':`<option value="${g}">${g} ${tab?'已收 '+L.filter(e=>a[e.id]).length:count(L)}</option>`
+ }).join('');
+ status.selectedIndex=0;search.value='';draw()});
+ search.oninput=cat.onchange=status.onchange=()=>draw();tabs[0].click();
+ it("#cl").onclick=()=>{xe==="end"||!p||xe==="start"?ne():re(!0)}
+}
+function bagK(a) {
 			if (!p) return;
 			const L = (p.items || []).filter((c) => c && typeof c == "object");
 			if (bagK.p !== p) {
@@ -6532,7 +6549,7 @@ function festivalPlayers(s){
 				["shop","商店","輪迴商店","M4 11v10h16V11 M2 9l3-6h14l3 6q-2 5-5 1-2 4-5 0-3 4-5 0-3 4-5-1z M10 21v-6h4v6 M8 4 7 9 M16 4l1 5"],
 				["collb","寶閣","金御寶閣","M3 11h18v10H3z M3 11V8q0-4 4-4h10q4 0 4 4v3 M6 4v17 M18 4v17 M10 11v4h4v-4"],
 				["book","畫卷","結局畫卷","M5 3h14v18H5z M3 3h18 M3 21h18 M5 16l5-6 4 5 2-2 3 3 M14 7a1 1 0 1 0 2 0 1 1 0 1 0-2 0"],
-				["achb","成就","傳世名冊","M6 3h12v5q0 6-6 8-6-2-6-8z M6 5H2q0 7 6 7 M18 5h4q0 7-6 7 M12 16v5 M7 21h10"],
+				["achb","成就圖鑑","傳世名冊","M6 3h12v5q0 6-6 8-6-2-6-8z M6 5H2q0 7 6 7 M18 5h4q0 7-6 7 M12 16v5 M7 21h10"],
 				["sndc","音效","音樂與音效","M9 17V5l11-2v12 M9 9l11-2 M9 17a3.5 2.7 0 1 1-7 0 3.5 2.7 0 1 1 7 0 M20 15a3.5 2.7 0 1 1-7 0 3.5 2.7 0 1 1 7 0"],
 				["chlog","更新","更新紀要","M5 3h14v18H5z M3 6h4 M3 12h4 M3 18h4 M10 8h6 M10 12h6 M10 16h4"]
 			];
@@ -9299,7 +9316,7 @@ ${Oi()}
   ${
 		Object.keys(p.ach || {}).length
 			? `<div class="sec"><div class="card"><h3>本世名冊 <small>${Object.keys(p.ach).length} 項</small></h3><div class="achrow">${q.ACHS.filter(
-					(l) => p.ach[l.id],
+					(l) => p.ach[l.id]!=null,
 				)
 					.map((l) => `<span class="achc" title="${M(l.d)}">${gt(l.id, !1, 28)}${M(l.n)}</span>`)
 					.join("")}</div></div></div>`
