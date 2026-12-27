@@ -4761,7 +4761,7 @@ ${s}——這些本事沒有白學。你一入行，就是${Te()}。`
             const low=rank===1?0:c6[rank-2],mid=c6[rank-1],high=c6[rank]??101;
             return low+Math.floor((score-mid)*(mid-low)/(high-mid));
         },
-        Qs = () => {
+        Qs = (raw=false) => {
 			const e = n.flags && n.flags.disowned ? 20 : n.fam.status,
 				t =
 					Math.max(e * (n.age < 30 ? 1 : n.age < 50 ? 0.9 : 0.8), lk()) +
@@ -4771,7 +4771,7 @@ ${s}——這些本事沒有白學。你一入行，就是${Te()}。`
 			r ? t >= 70 && n.flags && (n.flags.offHi = 1) : n.flags && (n.flags.offHi = 0);
 			const i = r && n.flags && n.flags.offHi ? 70 : 0;
 			const score=v(Math.max(i, !r && e < 70 && t >= 70 ? 69 : t));
-            return musicHouse(n)?musicStanding(score):score;
+            return raw!==true&&book(n)?musicStanding(score):score;
 		};
 	function k6(e) {
 		e = e || {};
@@ -5728,11 +5728,11 @@ if(kinCut(n))return;
 			l = e && e.def ? vF(s) : "";
 		(idCtx().t === "hd" && (s.royal = 1),
 			!V() && n.spFling && c(0.5) && ((s.bio = n.spFling.name), (s.looks = v(Math.round(35 + Ze() * 30)))),
-			n.kids.push(s),
+			(childReg(n,s),n.kids.push(s)),
 			l && (n.flags.defQ = n.kids.length - 1),
 			CF(s),
 			x(
-				`${V() ? "你誕下" : "妻子為你生下"}一個${r === "m" ? "兒子" : "女兒"}${l ? "，" + l : ""}。`,
+				`${V() ? "你誕下" : "妻子為你生下"}一個${r === "m" ? "兒子" : "女兒"}${l ? "，" + l : ""}。${s.regCode?"孩子隨親登了"+regName(s)+"。":""}`,
 				"f",
 				n.kids.length === 1,
 			),
@@ -6082,7 +6082,7 @@ if(kinCut(n))return;
 		if (e === "self") {
 			const f = V() ? n.age - 22 : n.age - 28;
 			let u = Math.max(0, Math.min(25, f * 2.4));
-			(n.flags.cour && (u = Math.max(u, n.flags.red ? 24 : 15)),
+			(book(n) && (u = Math.max(u, n.flags.red ? 24 : 15)),
 				n.divorced && !n.widowed && (u = Math.max(u, V() ? 16 : 8)),
 				(r = {
 					g: n.gender,
@@ -6104,7 +6104,7 @@ if(kinCut(n))return;
 				t.n && (i = t.n));
 		} else {
 			const f = n.kids[t.ki];
-			((r = { g: f.g, age: f.age, mv: C6(f), famW: lu(), famS: Qs(), shame: 0 }), (i = 2));
+			((r = { g: f.g, age: f.age, mv: C6(f), famW: lu(), famS: Qs(), shame: book(f)?15:0 }), (i = 2));
 		}
 		const s = e === "self" && !n.widowed ? { w: n.fam.wealth, s: n.fam.status } : { w: r.famW, s: r.famS };
 		s.key = (e === "self" ? n.name : n.kids[t.ki].name) + "#" + n.rs;
@@ -6165,11 +6165,11 @@ if(kinCut(n))return;
 			));
 	}
 	function si(...e) {
-if(e[0]==="self"&&nfBound(n))return;
+if(e[0]==="self"&&boundReg(n))return;
 		return (si._f || N6).apply(this, e);
 	}
 	function T6(e, t) {
-if(nfBound(n))return;
+if(boundReg(n))return;
 		const r = V(),
 			i = JSON.parse(JSON.stringify(e));
 		((i.alive = !0),
@@ -6189,6 +6189,7 @@ if(nfBound(n))return;
 			(i.yuanWhy =
 				n.age < 18 || (i.age != null && i.age < 18) ? "young" : t === "elope" ? "elope" : n.nqSkip ? "nq" : "talk"),
 			(n.spouse = i),
+(/^redeem/.test(t)&&(i.regCode=2)),
  (i.starId!=null&&n.destiny?.stars?.[i.starId]&&(n.destiny.stars[i.starId].closed="已議親",i.blood=[fate.people[i.starId].gene],n.net=(n.net||[]).filter(z=>z.starId!==i.starId))),
 			(n.widowed = !1),
 			(n.divorced = !1),
@@ -6332,7 +6333,8 @@ if(nfBound(n))return;
 				);
 		} else {
 			const f = n.kids[i.ki];
-			if (t === "accept")
+			if(t==="accept"&&s&&book(f)&&(s.declined||c(s.status>=70?0.94:0.25))){s.declined=1;return {ok:true,text:"媒人回話，對方長輩顧忌孩子的身籍，婉拒了這門親事。",delta:n.delta}} 
+ if (t === "accept")
 				return (
 					(f.married = !0),
 					(f.gone = !0),
@@ -6365,7 +6367,7 @@ if(nfBound(n))return;
 						: s.cands[i];
 				if (l && !l.declined && !l.crush && c(GA(l, s.remarry))) {
 					((l.declined = 1), (n.delta = {}), a("fame", -1));
-					const f = qR(l);
+					const f = book(n)?"顧忌你的身籍，長輩不肯點頭":qR(l);
 					return (
 						x(`託媒向${l.name}家提親，對方婉拒了（${f}）。`, "m"),
 						{
@@ -6434,7 +6436,7 @@ if(nfBound(n))return;
 	}
 	G5.use(nq).use(tq).use(rq);
 	function G5(...e) {
-if(nfBound(e[0])&&e[0].pending[0]?.kind==="self")return {ok:false,why:nfStop};
+if(boundReg(e[0])&&e[0].pending[0]?.kind==="self")return {ok:false,why:nfStop};
 		return (G5._f || O6).apply(this, e);
 	}
 	function aq() {
@@ -6807,6 +6809,7 @@ s+`金榜題名！${d}，候吏部銓選。`
 	}
 	Zg.use(mq);
 	function Zg(...e) {
+if(book(n))return "身籍未復，不能應試。";
 		return (Zg._f || L6).apply(this, e);
 	}
 function graceExam(){return n.flags.enke===n.year || (n.wd?.k==="grace" && n.wd.from<=n.year && n.year<=n.wd.to)}
@@ -7185,14 +7188,14 @@ when: () => examWait("t3")===0,
 		}),
 		C({
 			id: "quit",
- need:()=>N()==="courtesan"?"身契未解，須先贖身或設法逃離。":"",
+ need:()=>boundReg(n)?"身契未解，須先贖身或設法逃離。":"",
 			cat: "擇業",
 			n: "辭去職業",
 			d: "轉行或歸隱。",
 			min: 15,
 			hide: () => Fg() || fr() || !n.job || n.job.id === "home",
 			run: () => {
-				if(N()==="courtesan")return "身契未解，不能辭職。"; const e = Te();
+				if(boundReg(n))return "身契未解，不能辭職。"; const e = Te();
         const sect=n.job?.id==="sect";
         n.job=null;
         const left=sect&&leaveFullSect(n,true);
@@ -10186,7 +10189,7 @@ when: () => examWait("t3")===0,
 			hall1: { fee: 20, name: "雅間掌櫃", n: 3, boost: 6, known: !1 },
 			hall2: { fee: 60, name: "金牌紅娘", n: 4, boost: 14, known: !0 },
 		},
-		t1 = () => !nfBound(n)&&!n.spouse && !n.single && n.age >= em() && n.mourning <= 0 && N() !== "monk",
+		t1 = () => !boundReg(n)&&!n.spouse && !n.single && n.age >= em() && n.mourning <= 0 && N() !== "monk",
 		K6 = () => (n.pending.some((e) => e.t === "match") ? "已有親事在議" : "");
 	(C({
 		id: "hall1",
@@ -10677,7 +10680,7 @@ ${l.name}聽說後冷了臉，幾日都不與你說話。`))),
 						};
 					l.fling && c(0.5) && ((d.bio = l.fling.name), (d.looks = v(Math.round(35 + Ze() * 30))));
 					l.g === "m" && (delete d.mom, (d.dad = l.name));
-					(n.kids.push(d),
+					((childReg(n,d),n.kids.push(d)),
 						(l.kids = (l.kids || 0) + 1),
 						x(l.g === "m" ? `你生下一個${u === "m" ? "兒子" : "女兒"}，是${l.name}的骨肉。` : `${l.name}為你生下一個${u === "m" ? "兒子" : "女兒"}。`, "f"),
 						J5(n.kids.length - 1, n.surname, l.name),
@@ -11430,7 +11433,7 @@ const errand=ct.find(j=>j.id==="erm_"+u.id);
 	function fu(...e) {
 if(kinBlocked(...e))return [];
 		const rows=(fu._f || V6).apply(this, e);
-return nfBound(e[0])?rows.filter(o=>!["propose","elope"].includes(o.k)):rows;
+return boundReg(e[0])?rows.filter(o=>!["propose","elope"].includes(o.k)):rows;
 	}
 	function Q6(e, t, r, i) {
 		if (((n = e), t === "net")) return Ib(r, i);
@@ -12038,7 +12041,7 @@ ${g}忽然把線塞進你手裡：「爹／娘，你來，你放得高。」`.re
 		.use(Yq)
 		.use(Gq);
 	function ap(...e) {
-if(kinBlocked(...e))return {ok:false,why:kinStop};if(nfBound(e[0])&&["propose","elope"].includes(e[3]))return {ok:false,why:nfStop};
+if(kinBlocked(...e))return {ok:false,why:kinStop};if(boundReg(e[0])&&["propose","elope"].includes(e[3]))return {ok:false,why:nfStop};
 		return (ap._f || Q6).apply(this, e);
 	}
 	function Wq() {
@@ -12512,7 +12515,7 @@ if(kinBlocked(...e))return {ok:false,why:kinStop};if(nfBound(e[0])&&["propose","
 							};
 						!V() && e.other && c(0.5) && ((r.bio = e.other.name), (r.looks = v(Math.round(35 + Ze() * 30))));
 						return (
-							n.kids.push(r),
+							(childReg(n,r),n.kids.push(r)),
 							J5(n.kids.length - 1, n.surname, ""),
 							a("fame", -3),
 							Z(-12),
@@ -12560,7 +12563,7 @@ if(kinBlocked(...e))return {ok:false,why:kinStop};if(nfBound(e[0])&&["propose","
 							k0 = { name: Co(n.surname, g, null, !0), g, age: 0, alive: !0, looks: v(Math.round(n.looks * 0.5 + 25 + Ze() * 14)), tal: v(Math.round(n.tal * 0.7 + 15 + Ze() * 16)), edu: 0, merit: null, married: !1, gone: !1, conc: !0 };
 						L.fem ? ((k0.mom = n.name), (k0.dad = L.by)) : (k0.mom = L.by);
 						L.legit || ((k0.priv = 1), L.fem || (k0.with = L.by));
-						n.kids.push(k0);
+						(childReg(n,k0),n.kids.push(k0));
 						J5(n.kids.length - 1, n.surname, L.fem ? "" : L.by);
 						if (L.legit) return `孩子記在家裡，是${L.by}的骨肉。`;
 						return (a("fame", -3), n.spouse && Z(-10), L.fem ? `你把孩子留在身邊。外頭的閒話，你只當沒聽見。` : `你認下了孩子，可孩子跟著${L.by}，養在外頭。`);
@@ -12718,7 +12721,7 @@ if(kinBlocked(...e))return {ok:false,why:kinStop};if(nfBound(e[0])&&["propose","
 								conc: !0,
 							};
 						return (
-							n.kids.push(r),
+							(childReg(n,r),n.kids.push(r)),
 							J5(n.kids.length - 1, n.surname, ""),
 							(n.spFling = null),
 							a("virtue", 2),
@@ -14253,7 +14256,7 @@ if(kinBlocked(...e))return {ok:false,why:kinStop};if(nfBound(e[0])&&["propose","
 		return (Z5._f || a8).apply(this, e);
 	}
 	E = !1;
-	const fE = () => !nfBound(n)&&!n.pending.some((e) => e.t === "match");
+	const fE = () => !boundReg(n)&&!n.pending.some((e) => e.t === "match");
 	(k({
 		id: "tlGlance",
 		title: "驚鴻一瞥",
@@ -15168,6 +15171,7 @@ if(kinBlocked(...e))return {ok:false,why:kinStop};if(nfBound(e[0])&&["propose","
  contractNote = () => n.job?.entrySilver==null?"舊契未記入手銀，按原價結清。":"入手銀 "+n.job.entrySilver+" 兩 × 2 ＋ 當前身價 "+currentWorth()+" 兩，共 "+t0()+" 兩。",
  currentWorth = () => Math.round(70 + (n.job ? n.job.lv : 0) * 70 + (n.looks + n.art) / 2 + ($d() ? 20 : 0));
 	function $k(e, t) {
+regLoad(n);n.regCode=2;
 		((n.job = { id: "courtesan", lv: 0, xp: 0, entrySilver: 0 }),
 			(n.flags.cour = 1),
 			(n.flags.red = e ? 1 : 0),
@@ -15183,7 +15187,7 @@ if(kinBlocked(...e))return {ok:false,why:kinStop};if(nfBound(e[0])&&["propose","
 		place: "qinglou",
 		cat: "擇業",
 		n: "自薦入青樓，賣自己",
-		d: "贖身須付入手銀的兩倍，另加當前身價。毛遂自薦，賣藝（青倌）或賣身。美貌與才藝越出眾，身價銀越高，起步名位也越高（被迫入樓只得固定的頭款）。名聲會受損，且要攢錢才能贖身。",
+		d: "贖身須付入手銀的兩倍，另加當前身價。毛遂自薦，賣藝（青倌）或賣身。美貌與才藝越出眾，身價銀越高，起步名位也越高（被迫入樓只得固定的頭款）。入樓登奴籍，子女承籍，贖身後仍須復良。名聲會受損，且要攢錢才能贖身。",
 		min: 18,
 		hide: () => N()==="courtesan" || N()==="madam" ||  !V() || !!n.spouse || (n.job && ["monk", "official", "soldier"].includes(n.job.id)) || ji(),
 		need: () =>
@@ -15478,10 +15482,10 @@ if(kinBlocked(...e))return {ok:false,why:kinStop};if(nfBound(e[0])&&["propose","
 			place: "qinglou",
 			cat: "擇業",
 			n: "攢銀贖身",
-			d: () => contractNote()+`向老鴇交付贖身銀 ${t0()} 兩，從良脫籍。`,
+			d: () => contractNote()+`向老鴇交付贖身銀 ${t0()} 兩，解契離樓，仍屬奴籍。`,
 			min: 18,
 			cost: () => t0(),
-			hide: () => !ji(),
+			hide: () => !(N()==="madam"&&boundReg(n)&&n.gender==="f")&&!ji(),
 			need: () => "",
 			run: () => (
 				(n.job = { id: "home", lv: 0, xp: 0 }),
@@ -15489,7 +15493,7 @@ if(kinBlocked(...e))return {ok:false,why:kinStop};if(nfBound(e[0])&&["propose","
 				(n.flags.freed = n.year),
 				a("fame", 2),
 				x("你交足了贖身銀，從樓裡走了出去。", "c", 1),
-				"你終於成了自由身，天地忽然寬了。"
+				"你終於成了自由身，天地忽然寬了。身契雖銷，官冊上仍是奴籍。回頭還得去戶房，為自己和孩子求一紙良籍。"
 			),
 		}),
 		C({
@@ -15563,7 +15567,7 @@ if(kinBlocked(...e))return {ok:false,why:kinStop};if(nfBound(e[0])&&["propose","
 				`一位常客對你起了真心，說願意為你贖身，帶你離開。他看起來是${$(["一位溫厚的商人", "落第卻重情的書生", "家資殷實的鄉紳", "年少多金的公子"])}。`,
 			choices: [
 				{
-					label: "隨他贖身從良",
+					label: "隨他贖身離樓",
 					run: () => (
 						(n.job = { id: "home", lv: 0, xp: 0 }),
 						(n.flags.crEx = 1),
@@ -19885,7 +19889,7 @@ ${n.kids.some((u) => u.alive && u.age < 16) ? "「孩子們都好，」" + f + "
 			e.aff = v(_i(e) + t);
 		};
 	function ga(e, t, r, i, s, l, f, u) {
-		const d = () => (u && u.pool ? u.pool() : Ki(r[0], r[1]));
+		const d = () => (u && u.pool ? u.pool() : Ki(r[0], r[1])).filter(o=>e!=="akExam"||!book(n.kids[o.i]));
 		k(
 			Object.assign({
 				id: e,
@@ -22927,7 +22931,7 @@ ${
 			p(22, 65),
 			(() => {
 				const e = rb(0, 0.3);
-				return () => (Rp() ? 0 : e());
+				return () => (book(n)||Rp() ? 0 : e());
 			})(),
 			"本地縣令讀到你的詩文，邀你過府小酌，言語間流露出欲薦你入仕的意思。",
 			[
@@ -23657,7 +23661,7 @@ ${
 		};
 		return (
 			e.nick && (i.nick = e.nick),
-			n.kids.push(i),
+			(childReg(n,i),n.kids.push(i)),
 			e.keepName
 				? ((i.keepSur = 1), x(`你${t}收養了${e.desc}，孩子仍叫「${i.name}」，沒有改姓。`, "f", 1), i)
 				: (x(
@@ -24104,7 +24108,7 @@ ${
 			"燭影搖紅，簾幕半卷，笛聲一起，滿堂的低語都靜了下來。",
 		];
 
-function nfBound(s){return s?.gender==="m"&&s.job?.id==="courtesan"}
+function nfBound(s){return s?.gender==="m"&&boundReg(s)}
 function kinCut(s){return !!s?.flags?.disowned||nfBound(s)}
 function kinBlocked(s,key,i){
  if(!kinCut(s))return false;
@@ -24120,7 +24124,7 @@ function kinMail(s,m){
 const kinStop="已被家族除名，彼此不再往來。", nfStop="身契未解，暫不能議親。";
 function denied(s,id){
  return kinCut(s)&&/^(parentsForgive|filial|csAmLetter|jlKin|hrFamily|parentill|parSick2|parLast|adSib|sb(Job|Debt|Wed|Succeed|Poor|Borrow|Confide|Marry|Sick|Rival|Letter|Ill|Envy|Reunion|Secret|Support|Inherit|Bully|Nephew|Past)|pnRecipe|pnQuiet|pnAging|elderNurse|elderStory|hvParent|fgHome|clFam|hlGift|nbSelfWed|mdParentsOld|maParentOld|maFatherDie|maMotherDie|maSiblingOld|fsxQuarrel|fsxBox|fsxTruth|fsxDeath|arA32|dw_par|dw_par_off|pr_letter|so_home|mediateSp|clEnterForce)$/.test(id)||
- nfBound(s)&&/^(tlSuitors|nqMatch|nqInvite|bOld|qjCatch|fanMatch|hsA31|blA31|fmA34|seekmatch|hall1|hall2|hall_go|ds_plea|dsPlea|fjZhi|khMatch)$/.test(id)
+ boundReg(s)&&/^(tlSuitors|nqMatch|nqInvite|bOld|qjCatch|fanMatch|hsA31|blA31|fmA34|seekmatch|hall1|hall2|hall_go|ds_plea|dsPlea|fjZhi|khMatch)$/.test(id)
 }
 function nfSync(s){
  const b=nfBound(s);
@@ -24140,6 +24144,7 @@ function nfSync(s){
 }
 
 	function Nk(e) {
+regLoad(n);n.regCode=2;
 		((n.job = { id: "courtesan", lv: 0, xp: 0, entrySilver: 0 }),
 			(n.flags.cour = 1),
 			(n.flags.nf = 1),
@@ -24163,7 +24168,7 @@ syncRoom(n);
 		place: "nanfeng",
 		cat: "擇業",
 		n: "自薦入南風館，賣自己",
-		d: "贖身須付入手銀的兩倍，另加當前身價。毛遂自薦，賣身入館。美貌越出眾，身價銀越高，起步名位也越高（被迫入館只得固定的頭款）。名聲受損，入館即被家族除名，斷絕往來。身契未解，不可議親。",
+		d: "贖身須付入手銀的兩倍，另加當前身價。毛遂自薦，賣身入館。美貌越出眾，身價銀越高，起步名位也越高（被迫入館只得固定的頭款）。名聲受損，入館登奴籍，子女承籍，贖身後仍須復良。入館即被家族除名，斷絕往來。身契未解，不可議親。",
 		min: 18,
 		hide: () => N()==="courtesan" || N()==="madam" || 
 			!xe() || !!n.spouse || n.flags.eunuch || (n.job && ["monk", "official", "soldier"].includes(n.job.id)) || ss(),
@@ -24324,10 +24329,10 @@ syncRoom(n);
 			place: "nanfeng",
 			cat: "擇業",
 			n: "攢銀贖身",
-			d: () => contractNote()+`向館主交付贖身銀 ${t0()} 兩，脫籍離館。`,
+			d: () => contractNote()+`向館主交付贖身銀 ${t0()} 兩，解契離館，仍屬奴籍。`,
 			min: 18,
 			cost: () => t0(),
-			hide: () => !ss(),
+			hide: () => !(N()==="madam"&&boundReg(n)&&n.gender==="m")&&!ss(),
 			need: () => "",
 			run: () => (
 				(n.job = { id: "home", lv: 0, xp: 0 }),
@@ -24335,7 +24340,7 @@ syncRoom(n);
 				(n.flags.freed = n.year),
 				a("fame", 2),
 				x("你交足了贖身銀，走出了南風館。", "c", 1),
-				"你終於成了自由身，走出那道門時，陽光刺得你睜不開眼。"
+				"你終於成了自由身，走出那道門時，陽光刺得你睜不開眼。身契雖銷，官冊上仍是奴籍。回頭還得去戶房，為自己和孩子求一紙良籍。"
 			),
 		}),
 		C({
@@ -31066,7 +31071,7 @@ ${d.name}起身行了一禮，垂著眼退到一旁，替兩位各斟了一杯�
 						i,
 						K
 							? `${u.name}出了南風館，從此入了你的門。拜堂那日，他向你鄭重地行了一禮，說：「往後，我便是你家的人。」`
-							: `${u.name}脫了賤籍，換上新郎的吉服，站在你面前，眼眶微紅：「這一世，我不負你。」`,
+							: `${u.name}解了身契，換上新郎的吉服，站在你面前，眼眶微紅：「這一世，我不負你。」`,
 					);
 					return f(L, !0);
 				}
@@ -35854,7 +35859,7 @@ when: () => examWait("t2")===0,
 when: () => examWait("t3")===0,
 			},
 		],
-		wj = () => (xe() && !Rp() ? _N.find((e) => e.from === n.quals.exam) : null),
+		wj = () => (!book(n)&&xe() && !Rp() ? _N.find((e) => e.from === n.quals.exam) : null),
 		fi = (e) => {
 			n.prep = Math.min(10, (n.prep || 0) + e);
 		};
@@ -36152,7 +36157,7 @@ when: () => examWait("t3")===0,
 							? t.when()
 								? `需 ${t.cost} 兩報名；學識至少 ${15 + t.from * 20}`
 								: `今年不開${t.n}`
-							: Rp()
+							: book(n)?"須先復良":Rp()
 								? "有前科，不得應試"
 								: "此身份無法應試",
 						ok: !!t && t.when() && n.money >= t.cost && n.mind >= 15 + t.from * 20 && !n.mourning && n.age >= t.minAge,
@@ -40676,7 +40681,7 @@ d:"望聞問切不耗時辰，每人結案用一時辰，義診亦同。上門�
 		},
 	};
 	function VN(e, t) {
-if(nfBound(e))return {ok:false,why:nfStop};
+if(boundReg(e))return {ok:false,why:nfStop};
 		n = e;
 		const r = e.pending[0];
 		if (!r || r.t !== "match" || r.kind !== "self") return { ok: !1 };
@@ -47421,7 +47426,7 @@ return (e.items.splice(t, 1), a("health", 6), { ok: !0, text: `你服下了${i.n
 						傳承: ["案頭舊物，皆有來歷。", "代代相傳，不在多少。", "人間聚散，物自長存。", "後人讀此，知其所守。"],
 					}[s]
 				: ["平生無大事，只是認真活過。", "柴米油鹽，家長裡短。", "日子雖淡，也自成篇。", "後人讀此，莫笑尋常。"],
-			K = Ss("fame", n.fame).n;
+			K = Ss("fame",book(n)?musicStanding(n.fame):n.fame).n;
 		return { title: u, grade: K, body: w, ming: T, top: l ? s : "" };
 	}
 	function gT(e) {
@@ -75908,6 +75913,7 @@ if(nfBound(e)&&(!e.dw||["family","sib","nfDorm"].includes(e.dw.k)))return "住�
 		);
 	}
 	function D_(e, t, r) {
+regLoad(e);
 		r = r || {};
 		const i = E_(e),
 			s = i.kids.find((U) => U.i === t),
@@ -75915,8 +75921,8 @@ if(nfBound(e)&&(!e.dw||["family","sib","nfDorm"].includes(e.dw.k)))return "住�
 		if (!l) return null;
 		n = e;
 		const f = lu(),
-            musicParent = musicHouse(e),
-            u = Qs(),
+            musicParent = book(l)===1,
+            u = Qs(true),
 			d = e.gender,
 			g = e.surname,
 			w = l.name.startsWith(g) ? g : l.name[0],
@@ -75979,6 +75985,7 @@ if(nfBound(e)&&(!e.dw||["family","sib","nfDorm"].includes(e.dw.k)))return "住�
 			T.rg && (K.rg = T.rg),
 			(K.flags = { reg0: K.region, gen: T.gen + 1, from: T.name }),
 			(K.origin = "dynasty"),
+(K.regCode=book(l)),
             musicParent && (K.flags.musicFamily=true),
 			e.petGv && e.petGv.length && (K.petGv = e.petGv.slice(-40)),
 			e.pets && e.pets.length && (K.pets = e.pets.filter((z) => !z.ns).map((z) => Object.assign({}, z, { inh: z.inh || T.name, cy: 0, gy: 0, g: 0 }))),
@@ -76045,7 +76052,7 @@ if(nfBound(e)&&(!e.dw||["family","sib","nfDorm"].includes(e.dw.k)))return "住�
 			}
 		} catch {}
 		try {
-			if (!l.gk && !l.adopt && T.g === "f" && q && NOBLE_RE.test(q.job || "") && !q.prel) {
+			if (!book(l)&&!l.gk && !l.adopt && T.g === "f" && q && NOBLE_RE.test(q.job || "") && !q.prel) {
 				delete K.flags.musicFamily;
                 const NB = q.job.replace(/世子|之子|之女|千金/g, "") || q.job;
 				if (l.g === "m") {
@@ -76098,6 +76105,7 @@ if(nfBound(e)&&(!e.dw||["family","sib","nfDorm"].includes(e.dw.k)))return "住�
 					Ur = K.gender === "m" ? K.surname : ye.name[0],
 					Z0 = Math.max(0, Ve - 1 - un * 2 - y(0, 1));
 				K.kids.push({
+regCode:Math.max(book(K),book(ye)),
 					name: Co(Ur, Sn, Xg(K), !0),
 					g: Sn,
 					age: Z0,
@@ -76468,7 +76476,8 @@ const l = (t.items || []).find((u) => u.k === "hl");
 	}
 	P1.use(rL).use(aL).use(iL);
 	function P1(...e) {
-		return (P1._f || N_).apply(this, e);
+		const res=(P1._f || N_).apply(this, e);
+return book(e[0])&&["official","scholar"].includes(res?.id)?{id:"craft",lv:0,xp:0}:res;
 	}
 	const L1 = (e) => {
 		if (!e || !e.job || !ge[e.job.id]) return "";
@@ -76517,7 +76526,7 @@ const l = (t.items || []).find((u) => u.k === "hl");
 		const s = e.age;
 		if (s < 16) return "";
 		const l = e.gender === "m",
-			f = t.job && ge[t.job.id] ? Object.assign({}, t.job) : P1(t, { male: l, age: s, ti: i, famJob: r.jobId }),
+			f = book(t)&&["official","scholar"].includes(t.job?.id)?{id:"craft",lv:0,xp:0}:t.job && ge[t.job.id] ? Object.assign({}, t.job) : P1(t, { male: l, age: s, ti: i, famJob: r.jobId }),
 			{ id: u, lv: d } = f,
 			g = t.merit == null ? 50 : t.merit;
 		((e.job = { id: u, lv: d, xp: f.xp || 0 }),
@@ -85446,7 +85455,7 @@ return Xn(t||e);
 			e.crush && (s -= 0.1),
 			t && (s += 0.05),
 			n.virtue < 15 && (s += 0.1),
-			Math.max(0.03, Math.min(0.75, s))
+			book(n)?(e.status>=70?0.94:Math.max(0.25,Math.min(0.8,s+0.2))):Math.max(0.03, Math.min(0.75, s))
 		);
 	}
 	function qR(e) {
@@ -98025,6 +98034,7 @@ const g = y(2, 7);
 		};
 	function Gw(e, t) {
 		((e.spW = t.wealth),
+(e.spReg=book(t)),
 			(e.spS = t.status),
 			(e.spJob = t.job),
 			(e.spL = t.looks),
@@ -98146,6 +98156,7 @@ const g = y(2, 7);
 					age: 0,
 					alive: !0,
 					par: e.name,
+regCode:Math.max(book(e),e.spReg||0),
 					side: r ? "p" : "m",
 					looks: v(Math.round(((e.looks + s.looks) / 2) * 0.55 + (50 + Ze() * 14) * 0.45)),
 					tal: v(Math.round((((e.tal == null ? 50 : e.tal) + s.mind) / 2) * 0.7 + (50 + Ze() * 18) * 0.3)),
@@ -119247,8 +119258,10 @@ l.addPending=ad?{name:ad.n,own:ad.own,cost:ac}:null;
 					: t.rep >= 64 && (dl() ? dl().fame >= 70 : !1) && n.money + n.assets >= 700 && n.fame >= 25;
 	};
 	function I2(e, t) {
+const contractSilver=n.job?.entrySilver;regLoad(n);n.flags.managerContract=!e&&boundReg(n);if(e)n.regCode=1;
  if(n.gender==="m")n.flags.nf=1;
 		n.job = { id: "madam", lv: e ? 1 : 0, xp: 0 };
+if(!e)n.job.entrySilver=contractSilver;
 		const r = ue();
 		if (((r.own = e ? 1 : 0), !r.ppl.length)) {
 			const i = e ? 0 : y(2, 3);
@@ -119296,7 +119309,7 @@ l.addPending=ad?{name:ad.n,own:ad.own,cost:ac}:null;
 		place: "qinglou",
 		cat: "擇業",
 		n: "自己盤一座樓",
-		d: `曾在樓裡待過，懂這行的門道。盤下一座小樓，自己當家（需 ${vg} 兩）。`,
+		d: `曾在樓裡待過，懂這行的門道。盤下一座小樓，自己當家（需 ${vg} 兩）。盤下後轉為樂籍。`,
 		min: 28,
 		hide: () => N()==="courtesan" || N()==="madam" || 
 			!n.flags.crEx ||
@@ -119315,7 +119328,7 @@ l.addPending=ad?{name:ad.n,own:ad.own,cost:ac}:null;
 			place: "nanfeng",
 			cat: "擇業",
 			n: "自己開一座館",
-			d: `曾在館中待過，懂這行的門道。盤下一處小院，自己當家（需 ${vg} 兩）。`,
+			d: `曾在館中待過，懂這行的門道。盤下一處小院，自己當家（需 ${vg} 兩）。盤下後轉為樂籍。`,
 			min: 28,
 			hide: () => N()==="courtesan" || N()==="madam" || 
 				!n.flags.crEx ||
@@ -119442,7 +119455,7 @@ l.addPending=ad?{name:ad.n,own:ad.own,cost:ac}:null;
 			id: "md_buy",
 			cat: "擇業",
 			n: () => `把這座${Vf()}盤下來`,
-			d: () => `從老${A4() === "媽媽" ? "鴇" : "館主"}手裡接過契書，自己當家（${J3()} 兩）。`,
+			d: () => `從老${A4() === "媽媽" ? "鴇" : "館主"}手裡接過契書，自己當家（${J3()} 兩）。盤下後轉為樂籍。`,
 			min: 22,
 			hide: () => !ks() || ue().own || n.job.lv < 1,
 			cost: () => J3(),
@@ -119451,6 +119464,7 @@ l.addPending=ad?{name:ad.n,own:ad.own,cost:ac}:null;
 				const e = ue();
 				return (
 					(e.own = 1),
+(n.regCode=1),(n.flags.managerContract=false),
 					(e.name = e.name || $(Rs() ? w9 : $9)),
 					a("fame", 2),
 					x(`你盤下了${e.name}，自己當了家。`, "c", 1),
@@ -120317,9 +120331,10 @@ l.addPending=ad?{name:ad.n,own:ad.own,cost:ac}:null;
 			.filter((e) => (e.place === "qinglou" || e.place === "nanfeng") && e.cat === "擇業" && !/^md_/.test(e.id))
 			.forEach((e) => {
 				const t = e.hide;
-				e.hide = () => N() === "madam" || (t ? t() : !1);
+				e.hide = () => N() === "madam" && !["nf_free","cr_free"].includes(e.id) || (t ? t() : !1);
 			}),
 		(E = !0));
+Xi("madam",["nf_free","cr_free"]);
 	const Ks = (e) => {
 			const t = ue();
 			t.evil = (t.evil || 0) + (e || 1);
@@ -124156,11 +124171,11 @@ emei: { n: "峨眉派", mas: "師太座下", jue: "金頂穿雲劍", feel: "劍�
 	}
 	E = !1;
 	const iG = () =>
-		n.flags.cour
-			? n.flags.nf
-				? "出身南風館，屬樂戶賤籍，不得應會試"
-				: "出身青樓，屬樂戶賤籍，不得應會試"
-			: Fe("md") >= 0
+		book(n)
+? regName(n)+"尚未復良，不得應會試"
+
+
+			: Fe("md") >= 0&&!n.regClear
 				? n.flags.nf
 					? "開過南風館，屬賤業，不得應會試"
 					: "當過鴇母，屬賤業，不得應會試"
@@ -124172,7 +124187,7 @@ emei: { n: "峨眉派", mas: "師太座下", jue: "金頂穿雲劍", feel: "劍�
 							? "坐過牢，有罪籍在身，不得應會試"
 							: N() === "eunuch" || n.flags.eunuch
 								? "內侍之身，不得應會試"
-								: n.flags.jf
+								: n.flags.jf&&book(n)
 									? "入過教坊，屬樂籍，不得應會試"
 									: "";
 	{
@@ -125326,10 +125341,11 @@ g+"\n底薪 "+w+" 兩，描線"+(j>0?"加賞 "+j:j<0?"扣去 "+(-j):"加扣 0")+
 			hide: () =>
 				N() === "jiaofang" || !!(n.job && ["official", "monk", "eunuch", "sect", "courtesan"].includes(n.job.id)),
 			need: () =>
-				n.age > 26 && !n.flags.jf ? "教坊只收二十六歲以下的生手" : n.art < 30 ? "才藝還不夠，教坊不收（才藝 30）" : "",
+				book(n)===2?"須先去戶房復良":n.age > 26 && !n.flags.jf ? "教坊只收二十六歲以下的生手" : n.art < 30 ? "才藝還不夠，教坊不收（才藝 30）" : "",
 			run: () => (
 				(n.job = { id: "jiaofang", lv: 0, xp: 0 }),
 				(n.flags.jf = 1),
+(n.regCode=book(n)===2?2:1),
 				fn(),
 				x("你入了教坊，從此屬樂籍。", "c", 1),
 				"教坊使看了你一眼，在名冊上添了一筆：「從今天起，你的名字不在戶籍上了，在樂籍上。」"
@@ -126024,6 +126040,7 @@ g+"\n底薪 "+w+" 兩，描線"+(j>0?"加賞 "+j:j<0?"扣去 "+(-j):"加扣 0")+
 						const e = fn();
 						return (
 							(e.free = 1),
+(n.regCode=0),(n.regClear=n.year),
 							(n.job = { id: "artist", lv: Math.max(1, n.job.lv), xp: 0 }),
 							a("fame", 2),
 							x("你脫了樂籍，成了良民。", "c", 1),
@@ -126085,6 +126102,7 @@ g+"\n底薪 "+w+" 兩，描線"+(j>0?"加賞 "+j:j<0?"扣去 "+(-j):"加扣 0")+
 					"求放出宮去",
 					() => (
 						(fn().old = 2),
+(n.regCode=0),(n.regClear=n.year),
 						(n.job = { id: "home", lv: 1, xp: 0 }),
 						a("money", 30),
 						"教坊使在樂籍上劃掉了你的名字。你出宮那天，回頭看了一眼宮牆，牆頭上有一枝杏花探出來。"
@@ -141709,7 +141727,7 @@ const e = (n.flags.fei = n.flags.fei || {
 		},
 		hx = () => n.looks - Math.max(0, n.age - 28) * 1.2,
 		csElig = (ahead) =>
-			V() &&
+			!book(n)&&V() &&
 			n.age >= 18 - ahead &&
 			n.age <= 21 - ahead &&
 			!n.spouse &&
@@ -142222,7 +142240,7 @@ const t = hx() * 0.5 + n.fam.status * 0.2 + e + ke() * 20;
 						op: "聖上",
 						royal: 1,
 					};
-				(n.kids.push(l),
+				((childReg(n,l),n.kids.push(l)),
 					(e.kidR = (e.kidR || 0) + 1),
 					(e.fav = v(e.fav + (i === "m" ? 15 : 8))),
 					x(`你為聖上誕下${i === "m" ? "皇子" : "公主"}${l.name}。`, "f", 1),
@@ -150649,7 +150667,7 @@ ${gtTie(H)}
 							with: o.name,
 						};
 					!V() && o.other && c(0.5) && ((r.bio = o.other.name), (r.looks = v(Math.round(35 + Ze() * 30))));
-					(n.kids.push(r), J5(n.kids.length - 1, n.surname, ""), a("fame", -3), Y() && Z(-10));
+					((childReg(n,r),n.kids.push(r)), J5(n.kids.length - 1, n.surname, ""), a("fame", -3), Y() && Z(-10));
 					return V()
 						? `你生下了孩子，交給${o.name}帶回去養。街坊的閒話，你一句也沒聽進去。`
 						: `你認下了孩子。孩子跟著${o.name}住在外頭，你得空才能去看一眼。`;
@@ -151483,6 +151501,7 @@ qt(() => {
 		n.flags.newEmpY = n.year;
 !(n.flags.enke > n.year) && (n.flags.enke = n.year + 2);
 		n.age >= 6 && !CS && x(`天下大勢：${txt}`, "m", 1);
+n.flags.regPardon=n.year;
 		const W = n.wd;
 		(!W || n.year > W.to) && ((n.wd = { k: "emperor", n: "新帝登基", d: txt, from: n.year, to: n.year }), !CS && n.age >= 10 && B.wd_emperor && O(B.wd_emperor));
 	} catch (e) {}
@@ -154831,7 +154850,7 @@ function evMg() {
 		n.flags.lovePend = null;
 		const g = c(0.5) ? "m" : "f",
 			k0 = { name: Co(n.surname, g, null, !0), g, age: 0, alive: !0, looks: v(Math.round(n.looks * 0.5 + 25 + Ze() * 14)), tal: v(Math.round(n.tal * 0.7 + 15 + Ze() * 16)), edu: 0, merit: null, married: !1, gone: !1, conc: !0, dad: L.by };
-		n.kids.push(k0);
+		(childReg(n,k0),n.kids.push(k0));
 		x(`你生下一個${g === "m" ? "兒子" : "女兒"}，是${L.by}的骨肉。`, "f", 1);
 		J5(n.kids.length - 1, n.surname, L.by);
 	});
@@ -163938,7 +163957,7 @@ ${r.L.map(Hx).join(`
 								mom: i.name,
 								royal: 1,
 							};
-						(n.kids.push(l),
+						((childReg(n,l),n.kids.push(l)),
 							i.kids++,
 							(i.fav = v(i.fav + 8)),
 							x(`${ge.consort.lv[i.lv]}${i.name}誕下${s === "m" ? "皇子" : "公主"}${l.name}。`, "f", 1),
@@ -240737,7 +240756,7 @@ const t = Xn(e),
 			g.length && d.push(["一生功業", g.join("、")]),
 			l.n && d.push(["閱歷", l.txt]),
 			d.push(["巔峰家財", `${Math.round(t.money)} 兩`]),
-			d.push(["名聲", Ss("fame", n.fame).n]));
+			d.push(["名聲", Ss("fame",book(n)?musicStanding(n.fame):n.fame).n]));
 		try {
 const T = c0(),
 	KJ = n.job && n.flags.kh && (n.job.id === "tj" || n.job.id === "bj") ? n.job : null;
@@ -240766,10 +240785,10 @@ d.push(["旁人稱你", KJ ? (KJ.id === "tj" ? (KJ.lv >= 4 ? "大汗" : "台吉"
 					"風塵",
 					n.gender === "m"
 						? n.flags.crEx
-							? "曾入南風館，後脫籍"
+							? "曾入南風館，後離館"
 							: "終身困於館中"
 						: n.flags.crEx
-							? "曾入青樓，後脫籍"
+							? "曾入青樓，後離樓"
 							: "終身困於樓中",
 				]),
 			n.concs && n.concs.length && d.push(["妾室", n.concs.map((T) => T.name).join("、")]),
@@ -241741,6 +241760,74 @@ d.push(["旁人稱你", KJ ? (KJ.id === "tj" ? (KJ.lv >= 4 ? "大汗" : "台吉"
 		});
 	}
 	let TWXF = null;
+
+// 戶房。籍、身契、職銜分開記。0 良，1 樂，2 奴。
+function book(s){
+ if(!s)return 0;
+ if(s.regCode!=null)return s.regCode;
+ const f=s.flags||{};
+ if(s.job?.id==="courtesan")return 2;
+ if(musicHouse(s)||f.musicFamily||f.md?.own)return 1;
+ if(f.cour||f.crEx||s.job?.id==="courtesan"||s.job?.id==="madam"||s.src==="red"||s.job==="風塵出身"||/^redeem/.test(s.mode||""))return 2;
+ return f.jf&&!f.jf2?.free&&f.jf2?.old!==2?1:0;
+}
+function boundReg(s){return s.job?.id==="courtesan"||s.job?.id==="madam"&&!musicHouse(s)&&!!s.flags?.managerContract}
+function regName(s){
+ const b=book(s);
+ return !b?(s.regClear?"良籍・已復良":"良籍"):b===1?"樂籍":boundReg(s)?s.job.id==="madam"?"奴籍・管事":(s.gender==="f"?"奴籍・婢女":"奴籍・小倌"):"奴籍"
+}
+function childReg(s,k,old=false){
+ if(k.regCode!=null)return k.regCode;
+ const a=k.mom||k.dad||k.op,other=a?[s.spouse,...(s.concs||[])].find(o=>o?.name===a):k.conc?null:s.spouse;
+ const y=s.year-k.age,entry=s.gender==="m"?s.flags?.nfYear:s.flags?.crYear;
+ const b=old&&entry!=null&&y<entry?0:book(s);
+ return k.regCode=Math.max(b,book(other))
+}
+function regLoad(s){
+ s.regCode=book(s);
+ if(s.job?.id==="madam"&&!musicHouse(s)&&s.flags.managerContract==null)s.flags.managerContract=!s.flags.freed;
+ for(const k of s.kids||[])childReg(s,k,true);
+ for(const k of s.gk||[])k.regCode??=book(s.kids.find(o=>o.name===k.par));
+ if(boundReg(s)&&s.pending)s.pending=s.pending.filter(p=>!(p.t==="match"&&p.kind==="self"||p.t==="ev"&&denied(s,p.id)));
+ if(book(s)&&s.pending)s.pending=s.pending.filter(p=>p.t!=="ev"||!["csXuan","csXuan2","mwPatron"].includes(p.id));
+}
+function regMembers(s){
+ return [s,s.spouse,...(s.concs||[]),...(s.kids||[]),...(s.gk||[])].filter(o=>o&&o.alive!==false&&book(o));
+}
+function clearBook(s,why){
+ const list=regMembers(s);
+ for(const o of list){o.regCode=0;o.regClear=s.year}
+ const names=list.map(o=>o===s?"你":o.name).join("、");
+ const msg=why+"。書吏將舊冊攤在案上，逐一勾去朱記。"+names+"自今日起列入良籍，日後子孫也不再承此舊籍。";
+ x(msg,"f",1);return msg
+}
+function entryBan(s,id){
+ if(boundReg(s)&&id==="quit")return "身契未解，不能辭職。";
+ if(book(s)&&/^(exam_t[123]|gy_go|buyoffice)$/.test(id))return regName(s)+"尚未復良，不能應試或入仕。";
+ return ""
+}
+function regBar(s){
+ return boundReg(s)?"須先解除身契":s.job?.id==="jiaofang"?"須先離開教坊":musicHouse(s)?"仍在經營樓館，須先退出此業":s.jail>0?"身陷囹圄":""
+}
+function surety(s){return (s.net||[]).find(o=>!o.dead&&!o.gone&&o.alive!==false&&o.aff>=75&&!o.kin&&o.path==="off"&&Ci(o)>=2)}
+function regInfo(s){
+ const l=regMembers(s);
+ return {label:regName(s),children:[...(s.kids||[]),...(s.gk||[])].filter(o=>o.alive&&book(o)).length,
+ note:(book(s)?(boundReg(s)?"身契未解，贖身只解契。":"")+ "門第與名望各降一階，不能應試、入仕或選秀。":"")+
+ (l.length?("子女承襲雙親較低的身籍。"+(regBar(s)?regBar(s)+"。":s.age<16?"年滿十六可至戶房申請復良。":"到「外出 → 戶房」可為一家申請復良。")):"")};
+}
+vt.push({id:"register",n:"戶房",ic:"籍",d:"縣衙戶房，查驗身籍，為家人辦理復良。"});
+for(const [id,title,price,desc,why] of [
+ ["silver","捐銀復良",300,"捐銀三百兩，同戶家人一併復良。",()=>""],
+ ["bond","請官員作保",0,"請情分七十五以上、知縣或以上的官場故交具保。",()=>surety(n)?"":"尚無願意作保的官員"],
+ ["merit","以功請免",0,"品德達八十五，且名望達六十或功勳達十。",()=>n.virtue>=85&&(n.fame>=60||n.merit>=10)?"":"功德尚不足"],
+ ["grace","持赦令復良",0,"新君登基大赦之年，可持詔書申辦。",()=>n.flags.regPardon===n.year||n.wd?.k==="emperor"&&n.wd.from===n.year?"":"今年未頒此赦令"]
+]){
+ C({id:"reg_"+id,place:"register",cat:"家庭",n:title,min:16,hide:()=>!regMembers(n).length,
+ d:()=>desc+" 此次同辦："+regMembers(n).map(o=>o===n?"本人":o.name).join("、")+"。",
+ cost:()=>price,need:()=>regBar(n)||why(),run:()=>clearBook(n,id==="bond"?surety(n).name+"親筆具保":title)})
+}
+
 	{
 		const TWB = [
 				{ id: "zhenji", n: "賑濟堂", ic: "粥", d: "冬天施粥，荒年收容流民。", cost: [25, 45, 70], inc: [-4, -7, -10], o: 0.5, p: 0, r: 0.8, vir: 0.3, eff: "民望・治安" },
@@ -244209,7 +244296,8 @@ function recordPlay(s,action,mg){
  }
 }
 	function Qm(...e) {
-return rotatePlay(e[0],(Qm._f || QB).apply(this,e));
+const rows=rotatePlay(e[0],(Qm._f || QB).apply(this,e));
+for(const row of rows){const why=entryBan(e[0],row.id);if(why){row.ok=false;row.why=why;delete row.bribeW}}return rows;
 	}
 	const FX = {
 			"FSL-DEV-2026": (e) => (
@@ -244589,6 +244677,7 @@ const playResult=e.flags.mgR;			l = Ig(r.run() || "");recordPlay(e,i,playResult)
 		);
 	}
 	function l6(...e) {
+if(entryBan(...e))return {ok:false,why:entryBan(...e)};
 		const state=e[0],start=state?.log?.length||0;
   const out=(l6._f||UB).apply(this,e);
   if(out?.ok&&out.source)for(const row of state.log.slice(start)){
@@ -244888,7 +244977,7 @@ function work(t,base){
 
 const star=i=>n.destiny?.stars?.[i],friend=i=>n.net?.find(o=>o.starId===i&&o.name===star(i)?.name&&o.alive!==false&&!o.dead);
 function matchWhy(i){
-if(nfBound(n))return nfStop;
+if(boundReg(n))return nfStop;
  const o=friend(i),f=star(i);
  if(!o||o.mar||o.spn||o.sworn||o.kin||o.g===n.gender||o.aff<60||n.spouse||n.single||n.flags.eunuch||n.jail>0||n.mourning>0||n.age<Math.max(18,em())||Xn(o)<18||['monk','eunuch','consort','huangdi','nvguan','prince','gongzhu'].includes(N())||!Je()||n.fam.sibs.some(k=>k.name===o.name)||o.name===n.name)return '此時不宜議親，須雙方成年未婚、情分六十以上且可自由婚配。';
  return ''
@@ -245214,6 +245303,8 @@ return {talents,people,init,start,inherit,birth,child,draw,annual,work,train,dam
 			doneCount: (e) => ((n = e), o6()),
 			toil: (e) => ((n = e), { n: o6(), cap: kM() }),
 familyBlocked:kinBlocked,
+regInfo,regName,
+regFame:s=>book(s)?musicStanding(s.fame):s.fame,
 			summon: (e, k, peek) => {
 				n = e;
 if(kinBlocked(e,k))return peek?null:{ok:0,why:kinStop};
@@ -245283,6 +245374,7 @@ if(kinBlocked(e,k))return peek?null:{ok:0,why:kinStop};
  leaveFullSect(state); mirrorAge(state);
  n=state;if(!state.dead){fate.start(state); for(const kid of state.kids||[])fate.child(state,kid)}innRestore(state);familyRestore(state);royalRestore(state);
 nfSync(state);
+regLoad(state);
     syncRoom(state);
 				n = state;
 				const court = H();
@@ -245344,9 +245436,9 @@ nfSync(state);
 					i = Object.keys(qs)
 						.filter((l) => r[l])
 						.map((l) => qs[l].n + r[l] + "處");
-				if(musicHouse(e)){
-                    t.push(["門第","樂籍 · "+["寒微","尋常","小有聲望","鄉里知名","一方名戶"][Ss("status",Qs()).i]+"（已降一級，寒門為底）"]);
-                    t.push([e.flags.nf?"館中聲望":"樓中聲望",["初掛招牌","坊間有名","賓客盈門","滿城爭訪","名傳數郡","冠絕風月"][Ss("fame",e.flags.md.rep||0).i]+" · "+Math.round(e.flags.md.rep||0)]);
+				if(book(e)){
+                    t.push(["門第",regName(e)+" · "+Ss("status",Qs()).n+"（已降一級，寒門為底）"]);
+                    if(musicHouse(e))t.push([e.flags.nf?"館中聲望":"樓中聲望",["初掛招牌","坊間有名","賓客盈門","滿城爭訪","名傳數郡","冠絕風月"][Ss("fame",e.flags.md.rep||0).i]+" · "+Math.round(e.flags.md.rep||0)]);
                 }
                 i.length && t.push(["產業明細", i.join("、")]);
 				{
@@ -245747,7 +245839,7 @@ body:has(#ssDialog[open]){overflow:hidden}
 .lifeGifts .giftSub,.lifeGifts summary{font-weight:bold;color:#823524;border-top:1px solid #b79358;padding:8px 0 1px}
 .lifeGifts summary{cursor:pointer;padding:10px 0}
 .giftBalance,.giftLine{padding:6px 0}.giftBalance{display:flex;align-items:center;gap:6px;border-top:1px solid #b9986177;font-size:14px}
-</style><script src="./fsl-227-ui.js"></script>
+</style><link rel="stylesheet" href="./ink228.css"><script src="./fsl-228-ui.js"></script>
 <script>
 /* 數字鍵：1 本年、2 外出、3 自身、4 名冊、5 年表、6 過年；面板開著時改選選項 */
 document.addEventListener("keydown", function (ev) {
