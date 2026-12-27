@@ -7868,7 +7868,7 @@ const vl = (a, f) => `<div class="rollbar">${f || ""}<button class="btn primary"
 			return `<button class="act" data-id="${a.id}" ${a.ok ? "" : "disabled"}>
       <span class="an">${M(a.name)}${Xn.has(a.id) && !a.noChip ? '<i class="achip">合志向</i>' : ""}</span>
       <span class="ad ${a.ok ? "" : "why"}">${M(a.ok ? a.desc : a.why)}</span>
-      <span class="go"><b>${a.ok ? ({reg_silver:"捐銀",reg_bond:"請託",reg_merit:"呈請",reg_grace:"申辦",nf_free:"贖身",cr_free:"贖身",fish_go:"垂釣",hunt_go:"入山",exam_t1:"應試",exam_t2:"應試",exam_t3:"應試"}[a.id]||"進行") : "—"}</b><small>${a.lim >= 99 ? "不限次數" : `${a.used}/${a.lim} 次`}${a.cost ? `・${a.cost} 兩` : ""}</small></span></button>`;
+      <span class="go"><b>${a.ok ? ({reg_silver:"捐銀",reg_bond:"請託",reg_merit:"呈請",reg_grace:"申辦",nf_free:"贖身",cr_free:"贖身",fish_go:"垂釣",hunt_go:"入山",exam_t1:"應試",exam_t2:"應試",exam_t3:"應試"}[a.id]||"進行") : "—"}</b><small>${a.lim >= 99 ? "不限次數" : `${a.used}/${a.lim} 次`}${a.cost ? `・${a.cost} 兩` : ""}</small></span></button>${keepPlay(a.id)}`;
 		}
 		let ln = "",
 			Ll = "";
@@ -8727,32 +8727,25 @@ function confirmVerb(label="",title="",make=false){
 				show = S === "全部" ? a : GG.find((g) => g[0] === S)[1];
 			return `<div class="fcats plchips">${chip("全部", a)}${GG.map(([t, L]) => chip(t, L)).join("")}</div><div class="places">${show.map(plCard).join("")}</div>`;
 		}
-function playPanel(places){
+function playHistory(){
  const b=p.flags.childPlay;
- if(!b)return "";
- const esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
- const rows=[],fest=[];
- if(p.age<=14)for(const loc of places)for(const x of loc.acts){
-  const daily=b.ids.includes(x.id);
-  if(!daily&&!/^ad_mg_(lz|yx|fz|qx|bb|dg)$/.test(x.id))continue;
-  const keep=b.fav===x.id;
-  const canKeep=p.age<14&&p.age<({kid_mg_tug:12,kid_mg_kick:13,kid_mg_hua:13,kid_mg_zhua:12}[x.id]||14);
-  (daily?rows:fest).push(`<div class="cpRow"><button class="cpGame" data-cplay="${x.id}" ${x.ok&&!loc.locked?"":"disabled"}>${esc(x.name)}<small>${esc(loc.name)} · ${esc(x.why||loc.why||(x.cost?x.cost+" 兩":"不花銀兩"))}</small></button>${daily&&canKeep?`<button class="cpKeep" aria-pressed="${keep}" data-ckeep="${x.id}">${keep?"取消保留":"明年保留"}</button>`:""}</div>`);
- }
+ if(!b||!Object.keys(b.records||{}).length)return "";
+ const esc=M;
  const history=Object.values(b.records).map(r=>`<div style="margin:6px 0">${esc(r.name)} · ${r.first} 歲初玩 · 共 ${r.n} 次${r.best!=null?" · 最高 "+r.best+" 分":""}${r.peak?" · 最高飛到 "+r.peak+"%":""}</div>`).join("");
- if(!rows.length&&!history&&!fest.length)return "";
- return `<style>.cpBox{border:1px solid #99744366;border-radius:6px;margin:8px 0 14px;padding:10px 12px;font-size:14px}.cpBox summary{cursor:pointer;padding:6px 0}.cpRow{display:flex;align-items:center;gap:6px;border-top:1px solid #99744340}.cpBox button{background:none;color:inherit;border:none;cursor:pointer;font:inherit;padding:8px 0}.cpBox .cpGame{flex:1;text-align:left}.cpGame small{display:block;opacity:.78;margin-top:3px}.cpBox .cpKeep{font-size:12px;padding:7px;border:1px solid #a9885277;border-radius:4px}.cpKeep[aria-pressed=true]{background:#884331;color:#fff6da}.cpGame:disabled{opacity:.65;cursor:default}</style>
- <div class="cpBox">${rows.length?`<b>玩耍</b>　今年 ${rows.length} 種${p.age<14?"，可保留一種到明年":""}${rows.join("")}`:""}
- ${fest.length?`<details><summary>節慶</summary>${fest.join("")}</details>`:""}
- ${history?`<details><summary>童年玩耍紀錄</summary>${history}${b.shapes.length?"翻花繩（"+b.shapes.length+"/8）　"+b.shapes.map(esc).join("、"):""}</details>`:""}</div>`;
+ return `<details class="card"><summary>童年玩耍紀錄</summary>${history}${b.shapes?.length?"翻花繩（"+b.shapes.length+"/8）　"+b.shapes.map(esc).join("、"):""}</details>`;
+}
+function keepPlay(id){
+ const b=p.flags.childPlay;
+ if(!b?.ids.includes(id)||p.age>=({kid_mg_tug:12,kid_mg_kick:13,kid_mg_hua:13,kid_mg_zhua:12}[id]||14))return "";
+ return `<button type="button" class="btn ghost" style="font-size:13px;justify-self:end;padding:5px 10px" aria-pressed="${b.fav===id}" data-ckeep="${id}">${b.fav===id?"取消保留":"明年保留"}</button>`
 }
 document.addEventListener("click",ev=>{
- const el=ev.target.closest?.("[data-ckeep],[data-cplay]");
+ const el=ev.target.closest?.("[data-ckeep]");
  if(!el||!p||p.pending.length||bn())return;
  const b=p.flags.childPlay,id=el.dataset.ckeep;
- if(id&&b.ids.includes(id)){
-  b.fav=b.fav===id?"":id; Vt();re();
- }else if(el.dataset.cplay)$a(el.dataset.cplay);
+ if(!keepPlay(id))return;
+ b.fav=b.fav===id?"":id;Vt();
+ Kt.querySelectorAll("[data-ckeep]").forEach(x=>{const on=b.fav===x.dataset.ckeep;x.setAttribute("aria-pressed",String(on));x.textContent=on?"取消保留":"明年保留"});
 });
 		function presentHere(s,r){
  const k=r.kind,i=r.i,o=k==='kid'?s.kids?.[i]:k==='sib'?s.fam?.sibs?.[i]:k==='net'?s.net?.[i]:k==='conc'?s.concs?.[i]:k==='father'||k==='mother'?s.fam?.[k]:s[k];
@@ -8884,9 +8877,9 @@ function Zi() {
 				f || (ya = ""),
 				f
 					? `<div class="yr"><h2>${M(f.name)}</h2><button class="btn ghost" id="placeback" style="min-height:36px;padding:0 14px">返回 ›</button></div>${paintRoll(f)}<p class="muted small" style="margin:0 0 12px">${M(f.desc)}</p>${f.prog ? (f.prog.top ? '<p class="small muted" style="margin:-6px 0 12px">本業進境：已到這一行的頂了。</p>' : `<div class="small" style="margin:-6px 0 12px"><div style="display:flex;justify-content:space-between"><span>本業進境 ${f.prog.xp}／${f.prog.need}　下一步：${M(f.prog.next)}</span><span class="muted">今年做了 ${f.prog.n} 件</span></div><div style="height:6px;background:rgba(201,168,106,.18);border-radius:3px;margin-top:6px;overflow:hidden"><div style="width:${Math.max(2, Math.round((f.prog.xp / f.prog.need) * 100))}%;height:100%;background:#C9A86A;border-radius:3px"></div></div><div class="muted" style="margin-top:4px">練手、接活、出攤、辦差——做一件本行的事長一點進境；進境滿了、本事與門檻也到，歲末便有機會晉升。</div></div>`) : ""}
-    ${plSvHTML(f)}${plBody(plSvStrip(f))}</div>`
+    ${f.id==="home"?playHistory():""}${plSvHTML(f)}${plBody(plSvStrip(f))}</div>`
 					: `<div class="yr gsyr"><h2>${p.job && p.job.id === "consort" ? "宮中" : "外出"}</h2>${p.age < 3 ? "" : gsTalkBtn()}</div>
-    ${playPanel(a)}    ${plGrid(a)}`
+    ${plGrid(a)}`
 			);
 		}
 		function _i() {
