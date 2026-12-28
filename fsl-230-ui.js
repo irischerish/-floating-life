@@ -9617,34 +9617,52 @@ const tiles=new Map(),N=312,S=N/313.5;
  }
  function fitCloth(c,img,b,pt,id,robe){
   const [span,collar,drop,,old]=tailoring(b),cx=pt[0],lip=pt[4];
-  const beard=whiskers(c,b,pt),delta=({24:-6,25:-5,29:-6,31:-3,46:-3,127:0,133:-3,157:-3})[b]||0;
-  const centre=cx+(robe?-1:-3),width=robe?span:collar,height=robe?span*1.226:Math.max(142,339-lip);
-  const top=lip+drop+delta-(robe?14:5);
-  // Restore paper at the old shoulder silhouette. Keep ribbons outside the old seam.
+  const beard=whiskers(c,b,pt);
+  // Lip-to-collar depth, left and right neck radii and centre offset in portrait units.
+  const [depth,left,right,shift=0]=({
+   127:[29,46,46],15:[37,43,43],5:[34,36,34],11:[33,41,42],24:[24,41,36,-3],
+   26:[24,49,47],46:[20,41,41],133:[21,46,46],135:[26,49,47],
+   136:[35,57,56],157:[32,34,31,3],252:[29,50,48],149:[31,48,48],
+   200:[24,33,34],201:[24,34,34],202:[25,34,34],203:[23,36,36],
+   240:[29,40,38],45:[24,42,42]
+  })[b]||[drop+11,Math.round(collar*.116),Math.round(collar*.116)];
+  const centre=cx+shift+(robe?-1:-3),width=robe?span:collar,height=robe?span*1.226:Math.max(142,339-lip);
+  const top=lip+depth-(robe?11:5);
   const frame=c.getImageData(0,0,N,N),p=frame.data,base=tile(b).p;
   const paper=headPaper(b,base);
   const flow=[36,37,41,43,56,123,128,130,135,136,137,138,139,140,141,142,143,157,243,252,253,254,255].includes(b);
+  const clamp=x=>Math.max(0,Math.min(1,x));
   for(let y=Math.floor(lip*S);y<N;y++)for(let x=0;x<N;x++){
-   const v=y/S-lip,u=Math.abs(x/S-cx),i=4*(y*N+x);
-
-   const edge=old+delta-(b===24?12:0)+Math.max(0,u-50)*(b===135?.50:flow?.62:.39)+(flow&&b!==135&&u>53?13:0);
-   if(v<edge-5||b===135&&u>46||b>=136&&b<=143&&u>48)continue;
-   const a=Math.min(1,(v-edge+5)/5);
+   const v=y/S-lip,dx=x/S-cx-shift,u=Math.abs(dx),i=4*(y*N+x),side=dx<0?left:right;
+   const edge=b===136?29:b>=252&&b<=255?24:b===41?16:b===135?24:b===24?10:b===11&&dx< -56?42+Math.max(0,85-u)*.52:b===5?20:(b===46||b===133?18:old-5)+Math.max(0,u-side)*.33;
+   if(v<edge-4)continue;
    const j=((12+y%93)*N+3+x%17)*4,grain=Math.max(-6,Math.min(5,base[j+1]-paper[1]));
-   const neck=Math.min(1,Math.max(0,(collar*.132-u)/7));
-
-   const preserve=Math.max(0,Math.min(1,(47-u)/12,(52-v)/17));
-   const k=4*(Math.floor((lip+Math.min(30,Math.max(18,54-v*.5)))*S)*N+Math.floor(cx*S+(x/S-cx)*.49));
+   const neck=clamp((side+1+Math.max(0,v-depth)*.19-u)/2.6);
+   const hair=b===157&&dx<0;
+   if((b===136||b>=252&&b<=255)&&u>side-4&&v>27){
+    const t=v-27,sy=(lip+27+t*(b===136?.23:.29))*S,sx=x-Math.sign(dx)*t*(b===136?.08:.13);
+    const a=sx-Math.floor(sx),d=sy-Math.floor(sy),source=4*(Math.floor(sy)*N+Math.floor(sx));
+    for(let h=0;h<3;h++){
+     const n=source+h;
+     p[i+h]=(1-d)*((1-a)*base[n]+a*base[n+4])+d*((1-a)*base[n+4*N]+a*base[n+4*N+4])+grain*.42;
+    }
+   }
+   const strand=clamp((u-side+4)/6)*clamp((164-p[i+1])/48)*clamp((79+.35*(u-50)-v)/5);
+   const preserve=b===36||b===128||b===130||b===143?clamp((u-side+4)/6):(b===136||b>=252&&b<=255)?clamp((u-side+4)/6):b===41?clamp((84-u)/9)*clamp((u-49)/5):b===24?clamp((u-45)/6)*clamp(((dx>0?23:17)-v+grain*.3)/5):b>=136&&b<=143||b===37||b===56||b===123||b===250||b===243?strand:b===135?clamp((u-side+7)/7)*clamp(((dx<0?46:57)-.012*(u-119)**2+grain*.63-v+Math.max(0,97-u)*1.22)/5):hair?clamp((u-side+2)/5):flow?clamp((u-side-6)/8)*clamp((edge+20-v)/8):0;
+   if(b!==127&&u>side+2&&v<old+Math.max(0,u-side)*.34-4&&b!==41&&b!==24&&b!==135&&b!==136&&b<252)continue;
+   const a=clamp((v-edge+4)/5)*clamp((v-(b===24?6:11))/6)*(1-preserve);
+   const protect=clamp((depth+8+(side-u)*.95-v)/6);
+   const k=4*(Math.floor((lip+Math.min(depth+20,Math.max(depth+8,v-6)))*S)*N+Math.floor((cx+shift+dx*.63)*S));
    for(let h=0;h<3;h++){
     const tone=paper[h]+grain;
-    p[i+h]+=a*(1-preserve)*(tone+(base[k+h]-tone)*neck-p[i+h]);
+    const skin=base[k+h]+grain*.6+Math.min(6,(v-depth)*.15);
+    p[i+h]+=a*(tone+((skin+(p[i+h]-skin)*protect)-tone)*neck-p[i+h]);
    }
   }
   c.putImageData(frame,0,0);
   c.drawImage(img,centre-width/2,top,width,height);
   if(beard)c.drawImage(beard,0,0,N/S,N/S);
  }
-
  // Compose a seated figure from the same painted face. Remove only paper connected to the outer edges.
  function sitting(c,b,pt,f,r,w,d,hash,age){
   const head=c.getImageData(0,0,N,N),p=head.data;
