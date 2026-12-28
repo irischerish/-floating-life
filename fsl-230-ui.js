@@ -9578,6 +9578,73 @@ const tiles=new Map(),N=312,S=N/313.5;
   }
   const t={img:c.canvas,p:data.data};tiles.set(i,t);return t;
  }
+ const paperSamples=new Map();
+ function headPaper(b,p){
+  if(paperSamples.has(b))return paperSamples.get(b);
+  const values=[[],[],[]];
+  for(let y=7;y<143;y+=5)for(const x of [4,16,26,285,295,307]){
+   const i=(y*N+x)*4;
+   for(let j=0;j<3;j++)values[j].push(p[i+j]);
+  }
+  const rgb=values.map(v=>v.sort((a,b)=>a-b)[Math.floor(v.length*.72)]);
+  paperSamples.set(b,rgb);return rgb
+ }
+ // Shoulder span, collar width, neckline depth, seated width, start of old shoulder.
+ const cuts={
+  infant:[408,315,24,289,30], child:[415,334,21,308,31], youth:[442,342,19,326,32],
+  slender:[451,338,20,338,33], broad:[498,391,19,360,28], adult:[468,363,17,352,30],
+  elder:[460,352,14,338,22], beard:[486,369,16,350,25], close:[512,412,26,354,41],
+  court:[423,308,15,350,23], armour:[493,373,14,360,17]
+ };
+ const beardEnds={22:63,23:57,26:108,27:124,31:103,35:112,45:63,129:111,130:111,132:102,133:91,135:123,203:99};
+ function tailoring(b){
+  const key=b<2?'infant':b<8||b>=52&&b<=55?'child':b<12||b>=152&&b<=155?'youth':
+   b===46||b===133?'armour':b>=200&&b<204?'court':beardEnds[b]?'beard':
+   b>=136&&b<152||b>=240?'close':[20,21,24,25,29,33,128,131,134].includes(b)?'elder':
+   [18,19,34,43,51,120,124,125].includes(b)?'broad':[12,13,16,17,28,32,37,40,48,49,121,122,123,156,157,158,159].includes(b)?'slender':'adult';
+  return cuts[key];
+ }
+ function whiskers(c,b,pt){
+  if(!beardEnds[b])return;
+  const h=beardEnds[b],w=b===27?42:b>=200?23:b===45?21:32;
+  const pic=canvas();pic.drawImage(c.canvas,0,0);
+  const data=pic.getImageData(0,0,N,N),pixels=data.data;
+  for(let y=0;y<N;y++){
+   const t=(y/S-pt[4])/h, radius=w*(1-Math.max(0,t-.3)*1.34);
+   for(let x=0;x<N;x++)pixels[4*(y*N+x)+3]*=Math.max(0,Math.min(1,t*12,(radius-Math.abs(x/S-pt[0]))/7,(1-t)*11));
+  }
+  pic.putImageData(data,0,0);return pic.canvas;
+ }
+ function fitCloth(c,img,b,pt,id,robe){
+  const [span,collar,drop,,old]=tailoring(b),cx=pt[0],lip=pt[4];
+  const beard=whiskers(c,b,pt),delta=({24:-6,25:-5,29:-6,31:-3,46:-3,127:0,133:-3,157:-3})[b]||0;
+  const centre=cx+(robe?-1:-3),width=robe?span:collar,height=robe?span*1.226:Math.max(142,339-lip);
+  const top=lip+drop+delta-(robe?14:5);
+  // Restore paper at the old shoulder silhouette. Keep ribbons outside the old seam.
+  const frame=c.getImageData(0,0,N,N),p=frame.data,base=tile(b).p;
+  const paper=headPaper(b,base);
+  const flow=[36,37,41,43,56,123,128,130,135,136,137,138,139,140,141,142,143,157,243,252,253,254,255].includes(b);
+  for(let y=Math.floor(lip*S);y<N;y++)for(let x=0;x<N;x++){
+   const v=y/S-lip,u=Math.abs(x/S-cx),i=4*(y*N+x);
+
+   const edge=old+delta-(b===24?12:0)+Math.max(0,u-50)*(b===135?.50:flow?.62:.39)+(flow&&b!==135&&u>53?13:0);
+   if(v<edge-5||b===135&&u>46||b>=136&&b<=143&&u>48)continue;
+   const a=Math.min(1,(v-edge+5)/5);
+   const j=((12+y%93)*N+3+x%17)*4,grain=Math.max(-6,Math.min(5,base[j+1]-paper[1]));
+   const neck=Math.min(1,Math.max(0,(collar*.132-u)/7));
+
+   const preserve=Math.max(0,Math.min(1,(47-u)/12,(52-v)/17));
+   const k=4*(Math.floor((lip+Math.min(30,Math.max(18,54-v*.5)))*S)*N+Math.floor(cx*S+(x/S-cx)*.49));
+   for(let h=0;h<3;h++){
+    const tone=paper[h]+grain;
+    p[i+h]+=a*(1-preserve)*(tone+(base[k+h]-tone)*neck-p[i+h]);
+   }
+  }
+  c.putImageData(frame,0,0);
+  c.drawImage(img,centre-width/2,top,width,height);
+  if(beard)c.drawImage(beard,0,0,N/S,N/S);
+ }
+
  // Compose a seated figure from the same painted face. Remove only paper connected to the outer edges.
  function sitting(c,b,pt,f,r,w,d,hash,age){
   const head=c.getImageData(0,0,N,N),p=head.data;
@@ -9629,10 +9696,10 @@ const tiles=new Map(),N=312,S=N/313.5;
   }
   if(!d._stage){
    if(r==="marquis")return;
-   c.drawImage(jacket,-78,chin-28,468,574);
+   fitCloth(c,jacket,b,pt,robe,true);
    return;
   }
-  const limits=[[],[]];
+  const beard=whiskers(c,b,pt),backdrop=headPaper(b,p),limits=[[],[]];
   for(let y=0;y<N;y++){
    for(let side=0;side<2;side++){
     const dir=side?-1:1,start=side?N-1:0;
@@ -9640,7 +9707,7 @@ const tiles=new Map(),N=312,S=N/313.5;
     let sum=0,x=start;
     for(;x!==cx;x+=dir){
      const k=4*(y*N+x);
-     const diff=Math.abs(p[k]-p[ref])+Math.abs(p[k+1]-p[ref+1])+Math.abs(p[k+2]-p[ref+2]);
+     const diff=Math.abs(p[k]-backdrop[0])+Math.abs(p[k+1]-backdrop[1])+Math.abs(p[k+2]-backdrop[2]);
      sum=diff>80||p[k+1]<122?sum+1:0;
      if(sum>=4){x-=dir*3;break}
     }
@@ -9655,14 +9722,20 @@ const tiles=new Map(),N=312,S=N/313.5;
     const depth=(y-pt[2])/(chin-pt[2]),width=wide||b>=240?69:60;
     const jaw=depth<.32?width:Math.max(32,width*Math.sqrt(Math.max(0,1-((depth-.32)/.73)**2)));
     const core=y<pt[1]-24?Math.max(0,(y-pt[1]+80)*.94):jaw;
-    const radius=nf?Math.max(49,121-Math.max(0,y-chin+18)*1.8):Math.max(32,Math.min(149,89-(y-chin+36)*1.22));
+    const radius=nf?Math.max(49,121-Math.max(0,y-chin+18)*1.8):Math.max(32,Math.min(188,(y<pt[2]+6?180:114-(y-chin+36)*1.07)));
     const dist=Math.min(Math.max(core-u,Math.min(x-left,right-x)),radius-u,chin+33-y);
     let alpha=Math.max(0,Math.min(1,dist/5));
     if(u>core&&u>46&&p[k]>176&&p[k+1]>135&&p[k+2]>91){
-     const paper=Math.abs(p[k]-p[0])+Math.abs(p[k+1]-p[1])+Math.abs(p[k+2]-p[2]);
+     const paper=Math.abs(p[k]-backdrop[0])+Math.abs(p[k+1]-backdrop[1])+Math.abs(p[k+2]-backdrop[2]);
      alpha*=Math.min(1,Math.max(0,(paper-20)/70)+Math.max(0,1-(u-core)/8));
     }
-    if(b!==256)p[k+3]=255*alpha;
+    if(b!==256){
+     const d=Math.abs(p[k]-backdrop[0])+Math.abs(p[k+1]-backdrop[1])+Math.abs(p[k+2]-backdrop[2]);
+     if((b!==129&&y<pt[1]-36)||u>core+4||b>=200&&b<204&&u>42)alpha*=Math.max(0,Math.min(1,(d-26)/49));
+     if(b===129&&y<pt[1]-22)alpha*=Math.max(0,Math.min(1,(64-Math.hypot(u,(y-78)*.91))/4));
+     if(y>chin-13&&u>40)alpha*=Math.max(0,Math.min(1,(chin+2-y)/12));
+     p[k+3]=255*alpha;
+    }
    }
   }
   c.putImageData(head,0,0);
@@ -9681,14 +9754,19 @@ const tiles=new Map(),N=312,S=N/313.5;
     out.drawImage(tile(b).img,cx+67,160,26,60,37,-55,78,110);out.restore();
    }
   }
+  // Continue the neck behind deep V collars up to the first opaque row of the robe.
+  const patch=b===256?c.canvas:tile(b).img, nw=tailoring(b)[1]*scale*.172;
+  out.save();out.beginPath();out.moveTo(180-nw,neck-15);out.lineTo(180+nw,neck-15);
+  out.lineTo(180+nw*.83,neck+53);out.lineTo(180-nw*.83,neck+53);out.closePath();out.clip();
+  out.drawImage(patch,cx-21,chin-17,42,15,180-nw,neck-15,2*nw,70);
+  out.restore();
   out.drawImage(c.canvas,180-cx*scale,12,N*scale,N*scale);
   
-  out.drawImage(jacket,0,neck-23,360,442);
-  if([26,27,31,35,129,130,132,133,135,203].includes(b)){
-   out.save();out.beginPath();
-   {out.moveTo(136,neck-44);out.lineTo(224,neck-44);out.lineTo(184,neck+85);out.closePath()}
-   out.clip();out.drawImage(c.canvas,180-cx*scale,12,N*scale,N*scale);out.restore();
-  }
+  const [,,drop,span]=tailoring(b), seam=neck-26+(drop-17)*scale;
+  out.drawImage(jacket,180-span/2,seam,span,442);
+  if(d.bodyId)out.drawImage(tile(d.bodyId).img,140,seam+44,80,54);
+  if(d.carryId)out.drawImage(tile(d.carryId).img,104,seam+174,39,46);
+  if(beard)out.drawImage(beard,180-cx*scale,12,N*scale,N*scale);
   return '<image data-figure="'+b+'" data-robe="'+robe+'" width="360" height="540" href="'+out.canvas.toDataURL('image/webp',.92)+'"/>';
  }
  function paint(name,g,age,looks,opt){
@@ -9849,8 +9927,8 @@ const group=age<2?[0,1]:age<4?f?[2,4]:[3,7]:age<12?f?[4,5]:[6,7]:age<18?f?[8,9]:
     cloth.drawImage(sprite,0,0);cloth.globalCompositeOperation="source-atop";
     cloth.fillStyle=(f?["#deace0","#e1f1f9","#bc1836"]:["#74b4a0","#ebf4fa","#cb233c"])[makeup.cl];
     cloth.globalAlpha=.23;cloth.fillRect(0,0,sprite.width,sprite.height);
-    c.drawImage(cloth.canvas,x,y,w,h);
-   }else c.drawImage(sprite,x,y,w,h);
+    fitCloth(c,cloth.canvas,b,pt,i,false);
+   }else if(!jewel)fitCloth(c,sprite,b,pt,i,false);else c.drawImage(sprite,x,y,w,h);
    if(jewel)c.restore();
   };
   function hairpiece(id,style=0){
@@ -9882,18 +9960,15 @@ const group=age<2?[0,1]:age<4?f?[2,4]:[3,7]:age<12?f?[4,5]:[6,7]:age<18?f?[8,9]:
   else if(/^(monk|nun|daoist|huang|eunuch|cold)$/.test(r)||royal&&!/^p/.test(suit))suit='';
   else if(!suit&&age>=18&&!royal)suit=({beggar:'k1',chef:'f1',scholar:'m2',lawyer:'m5',buliang:'m4',midwife:'f2',courtesan:f?'p5':'',laborer:'k2',doctor:'f3',merchant:f?'f5':'m3',artisan:'m1',bandit:'m4',wuzuo:'m1'})[r];
   const top=pt[4]+(age<4?35:b>=120?25:32);
+  const wearRobe=!opt.figure&&!makeup&&(opt.talkHead||d.robe!=null||age>=18&&!d.mourn&&!d.outfit&&!opt.cloth&&["","home","laborer","farmer","artisan","merchant","doctor","scholar"].includes(r));
   if(makeup&&makeup.cl>=0)suit=f?['p2','f3','p3'][makeup.cl]:'';
-  if(!f&&(performer||makeup)&&!suit&&!d.mourn&&(!venuePortrait||makeup)){
+  if(!wearRobe&&!opt.figure&&!f&&(performer||makeup)&&!suit&&!d.mourn&&(!venuePortrait||makeup)){
    const silk=makeup&&makeup.cl>=0?makeup.cl:w>=3?3+hash('robe')%6:hash('robe')%3;
    layer(160+silk,-3,top,320,Math.max(90,340-top));
   }
-  if((!venuePortrait||makeup&&makeup.cl>=0)&&/^(?:[mfkb][1-5]|p(?:10|[1-9]))$/.test(suit)){
+  if(!wearRobe&&!opt.figure&&(!venuePortrait||makeup&&makeup.cl>=0)&&/^(?:[mfkb][1-5]|p(?:10|[1-9]))$/.test(suit)){
    const idx=({f:0,m:5,k:10,b:15,p:20})[suit[0]]+Number(suit.slice(1))-1;
-   c.save();
-   if(!f&&[26,27,31,35,129,130,132,133,135].includes(b)){
-    c.beginPath();c.rect(0,0,314,314);c.moveTo(121,top);c.lineTo(195,top);c.lineTo(160,top+74);c.closePath();c.clip('evenodd');
-   }
-   layer(60+idx,-3,top,320,Math.max(100,350-top));c.restore();
+   layer(60+idx,-3,top,320,Math.max(100,350-top));
   }
   if(makeup){
    if(makeup.ac>=0){
@@ -9909,11 +9984,12 @@ const group=age<2?[0,1]:age<4?f?[2,4]:[3,7]:age<12?f?[4,5]:[6,7]:age<18?f?[8,9]:
   }else if(royal&&![28,29,30,31].includes(b)){if(f)hairpiece(106);else layer(r==='huang'?104:105,pt[0]-50,0,100,81);}
   else if(f&&d.mar&&age>=18&&age<40&&!d.mourn&&b<16)hairpiece(102);
   if(f&&performer&&!venuePortrait&&!head&&!d.mourn)hairpiece(100+pick([0,1,2,3],'ornament'));
-  const commonRobe=age>=18&&!d.mourn&&!d.outfit&&!opt.cloth&&["","home","laborer","farmer","artisan","merchant","doctor","scholar"].includes(r);
-  if(!opt.figure && (opt.talkHead || d.robe!=null || commonRobe))sitting(c,b,pt,f,r,w,d,hash,age);
-  if(body)layer(/玉|佩|珮|璧|翠/.test(body)?108:/鎖|金/.test(body)?109:/藍|青|琉璃/.test(body)?111:110,pt[0]-52,Math.min(top+10,239),104,70);
-  if(carry)layer(/硯|墨|筆|書|卷/.test(carry)?114:/香囊|荷包|帕/.test(carry)?/藍|青|碧/.test(carry)?113:112:115,51,255,50,58);
-  if(opt.figure)return sitting(c,b,pt,f,r,w,{...d,_stage:true},hash,age);
+  if(wearRobe)sitting(c,b,pt,f,r,w,d,hash,age);
+  const bodyId=body?(/玉|佩|珮|璧|翠/.test(body)?108:/鎖|金/.test(body)?109:/藍|青|琉璃/.test(body)?111:110):0;
+  if(body&&!opt.figure)layer(bodyId,pt[0]-52,Math.min(top+10,239),104,70);
+  const carryId=carry?(/硯|墨|筆|書|卷/.test(carry)?114:/香囊|荷包|帕/.test(carry)?/藍|青|碧/.test(carry)?113:112:115):0;
+  if(carry&&!opt.figure)layer(carryId,51,255,50,58);
+  if(opt.figure)return sitting(c,b,pt,f,r,w,{...d,bodyId,carryId,_stage:true},hash,age);
 
   return '<svg class="px'+(opt.cls?' '+opt.cls:'')+'" data-paint="'+b+'" viewBox="0 0 100 100" tabindex="0" role="button" aria-label="放大頭像"><image href="'+c.canvas.toDataURL('image/webp',.88)+'" width="100" height="100"/></svg>';
  }
@@ -9941,8 +10017,8 @@ const Rn = new Map();
    if(n.dead)return `<svg class="px dead${n.cls?" "+n.cls:""}" viewBox="0 0 100 100" aria-hidden="true"><path d="M26 88V40a24 24 0 0 1 48 0v48z" fill="#aaa"/><path d="M33 88V41a17 17 0 0 1 34 0v47z" fill="none" stroke="#666"/><text x="50" y="60" font-size="23" text-anchor="middle" fill="#444">墓</text></svg>`;
    if(!album.ready()){
     const key='art'+(++pendingArt);
-    album.loaded.then(()=>{if(album.ready())document.querySelectorAll('[data-wait="'+key+'"]').forEach(node=>node.outerHTML=ke(a,f,e,t,n))});
-    return '<svg class="px" data-wait="'+key+'"></svg>';
+    album.loaded.then(()=>{if(album.ready())document.querySelectorAll('[data-wait="'+key+'"]').forEach(node=>node.outerHTML=n.figure?chFig(ke(a,f,e,t,n),false,[0,0,360,540]):ke(a,f,e,t,n))});
+    return '<svg class="px" '+(n.figure?'width="360" height="540" viewBox="0 0 360 540" ':'')+'data-wait="'+key+'"></svg>';
    }
    return album.paint(a,f,e??25,t,n);
   }
