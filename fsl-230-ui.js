@@ -9598,7 +9598,7 @@ const tiles=new Map(),N=312,S=N/313.5;
  };
  const beardEnds={22:63,23:57,26:108,27:124,31:103,35:112,45:63,129:111,130:111,132:102,133:91,135:123,203:99};
  function tailoring(b){
-  const key=b<2?'infant':b<8||b>=52&&b<=55?'child':b<12||b>=152&&b<=155?'youth':
+  const key=b<2?'infant':b<8||b>=52&&b<=55?'child':b<12||b>=52&&b<=59||b>=152&&b<=159?'youth':
    b===46||b===133?'armour':b>=200&&b<204?'court':beardEnds[b]?'beard':
    b>=136&&b<152||b>=240?'close':[20,21,24,25,29,33,128,131,134].includes(b)?'elder':
    [18,19,34,43,51,120,124,125].includes(b)?'broad':[12,13,16,17,28,32,37,40,48,49,121,122,123,156,157,158,159].includes(b)?'slender':'adult';
@@ -9664,22 +9664,35 @@ const tiles=new Map(),N=312,S=N/313.5;
   }
   return out.canvas
  }
+ // Cache only panels worn in this session. Custom dyes are never shared.
  const variants=new Map();
  function fittedPanel(img,id,key){
+  if(!key)throw Error('Infants retain their swaddling');
   const original=tile(id<12?180+id:id<24?198+id:id).img;
   if(img!==original)return panel(img,id,key);
-  let sheet=variants.get(key);
-  if(!sheet){
-   sheet=new Image();variants.set(key,sheet);
-   sheet.src=wardrobeFiles[key];
+  const code=key*256+id;
+  if(!variants.has(code)){
+   if(variants.size>=56)variants.delete(variants.keys().next().value);
+   variants.set(code,panel(img,id,key));
   }
-  if(!sheet.complete||sheet.naturalWidth!==3456)return panel(img,id,key);
-  const idx=id<24?id:id<90?id-36:id-106;
-  const part=canvas(384,176);
-  part.drawImage(sheet,idx%9*384,Math.floor(idx/9)*176,384,176,0,0,384,176);
-  return part.canvas
+  return variants.get(code)
  }
- const wardrobeFiles=Array.from({length:12},(_,k)=>"./tailor248/"+k+".webp");
+ function robeFor(id,f,age){
+  if(age<12)return f?22:19;
+  if(f)return ({4:1,5:3,7:2,9:23,13:14,18:2,20:22})[id]??id;
+  return ({0:5,1:4,2:7,3:5,14:13,22:20})[id]??id;
+ }
+ function suitFor(id,f,age){
+  if(age<3)return '';
+  if(age<12)return /^k[1-5]$/.test(id)?id:'';
+  if(id==='b5')return id;
+  if(/^k/.test(id))return f?'f1':'m1';
+  if(/^b/.test(id))return '';
+  if(f&&/^m[1-5]$/.test(id))return 'f'+id[1];
+  if(!f&&/^f[1-5]$/.test(id))return 'm'+id[1];
+  if(!f&&/^p/.test(id))return 'm3';
+  return id
+ }
  function fitCloth(c,img,b,pt,id,robe){
   const [span,collar,drop,,old]=tailoring(b),cx=pt[0],lip=pt[4];
   const beard=whiskers(c,b,pt);
@@ -9701,10 +9714,10 @@ const tiles=new Map(),N=312,S=N/313.5;
   const clamp=x=>Math.max(0,Math.min(1,x));
   for(let y=Math.floor(lip*S);y<N;y++)for(let x=0;x<N;x++){
    const v=y/S-lip,dx=x/S-cx-shift,u=Math.abs(dx),i=4*(y*N+x),side=dx<0?left:right;
-   const edge=b>=200&&b<=203?7:b===15?17:b===136?29:b>=252&&b<=255?24:b===41?16:b===135?24:b===24?10:b===157?18:b===11&&dx< -56?42+Math.max(0,85-u)*.52:b===5?20:(b===46||b===133?18:old-5)+Math.max(0,u-side)*.33;
+   const edge=b>=144&&b<=151?18:b>=200&&b<=203?7:b===58?16:b===15?17:b===136?29:b>=252&&b<=255?24:b===41?16:b===135?24:b===24?10:b===157?18:b===11&&dx< -56?42+Math.max(0,85-u)*.52:b===5?20:(b===46||b===133?18:old-5)+Math.max(0,u-side)*.33;
    if(v<edge-4)continue;
    const j=((12+y%93)*N+3+x%17)*4,grain=Math.max(-6,Math.min(5,base[j+1]-paper[1]));
-   if(b===136)continue;
+   if(b>=136&&b<=151)continue;
    const neck=clamp((side+1+Math.max(0,v-depth)*.19-u)/2.6);
    const hair=b===157&&dx< -34;
    if((b===136||b>=252&&b<=255)&&u>side-4&&v>27){
@@ -9717,7 +9730,7 @@ const tiles=new Map(),N=312,S=N/313.5;
    }
    const strand=clamp((u-side+4)/6)*clamp((164-p[i+1])/48)*clamp((79+.35*(u-50)-v)/5);
    const preserve=b===36||b===128||b===130||b===143?clamp((u-side+4)/6):(b===136||b>=252&&b<=255)?clamp((u-side+4)/6):b===41?clamp((84-u)/9)*clamp((u-49)/5):b===24?dx>47?clamp((24-v)/3):0:b>=136&&b<=143||b===37||b===56||b===123||b===250||b===243?strand:b===135?clamp((u-side+7)/7)*clamp(((dx<0?46:57)-.012*(u-119)**2+grain*.63-v+Math.max(0,97-u)*1.22)/5):hair?clamp((u-side+2)/5):flow?clamp((u-side-6)/8)*clamp((edge+20-v)/8):0;
-   if(u>side+16&&v<old+Math.max(0,u-side)*.28-8&&b!==41&&b!==24&&b!==135&&b!==136&&b<200)continue;
+   if(b!==58&&!(b>=144&&b<=151)&&u>side+16&&v<old+Math.max(0,u-side)*.28-8&&b!==41&&b!==24&&b!==135&&b!==136&&b<200)continue;
    if(b===157&&dx< -34&&dx>=-69&&v>18){const j=4*(Math.floor((lip+16+v*.07)*S)*N+x-Math.min(9,Math.floor((v-18)*.6)));for(let h=0;h<3;h++)p[i+h]+=clamp((v-18)/11)*clamp((dx+69)/10)*(base[j+h]+grain-p[i+h]);}
    const a=clamp((v-edge+4)/5)*clamp((v-(b===24?5:b>=200&&b<=203?4:11))/6)*(1-preserve);
    const protect=clamp((depth+8+(side-u)*.95-v)/6);
@@ -9730,7 +9743,7 @@ const tiles=new Map(),N=312,S=N/313.5;
   }
   c.putImageData(frame,0,0);
   const key=cutIndex(b),cloth=fittedPanel(img,id,key);
-  const neckY=b===136?lip+29:seam;
+  const neckY=b>=136&&b<=143?lip+26:b>=144&&b<=151?lip+23:b===27?lip+21:seam;
   const sx=(left+right)/(2*shapes[key][0]);
   c.drawImage(cloth,centre-192*sx,neckY-8,384*sx,176);
   if(beard)c.drawImage(beard,0,0,N/S,N/S);
@@ -9738,11 +9751,11 @@ const tiles=new Map(),N=312,S=N/313.5;
  // Compose a seated figure from the same painted face. Remove only paper connected to the outer edges.
  function sitting(c,b,pt,f,r,w,d,hash,age){
   const head=c.getImageData(0,0,N,N),p=head.data;
-  const nf=r==='courtesan'&&!f, cx=Math.round(pt[0]*S), chin=Math.round((pt[4]+37)*S);
+  const nf=age>=18&&r==='courtesan'&&!f, cx=Math.round(pt[0]*S), chin=Math.round((pt[4]+37)*S);
   // 0–11 original robes, 12–15 Youming, 16–23 working and travelling clothes.
-  const robe=d.robe??({marquis:5,huang:6,fei:3,tai:3,wang:5,gz:3,monk:9,nun:23,daoist:10,hu:11,gzhe:11,xia:23,bandit:23,beggar:19,military:8,guard:8,scholar:7,doctor:21,gongnv:1,eunuch:4,courtesan:f?0:5})[r]??(w>=4?(f?[0,2,3]:[5,7,18])[hash("silk")%3]:
+  const robe=robeFor(d.robe??({marquis:5,huang:6,fei:3,tai:3,wang:5,gz:3,monk:9,nun:23,daoist:10,hu:11,gzhe:11,xia:23,bandit:23,beggar:19,military:8,guard:8,scholar:7,doctor:21,gongnv:1,eunuch:4,courtesan:f?0:5})[r]??(w>=4?(f?[0,2,3]:[5,7,18])[hash("silk")%3]:
    w<=1?(f?[19,22]:[19,20,23])[hash("cotton")%(f?2:3)]:
-   (f?[1,2,22,17]:[4,17,20,21])[hash("robe")%4]);
+   (f?[1,2,22,17]:[4,17,20,21])[hash("robe")%4]),f,age);
   let jacket=tile(robe<12?180+robe:210+robe-12).img;
   if([17,18,19,20,22,23].includes(robe)&&!d.mourn){
    const palette=[[76,100,102],[141,90,72],[97,98,68],[76,83,111],[122,76,91],[130,106,77]];
@@ -9862,20 +9875,20 @@ const tiles=new Map(),N=312,S=N/313.5;
  function paint(name,g,age,looks,opt){
   const f=g==='f',d=opt.dress||{},r=d.cat||'',w=d.w??3,lv=d.lv||0;
   const hash=s=>{let v=le(name+'|'+g+'|'+s+'|浮生');v=Math.imul(v^(v>>>16),0x7feb352d);v=Math.imul(v^(v>>>15),0x846ca68b);return (v^(v>>>16))>>>0},pick=(list,s)=>list[hash(s)%list.length];
-  if(d.moonBeauty){
+  if(d.moonBeauty&&age>=18){
  const c=canvas(),b=256,pt=[157,96,120,146,166];
  c.drawImage(moonArt,0,0,N,N);
  if(opt.figure)return sitting(c,b,pt,true,r,4,{...d,robe:3,_stage:true},hash,22);
  if(opt.mirror)return {img:c.canvas,pt,base:b};
    return '<svg class="px'+(opt.cls?' '+opt.cls:'')+'" data-paint="'+b+'" viewBox="0 0 100 100" tabindex="0" role="button" aria-label="放大頭像"><image href="'+c.canvas.toDataURL('image/webp',.88)+'" width="100" height="100"/></svg>';
  }
-const group=age<2?[0,1]:age<4?f?[2,4]:[3,7]:age<12?f?[4,5]:[6,7]:age<18?f?[8,9]:[10,11]:age<40?f?[12,13,40,48,49,37]:[14,15,50,51,44,47]:age<55?f?[16,17,32]:[18,19,34]:age<70?f?[20,21,33]:[22,23,35]:f?[24,25,33]:[26,27,35];
+const group=age<3?[0,1]:age<4?f?[2,4]:[3,7]:age<12?f?[4,5]:[6,7]:age<18?f?[8,9]:[10,11]:age<40?f?[12,13,40,48,49,37]:[14,15,50,51,44,47]:age<55?f?[16,17,32]:[18,19,34]:age<70?f?[20,21,33]:[22,23,35]:f?[24,25,33]:[26,27,35];
   const W=Math.max(-1,Math.min(1,((looks??50)-50)/45)),prime=age>=12&&age<55,elite=prime&&W>=.84;
-  const makeup=opt.mirror, performer=r==='courtesan'&&age>=18;
+  const makeup=age<12&&opt.mirror?{cl:-1,hs:0,ac:-1}:opt.mirror, performer=r==='courtesan'&&age>=18;
   const level=elite?3:W<(f?-.04:-.2)?0:W<(f?.3:.15)?1:2;
   const royal=/^(huang|wang|gz|fei|tai)$/.test(r)&&!d.ban;
   let b=pick(group.slice(0,2),'base');
-  if(age<4&&age>=2)b=f?2:3;
+  if(age===3)b=f?2:3;
   if(age>=18){
    const rich=royal||w>=4||/^(noble|courtesan|merchant)$/.test(r);
    if(age>=40&&!rich&&age<70)b=(f?32:34)+(age>=55?1:0);
@@ -9910,7 +9923,7 @@ const group=age<2?[0,1]:age<4?f?[2,4]:[3,7]:age<12?f?[4,5]:[6,7]:age<18?f?[8,9]:
     [[52,53,54,58],[52,53,54,55,58,10,11],[55,56,57,58,59,10],[56,57,59,10]];
    b=pick(grades[level],"youth"+(opt.styX??opt.hatX??""));
   }
-  if(d.face!=null)b=d.face;
+  if(d.face!=null&&(age<3)===(d.face<2))b=d.face;
   if(!f&&r==='marquis'&&age>=18)b=age>=60?203:age>=40?202:pick([200,201],'base');
   if(performer){
    const slot=d.venueLook??hash('venue look');
@@ -9992,7 +10005,7 @@ const group=age<2?[0,1]:age<4?f?[2,4]:[3,7]:age<12?f?[4,5]:[6,7]:age<18?f?[8,9]:
    }
    if(age>=55&&v<pt[2]-20&&l<105&&[37,40,41,43,47].includes(b))for(let h=0;h<3;h++)p[k+h]+=(105-l)*.68;
    const edge=Math.max(195+Math.max(0,70-u*1.2),213+Math.max(0,u-51)*.62);
-   if(b<200&&!performer&&tint&&v>edge&&l<187&&!(u<45&&!f&&age>=55)&&(!['huang','monk','nun','daoist','hu','gzhe','military'].includes(r)||d.ban)){
+   if(age>=3&&b<200&&!(b>=136&&b<=151)&&!performer&&tint&&v>edge&&l<187&&!(u<45&&!f&&age>=55)&&(!['huang','monk','nun','daoist','hu','gzhe','military'].includes(r)||d.ban)){
     const m=Math.min(1,(187-l)/38,(v-edge)/17)*.72;
     for(let h=0;h<3;h++)p[k+h]+=m*(tint[h]+(l-111)*.96-p[k+h]);
    }
@@ -10037,7 +10050,7 @@ const group=age<2?[0,1]:age<4?f?[2,4]:[3,7]:age<12?f?[4,5]:[6,7]:age<18?f?[8,9]:
    else layer(id,x-47,Math.max(0,brow-121),94,72);
   }
 
-  const gear=opt.gear||{},head=gear.head?.n,body=gear.body?.n,carry=gear.carry?.n;
+  const gear=age<3?{}:opt.gear||{},head=gear.head?.n,body=gear.body?.n,carry=gear.carry?.n;
   if(makeup&&f&&makeup.hs>0){
    c.save();const edge=pt[1]-21;
    const mask=canvas();mask.drawImage(tile(148+makeup.hs).img,0,0,N,N);
@@ -10049,10 +10062,11 @@ const group=age<2?[0,1]:age<4?f?[2,4]:[3,7]:age<12?f?[4,5]:[6,7]:age<18?f?[8,9]:
   if(d.mourn||r==='prisoner')suit='b5';
   else if(/^(monk|nun|daoist|huang|eunuch|cold)$/.test(r)||royal&&!/^p/.test(suit))suit='';
   else if(!suit&&age>=18&&!royal)suit=({beggar:'k1',chef:'f1',scholar:'m2',lawyer:'m5',buliang:'m4',midwife:'f2',courtesan:f?'p5':'',laborer:'k2',doctor:'f3',merchant:f?'f5':'m3',artisan:'m1',bandit:'m4',wuzuo:'m1'})[r];
+  suit=suitFor(suit,f,age);
   const top=pt[4]+(age<4?35:b>=120?25:32);
-  const wearRobe=!opt.figure&&!makeup&&(opt.talkHead||d.robe!=null||age>=18&&!d.mourn&&!d.outfit&&!opt.cloth&&["","home","laborer","farmer","artisan","merchant","doctor","scholar"].includes(r));
+  const wearRobe=age>=12&&!opt.figure&&!makeup&&!d.mourn&&(opt.talkHead||d.robe!=null||age>=18&&!d.mourn&&!d.outfit&&!opt.cloth&&["","home","laborer","farmer","artisan","merchant","doctor","scholar"].includes(r));
   if(makeup&&makeup.cl>=0)suit=f?['p2','f3','p3'][makeup.cl]:'';
-  if(!wearRobe&&!opt.figure&&!f&&(performer||makeup)&&!suit&&!d.mourn&&(!venuePortrait||makeup)){
+  if(age>=12&&!wearRobe&&!opt.figure&&!f&&(performer||makeup)&&!suit&&!d.mourn&&(!venuePortrait||makeup)){
    const silk=makeup&&makeup.cl>=0?makeup.cl:w>=3?3+hash('robe')%6:hash('robe')%3;
    layer(160+silk,-3,top,320,Math.max(90,340-top));
   }
@@ -10071,7 +10085,7 @@ const group=age<2?[0,1]:age<4?f?[2,4]:[3,7]:age<12?f?[4,5]:[6,7]:age<18?f?[8,9]:
   else if(head){
    const id=/冠/.test(head)?f?6:4:/翠|步搖|藍/.test(head)?1:/玉|梳|篦/.test(head)?2:/紅|絹花/.test(head)?3:0;
    hairpiece(100+id);
-  }else if(royal&&![28,29,30,31].includes(b)){if(f)hairpiece(106);else layer(r==='huang'?104:105,pt[0]-50,0,100,81);}
+  }else if(age>=3&&royal&&![28,29,30,31].includes(b)){if(f)hairpiece(106);else layer(r==='huang'?104:105,pt[0]-50,0,100,81);}
   else if(f&&d.mar&&age>=18&&age<40&&!d.mourn&&b<16)hairpiece(102);
   if(f&&performer&&!venuePortrait&&!head&&!d.mourn)hairpiece(100+pick([0,1,2,3],'ornament'));
   if(wearRobe)sitting(c,b,pt,f,r,w,d,hash,age);
@@ -10079,6 +10093,12 @@ const group=age<2?[0,1]:age<4?f?[2,4]:[3,7]:age<12?f?[4,5]:[6,7]:age<18?f?[8,9]:
   if(body&&!opt.figure)layer(bodyId,pt[0]-52,Math.min(top+10,239),104,70);
   const carryId=carry?(/硯|墨|筆|書|卷/.test(carry)?114:/香囊|荷包|帕/.test(carry)?/藍|青|碧/.test(carry)?113:112:115):0;
   if(carry&&!opt.figure)layer(carryId,51,255,50,58);
+  if(opt.figure&&age<3){
+   const infant=canvas(360,540);
+   infant.save();infant.beginPath();infant.ellipse(180,325,119,134,0,0,Math.PI*2);infant.clip();
+   infant.drawImage(c.canvas,46,191,268,268);infant.restore();
+   return '<image data-figure="'+b+'" width="360" height="540" href="'+infant.canvas.toDataURL('image/webp',.92)+'"/>';
+  }
   if(opt.figure)return sitting(c,b,pt,f,r,w,{...d,bodyId,carryId,_stage:true},hash,age);
 
   return '<svg class="px'+(opt.cls?' '+opt.cls:'')+'" data-paint="'+b+'" viewBox="0 0 100 100" tabindex="0" role="button" aria-label="放大頭像"><image href="'+c.canvas.toDataURL('image/webp',.88)+'" width="100" height="100"/></svg>';

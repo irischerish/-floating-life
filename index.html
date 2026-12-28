@@ -156584,7 +156584,7 @@ function KW() {
 			return /^(official|military|prince|gongzhu|huangdi|consort|tj|bj)$/.test(j) || (n.fam && n.fam.status >= 60) || !!(n.spouse && n.spouse.prin);
 		},
 		clOver = (c) => (c.pal ? (clLv() < 0 ? Math.max(1, c.lv - 2) : Math.max(0, c.lv - clLv())) : c.r >= 2 && !clOffi() ? 1 : 0),
-		clCant = (c) => (c.baby ? (n.age >= 3 ? "這是襁褓，只有三歲以下的娃娃用得上" : "") : c.kid ? (n.age >= 12 ? "穿不下了，這是孩子的衣裳" : n.age < 1 ? "還在襁褓裡呢" : "") : n.age < 12 ? "大人的衣裳太大，孩子穿不了" : c.g === n.gender ? "" : n.gender === "m" ? "男子穿不得女裝" : ""),
+		clCant = (c) => (c.baby ? (n.age >= 3 ? "這是襁褓，只有三歲以下的娃娃用得上" : "") : c.kid ? (n.age >= 12 ? "穿不下了，這是孩子的衣裳" : n.age < 3 ? "還在襁褓裡呢" : "") : n.age < 12 ? "大人的衣裳太大，孩子穿不了" : c.g === n.gender ? "" : n.gender === "m" ? "男子穿不得女裝" : ""),
 		clWorn = () => {
 			const u = n.clwear;
 			return u ? clWd().find((w) => w.u === u) || null : null;
@@ -156717,7 +156717,7 @@ function KW() {
 		e_(n).forEach((t) => {
 			const g = GG(t.key),
 				ag = AG(t.key);
-			L.push({ key: t.key, label: t.label, sub: t.sub, dis: c.baby ? (ag >= 3 ? "這是襁褓，孩子已經大了" : "") : c.kid ? (ag >= 12 ? "這是孩子的衣裳" : ag < 1 ? "還在襁褓裡，穿不了" : "") : ag < 12 ? "大人的衣裳太大，孩子穿不了" : g && g !== c.g ? (c.g === "f" ? "這是女子的衣裳" : "這是男子的衣裳") : "" });
+			L.push({ key: t.key, label: t.label, sub: t.sub, dis: c.baby ? (ag >= 3 ? "這是襁褓，孩子已經大了" : "") : c.kid ? (ag >= 12 ? "這是孩子的衣裳" : ag < 3 ? "還在襁褓裡，穿不了" : "") : ag < 12 ? "大人的衣裳太大，孩子穿不了" : g && g !== c.g ? (c.g === "f" ? "這是女子的衣裳" : "這是男子的衣裳") : "" });
 		});
 		return L;
 	}
@@ -157285,7 +157285,7 @@ function KW() {
 				x(`${k.name}大了，那條${kc.n}洗乾淨收回了箱子，留著給下一個孩子。`, "h");
 			} else if (!kc.baby && kc.kid && ka >= 12) k.cl = null;
 		});
-		if (n.age >= 1 && n.age < 12 && !W0.some((w) => { const z = clCat(w.id) || {}; return z.kid && !z.baby; })) {
+		if (n.age >= 3 && n.age < 12 && !W0.some((w) => { const z = clCat(w.id) || {}; return z.kid && !z.baby; })) {
 			const t = wv(),
 				id = t <= 0 ? "k1" : t <= 2 ? (c(0.35) ? "k4" : "k2") : t <= 3 ? "k3" : "k5",
 				u = clAdd(id, "家裡給的", 2);
@@ -246179,7 +246179,7 @@ body:has(#ssDialog[open]){overflow:hidden}
 .ssCoin{background:transparent url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJnIiBjeD0iLjM0IiBjeT0iLjE3IiByPSIuODciPjxzdG9wIHN0b3AtY29sb3I9IndoaXRlIi8+PHN0b3Agb2Zmc2V0PSIuNDgiIHN0b3AtY29sb3I9IiNmZmRmZGMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZDhkODciLz48L3JhZGlhbEdyYWRpZW50PjwvZGVmcz48cGF0aCBkPSJNMjYgNDhRNSA1NyA2IDM2UTIyIDM1IDI2IDQ4TTM2IDQ3UTYwIDU5IDU5IDMyUTM5IDM0IDM2IDQ3IiBmaWxsPSIjNzdiZGIwIiBzdHJva2U9IiM0Yjk0OGEiLz48cGF0aCB0cmFuc2Zvcm09InJvdGF0ZSgwIDMxIDMxKSIgZD0iTTMxIDMzQzIxIDI4IDEzIDEgMjYgNEwzMSA3IDM2IDRDNDkgMSA0MSAyOCAzMSAzMyIgZmlsbD0idXJsKCNnKSIgc3Ryb2tlPSIjY2E3MzYxIiBzdHJva2Utd2lkdGg9IjEuNCIvPjxwYXRoIHRyYW5zZm9ybT0icm90YXRlKDcyIDMxIDMxKSIgZD0iTTMxIDMzQzIxIDI4IDEzIDEgMjYgNEwzMSA3IDM2IDRDNDkgMSA0MSAyOCAzMSAzMyIgZmlsbD0idXJsKCNnKSIgc3Ryb2tlPSIjY2E3MzYxIiBzdHJva2Utd2lkdGg9IjEuNCIvPjxwYXRoIHRyYW5zZm9ybT0icm90YXRlKDE0NCAzMSAzMSkiIGQ9Ik0zMSAzM0MyMSAyOCAxMyAxIDI2IDRMMzEgNyAzNiA0QzQ5IDEgNDEgMjggMzEgMzMiIGZpbGw9InVybCgjZykiIHN0cm9rZT0iI2NhNzM2MSIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48cGF0aCB0cmFuc2Zvcm09InJvdGF0ZSgyMTYgMzEgMzEpIiBkPSJNMzEgMzNDMjEgMjggMTMgMSAyNiA0TDMxIDcgMzYgNEM0OSAxIDQxIDI4IDMxIDMzIiBmaWxsPSJ1cmwoI2cpIiBzdHJva2U9IiNjYTczNjEiIHN0cm9rZS13aWR0aD0iMS40Ii8+PHBhdGggdHJhbnNmb3JtPSJyb3RhdGUoMjg4IDMxIDMxKSIgZD0iTTMxIDMzQzIxIDI4IDEzIDEgMjYgNEwzMSA3IDM2IDRDNDkgMSA0MSAyOCAzMSAzMyIgZmlsbD0idXJsKCNnKSIgc3Ryb2tlPSIjY2E3MzYxIiBzdHJva2Utd2lkdGg9IjEuNCIvPjxjaXJjbGUgY3g9IjMxIiBjeT0iMzEiIHI9IjgiIHN0cm9rZT0iI2ZmZWZiZCIgc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSIjZTlhMjQzIi8+PGNpcmNsZSBjeD0iMjkiIGN5PSIyOCIgcj0iMyIgZmlsbD0iI2ZmZiIvPjxwYXRoIGZpbGw9IiNmOGM2NjMiIHN0cm9rZT0iI2ZmZjZjZSIgZD0iTTU0IDBRNTQgMTEgNjQgMTJRNTUgMTMgNTQgMjRRNTMgMTMgNDQgMTJRNTMgMTEgNTQgMCIvPjwvc3ZnPg==) center/contain no-repeat;border:0;box-shadow:none;filter:drop-shadow(0 1px 1px #81563245);cursor:inherit}
 .ssCoin:before,.ssCoin:after{display:none}
 #aList small .ssCoin,.atoast small .ssCoin{width:1.42em;height:1.42em;margin:0 .12em}
-</style><link rel="stylesheet" href="./ink229.css"><style>html body .paper.lwstack p,html body .paper.lwstack p *{color:#3d291b!important;opacity:1!important;-webkit-text-fill-color:#3d291b!important}.letterRoute{margin:14px 0;padding:10px 12px;border-left:2px solid #bb9657;background:rgba(174,148,80,.11);line-height:1.8}</style><script src="./paint230.js?v=248"></script><script src="./fsl-230-ui.js?v=248"></script>
+</style><link rel="stylesheet" href="./ink229.css"><style>html body .paper.lwstack p,html body .paper.lwstack p *{color:#3d291b!important;opacity:1!important;-webkit-text-fill-color:#3d291b!important}.letterRoute{margin:14px 0;padding:10px 12px;border-left:2px solid #bb9657;background:rgba(174,148,80,.11);line-height:1.8}</style><script src="./paint230.js?v=249"></script><script src="./fsl-230-ui.js?v=249"></script>
 <script>
 /* 數字鍵：1 本年、2 外出、3 自身、4 名冊、5 年表、6 過年；面板開著時改選選項 */
 document.addEventListener("keydown", function (ev) {
