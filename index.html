@@ -6195,6 +6195,7 @@ if(boundReg(n))return;
 			(i.yuanWhy =
 				n.age < 18 || (i.age != null && i.age < 18) ? "young" : t === "elope" ? "elope" : n.nqSkip ? "nq" : "talk"),
 			(n.spouse = i),
+ personYear(i,n.year,"與"+n.name+"結為夫妻。"),
 (/^redeem/.test(t)&&(i.regCode=2)),
  (i.starId!=null&&n.destiny?.stars?.[i.starId]&&(n.destiny.stars[i.starId].closed="已議親",i.blood=[fate.people[i.starId].gene],n.net=(n.net||[]).filter(z=>z.starId!==i.starId))),
 			(n.widowed = !1),
@@ -58675,6 +58676,7 @@ netInit(n,u,true,seed),
 			)
 			.sort((t, r) => Gb(e, r) - Gb(e, t));
 	function dM(e, t, r) {
+ for(const [a,b] of [[e,t],[t,e]])personYear(a,n.year+nwsY,"與"+b.name+"成了親。");
 		((e.mar = { g: t.g, n: t.name, net: 1 }),
 			(t.mar = { g: e.g, n: e.name, net: 1 }),
 			(e.spn = t.name),
@@ -63944,7 +63946,8 @@ f.src=ua;
 			const l = Math.max(3, Math.round((n.money - t) * 0.6));
 			(a("money", l), delete n.tips.trade, (r += `（先前聽來的行情派上了用場，多賺了 ${l} 兩。）`));
 		}
-		const i = zM[e];
+		if(e==="pf_order"&&n.money<=t)return r;
+ const i = zM[e];
 		if (!i || n.dead) return r;
 		ua = e;
 		const s = n.yieldY && n.yieldY.y === n.year ? n.yieldY : (n.yieldY = { y: n.year, n: 0 });
@@ -105940,10 +105943,10 @@ if (N() === "sect" && typeof sxM7 == "function") return sxM7();
 			id: "pf_order",
 			cat: "人情",
 			n: "接大戶訂香",
-			d: "替體面人家專門調香。成了名利雙收，砸了砸招牌。",
+			d: "用花料兩份。成了有賞，退貨須賠定錢的一半（5 兩）。",
 			min: 18,
 			hide: () => !Vi() || !Je() || n.job.lv < 1,
-			need: () => (ln().rec.length < 3 ? "香方不足三味" : ln().stock < 2 ? "花料不足" : ""),
+			need: () => (ln().rec.length < 3 ? "香方不足三味" : ln().stock < 2 ? "花料不足" : n.money<5?"須備 5 兩賠款":""),
 			run: () => {
 				const e = ln();
 				e.stock -= 2;
@@ -105961,7 +105964,7 @@ if (N() === "sect" && typeof sxM7 == "function") return sxM7();
 				return (
 					Pa(-2),
 					a("fame", -1),
-					"你調的香被夫人嫌「味太沖」，退了貨，連定錢也賠了一半。這一行，砸招牌只要一次。"
+					a("money",-5), "夫人嫌香氣太沖，命管事退了貨。照約賠了半份定錢，共 5 兩。"
 				);
 			},
 		}),
@@ -108843,7 +108846,7 @@ if (N() === "sect" && typeof sxM7 == "function") return sxM7();
 				l = ge[s];
 			((e.turn2 = i),
 				(e.job = { id: s, lv: Math.min(Math.max(0, e.job.lv - 1), s === "official" ? 1 : l.lv.length - 1), xp: 0 }),
-				x(`${e.name}原本是${i}，如今${r[2]}，成了${L1(e)}（${l.n}）。`, "f"));
+				personYear(e,n.year,`${e.name}原本是${i}，如今${r[2]}，成了${L1(e)}（${l.n}）。`),x(`${e.name}原本是${i}，如今${r[2]}，成了${L1(e)}（${l.n}）。`, "f"));
 		}),
 			(n.net || []).forEach((e) => {
 				if (e.dead || e.ghost || inCourtCircle(e) || e.turn2 || !e.path) return;
@@ -108876,7 +108879,7 @@ if (N() === "sect" && typeof sxM7 == "function") return sxM7();
 					(e.path = f[0]),
 					(e.y = n.year),
 					(e.bias = 0),
-					x(`聽說${e.name}原是${u}，如今${f[2]}，成了${Bi(e)}。`, "f"));
+					personYear(e,n.year,`聽說${e.name}原是${u}，如今${f[2]}，成了${Bi(e)}。`),x(`聽說${e.name}原是${u}，如今${f[2]}，成了${Bi(e)}。`, "f"));
 			}));
 	}),
 		(E = !1),
@@ -142564,7 +142567,8 @@ const t = hx() * 0.5 + n.fam.status * 0.2 + e + ke() * 20;
 			const r = lkA().filter((i) => i.lv < 8);
 			if (!e.feud && r.length >= 2 && c(0.12)) {
 				const i = r.sort(() => Math.random() - 0.5);
-				((e.feud = { a: i[0].name, b: i[1].name, y: n.year, side: "" }), (t.feud = 1));
+				personYear(i[0],n.year,"與"+i[1].name+"結怨。");personYear(i[1],n.year,"與"+i[0].name+"結怨。");
+ ((e.feud = { a: i[0].name, b: i[1].name, y: n.year, side: "" }), (t.feud = 1));
 			} else if (e.feud && !e.feud.done && n.year - e.feud.y >= 1) {
 				const i = lkR(e.feud.a),
 					s = lkR(e.feud.b);
@@ -143640,7 +143644,7 @@ const t = hx() * 0.5 + n.fam.status * 0.2 + e + ke() * 20;
 					r === 8 && l === "down" && u.push(["demote", "降位"]);
 					return {
 						name: s.name,
-						title: courtRank(s),
+						title: courtRank(s),age:s.age,looks:s.looks,
 						tr: s.tr,
 						fav: e.tai ? "先帝舊人" : s.fav >= 70 ? "正得寵" : s.fav >= 45 ? "偶蒙召幸" : "失寵",
 						tags: f,
@@ -153942,7 +153946,16 @@ let nwsSkip = 0,
 function nwsList() {
 	return (n.flags.nws = n.flags.nws || []);
 }
+function personYear(o,y,t){
+ if(!o||!t||!Number.isFinite(y))return;
+ const rows=o.annals??=[];
+ if(!rows.some(r=>r.y===y&&r.t===t))rows.push({y,t});
+}
 function nwsAdd(o) {
+ for(const name of new Set(o.w||[])){
+ const people=(n.net||[]).filter(c=>c.name===name&&!c.dead&&!c.ghost);
+ if(people.length===1)personYear(people[0],o.y??n.year+nwsY,o.t);
+ }
 	const L = nwsList();
 	(L.push(Object.assign({ y: n.year + nwsY }, o)), L.length > 120 && L.splice(0, L.length - 120));
 }
@@ -163602,6 +163615,7 @@ ${e.map((t) => `${ge.consort.lv[t.lv]}${t.name}，${t.fam}出身，${t.tr}${t.ki
 					};
 					return (
 						(n.spouse = i),
+ personYear(i,n.year,"與"+n.name+"結為夫妻。"),
 						(n.marriedYear = n.year),
 						(n.widowed = !1),
 						(t.qh = r.name),
@@ -225467,7 +225481,7 @@ ${Ga()}又開始去坤寧宮了。有人說，娘娘如今站在${Nr().gfN}貴�
 				[
 					"照著調",
 					o(
-						"你調出來了。那是你這輩子聞過的最溫柔的香。你拿去給芝蘭堂的少東家聞，他聞了，說：「這是我爹年輕時的手藝。」你們兩個老人，對著那盒香，坐了一下午。",
+						"你調出來了。那是你這輩子聞過的最溫柔的香。你拿去給芝蘭堂的少東家聞，他聞了，說：「這是我爹年輕時的手藝。」你們對著那盒蘭桂香，一坐便是半日。",
 						{
 							md: 7,
 							fn: () => {
@@ -225496,7 +225510,7 @@ ${Ga()}又開始去坤寧宮了。有人說，娘娘如今站在${Nr().gfN}貴�
 				[
 					"讓蘭桂坊和芝蘭堂合併",
 					o(
-						"芝蘭堂的少東家答應了。兩家合成了一家，叫「蘭芝堂」。你們兩個老人，每天坐在一起，聞徒弟們調的香，挑毛病。",
+						"芝蘭堂的少東家答應了。兩家合成了一家，叫「蘭芝堂」。從此你們每天坐在一起，聞徒弟們調的香，挑毛病。",
 						{ md: 4, fn: () => Wn().rep++ },
 					),
 				],
@@ -225533,7 +225547,7 @@ ${Ga()}又開始去坤寧宮了。有人說，娘娘如今站在${Nr().gfN}貴�
 			[
 				[
 					"在香市上燒一爐「隔壁」",
-					o("你和芝蘭堂的少東家一起點了那爐香。整個香市都安靜了下來。你們兩個老人站在香煙裡，誰也沒說話。", {
+					o("你和芝蘭堂的少東家一起點了那爐香。整個香市都安靜了下來。你們並肩站在香煙裡，誰也沒說話。", {
 						md: 7,
 						fm: 4,
 						fn: () => {
@@ -245889,8 +245903,18 @@ regLoad(state);finishTempleYear(true);
 						const e = A[0];
 						sideLink(e);
 						const cash=e?.money;
+ const kinWatch=e?.fam&&["endYear","act","choose","sceneAct","meetAct"].includes(k)?[...(e.fam.sibs||[]),...(e.kids||[])].filter(o=>o?.alive).map(o=>[o,o.married,o.mateAlive,o.job?.id||o.job,o.job?.shop]):null;
       const r = f0.apply(this, A);
-      if(e?.flags&&e.money<0&&(cash!==e.money||k==="prune"||k==="endYear"))settleDeficit(e,r,k);
+      if(kinWatch)for(const [o,wed,alive,job,shop] of kinWatch){
+ if(!o.alive)continue;
+ const mate=o.mate||o.spouse, nm=typeof mate==="string"?mate:mate?.name;
+ if(!wed&&o.married)personYear(o,e.year,nm?"與"+nm+"成了親。":"成了親。");
+ if(alive!==false&&o.mateAlive===false)personYear(o,e.year,(nm||"伴侶")+"離世。");
+ if(o.job?.shop&&o.job.shop!==shop&&typeof o.job.shop==="string")personYear(o,e.year,"開了「"+o.job.shop+"」。");
+ const role=typeof o.job==="string"?o.job:ge[o.job?.id]?.lv?.[o.job?.lv]||ge[o.job?.id]?.n;
+ if(role&&job!==(o.job?.id||o.job)&&!o.turn2)personYear(o,e.year,"開始做"+role+"。");
+ }
+ if(e?.flags&&e.money<0&&(cash!==e.money||k==="prune"||k==="endYear"))settleDeficit(e,r,k);
 						return (sideLink(e), r);
 					});
 			});
@@ -246155,7 +246179,7 @@ body:has(#ssDialog[open]){overflow:hidden}
 .ssCoin{background:transparent url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJnIiBjeD0iLjM0IiBjeT0iLjE3IiByPSIuODciPjxzdG9wIHN0b3AtY29sb3I9IndoaXRlIi8+PHN0b3Agb2Zmc2V0PSIuNDgiIHN0b3AtY29sb3I9IiNmZmRmZGMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZDhkODciLz48L3JhZGlhbEdyYWRpZW50PjwvZGVmcz48cGF0aCBkPSJNMjYgNDhRNSA1NyA2IDM2UTIyIDM1IDI2IDQ4TTM2IDQ3UTYwIDU5IDU5IDMyUTM5IDM0IDM2IDQ3IiBmaWxsPSIjNzdiZGIwIiBzdHJva2U9IiM0Yjk0OGEiLz48cGF0aCB0cmFuc2Zvcm09InJvdGF0ZSgwIDMxIDMxKSIgZD0iTTMxIDMzQzIxIDI4IDEzIDEgMjYgNEwzMSA3IDM2IDRDNDkgMSA0MSAyOCAzMSAzMyIgZmlsbD0idXJsKCNnKSIgc3Ryb2tlPSIjY2E3MzYxIiBzdHJva2Utd2lkdGg9IjEuNCIvPjxwYXRoIHRyYW5zZm9ybT0icm90YXRlKDcyIDMxIDMxKSIgZD0iTTMxIDMzQzIxIDI4IDEzIDEgMjYgNEwzMSA3IDM2IDRDNDkgMSA0MSAyOCAzMSAzMyIgZmlsbD0idXJsKCNnKSIgc3Ryb2tlPSIjY2E3MzYxIiBzdHJva2Utd2lkdGg9IjEuNCIvPjxwYXRoIHRyYW5zZm9ybT0icm90YXRlKDE0NCAzMSAzMSkiIGQ9Ik0zMSAzM0MyMSAyOCAxMyAxIDI2IDRMMzEgNyAzNiA0QzQ5IDEgNDEgMjggMzEgMzMiIGZpbGw9InVybCgjZykiIHN0cm9rZT0iI2NhNzM2MSIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48cGF0aCB0cmFuc2Zvcm09InJvdGF0ZSgyMTYgMzEgMzEpIiBkPSJNMzEgMzNDMjEgMjggMTMgMSAyNiA0TDMxIDcgMzYgNEM0OSAxIDQxIDI4IDMxIDMzIiBmaWxsPSJ1cmwoI2cpIiBzdHJva2U9IiNjYTczNjEiIHN0cm9rZS13aWR0aD0iMS40Ii8+PHBhdGggdHJhbnNmb3JtPSJyb3RhdGUoMjg4IDMxIDMxKSIgZD0iTTMxIDMzQzIxIDI4IDEzIDEgMjYgNEwzMSA3IDM2IDRDNDkgMSA0MSAyOCAzMSAzMyIgZmlsbD0idXJsKCNnKSIgc3Ryb2tlPSIjY2E3MzYxIiBzdHJva2Utd2lkdGg9IjEuNCIvPjxjaXJjbGUgY3g9IjMxIiBjeT0iMzEiIHI9IjgiIHN0cm9rZT0iI2ZmZWZiZCIgc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSIjZTlhMjQzIi8+PGNpcmNsZSBjeD0iMjkiIGN5PSIyOCIgcj0iMyIgZmlsbD0iI2ZmZiIvPjxwYXRoIGZpbGw9IiNmOGM2NjMiIHN0cm9rZT0iI2ZmZjZjZSIgZD0iTTU0IDBRNTQgMTEgNjQgMTJRNTUgMTMgNTQgMjRRNTMgMTMgNDQgMTJRNTMgMTEgNTQgMCIvPjwvc3ZnPg==) center/contain no-repeat;border:0;box-shadow:none;filter:drop-shadow(0 1px 1px #81563245);cursor:inherit}
 .ssCoin:before,.ssCoin:after{display:none}
 #aList small .ssCoin,.atoast small .ssCoin{width:1.42em;height:1.42em;margin:0 .12em}
-</style><link rel="stylesheet" href="./ink229.css"><style>html body .paper.lwstack p,html body .paper.lwstack p *{color:#3d291b!important;opacity:1!important;-webkit-text-fill-color:#3d291b!important}.letterRoute{margin:14px 0;padding:10px 12px;border-left:2px solid #bb9657;background:rgba(174,148,80,.11);line-height:1.8}</style><script src="./paint230.js?v=244"></script><script src="./fsl-230-ui.js?v=243"></script>
+</style><link rel="stylesheet" href="./ink229.css"><style>html body .paper.lwstack p,html body .paper.lwstack p *{color:#3d291b!important;opacity:1!important;-webkit-text-fill-color:#3d291b!important}.letterRoute{margin:14px 0;padding:10px 12px;border-left:2px solid #bb9657;background:rgba(174,148,80,.11);line-height:1.8}</style><script src="./paint230.js?v=245"></script><script src="./fsl-230-ui.js?v=245"></script>
 <script>
 /* 數字鍵：1 本年、2 外出、3 自身、4 名冊、5 年表、6 過年；面板開著時改選選項 */
 document.addEventListener("keydown", function (ev) {

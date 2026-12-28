@@ -7557,7 +7557,7 @@ const vl = (a, f) => `<div class="rollbar">${f || ""}<button class="btn primary"
 							bn() || $a(s.dataset.id);
 						}),
 				),
-				plSvBind(),bindRoll(),
+				plSvBind(),bindRoll(),bindLocals(),
 				Kt.querySelectorAll("[data-fh]").forEach(
 					(s) =>
 						(s.onclick = () => {
@@ -7752,7 +7752,7 @@ const vl = (a, f) => `<div class="rollbar">${f || ""}<button class="btn primary"
 				Kt.querySelectorAll("[data-place]").forEach(
 					(s) =>
 						(s.onclick = () => {
-							((ya = s.dataset.place), (plT = "act"), Dt(), window.scrollTo(0, 0));
+							((ya = s.dataset.place),  Dt(), window.scrollTo(0, 0));
 						}),
 				),
 				Kt.querySelectorAll("[data-plg]").forEach(
@@ -8080,7 +8080,7 @@ const separation=a.find(item=>item.id==="divorce");
 					.join("")}</div>`
 			);
 		}
-		let plT = "act";
+
 		const EVMG = [
 			["應聲接下這副對子", () => ["couplet", {}]],
 			["去，帶上新作", () => ["couplet", {}]],
@@ -8152,10 +8152,10 @@ const separation=a.find(item=>item.id==="divorce");
 			!0,
 		);
 
-		document.addEventListener("click", (a) => {
-			const f = a.target.closest && a.target.closest("[data-plt]");
-			f && ((plT = f.dataset.plt), Dt(!0));
-		});
+
+
+
+
 		document.addEventListener("click", (a) => {
 			const f = a.target.closest && a.target.closest("[data-fm]");
 			if (!f || f.disabled) return;
@@ -8405,27 +8405,30 @@ const separation=a.find(item=>item.id==="divorce");
 				g.length &&
 					(h += `<div class="card" style="margin-top:10px"><h3>祠堂 <small>已故的親人</small></h3><div class="ftab">${g.map(([k, o, rl, gg]) => Pn(k, ke(o.name, gg, o.age, o.looks || 50, { dead: !0 }), o.name, rl + "・已故", "", !0)).join("")}</div></div>`);
 			}
-			return { h, n: W.length, faces:sheetFor(a).length?populateRoll(a,W):"" };
+			return { h, n: W.length, people:W };
 		}
-		let rollFaces="";function plBody(a) {seatedKin=[];
+		function plBody(a) {seatedKin=[];
 			let pp = { h: "", n: 0 };
 			try {
 				pp = plPeople(a);
 			} catch (f) {
 				pp = { h: "", n: 0 };
 			}
-			rollFaces=pp.faces||"";const X = plExtra(a);
-			if (!pp.n && !X.h) return Hi(Object.assign({}, a, { acts: a.acts.filter((x) => !/^er[md]_/.test(x.id)) }));
-			X.h &&
-				a.id !== "home" &&
-				(pp.h = pp.h.replace('<p class="muted small" style="margin:4px 0 12px">這一趟沒碰上認識的人。</p>', ""));
-			pp.h = X.top + pp.h + X.h;
-			pp.n += X.k;
-			const showP = pp.n > 0 || a.id === "home" || !!X.h;
-			if (!showP) return Hi(a);
-			const t = plT === "ppl" ? "ppl" : "act",
-				HA = Object.assign({}, a, { acts: a.acts.filter((x) => !/^er[md]_/.test(x.id)) });
-			return `<div class="fcats pltabs"><button class="fcat" data-plt="act" aria-pressed="${t === "act"}">能做的事</button><button class="fcat" data-plt="ppl" aria-pressed="${t === "ppl"}">這裡的人${pp.n ? "（" + pp.n + "）" : ""}</button></div>${t === "ppl" ? pp.h : Hi(HA)}`;
+const X=plExtra(a);
+ if(a.id==="home")seatedKin=(pp.people||[]).filter(r=>["spouse","father","mother","sib","kid","conc","bond"].includes(r.kind)&&r.age>=3);
+ const HA={...a,acts:a.acts.filter(x=>!/^er[md]_/.test(x.id))};
+ return '<div class="localPeople">'+(pp.n||a.id==="home"?pp.h:"")+X.h+'</div>'+Hi(HA)+X.top;
+
+
+
+
+
+
+
+
+
+
+
 		}
 		function slotGame(done, sell) {
 			const SLT = sell ? "轉一把錢輪，看客人加幾成" : "轉一把錢輪，看攤主讓幾成",
@@ -8617,7 +8620,7 @@ const separation=a.find(item=>item.id==="divorce");
 						});
 					k += L.length;
 					L.length
-						? (h += `<div class="card" style="margin-top:10px"><h3>${a.id === "kn" ? "來請安的人" : "碰見的娘娘"} <small>你是${M(H.me)}${ro ? "" : "・上位請安，下位可賞可罰"}</small></h3>${L.map((r) => plHgRow(r, ro)).join("")}<div class="muted" style="margin-top:8px;font-size:12px">訓斥、罰跪、掌嘴有損品德；對正得寵的人動手，聖上可能會知道。</div></div>`)
+						? (h += `<div class="card" style="margin-top:10px"><h3>${a.id === "kn" ? "來請安的人" : "碰見的娘娘"} <small>你是${M(H.me)}${ro ? "" : "・上位請安，下位可賞可罰"}</small></h3>${L.map(r=>courtLocal(r,plHgRow(r,ro))).join("")}<div class="muted" style="margin-top:8px;font-size:12px">訓斥、罰跪、掌嘴有損品德；對正得寵的人動手，聖上可能會知道。</div></div>`)
 						: a.id === "lg6" &&
 							(h += `<p class="muted small" style="margin:10px 0">各宮的門都關著，這會兒沒碰上誰。</p>`);
 				}
@@ -8631,7 +8634,7 @@ const separation=a.find(item=>item.id==="divorce");
 							)
 							.join("");
 					k += E.list.length + (E.qh ? 1 : 0);
-					h += `<div class="card" style="margin-top:10px"><h3>後宮冊 <small>六宮${E.list.filter((r) => !r.tags.includes("冷宮")).length}人${E.qh ? "・皇后" + M(E.qh.name) : "・中宮虛位"}</small></h3>${E.qh ? `<div class="kv" style="padding:6px 0;border-bottom:1px solid var(--line)"><span><b>皇后${M(E.qh.name)}</b></span><span class="muted">結髮・情分${E.qh.aff >= 70 ? "深厚" : E.qh.aff >= 40 ? "尚好" : "冷淡"}</span></div>` : ""}${E.list.map((r) => `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="kv"><span><b>${M(r.title)}${M(r.name)}</b> <span class="muted" style="font-size:12px">${r.age}歲${r.fam ? "・" + M(r.fam) : ""}</span></span><span class="muted">${M(r.tr)}・${M(r.fav)}</span></div><div class="tags" style="margin:4px 0">${tg(r.tags)}</div><div class="tags">${r.ops.map((o) => `<button class="fbtn" data-hge="${o[0]}" data-hn="${M(r.name)}" ${r.done ? "disabled" : ""}${/cold|down/.test(o[0]) ? ' style="border-color:var(--warn);color:var(--warn)"' : ""}>${o[1]}</button>`).join("")}${r.done ? '<em class="muted" style="font-size:12px">今年已召見</em>' : ""}</div></div>`).join("")}<div class="muted" style="margin-top:8px;font-size:12px">去坐坐能認識她的才藝與心事；召幸會直接翻她的牌子。降位、打入冷宮有損品德。</div></div>`;
+					h += `<div class="card" style="margin-top:10px"><h3>後宮冊 <small>六宮${E.list.filter((r) => !r.tags.includes("冷宮")).length}人${E.qh ? "・皇后" + M(E.qh.name) : "・中宮虛位"}</small></h3>${E.qh ? `<div class="kv" style="padding:6px 0;border-bottom:1px solid var(--line)"><span><b>皇后${M(E.qh.name)}</b></span><span class="muted">結髮・情分${E.qh.aff >= 70 ? "深厚" : E.qh.aff >= 40 ? "尚好" : "冷淡"}</span></div>` : ""}${E.list.map((r) => courtLocal(r,`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="kv"><span><b>${M(r.title)}${M(r.name)}</b> <span class="muted" style="font-size:12px">${r.age}歲${r.fam ? "・" + M(r.fam) : ""}</span></span><span class="muted">${M(r.tr)}・${M(r.fav)}</span></div><div class="tags" style="margin:4px 0">${tg(r.tags)}</div><div class="tags">${r.ops.map((o) => `<button class="fbtn" data-hge="${o[0]}" data-hn="${M(r.name)}" ${r.done ? "disabled" : ""}${/cold|down/.test(o[0]) ? ' style="border-color:var(--warn);color:var(--warn)"' : ""}>${o[1]}</button>`).join("")}${r.done ? '<em class="muted" style="font-size:12px">今年已召見</em>' : ""}</div></div>`)).join("")}<div class="muted" style="margin-top:8px;font-size:12px">去坐坐能認識她的才藝與心事；召幸會直接翻她的牌子。降位、打入冷宮有損品德。</div></div>`;
 				}
 				const R = p.flags && p.flags.roy;
 				if (R && R.bros && R.bros.length && (a.id === "ryAg" || a.id === "ryGz")) {
@@ -8639,7 +8642,7 @@ const separation=a.find(item=>item.id==="divorce");
 						L = R.bros.filter((b) => !sn.has(b.name) && b.alive !== 0 && b.alive !== !1 && plHash(S + b.name) < 0.5);
 					L.length &&
 						((k += L.length),
-						(h += `<div class="card" style="margin-top:10px"><h3>宮中兄弟 <small>別宮娘娘所出</small></h3>${L.map((b) => `<div class="kv"><span>${M(b.name)}</span><span>${R.emp && R.emp.kind === "bro" && R.emp.name === b.name ? "當今皇上" : b.age + "歲"}${R.tz === b.name ? "・皇太子" : ""}${b.ban ? "・圈禁" : ""}</span></div>`).join("")}</div>`));
+						(h += `<div class="card" style="margin-top:10px"><h3>宮中兄弟 <small>別宮娘娘所出</small></h3>${L.map((b) => courtLocal({...b,g:"m",title:"宮中兄弟"},`<div class="kv"><span>${M(b.name)}</span><span>${R.emp && R.emp.kind === "bro" && R.emp.name === b.name ? "當今皇上" : b.age + "歲"}${R.tz === b.name ? "・皇太子" : ""}${b.ban ? "・圈禁" : ""}</span></div>`)).join("")}</div>`));
 				}
 			} catch (e) {}
 			return { h, k, top };
@@ -8827,14 +8830,14 @@ function furnish(wrap){
  const host=document.createElement('div');host.className='kinStage';
  host.innerHTML='<svg viewBox="0 0 512 256"><defs><linearGradient id="woodtop" x2="0" y2="1"><stop stop-color="#654332"/><stop offset=".23" stop-color="#97674b"/><stop offset=".83" stop-color="#794b33"/><stop offset="1" stop-color="#472c21"/></linearGradient></defs>'+html+'<path d="M45 211H467L520 252V270H-8V252Z" fill="url(#woodtop)" stroke="#432b1b" stroke-width="3"/><path d="M40 216H473M3 248H509M1 254H512" stroke="#cc9967" opacity=".56"/><path d="M60 229Q191 225 300 229T460 227M103 238Q198 235 365 239" fill="none" stroke="#412b1c" opacity=".4"/><ellipse cx="256" cy="231" rx="29" ry="5" fill="#362214" opacity=".5"/><ellipse cx="256" cy="227" rx="25" ry="5" fill="#d7c8a4"/><path d="M240 210Q243 235 267 226L272 210Z" fill="#a6bdb0" stroke="#5c6b5c"/><ellipse cx="256" cy="210" rx="16" ry="4" fill="#805231" stroke="#efe3c5" stroke-width="2"/></svg>';
  room.append(host);
- const faces=wrap.querySelector('.rollWho');
- if(faces?.childElementCount){
- const more=document.createElement('details');more.className='kinNames';
- more.innerHTML='<summary>在家親友（'+faces.childElementCount+'） · 查看頭像</summary>';
- faces.replaceWith(more);more.append(faces);
- }
+
+
+
+
+
+
  for(const node of host.querySelectorAll('.seated')){
- const open=()=>Da(node.dataset.det,false,'det');
+ const open=()=>Da(node.dataset.det,false,'act');
  node.onclick=open;node.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}};
  }
  };
@@ -8873,11 +8876,11 @@ function paintRoll(f){
  const panel=split.map(([title,items],n)=>items.length?'<section hidden class="rollPanel" id="roll'+j+'x'+n+'"><div class="yr"><b>'+M(title)+'</b><button type="button" aria-label="收起" class="btn ghost rollClose">收起</button></div><div class="acts">'+Gl(items)+'</div></section>':'').join('');
  return '<div class="rollScene" '+(j?'hidden':'')+'><div class="rollView" data-room-art="'+i+'"><div class="rollPic" style="background-image:url('+window.paperPlates[Math.floor(i/12)]+');background-position:'+(i%3*50)+'% '+(Math.floor(i%12/3)*100/3)+'%"></div>'+spots+'</div>'+panel+'</div>'
  });
- return '<div class="paintRoll" data-region="'+M(p.region)+'">'+(parts.length>1?'<div class="fcats">'+scenes.map(([k],j)=>'<button class="fcat rollTab" aria-pressed="'+(!j)+'">'+(k==='inn'?'客棧':'驛站碼頭')+'</button>').join('')+'</div>':'')+parts.join('')+'<div class="rollWho"></div></div>';
+ return '<div class="paintRoll" data-region="'+M(p.region)+'">'+(parts.length>1?'<div class="fcats">'+scenes.map(([k],j)=>'<button class="fcat rollTab" aria-pressed="'+(!j)+'">'+(k==='inn'?'客棧':'驛站碼頭')+'</button>').join('')+'</div>':'')+parts.join('')+'</div>';
 }
 function bindRoll(){
  const wrap=Kt.querySelector('.paintRoll');if(!wrap)return;
- wrap.querySelector(".rollWho").innerHTML=rollFaces;furnish(wrap);const all=s=>Array.from(wrap.querySelectorAll(s));
+ furnish(wrap);const all=s=>Array.from(wrap.querySelectorAll(s));
  function close(){all('.rollSpot').forEach(b=>b.setAttribute('aria-expanded','false'));all('.rollPanel').forEach(o=>o.hidden=true)}
  all('.rollClose').forEach(b=>b.onclick=()=>{wrap.querySelector('[aria-expanded=true]')?.focus();close()});
  all('.rollSpot').forEach(b=>b.onclick=()=>{
@@ -8886,14 +8889,112 @@ function bindRoll(){
  });
  all('.rollTab').forEach((b,i)=>b.onclick=()=>{close();all('.rollTab').forEach((t,j)=>t.setAttribute('aria-pressed',String(i===j)));all('.rollScene').forEach((t,j)=>t.hidden=i!==j)});
 }
-function populateRoll(a,W){
- const list=W.filter(r=>Ya[['spouse','bond'].includes(r.kind)?r.kind+':0':r.key]&&presentHere(p,r));
- if(a.id==='home')seatedKin=list.filter(r=>['spouse','father','mother','sib','kid','conc','bond'].includes(r.kind)&&r.age>=3);
- return list.map(r=>{
- const key=['spouse','bond'].includes(r.kind)?r.kind+':0':r.key;
- return '<button type="button" class="rollFace" data-det="'+M(key)+'">'+ke(r.name,r.g,r.kind==='bond'?q.bondAge(p):r.age,r.looks??q.six(p,r.kind,r.i)?.looks??50,{dress:q.dress(p,r.kind,r.i)})+'<span>'+M(r.name)+' ›</span></button>'
- }).join('');
+function courtLocal(r,body){
+ return '<div class="frow courtLocal"><span class="fav">'+ke(r.name,r.g||"f",r.age??25,r.looks??60,{})+'</span><div class="fri"><b>'+M(r.name)+'</b><small>'+M(r.title)+'</small>'+body+'</div></div>'
 }
+function bindLocals(){
+ const box=Kt.querySelector('.localPeople');if(!box)return;
+ const strip=document.createElement("div");strip.className="peopleRow";strip.setAttribute("aria-label","在場人物");
+ const top=box.parentElement.querySelector('.paintRoll,.teaPaint,.inkBand');
+ const people=new Map((globalThis.__who?.(p,ya)||[]).map(r=>[["spouse","bond"].includes(r.kind)?r.kind+":0":r.key,r]));
+ for(const row of box.querySelectorAll(".frow:not(.gone)")){
+ const av=row.querySelector(".fav svg"),name=row.querySelector("b")?.textContent;
+ if(!av||!name)continue;
+ const key=row.dataset.det,who=people.get(key),info=row.querySelector('small')?.textContent||"";
+ const tag=who?plRel(who):row.querySelector("[data-fm]")?"仇家":row.querySelector("[data-dl]")?"轉交":row.querySelector("[data-askp]")?"打聽":row.querySelector("[data-id^=erm]")?"有事相託":row.querySelector("[data-id^=erd]")?"交付":info.split("・")[0];
+ const button=document.createElement("button");
+ button.type="button";button.className="localFace";button.title=name+" · "+info;button.setAttribute("aria-label","與"+name+"互動");
+ const pic=av.cloneNode(true);pic.setAttribute("aria-hidden","true");pic.setAttribute("tabindex","-1");pic.removeAttribute("role");pic.removeAttribute("aria-label");
+ button.appendChild(pic);button.insertAdjacentHTML("beforeend","<b>"+M(name)+"</b><small>"+M(tag)+"</small>");
+ if(key)button.dataset.act=key;
+ else button.onclick=()=>{
+  const clone=row.cloneNode(true);
+  clone.querySelector(".fav").remove();
+  ee('<div class="kicker">互動</div><div class="localProfile">'+row.querySelector(".fav").innerHTML+clone.innerHTML+'</div><button class="btn ghost" id="cl" style="width:100%;margin-top:16px">返回</button>');
+  it("#cl").onclick=()=>ne();
+  const book=document.createElement("button");book.className="yearBook";book.textContent="經年";book.type="button";
+  book.onclick=()=>openAnnals("local:0",{name},()=>button.click());
+  vt.querySelector(".localProfile").after(book);
+  const ops=row.querySelectorAll("button");
+  vt.querySelectorAll(".localProfile button").forEach((el,i)=>el.onclick=e=>{e.stopPropagation();ne();ops[i].click()});
+ };
+ strip.append(button);
+ const card=row.closest(".card");row.hidden=true;row.style.setProperty("display","none","important");
+ if(card&&!card.querySelector('.frow:not([hidden])'))card.hidden=true;
+ }
+ if(!strip.children.length)return;
+ for(const el of strip.querySelectorAll("svg"))el.setAttribute("focusable","false");
+ if(top)top.after(strip);else box.before(strip);
+ strip.onwheel=e=>{if(!e.deltaX&&strip.scrollWidth>strip.clientWidth&&e.shiftKey){strip.scrollLeft+=e.deltaY;e.preventDefault()}};
+}
+function openAnnals(key,local,back){
+ const [k,j]=key.split(":"),i=+j;
+ const o=local||({father:p.fam.father,mother:p.fam.mother,sib:p.fam.sibs?.[i],kid:p.kids?.[i],gk:p.gk?.[i],net:p.net?.[i],spouse:p.spouse,bond:p.bond,conc:p.concs?.[i],xm:k==="xm"?q.xm(p,"list").find(x=>x.i===i):null})[k];
+ if(!o)return;
+ const name=o.name,rows=[],now=[];
+ const court=[...(p.flags.fei?.riv||[]),...(p.flags.hd?.hou||[]),...(p.flags.roy?.bros||[])].filter(c=>c.name===name);
+ if((local||o.mir)&&court.length===1)for(const r of court[0].annals||[])rows.push(r);
+ const add=(y,t)=>{if(t&&Number.isFinite(y)&&y<=p.year&&!rows.some(d=>d.t===t&&d.y===y))rows.push({y,t})};
+ for(const r of o.annals||[])add(r.y,r.t);
+ const known=[p.fam.father,p.fam.mother,...p.fam.sibs,...p.kids,...(p.gk||[]),...(p.net||[]),...(p.concs||[]),p.spouse,p.bond].filter(x=>x?.name===name);
+ if((known.length===1&&!local||local&&!known.length&&court.length===1)&&name&&name.length>1){
+ if(k==="net"||k==="spouse")for(const r of p.flags.nws||[])if(r.w?.includes(name))add(r.y,r.t);
+ for(const r of p.log||[])if(typeof r.t==="string"&&r.t.includes(name)&&r.t.length<260&&["f","m","c"].includes(r.k)&&!/收到來信|回信給/.test(r.t))add(r.y,r.t);
+ }
+ const mate=k==="spouse"?p.name:o.spn||o.mar?.n||(o.married&&(o.mate||o.spouse?.name||o.spouse));
+ if(typeof mate==="string"&&mate){
+ const year=k==="spouse"?p.marriedYear:o.spn?o.palY:o.nwWed;
+ if(!rows.some(r=>r.t.includes(mate)&&/成親|成了親|嫁|娶|結為夫妻/.test(r.t)))add(year,"與"+mate+"成了親。");
+ now.push((o.mateAlive===false?"已故伴侶":"配偶")+" · "+mate)
+ }
+ if(k==="net"){
+ if(o.crush?.n&&!mate){
+ now.push("心上人 · "+o.crush.n);
+ if(!rows.some(r=>r.t.includes(o.crush.n)&&/三句話不離|心儀/.test(r.t)))add(o.crush.y,"心儀"+o.crush.n+"。")
+ }
+ if(o.foe&&typeof o.foe==="string"){now.push("交惡 · "+o.foe);if(!rows.some(r=>r.t.includes(o.foe)&&/不順眼|翻了臉/.test(r.t)))add(o.foeY,"與"+o.foe+"結下嫌隙。")}
+ if(!o.turn2)add(o.y,"與你相識。")
+ }
+ if(k==="father"||k==="mother")add(p.year-p.age,"這一年，你來到了家中。");
+ if(typeof o.job?.shop==="string")now.push("經營 · "+o.job.shop);
+ rows.sort((a,b)=>b.y-a.y);
+ const dates=new Map();
+ for(const r of rows){
+ if(!dates.has(r.y))dates.set(r.y,[]);
+ const list=dates.get(r.y);
+ if(/^與.+成了親。$/.test(r.t)&&rows.some(x=>x!==r&&x.y===r.y&&x.t.includes(r.t.slice(1,-4))&&/嫁|娶|成了親|成親了/.test(x.t)))continue;
+ list.push(r.t)
+ }
+ const body=[...dates].map(([y,list])=>list.length?'<section><b>'+M(y>(p.flags.eraY0||0)?q.eraLabel({...p,year:y}):y===p.year?"今年":(p.year-y)+" 年前")+'</b>'+list.map(t=>'<p>'+M(t)+'</p>').join('')+'</section>':'').join('');
+ ee('<div class="kicker">經年</div><h3>'+M(name)+'</h3>'+(now.length?'<p class="small muted">'+now.map(M).join("　")+'</p>':'')+'<div class="yearsList">'+(body||'<p>尚無可考的往事。</p>')+'</div><button class="btn ghost" style="width:100%" id="cl">返回互動</button>');
+ it("#cl").onclick=back||(()=>Da(key,false,"act"))
+}
+const placeStyle=document.createElement("style");
+placeStyle.textContent=`
+.peopleRow{display:flex;overflow-x:auto;max-width:100%;min-width:0;gap:6px;margin:5px 0 13px;padding:7px 0 8px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:var(--frame) transparent;border-bottom:1px solid var(--line);overscroll-behavior-x:contain}
+.peopleRow .localFace{flex:0 0 74px;min-width:0;background:none;color:var(--ink);border:0;display:grid;justify-items:center;gap:3px;padding:3px 0;cursor:pointer;scroll-snap-align:start;font-family:var(--serif)}
+.localFace b,.localFace small{max-width:74px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:14px;font-weight:500;line-height:1.4}
+.localFace small{color:var(--ink2);font-size:12px}
+.peopleRow .localFace svg.px,.localProfile svg.px{width:62px;height:62px;border-radius:48% 48% 12px 12px;outline:1px solid var(--frame);outline-offset:2px;margin:3px 0 5px}
+.localFace svg{pointer-events:none}
+.localFace:hover svg,.localFace:focus-visible svg{outline:2px solid #be934a}
+.localProfile{text-align:center}.localProfile svg.px{height:112px;width:112px}.localProfile .tags{justify-content:center}
+.localPeople [hidden],.localPeople:empty{display:none!important}
+.yearBook{display:block;margin:10px 0 6px auto;padding:7px 20px;font:inherit;font-family:var(--serif);letter-spacing:.23em;color:var(--ink);background:rgba(186,148,77,.12);border:1px solid var(--frame);border-radius:22px;cursor:pointer}
+.yearsList{margin:18px 8px}.yearsList section{position:relative;border-left:1px solid var(--frame);padding:0 0 14px 18px}
+.yearsList section:before{content:"";position:absolute;left:-4px;top:7px;width:7px;height:7px;background:#b79557;transform:rotate(45deg)}
+.yearsList b{font:600 15px var(--serif);color:var(--ink2);letter-spacing:.1em}.yearsList p{line-height:1.8;margin:5px 0}
+@media(max-width:460px){.peopleRow{gap:3px}.peopleRow .localFace{flex-basis:67px}.peopleRow .localFace svg.px{width:54px;height:54px}.localFace b,.localFace small{max-width:67px}}
+`;
+document.head.appendChild(placeStyle);
+
+
+
+
+
+
+
+
 
 function Zi() {
 			let a = q.placeList(p);
@@ -8907,7 +9008,7 @@ function Zi() {
 					try {
 						H = plPeople({ id: HID, acts: [] });
 					} catch (e) {}
-					return `<div class="yr"><h2>${M(hm ? hm.name : "自家宅院")}</h2><button class="btn ghost" id="placeback" style="min-height:36px;padding:0 14px">返回 ›</button></div>${ribbon(HID)}<p class="muted small" style="margin:0 0 12px">你還在襁褓之中，哪兒也去不了。睜開眼，看見的就是這些人。三歲起，才能自己做主。</p>${H.h}`;
+					return `<div class="yr"><h2>${M(hm ? hm.name : "自家宅院")}</h2><button class="btn ghost" id="placeback" style="min-height:36px;padding:0 14px">返回 ›</button></div>${ribbon(HID)}<div class="localPeople">${H.h}</div><p class="muted small" style="margin:0 0 12px">你還在襁褓之中，哪兒也去不了。睜開眼，看見的就是這些人。三歲起，才能自己做主。</p>`;
 				}
 				ya = "";
 				a = a.map((e) =>
@@ -9862,6 +9963,7 @@ const Rn = new Map();
  });
  function zoomPortrait(event){
   const avatar=event.target.closest?.("svg.px:not([data-wait])");
+  if(avatar?.closest(".localFace"))return;
   if(!avatar||portraitDialog.contains(avatar))return;
   if(event.type==="keydown"&&event.key!=="Enter"&&event.key!==" ")return;
   event.preventDefault();
@@ -9990,7 +10092,7 @@ const Rn = new Map();
 			o || (t = (t || "") + sl(f));
 			const r = `<div class="fmh">${a}<div class="fmi"><b style="font-size:18px">${M(f)}</b><small>${e}</small>${t ? `<div class="tags">${t}</div>` : ""}</div></div>`;
 			return il === "act" && !o
-				? `<div class="fdw"><div class="kicker">互動</div>${r}<div class="fmb" style="margin-top:12px">${f0(f)}${n || ""}</div></div><button class="btn ghost" id="cl" style="width:100%;margin-top:12px">關閉</button>`
+				? `<div class="fdw"><div class="kicker">互動</div>${r}<button class="yearBook" type="button">經年</button><div class="fmb" style="margin-top:12px">${f0(f)}${n || ""}</div></div><button class="btn ghost" id="cl" style="width:100%;margin-top:12px">關閉</button>`
 				: `<div class="fdw ${o ? "gone" : ""}">${o ? '<i class="zu" aria-label="已故">卒</i>' : ""}<div class="kicker">詳情</div>${r}${i && i.length ? ol(i) : ""}${s || ""}${l && l.length ? `<p class="muted" style="font-size:13px;margin:10px 0 0;line-height:1.7">${l.map(M).join("<br>")}</p>` : ""}</div><button class="btn ghost" id="cl" style="width:100%;margin-top:12px">關閉</button>`;
 		}
 		const a0 = (a) => (a === "father:0" ? "father" : a === "mother:0" ? "mother" : a);
@@ -10112,7 +10214,7 @@ const Rn = new Map();
 						);
 					}
 				})(),
-				vt.querySelectorAll("[data-ask]").forEach((n) => (n.onclick = () => plAskOpen(n.dataset.ask, a))),
+				vt.querySelector(".yearBook")?.addEventListener("click",()=>openAnnals(a)),vt.querySelectorAll("[data-ask]").forEach((n) => (n.onclick = () => plAskOpen(n.dataset.ask, a))),
 				(it("#cl").onclick = () => {
 					((ll = null), ne());
 				}),
