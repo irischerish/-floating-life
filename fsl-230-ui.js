@@ -8659,7 +8659,7 @@ const separation=a.find(item=>item.id==="divorce");
 			["草場", ["khMc", "khNd", "khLc"]],
 			["遠行", ["khHs", "khBb"]],
 			["宮門", ["gm", "euGm"]],
-			["城外", ["wild"]],
+			["城外", ["wild","ruin","pavilion"]],
 			["出宮", ["ryWf", "hdWf"]],
 		];
 		// 眼下沒事可做、也沒有熟人在的地方：略帶灰色，仍可進去看看
@@ -8691,13 +8691,13 @@ const inkMarks=[
 ['gamble','M9 5H23Q27 5 27 9V23Q27 27 23 27H9Q5 27 5 23V9Q5 5 9 5M10 10h1M21 10h1M16 16h1M10 22h1M21 22h1'],
 ['home ryFu fjFu ryAg wsHouse zdYard','M3 14Q10 11 16 4Q22 11 29 14H3M7 14V26H25V14M13 26V19H19V26M4 26H28'],
 ['clinic ty','M3 14H28Q27 24 16 24T3 14M10 27H22M14 14L24 4Q28 2 28 6L20 14M5 5Q13 5 12 11Q5 12 5 5Z'],
-['temple fo','M16 2V6M6 11Q13 10 16 5Q19 10 26 11H6M11 11V15L4 18H28L21 15V11M9 18V25H23V18M15 25V21H17V25M5 28H27'],
+['temple fo ruin','M16 2V6M6 11Q13 10 16 5Q19 10 26 11H6M11 11V15L4 18H28L21 15V11M9 18V25H23V18M15 25V21H17V25M5 28H27'],
 ['exam register nw','M6 18H26V25H6ZM4 28H28M10 18V14Q16 13 13 10A4 4 0 1 1 19 10Q16 13 22 14V18M6 22H26'],
 ['post khHs','M3 20Q16 23 29 19L24 25H9ZM15 5V20M16 5Q24 10 25 17H16M12 9L6 17H12M5 28H27'],
 ['under prison','M24 19A10 10 0 0 1 12 5A11 11 0 1 0 24 19M22 4V12M18 8H26M27 12V16M25 14H29'],
 ['shanmen stronghold','M3 10Q10 10 16 5Q22 10 29 10H3M5 14H27M9 10V27M23 10V27M13 10V14M19 10V14M6 27H12M20 27H26'],
 ['notice','M4 7H28V22H4ZM8 4V7M24 4V7M8 22V28M24 22V28M10 12H22M10 17H17'],
-['wild','M2 25L13 6L24 25ZM18 14L22 9L30 25H24M9 13L13 16L16 12M22 6A2 2 0 1 0 22 2A2 2 0 1 0 22 6'],
+['wild pavilion','M2 25L13 6L24 25ZM18 14L22 9L30 25H24M9 13L13 16L16 12M22 6A2 2 0 1 0 22 2A2 2 0 1 0 22 6'],
 ['court','M16 3V27M9 28H23M5 9L27 7M8 9L3 19H13ZM24 8L19 18H29ZM3 19Q8 25 13 19M19 18Q24 24 29 18'],
 ['yamen chao ryLb hdTh hdJj hdTt khGj','M3 11L16 4L29 11H3M5 14H27M8 14V24M13 14V24M19 14V24M24 14V24M5 24H27M3 28H29'],
 ['yh cy ryYh euYh hdYm csCan','M16 22Q6 14 16 4Q26 14 16 22ZM12 12L4 10Q3 22 16 22Q29 22 28 10L20 12M6 26H26'],
@@ -8714,12 +8714,13 @@ function outingIcon(id){
 const inkTiles=[
 'register court yamen ryLb nw',
 'exam ryZr','school rySf hdSf orphan','tea','market street','house qinglou','nanfeng','hall',
-'clinic ty','temple','dojo ryJc camp','needle sfj','post khHs','shanmen stronghold','work','home zdYard ryFu fjFu wsHouse',
-'estate csCan','lib','poetry arts euSf','kitchen','gamble','under prison','wild','careerInn career ryWf hdWf',
+'clinic ty','temple ruin','dojo ryJc camp','needle sfj','post khHs','shanmen stronghold','work','home zdYard ryFu fjFu wsHouse',
+'estate csCan','lib','poetry arts euSf','kitchen','gamble','under prison','wild pavilion','careerInn career ryWf hdWf',
 'chao hdTh hdJj hdTt hdYx khGj','yh cy ryYh euYh hdYm','gate gm euGm ryWz ryGz','gq euXc ryAg lg6 lg cn kn yx xy hdHg hdCn ryCn ryQq ys pqP',
 'khZh khZf khQz khMy khSm','khMc khNd khLc khBb hdXun','fo','notice'
 ];
 function inkPlace(id){
+ if(id==="career"&&p.job?.id==="artisan"&&p.gender==="f")id="needle";
  if(id==="career")id=({courtesan:p.gender==="m"?"nanfeng":"qinglou",madam:p.gender==="m"?"nanfeng":"qinglou",doctor:"clinic",official:"yamen",merchant:"market",farmer:"estate",monk:"temple",artist:"arts",scholar:"school",sect:"shanmen",writer:"poetry",chef:"kitchen",soldier:"dojo"})[p.job?.id]||id;
  let k=inkTiles.findIndex(list=>list.split(" ").includes(id));
  if(k<0)k=/^gw/.test(id)?13:15;
@@ -8727,6 +8728,7 @@ function inkPlace(id){
 }
 const inkScenes={farm2:16,monk2:9,poet2:18,craft2:43,wood2:13,study2:17,biz2:0,heal2:8,stage2:5,house2:15,house3:27,house4:6,ik2:0,cricket:22,suit:38,herb:34,relief:19,haul:12,ledger:0,tea:3,boat:12,ball:22,grass:22,poem:18,fish:32,hunt:33,dig:34,wood:35,silk:36,escort:37,court:38,birth:39,bigdeal:40,lantern:42,make:43,arts:18,blind:7,camp:10,clinic:8,couple:39,csCan:16,csHua:25,csXiang:27,csYan:27,csYi:27,dojo:10,dx:8,farm:16,gamble:20,graft:17,gy:1,hall:7,ikg:23,inn:23,kitchen:19,market:4,meet:7,mk:4,needle:11,pawn:0,pchat:15,poetry:18,polo:29,post:12,rite:9,sep:0,teach:2,usd:0,wed:7,wzs:21,zd:15};
 function ribbon(key,scene=false){
+ if(key==="craft2"&&p.gender==="f")key="needle";
  const i=scene?inkScenes[key]:null;
  const tile=i==null?inkPlace(key):i<32?inkPlace(inkTiles[i].split(" ")[0]):'<span class="inkArt i2" style="background-position:'+((i-32)%2*100)+'% '+(Math.floor((i-32)/2)*20)+'%"></span>';
  return '<div class="inkBand" data-land="'+M(key)+'" aria-hidden="true">'+tile+'</div>';
@@ -8841,6 +8843,7 @@ function furnish(wrap){
 
 function sheetFor(f){const rooms=window.rollDefs;
  let k=f.id;
+ if(k==='career'&&p.job?.id==='artisan'&&p.gender==='f')k='needle';
  if(k==='career')k=({innkeeper:'inn',merchant:'market',doctor:'clinic',scholar:'lib',artist:'arts',writer:'poetry',monk:'temple',official:'yamen',sect:'shanmen',bandit:'stronghold',courtesan:p.gender==='m'?'nanfeng':'house',madam:p.gender==='m'?'nanfeng':'house'})[p.job?.id]||k;
  const scenes=[];
  if(k==='post'&&f.acts.some(x=>/^(inn_go|hostInn|ik)/.test(x.id)))scenes.push(['inn',rooms.inn]);
@@ -10252,7 +10255,15 @@ const Rn = new Map();
 				),
 				vt.querySelectorAll("[data-mw]").forEach((f) => (f.onclick = () => Pl(f.dataset.mw, "mail"))));
 		}
-		function ia(a) {
+		function mysteryHint(l){
+ if(l.title!=="一封沒有署名的信"||!l.text.includes("下月十五，酉時，"))return "";
+ const m=p.flags.mys, box=x=>'<div class="letterRoute">'+x+'</div>';
+ if(!m||!l.text.includes(m.at)||l.a!==p.age-(p.year-m.y)||p.year-m.y>2&&!m.done)return box("舊約已過。");
+ if(m.done)return box(m.done==="burn"?"你已將信燒了。":"你已赴過此約。");
+ const place={ruin:"城外 → 城西破廟",pavilion:"城外 → 十里亭",tea:"茶樓酒肆",post:"驛站碼頭",temple:"寺觀廟宇"}[q.letterPlace(m.at)];
+ return box("外出 → "+place+" → 依信赴約<br>"+(p.jail>0?"眼下無法外出。":"")+(p.year-m.y===2?"今年是最後一年。":(l.a+2)+" 歲那年結束前皆可赴約。")+"無須等到十五。")
+}
+function ia(a) {
 			if (!p) {
 				ne();
 				return;
@@ -10268,7 +10279,7 @@ const Rn = new Map();
 					o = i ? q.readLetter(p, a) : null;
 				(i && (Vt(), Dt(!0)),
 					ee(
-						`<div class="kicker">${M(l.from)}・${_(l.a)}</div><div class="paper lwstack"><div class="pt">${M(l.title)}</div><p style="white-space:pre-wrap">${M(l.text)}</p></div>${o && o.mood ? `<p class="small" style="margin-top:8px">讀罷此信，心情${M(o.mood)}。</p>` : ""}${l.expired ? `<p class="small" style="margin-top:8px;color:var(--red,#a33)">${l.expired === "gift" ? "禮物已逾期，作廢了。" : "這封信已逾期，來不及回了。"}</p>` : l.left != null ? `<p class="small" style="margin-top:8px">${l.left <= 0 ? "今年之內" : "還有 " + l.left + " 年"}${l.gift && !l.gift.claimed ? "要領取，否則禮物作廢。" : "要回，否則錯過了。"}</p>` : ""}${l.gift && l.gift.claimed !== 2 ? (l.gift.claimed ? '<p class="small" style="margin-top:8px">禮物已領取。</p>' : `<button class="btn primary" id="claim" style="width:100%;margin-top:10px">領取：${M([l.gift.money ? l.gift.money + " 兩" : "", l.gift.item ? l.gift.item.n : ""].filter((s) => s).join("、"))}</button>`) : ""}${l.replied ? `<p class="small" style="margin-top:8px">你的回覆：${M(l.replied)}</p>` : (l.ro || []).length ? `<div class="small" style="margin-top:10px">回信</div><div class="col" style="gap:6px;margin-top:6px">${l.ro.map((s) => `<button class="btn ${s.def ? "primary" : "ghost"}" data-rp="${s.k}" ${s.ok ? "" : "disabled"} style="min-height:40px">${M(s.label)}${s.def ? "（預設）" : ""}</button>`).join("")}</div>` : ""}${l.read && !(l.gift && !l.gift.claimed) ? `<div class="row2" style="margin-top:10px;gap:6px"><button class="btn ghost" id="march" style="min-height:34px;font-size:13px">${l.arch ? "取出" : "封存"}</button><button class="btn ghost" id="mburn" style="min-height:34px;font-size:13px">燒毀</button></div>` : ""}<button class="btn primary" id="mback" style="width:100%;margin-top:12px">回信匣</button>`,
+						`<div class="kicker">${M(l.from)}・${_(l.a)}</div><div class="paper lwstack"><div class="pt">${M(l.title)}</div><p style="white-space:pre-wrap">${M(l.text)}</p></div>${mysteryHint(l)}${o && o.mood ? `<p class="small" style="margin-top:8px">讀罷此信，心情${M(o.mood)}。</p>` : ""}${l.expired ? `<p class="small" style="margin-top:8px;color:var(--red,#a33)">${l.expired === "gift" ? "禮物已逾期，作廢了。" : "這封信已逾期，來不及回了。"}</p>` : l.left != null ? `<p class="small" style="margin-top:8px">${l.left <= 0 ? "今年之內" : "還有 " + l.left + " 年"}${l.gift && !l.gift.claimed ? "要領取，否則禮物作廢。" : "要回，否則錯過了。"}</p>` : ""}${l.gift && l.gift.claimed !== 2 ? (l.gift.claimed ? '<p class="small" style="margin-top:8px">禮物已領取。</p>' : `<button class="btn primary" id="claim" style="width:100%;margin-top:10px">領取：${M([l.gift.money ? l.gift.money + " 兩" : "", l.gift.item ? l.gift.item.n : ""].filter((s) => s).join("、"))}</button>`) : ""}${l.replied ? `<p class="small" style="margin-top:8px">你的回覆：${M(l.replied)}</p>` : (l.ro || []).length ? `<div class="small" style="margin-top:10px">回信</div><div class="col" style="gap:6px;margin-top:6px">${l.ro.map((s) => `<button class="btn ${s.def ? "primary" : "ghost"}" data-rp="${s.k}" ${s.ok ? "" : "disabled"} style="min-height:40px">${M(s.label)}${s.def ? "（預設）" : ""}</button>`).join("")}</div>` : ""}${l.read && !(l.gift && !l.gift.claimed) ? `<div class="row2" style="margin-top:10px;gap:6px"><button class="btn ghost" id="march" style="min-height:34px;font-size:13px">${l.arch ? "取出" : "封存"}</button><button class="btn ghost" id="mburn" style="min-height:34px;font-size:13px">燒毀</button></div>` : ""}<button class="btn primary" id="mback" style="width:100%;margin-top:12px">回信匣</button>`,
 					),
 					(it("#mback").onclick = () => ia()));
 				{
