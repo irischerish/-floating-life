@@ -5233,7 +5233,7 @@ if(scene){n.lastScene=scene;x(scene,"d",1)}
 			doctor: (e) => n.mind >= 20 + e * 12 && (e < 1 || yzHas()),
 			chef: (e) => n.art + n.wit >= 30 + e * 26 && (e < 3 || n.fame >= e * 7) && (e < 4 || !!n.flags.palace),
 			artist: (e) => n.art >= 22 + e * 12 && (e < 3 || n.fame >= e * 7 || n.flags.artPatron),
-			monk: (e) => n.virtue >= 30 + e * 12,
+			monk: (e) => n.virtue >= 30 + e * 12 && (e!==3||monkYears()>=10),
 			beggar: (e) => n.wit + n.body >= 36 + e * 18 && (n.flags.begs || 0) >= e * 2,
 			bandit: (e) => n.body + n.wit >= 50 + e * 25 && (n.flags.raids || 0) >= e,
 			courtesan: (e) => n.looks + n.art >= 55 + e * 22 && n.fame >= e * 6,
@@ -5320,7 +5320,13 @@ function leaveFullSect(st,quit=false){
 function mirrorExempt(st){return st.gender==="m"&&st.flags.ageless&&st.flags.eunuch&&st.flags.agUseY!=null}
 function mirrorPath(st){const w=st.flags?.wl;return st.job?.id==="sect"&&w?.sect==="jingyue"&&!w.own&&!w.evil}
 
+function monkYears(){
+ const start=(n.job?.dao?n.flags.dao:n.flags.cl)?.y;
+ return Math.max(0,n.age-(start??n.job?.retreatAge??n.age))
+}
+function monkHint(){return "晉為"+(n.job.dao?"高道":"高僧")+"須品德達 66、清修滿 10 年。現有品德 "+Math.floor(n.virtue)+"，已清修 "+monkYears()+" 年。"}
 function M6() {
+ if(n.job?.id==="monk")n.job.retreatAge??=n.age;
  mirrorAge(n);if(mirrorPath(n)&&n.flags.wl.moonBranch)return;
   if(n.job?.id==="consort" && n.flags?.fei?.tai)return;
 		const e = n.job;
@@ -5535,7 +5541,7 @@ function M6() {
 		const i = _S()+book.out;
   t+=book.out;
   (a("money", t - i),
-			(t || i) && e.push(`歲末結算：進項 ${t} 兩，開銷 ${i} 兩（不含平日已收付的銀錢）。`),
+			(t || i) && e.push(`歲末結算：進項 ${t} 兩，開銷 ${i} 兩（營建等平日收支已另行結算）。`),
 			n.money < 0 && (n.money = Math.max(-80, Math.round(n.money * 1.08))),
 			n.money < -20 && (a("health", -5), a("fame", -1), e.push("債務纏身，日子難熬。")),
 			L5(),
@@ -6720,7 +6726,7 @@ if (e && e.id && !OFREE.test(e.id) && !z6() && khOnSteppe() && !khEvOk(e)) retur
 								: (W5(),
 									n.dead
 										? { ok: !0, dead: !0, delta: n.delta }
-										: (oq(), sz(), gP(), X$(), n.dead || aq(), Jg(), { ok: !0, dead: n.dead, delta: n.delta }))))
+										: (finishTempleYear(),oq(), sz(), gP(), X$(), n.dead || aq(), Jg(), { ok: !0, dead: n.dead, delta: n.delta }))))
 		);
 	}
 	const ct = [],
@@ -58252,6 +58258,16 @@ function jiangLine(o){
  if(role==="bandit")return boss?"寨裡這麼多張嘴，得先把過冬的糧備足。":"後山那條小路，我閉著眼都能走。哪天起了霧，你就跟著我。";
  if(role==="sect")return boss?"這一式先求站得穩。明早來找我，我再拆給你看。":o.sectName==="幽冥教"?"教裡那卷心法，越練越覺得凶險。你若也在參悟，咱們不妨對一對口訣。":"方才練到第三式，我總覺得轉身慢了半拍。咱們一道拆拆招？";
 }
+function ordainedNPC(o){return o?.wk==="monk"||o?.wk==="nvguan"}
+function templeProfile(st,o,fresh){
+ if(!ordainedNPC(o))return;
+ const dao=o.daoOrder??=(o.wk==="nvguan"||!!st.job?.dao||o.rel==="觀主");
+ const female=o.g==="f";
+ if(o.wkB&&(o.a0==null||o.a0<36))o.a0=fresh?y(38,67):40;
+ o.rel=o.wkB?(dao?"觀主":"住持"):(female?"師姊妹":"師兄弟");
+ o.tradeJob=o.wkB?o.rel:dao?(female?"女冠":"道士"):(female?"比丘尼":"僧人");
+ if(!o.spn&&!o.mar?.net)o.mar=0;
+}
 function netInit(st,o,fresh,seed={}){
  if(!o||o.ghost)return;
  o.y??=st.year;
@@ -58275,7 +58291,7 @@ function netInit(st,o,fresh,seed={}){
    if(o.wk&&!o.tradeJob&&!/同窗|同袍|師兄弟|姊妹|兄弟|同僚|同伴|夥伴|詩友|同行$|畫友|弟兄/.test(o.rel))o.tradeJob=o.rel;
   }
  }
- jiangInit(st,o);
+ jiangInit(st,o);templeProfile(st,o,fresh);
  if(o.a0==null)o.a0=o.age0??(fresh?Math.max(14,playerThen+y(-4,9)):Math.max(14,playerThen));
  if(o.wk||o.age0!=null)o.age0=o.a0;
  if(o.mar===undefined)o.mar=o.spn?{n:o.spn,g:o.g==="m"?"f":"m",net:1}:g0(o)||0;
@@ -58295,7 +58311,7 @@ if(ev.id==="fsxTruth"&&st.flags.fsx&&ev.opts?.[0])ev.opts[0].label=B.fsxTruth.ch
   if(ev.id!=="netAskMeet")continue;
   const o=(st.net||[]).find(r=>r.name===ev.c?.who);
 if(o?.tent&&st.flags.nAsk?.[0]===o.name&&
- ((jiangRole(o)&&!ev.c.jiangV)||ev.c.npc?.age!==Xn(o)||ev.c.npc?.g!==o.g||ev.c.npc?.job!==Bi(o)||ev.c.npc?.mar!==!!g0(o))){
+ ((ordainedNPC(o)&&!ev.c.templeV)||(jiangRole(o)&&!ev.c.jiangV)||ev.c.npc?.age!==Xn(o)||ev.c.npc?.g!==o.g||ev.c.npc?.job!==Bi(o)||ev.c.npc?.mar!==!!g0(o))){
 const rs=st.rs;try{ev.text=B.netAskMeet.text(st,ev.c)}finally{st.rs=rs}
 }
 
@@ -58429,7 +58445,7 @@ netInit(n,u,true,seed),
 								: t.iy.match === n.year
 									? (i = "今年已牽過線")
 									: Wb(t).length || (i = "你認識的人裡，沒有合適的")
-							: (i = g0(t) ? "已有家室" : "還不到婚配的年紀"),
+							: (i = ordainedNPC(t)?"出家清修，不議婚配":g0(t) ? "已有家室" : "還不到婚配的年紀"),
 				r.push({
 					k: "match",
 					name: "牽紅線",
@@ -58444,7 +58460,7 @@ netInit(n,u,true,seed),
 	E = !0;
 	const Yi = (e) => (n.net || []).find((t) => t.name === e && !t.dead),
 		inCourtCircle = e => !!e && !e.released && !e.out && (e.mir==="riv"||e.mir==="hou"||e.pal||/^(cs|eu|hd):/.test(e.pRole||"")||/^(聖母皇太后|母后皇太后|太妃|太嬪)(・|$)/.test(e.rel||"")),
-  Yb = (e) => !!e && (e.starId==null||n.destiny?.stars?.[e.starId]?.closed||e.g===n.gender||!!n.spouse) && !inCourtCircle(e) && !e.dead && !e.ghost && e.path !== "gong" && Xn(e) >= 18 && !g0(e),
+  Yb = (e) => !!e && !ordainedNPC(e) && (e.starId==null||n.destiny?.stars?.[e.starId]?.closed||e.g===n.gender||!!n.spouse) && !inCourtCircle(e) && !e.dead && !e.ghost && e.path !== "gong" && Xn(e) >= 18 && !g0(e),
 		jO = [
 			["爽朗", "沉穩"],
 			["爽朗", "話不多"],
@@ -73445,7 +73461,7 @@ const t=e.a0??Xn(e),
 const t=g0(e);if(t&&!e.mar)e.mar=t;
 			return (t && !t.n && (t.n = ne(t.g)), t);
 		},
-		yv = (e) => !!(e.kin || e.sworn || /兄|弟|姐|妹|叔|伯|舅|姨|姑|嬸|岳|義|族|親|師|長輩|故舊/.test(e.rel || "")),
+		yv = (e) => !!(ordainedNPC(e)||e.kin || e.sworn || /兄|弟|姐|妹|叔|伯|舅|姨|姑|嬸|岳|義|族|親|師|長輩|故舊/.test(e.rel || "")),
 		kv = (e) => (e.g === "f" ? "她" : "他"),
 		k_ = () => n.age >= 16 && N() !== "monk" && !(n.mourning > 0) && !(n.jail > 0);
 	function wP(e) {
@@ -84550,7 +84566,7 @@ ${u.qs[u.i].q}`,
 			if (!r) return "";
 			t.who = r.name;
 			const i = r.g === "f" ? "她" : "他";
-if(jiangRole(r))t.jiangV=1;if(Object.hasOwn(tradeTalk,r.rel))t.tradeV=1;
+if(ordainedNPC(r))t.templeV=1;if(jiangRole(r))t.jiangV=1;if(Object.hasOwn(tradeTalk,r.rel))t.tradeV=1;
 			if(innProfile(r))t.innV=1;
 t.npc = { ...netFacts(r), looks: r.looks || 50, call: r.name, title: r.rel==="上司"?"上司・"+Bi(r):r.rel };
 			const s =
@@ -84589,8 +84605,10 @@ t.npc = { ...netFacts(r), looks: r.looks || 50, call: r.name, title: r.rel==="�
 				label: "點頭之交，不必深交",
 				run: (e, t) => {
 					const r = (n.net || []).findIndex((s) => s.name === t.who);
-					r >= 0 && n.net.splice(r, 1);
-					const i = (n.flags.nDec = n.flags.nDec || []);
+					const round=n.flags.wkP;
+     if(round && (round.b===t.who||round.m===t.who))round.y=n.year;
+     if(r>=0&&n.net[r].tent)n.net.splice(r,1);
+     const i = (n.flags.nDec = n.flags.nDec || []);
 					return (
 						i.push(t.who),
 						i.length > 80 && i.shift(),
@@ -103122,6 +103140,7 @@ function M7() {
  return {name:"從業・南風館",desc:"你現在是「"+Te()+"」。"+hint};
  }
 		const e = ge[N()];
+if(N()==="monk"&&n.job.lv===2)return {name:"從業・"+(n.job.dao?"道觀":V()?"庵堂":"寺院"),desc:"你現在是「"+Te()+"」。"+monkHint()};
 if(N()==="wuzuo")return {name:"從業・仵作",desc:"你現在是「"+Te()+"」。"+wzHint()};
 		if(N()==="innkeeper")return {name:"從業・客棧",desc:"你現在是「"+Te()+"」。"+innHint()};
 if (N() === "sect" && typeof sxM7 == "function") return sxM7();
@@ -106674,7 +106693,7 @@ if (N() === "sect" && typeof sxM7 == "function") return sxM7();
 					[1, () => `修行貴在日日不斷。${Ke("品德", n.virtue, 42)}。`],
 					[2, () => `主持一院，要有德有行。${Ke("品德", n.virtue, 54)}。`],
 				],
-				["高僧高道", () => `${Ke("品德", n.virtue, 66)}，要有數十年如一日的清修。`, 3],
+				["高僧高道", () => monkHint(), 3],
 				["mk2_go", "cultivate", "tm_sutra"],
 			),
 			rw: {
@@ -143987,7 +144006,26 @@ const t = hx() * 0.5 + n.fam.status * 0.2 + e + ke() * 20;
 			},
 		],
 		zdF = (e) => ZDF.find((t) => t.id === e);
-	function zdSite() {
+	function finishTempleYear(load=false){
+ if(n.flags.zdSi?.fac && ["monk","nvguan"].includes(n.job?.id)&&n.job.lv>=2){
+  const e=zdSite();if(e?.ok&&e.kind==="si")finishWorks(e,load)
+ }
+}
+function finishWorks(e,load=false){
+ const t = zdFac(e.obj),
+				r = [];
+			(Object.values(t).forEach((f) => {
+				f.st === "build" && n.year >= f.done && ((f.st = "done"), (f.y = n.year), r.push(f.id));
+			}),
+				r.length &&
+					(load||(n.flags.zdPop = n.flags.zdPop || {})[e.kind]
+						? r.forEach((f) => {
+								const F = zdF(f);
+								F && x(`${F.n}落成了，可到${e.label}裡走走。`, "m", 1);
+							})
+						: ((n.flags.zdPop[e.kind] = 1), (n.flags.zdNew = (n.flags.zdNew || []).concat(r)))));
+			 }
+ function zdSite() {
 		if (n.dead) return null;
 		const J = N(),
 			JL = n.job ? n.job.lv : 0;
@@ -144013,7 +144051,7 @@ const t = hx() * 0.5 + n.fam.status * 0.2 + e + ke() * 20;
 				obj: g,
 				label: J === "nvguan" || n.job.dao ? "你的道觀" : "你的寺院",
 				mode: "full",
-				who: J === "nvguan" ? "觀主" : "住持",
+				who: J === "nvguan"||n.job.dao ? "觀主" : "住持",
 				why: "香火、經卷、山門，都由你作主。",
 				kind: "si",
 			};
@@ -144221,7 +144259,7 @@ const t = hx() * 0.5 + n.fam.status * 0.2 + e + ke() * 20;
 				r = Object.values(t)
 					.filter((i) => i.st === "build")
 					.map((i) => `${zdF(i.id).n}（${i.done}年完工）`);
-			return `你是${e.who}。${e.why} 空地 ${zdUsed(e.obj)}／${zdSlots(e.obj, e.mode)} 塊，${e.kind === "gong" ? `每年耗國庫 ${zdUk(e.obj)}` : `每年養護 ${zdUp(e.obj)} 兩`}。${r.length ? "正在動工：" + r.join("、") + "。" : ""}`;
+			return `你是${e.who}。${e.why} 已用 ${zdUsed(e.obj)}／${zdSlots(e.obj, e.mode)} 塊，${e.kind === "gong" ? `每年耗國庫 ${zdUk(e.obj)}` : `每年養護 ${zdUp(e.obj)} 兩`}。${r.length ? "正在動工：" + r.join("、") + "。" : ""}`;
 		},
 		slots: 99,
 		noGate: 1,
@@ -144232,7 +144270,7 @@ const t = hx() * 0.5 + n.fam.status * 0.2 + e + ke() * 20;
 			if (!t || !t.ok) return [];
 			return [
 				{
-					n: `空地 ${zdUsed(t.obj)}／${zdSlots(t.obj, t.mode)}`,
+					n: `已用 ${zdUsed(t.obj)}／${zdSlots(t.obj, t.mode)}`,
 					v: Math.round((zdUsed(t.obj) / zdSlots(t.obj, t.mode)) * 100),
 					c: "#8a6d3b",
 				},
@@ -144389,7 +144427,7 @@ const t = hx() * 0.5 + n.fam.status * 0.2 + e + ke() * 20;
 		d: () => {
 			const e = zdSite();
 			return e && e.ok
-				? `在${e.label}裡動工、擴建、修繕設施。空地 ${zdUsed(e.obj)}／${zdSlots(e.obj, e.mode)}。`
+				? `在${e.label}裡動工、擴建、修繕設施。已用 ${zdUsed(e.obj)}／${zdSlots(e.obj, e.mode)}。`
 				: "看看家裡還能添些什麼。";
 		},
 		min: 16,
@@ -144404,19 +144442,9 @@ const t = hx() * 0.5 + n.fam.status * 0.2 + e + ke() * 20;
 		try {
 			const e = zdSite();
 			if (!e || !e.ok) return;
-			const t = zdFac(e.obj),
-				r = [];
-			(Object.values(t).forEach((f) => {
-				f.st === "build" && n.year >= f.done && ((f.st = "done"), (f.y = n.year), r.push(f.id));
-			}),
-				r.length &&
-					((n.flags.zdPop = n.flags.zdPop || {})[e.kind]
-						? r.forEach((f) => {
-								const F = zdF(f);
-								F && x(`${F.n}落成了，可到${e.label}裡走走。`, "m", 1);
-							})
-						: ((n.flags.zdPop[e.kind] = 1), (n.flags.zdNew = (n.flags.zdNew || []).concat(r)))));
-			const i = Object.values(t).filter((f) => f.st === "done" && !f.ruin && zdF(f.id) && zdOk(zdF(f.id), e));
+			const t=zdFac(e.obj);
+ if(e.kind!=="si")finishWorks(e);
+ const i = Object.values(t).filter((f) => f.st === "done" && !f.ruin && zdF(f.id) && zdOk(zdF(f.id), e));
 			let s = 0;
 			i.forEach((f) => {
 				s += zdF(f.id).up || 0;
@@ -145864,7 +145892,7 @@ const t = hx() * 0.5 + n.fam.status * 0.2 + e + ke() * 20;
 			hide: () => !zdHas("s_yao"),
 			need: P(5),
 			run: () => (
-				a("money", -5),
+				
 				a("virtue", 2),
 				a("fame", 1),
 				"來看病的人排到了山門外。最後一個是個抱孩子的婦人，她把一籃雞蛋放下就跑了。"
@@ -146108,7 +146136,7 @@ function wkPlace(e) {
  }
 			if (!R || e.age < 14 || e.jail > 0) return;
 			const W = n.flags.wkP;
-			if (W && W.j === J && (n.net || []).some((o) => o.wk === J)) return;
+			if (W && W.j === J && (W.y===e.year || (n.net || []).some((o) => o.wk === J))) return;
 			const path = /official|wuzuo|buliang|lawyer/.test(J)
 					? "off"
 					: /soldier|escort|xia|sect|bandit/.test(J)
@@ -146117,7 +146145,7 @@ function wkPlace(e) {
 							? "biz"
 							: "ord",
 				mk = (r, boss) => {
-					const g = nf?"m":J==="sect"&&e.flags.wl?.sect==="jingyue"?"f":["courtesan", "midwife", "matchmaker", "jiaofang", "nvguan"].includes(J)
+					const g = J==="monk"?e.gender:nf?"m":J==="sect"&&e.flags.wl?.sect==="jingyue"?"f":["courtesan", "midwife", "matchmaker", "jiaofang", "nvguan"].includes(J)
 							? "f"
 							: J === "eunuch"
 								? "m"
@@ -146132,7 +146160,7 @@ o = an(nm,g,J==="sect"&&!boss&&e.flags.wl?.sect==="jingyue"?"同門師姊妹":r,
 
 					return nm;
 				};
-			n.flags.wkP = { j: J, b: mk(R[0], 1), m: mk(R[1], 0) };
+			n.flags.wkP = { j: J, y:e.year, b: mk(R[0], 1), m: mk(R[1], 0) };
 		} catch (t) {}
 	}
 	const whoH = (t) => {
@@ -153904,7 +153932,7 @@ function nwsGen() {
 	const I = (c(0.4) ? 1 : 0) + (c(0.1) ? 1 : 0);
 	for (let i = 0; i < I; i++) {
 		const opts = [];
-		const wc = E.filter((c) => Xn(c) >= 18 && Xn(c) <= 40 && !c.spn && !g0(c) && !c.nwWed && !c.crush);
+		const wc = E.filter((c) => !ordainedNPC(c)&&Xn(c) >= 18 && Xn(c) <= 40 && !c.spn && !g0(c) && !c.nwWed && !c.crush);
 		wc.length && opts.push(["wed", 0.8]);
 		const cc = E.filter((c) => Yb(c) && !c.crush && Xn(c) <= 40);
 		cc.length && opts.push(["cr", 2.6]);
@@ -240316,6 +240344,7 @@ const t = Xn(e),
 		],
 		BX = ["這孩子眼睛真亮。家裡大人呢？", "小小年紀就一個人出門，膽子倒不小。", "來，這塊糖給你，拿著。"];
 	function IB(e) {
+ if(ordainedNPC(e))return e.name+"說：「"+(e.daoOrder?(e.wkB?"山中多霧，莫急著趕路。且到觀裡坐坐，聽一回早課。":"今晚輪到我守丹房，若得閒，來與我一道讀《道德經》吧。"):(e.wkB?"山門開得早。明日晨鐘響時，你我一同去大殿上香。":"昨日抄經，落了一行。晚課過後，可願幫我對一對？"))+"」";
  if(nfPeople[e.rel])return e.name+"說：「"+nfPeople[e.rel][1]+"」";
 		const t = e.g === "f" ? "她" : "他",
 			r = Xn(e),
@@ -245415,7 +245444,7 @@ if(kinBlocked(e,k))return peek?null:{ok:0,why:kinStop};
  for(const o of state.net||[])if(o.g==="f"&&o.rel==="地主老爺")o.rel="地主";
  n=state;if(!state.dead){fate.start(state); for(const kid of state.kids||[])fate.child(state,kid)}innRestore(state);familyRestore(state);royalRestore(state);
 nfSync(state);
-regLoad(state);
+regLoad(state);finishTempleYear(true);
     syncRoom(state);
 				n = state;
 				const court = H();
@@ -245927,7 +245956,7 @@ body:has(#ssDialog[open]){overflow:hidden}
 .ssCoin{background:transparent url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJnIiBjeD0iLjM0IiBjeT0iLjE3IiByPSIuODciPjxzdG9wIHN0b3AtY29sb3I9IndoaXRlIi8+PHN0b3Agb2Zmc2V0PSIuNDgiIHN0b3AtY29sb3I9IiNmZmRmZGMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZDhkODciLz48L3JhZGlhbEdyYWRpZW50PjwvZGVmcz48cGF0aCBkPSJNMjYgNDhRNSA1NyA2IDM2UTIyIDM1IDI2IDQ4TTM2IDQ3UTYwIDU5IDU5IDMyUTM5IDM0IDM2IDQ3IiBmaWxsPSIjNzdiZGIwIiBzdHJva2U9IiM0Yjk0OGEiLz48cGF0aCB0cmFuc2Zvcm09InJvdGF0ZSgwIDMxIDMxKSIgZD0iTTMxIDMzQzIxIDI4IDEzIDEgMjYgNEwzMSA3IDM2IDRDNDkgMSA0MSAyOCAzMSAzMyIgZmlsbD0idXJsKCNnKSIgc3Ryb2tlPSIjY2E3MzYxIiBzdHJva2Utd2lkdGg9IjEuNCIvPjxwYXRoIHRyYW5zZm9ybT0icm90YXRlKDcyIDMxIDMxKSIgZD0iTTMxIDMzQzIxIDI4IDEzIDEgMjYgNEwzMSA3IDM2IDRDNDkgMSA0MSAyOCAzMSAzMyIgZmlsbD0idXJsKCNnKSIgc3Ryb2tlPSIjY2E3MzYxIiBzdHJva2Utd2lkdGg9IjEuNCIvPjxwYXRoIHRyYW5zZm9ybT0icm90YXRlKDE0NCAzMSAzMSkiIGQ9Ik0zMSAzM0MyMSAyOCAxMyAxIDI2IDRMMzEgNyAzNiA0QzQ5IDEgNDEgMjggMzEgMzMiIGZpbGw9InVybCgjZykiIHN0cm9rZT0iI2NhNzM2MSIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48cGF0aCB0cmFuc2Zvcm09InJvdGF0ZSgyMTYgMzEgMzEpIiBkPSJNMzEgMzNDMjEgMjggMTMgMSAyNiA0TDMxIDcgMzYgNEM0OSAxIDQxIDI4IDMxIDMzIiBmaWxsPSJ1cmwoI2cpIiBzdHJva2U9IiNjYTczNjEiIHN0cm9rZS13aWR0aD0iMS40Ii8+PHBhdGggdHJhbnNmb3JtPSJyb3RhdGUoMjg4IDMxIDMxKSIgZD0iTTMxIDMzQzIxIDI4IDEzIDEgMjYgNEwzMSA3IDM2IDRDNDkgMSA0MSAyOCAzMSAzMyIgZmlsbD0idXJsKCNnKSIgc3Ryb2tlPSIjY2E3MzYxIiBzdHJva2Utd2lkdGg9IjEuNCIvPjxjaXJjbGUgY3g9IjMxIiBjeT0iMzEiIHI9IjgiIHN0cm9rZT0iI2ZmZWZiZCIgc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSIjZTlhMjQzIi8+PGNpcmNsZSBjeD0iMjkiIGN5PSIyOCIgcj0iMyIgZmlsbD0iI2ZmZiIvPjxwYXRoIGZpbGw9IiNmOGM2NjMiIHN0cm9rZT0iI2ZmZjZjZSIgZD0iTTU0IDBRNTQgMTEgNjQgMTJRNTUgMTMgNTQgMjRRNTMgMTMgNDQgMTJRNTMgMTEgNTQgMCIvPjwvc3ZnPg==) center/contain no-repeat;border:0;box-shadow:none;filter:drop-shadow(0 1px 1px #81563245);cursor:inherit}
 .ssCoin:before,.ssCoin:after{display:none}
 #aList small .ssCoin,.atoast small .ssCoin{width:1.42em;height:1.42em;margin:0 .12em}
-</style><link rel="stylesheet" href="./ink229.css"><script src="./paint230.js?v=240"></script><script src="./fsl-230-ui.js?v=240"></script>
+</style><link rel="stylesheet" href="./ink229.css"><script src="./paint230.js?v=241"></script><script src="./fsl-230-ui.js?v=240"></script>
 <script>
 /* 數字鍵：1 本年、2 外出、3 自身、4 名冊、5 年表、6 過年；面板開著時改選選項 */
 document.addEventListener("keydown", function (ev) {
