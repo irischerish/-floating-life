@@ -7462,7 +7462,7 @@ const vl = (a, f) => `<div class="rollbar">${f || ""}<button class="btn primary"
 		function Qn(a, f) {
 			return `<button class="bt" role="tab" data-tab="${a}" aria-selected="${we === a || (a === "now" && we === "log")}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${Li[a]}</svg><span>${f}</span></button>`;
 		}
-		function Dt(a) {
+		let placeFrom="";function Dt(a) {
 			if (xe === "prep" || xe === "birth") return;
 			if (!p) return Ha();
 			try {
@@ -7548,7 +7548,7 @@ const vl = (a, f) => `<div class="rollbar">${f || ""}<button class="btn primary"
 			(Kt.querySelectorAll("[data-tab]").forEach(
 				(s) =>
 					(s.onclick = () => {
-						(un.clear(), (we = s.dataset.tab), (ya = ""), Dt(), window.scrollTo(0, 0));
+						(un.clear(),placeFrom="", (we = s.dataset.tab), (ya = ""), Dt(), window.scrollTo(0, 0));
 					}),
 			),
 				Kt.querySelectorAll(".act").forEach(
@@ -7752,7 +7752,8 @@ const vl = (a, f) => `<div class="rollbar">${f || ""}<button class="btn primary"
 				Kt.querySelectorAll("[data-place]").forEach(
 					(s) =>
 						(s.onclick = () => {
-							((ya = s.dataset.place),  Dt(), window.scrollTo(0, 0));
+							if(document.documentElement.classList.contains("dk")&&we!=="place"){placeFrom=we;we="place"}
+ ln="";((ya = s.dataset.place),  Dt(), window.scrollTo(0, 0));
 						}),
 				),
 				Kt.querySelectorAll("[data-plg]").forEach(
@@ -7767,7 +7768,7 @@ const vl = (a, f) => `<div class="rollbar">${f || ""}<button class="btn primary"
 				Kt.querySelectorAll("[data-goplace]").forEach(
 					(s) =>
 						(s.onclick = () => {
-							we="place";ya=s.dataset.goplace;
+							placeFrom="";we="place";ya=s.dataset.goplace;
  if(ya==="career"&&p.amb==="ik"&&p.job?.id==="innkeeper"){
  const guide=q.ambGuide(p);
  Ll=ya;ln=guide?.t==="自己的客棧"?"擇業":guide?.acts?.[0]?.cat||"";
@@ -7778,7 +7779,7 @@ const vl = (a, f) => `<div class="rollbar">${f || ""}<button class="btn primary"
 			const l = Kt.querySelector("#placeback");
 			(l &&
 				(l.onclick = () => {
-					((ya = ""), Dt(), window.scrollTo(0, 0));
+					if(placeFrom&&document.documentElement.classList.contains("dk"))we=placeFrom;placeFrom="";ln="";((ya = ""), Dt(), window.scrollTo(0, 0));
 				}),
 				Kt.querySelectorAll("[data-cat]").forEach(
 					(s) =>
@@ -7953,7 +7954,7 @@ const vl = (a, f) => `<div class="rollbar">${f || ""}<button class="btn primary"
 				["品茗聽書", /./],
 			],
 			home: [
-				["人情往來", /^與.+攀談|^替.+(買|尋|親手做)|^把.+交給|^去.+替.+帶/],
+				["祠堂",/祠堂|祭祖|祭拜|上墳|掃墓|祭奠/],["宅邸",/打理宅邸/],["人情往來", /^與.+攀談|^替.+(買|尋|親手做)|^把.+交給|^去.+替.+帶/],
 				["庭院鄰里", /釀酒|開罈|種樹|庭中看樹|傳家寶|串門子/],
 				["持家修身", /幫襯|侍奉|靜養|梳妝|切菜|掌勺|包粽|燈謎|春聯|年節|逗弄/],
 				["設席宴客", /設席/],
@@ -8011,15 +8012,15 @@ const separation=a.find(item=>item.id==="divorce");
 			},
 			Bl = (a) => Ni[a] || a;
 		function Hi(a) {
- const rel=a.acts.filter(z=>/^ss(meet|vow|home)/.test(z.id));if(rel.length){const more=a.acts.filter(z=>!rel.includes(z));return '<h3 style="color:#b26a44">結緣</h3>'+Gl(rel)+(more.length?Hi({...a,acts:more}):'')}
+
 			Ll !== a.id && ((ln = ""), (Ll = a.id));
 			let f = [];
 			if (
-				((a.acts.length >= 6 || (Gn[a.id] && a.acts.length >= 5)) &&
+				((a.id==="home" || a.acts.length >= 6 || (Gn[a.id] && a.acts.length >= 5)) &&
 					(Gn[a.id]
 						? (Gn[a.id].forEach((n) => f.push({ n: n[0], a: [] })),
 							a.acts.forEach((n) => {
-								const l = Gn[a.id].findIndex((i) => i[1].test(n.name));
+								const l = a.id==="home"&&/^zd_(?!ji$)/.test(n.id)?1:Gn[a.id].findIndex((i) => i[1].test(n.name));
 								f[l < 0 ? f.length - 1 : l].a.push(n);
 							}))
 						: a.acts.forEach((n) => {
@@ -8027,15 +8028,21 @@ const separation=a.find(item=>item.id==="divorce");
 								(l || f.push((l = { n: n.cat || "其他", a: [] })), l.a.push(n));
 							}),
 					(f = f.filter((n) => n.a.length))),
-				f.length < 2)
-			)
-				return `<div class="acts">${Gl(a.acts)}</div>`;
-			f.some((n) => n.n === ln) || (ln = (f.find((n) => n.a.some((l) => l.ok)) || f[0]).n);
-			const e = (n) => n.a.filter((l) => l.ok).length,
-				t = f.find((n) => n.n === ln);
-			return `<div class="pchint small muted">這裡的事分成 ${f.length} 類，點上面的鈕切換</div><nav class="pcjump" aria-label="分類">${f.map((n) => `<button class="pcj${e(n) ? "" : " none"}" data-pc="${M(n.n)}" aria-pressed="${n.n === ln}">${M(qi(n.n))}<b>${e(n)}</b></button>`).join("")}</nav><div class="acts">${Gl(t.a)}</div>`;
-		}
-		function Di() {
+				!f.length)) f=[{n:a.id==="home"?"宅邸":"全部",a:a.acts}];
+ const rel=z=>/^ss(meet|vow|home)/.test(z.id);
+ const spot=a.spots?.find(o=>o.n===ln);
+ if(a.shrine){
+  let shrine=f.find(g=>g.n==="祠堂");
+  if(!shrine)f.push(shrine={n:"祠堂",a:[]});
+  shrine.extra=a.shrine;
+ }
+ const t=spot||f.find(o=>o.n===ln)||f.find(o=>o.n!=="祠堂"&&o.a.some(x=>x.ok))||f.find(o=>o.n!=="祠堂")||f[0];
+ ln=t.n;
+ const nav=f.length>1||a.spots?.length||t.extra?'<nav class="pcjump" aria-label="分類">'+f.map(g=>'<button class="pcj" data-pc="'+M(g.n)+'" aria-pressed="'+(g===t)+'">'+M(qi(g.n))+(g.extra?'':'<b>'+g.a.filter(o=>o.ok).length+'</b>')+'</button>').join("")+(spot?'<button class="pcj" aria-pressed="true" data-pc="">'+M(spot.label)+' ×</button>':'')+'</nav>':'';
+ const ties=t.a.filter(rel);
+ return nav+(t.extra||"")+'<div class="acts">'+(ties.length?'<h3>結緣</h3>'+Gl(ties):'')+Gl(t.a.filter(x=>!rel(x)))+'</div>';
+ }
+ function Di() {
 			try {
 				const a = (p.rg && p.rg[p.region]) || { o: p.order, p: 55 };
 				return window.RGSCROLL.scroll({
@@ -8359,7 +8366,7 @@ const separation=a.find(item=>item.id==="divorce");
 				(Vt(), Dt(!0), kt(r.text, r.delta));
 			}
 		});
-		function plPeople(a) {
+		function plPeople(a) {let shrine="";
 			const W = globalThis.__who ? globalThis.__who(p, a.id).filter(r=>presentHere(p,r)) : [];
 			plWhoYa();
 			let h = "";
@@ -8403,9 +8410,9 @@ const separation=a.find(item=>item.id==="divorce");
 					!c.alive && Ya["kid:" + u] && g.push(["kid:" + u, c, c.g === "m" ? "兒子" : "女兒", c.g]);
 				});
 				g.length &&
-					(h += `<div class="card" style="margin-top:10px"><h3>祠堂 <small>已故的親人</small></h3><div class="ftab">${g.map(([k, o, rl, gg]) => Pn(k, ke(o.name, gg, o.age, o.looks || 50, { dead: !0 }), o.name, rl + "・已故", "", !0)).join("")}</div></div>`);
+					(shrine = `<div class="card" style="margin-top:10px"><h3>祠堂 <small>已故的親人</small></h3><div class="ftab">${g.map(([k, o, rl, gg]) => Pn(k, ke(o.name, gg, o.age, o.looks || 50, { dead: !0 }), o.name, rl + "・已故", "", !0)).join("")}</div></div>`);
 			}
-			return { h, n: W.length, people:W };
+			return { h, shrine,n: W.length,people:W };
 		}
 		function plBody(a) {seatedKin=[];
 			let pp = { h: "", n: 0 };
@@ -8416,7 +8423,7 @@ const separation=a.find(item=>item.id==="divorce");
 			}
 const X=plExtra(a);
  if(a.id==="home")seatedKin=(pp.people||[]).filter(r=>["spouse","father","mother","sib","kid","conc","bond"].includes(r.kind)&&r.age>=3);
- const HA={...a,acts:a.acts.filter(x=>!/^er[md]_/.test(x.id))};
+ const HA={...a,shrine:pp.shrine,acts:a.acts.filter(x=>!/^er[md]_/.test(x.id))};
  return '<div class="localPeople">'+(pp.n||a.id==="home"?pp.h:"")+X.h+'</div>'+Hi(HA)+X.top;
 
 
@@ -8857,8 +8864,8 @@ function sheetFor(f){const rooms=window.rollDefs;
 function paintRoll(f){
  const scenes=sheetFor(f);
  if(!scenes.length)return f.id==='tea'?'':ribbon(f.id);
- const acts=f.acts.filter(x=>!/^er[md]_/.test(x.id));
- const parts=scenes.map(([key,[i,left,right,re]],j)=>{
+ const acts=f.acts.filter(x=>!/^er[md]_/.test(x.id)&&!(f.id==="home"&&/^zd_/.test(x.id)));
+ f.spots=[];const parts=scenes.map(([key,[i,left,right,re]],j)=>{
  const area=regionIndex(p.region);
  if(key==='wild')i=54+area;
  if(key==='market')i=48+area;
@@ -8871,9 +8878,10 @@ function paintRoll(f){
  const spots=split.map(([title,items,x],n)=>{
  if(!items.length)return '';
  const id='roll'+j+'x'+n;
- return '<button type="button" class="rollSpot" style="left:'+x+'%;width:'+(split.length===3?28:44)+'%;top:'+(title==='藥簍'?78:56)+'%" aria-expanded="false" aria-controls="'+id+'" aria-label="'+M(title)+'"><span>'+M(title)+'</span></button>';
+ f.spots.push({n:id,label:title,a:items});
+ return '<button type="button" class="rollSpot" style="left:'+x+'%;width:'+(split.length===3?28:44)+'%;top:'+(title==='藥簍'?78:56)+'%" data-spot="'+id+'" aria-pressed="'+(id===ln)+'" aria-label="'+M(title)+'"><span>'+M(title)+'</span></button>';
  }).join('');
- const panel=split.map(([title,items],n)=>items.length?'<section hidden class="rollPanel" id="roll'+j+'x'+n+'"><div class="yr"><b>'+M(title)+'</b><button type="button" aria-label="收起" class="btn ghost rollClose">收起</button></div><div class="acts">'+Gl(items)+'</div></section>':'').join('');
+ const panel="";
  return '<div class="rollScene" '+(j?'hidden':'')+'><div class="rollView" data-room-art="'+i+'"><div class="rollPic" style="background-image:url('+window.paperPlates[Math.floor(i/12)]+');background-position:'+(i%3*50)+'% '+(Math.floor(i%12/3)*100/3)+'%"></div>'+spots+'</div>'+panel+'</div>'
  });
  return '<div class="paintRoll" data-region="'+M(p.region)+'">'+(parts.length>1?'<div class="fcats">'+scenes.map(([k],j)=>'<button class="fcat rollTab" aria-pressed="'+(!j)+'">'+(k==='inn'?'客棧':'驛站碼頭')+'</button>').join('')+'</div>':'')+parts.join('')+'</div>';
@@ -8881,13 +8889,12 @@ function paintRoll(f){
 function bindRoll(){
  const wrap=Kt.querySelector('.paintRoll');if(!wrap)return;
  furnish(wrap);const all=s=>Array.from(wrap.querySelectorAll(s));
- function close(){all('.rollSpot').forEach(b=>b.setAttribute('aria-expanded','false'));all('.rollPanel').forEach(o=>o.hidden=true)}
- all('.rollClose').forEach(b=>b.onclick=()=>{wrap.querySelector('[aria-expanded=true]')?.focus();close()});
- all('.rollSpot').forEach(b=>b.onclick=()=>{
- const panel=wrap.querySelector('#'+b.getAttribute('aria-controls')),show=panel.hidden;close();
- if(show){panel.hidden=false;b.setAttribute('aria-expanded','true');if(panel.getBoundingClientRect().top>innerHeight-140)b.closest('.rollView').scrollIntoView({block:'center'})}
- });
- all('.rollTab').forEach((b,i)=>b.onclick=()=>{close();all('.rollTab').forEach((t,j)=>t.setAttribute('aria-pressed',String(i===j)));all('.rollScene').forEach((t,j)=>t.hidden=i!==j)});
+ const tabs=all('.rollTab'),scenes=all('.rollScene');
+ function show(i){tabs.forEach((t,j)=>t.setAttribute('aria-pressed',String(i===j)));scenes.forEach((t,j)=>t.hidden=i!==j)}
+ all('.rollSpot').forEach(b=>{if(ln===b.dataset.spot)show(scenes.indexOf(b.closest('.rollScene')));
+ b.onclick=()=>{ln=ln===b.dataset.spot?"":b.dataset.spot;Ll=ya;Dt(true);
+ const nav=Kt.querySelector(".pcjump");if(nav&&nav.getBoundingClientRect().top>innerHeight-150)nav.scrollIntoView({block:"center"})}});
+ tabs.forEach((b,i)=>b.onclick=()=>{const spot=scenes[i].querySelector('.rollSpot');if(spot&&scenes[i].hidden)spot.click();else show(i)});
 }
 function courtLocal(r,body){
  return '<div class="frow courtLocal"><span class="fav">'+ke(r.name,r.g||"f",r.age??25,r.looks??60,{})+'</span><div class="fri"><b>'+M(r.name)+'</b><small>'+M(r.title)+'</small>'+body+'</div></div>'
@@ -8979,6 +8986,7 @@ placeStyle.textContent=`
 .localFace svg{pointer-events:none}
 .localFace:hover svg,.localFace:focus-visible svg{outline:2px solid #be934a}
 .localProfile{text-align:center}.localProfile svg.px{height:112px;width:112px}.localProfile .tags{justify-content:center}
+.clinicFor{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0;padding:10px 14px;border-left:3px solid #ba955c;background:#bd974e18}.clinicFor b{font-size:1.22em}.clinicFor button{flex:none}.rollSpot[aria-pressed=true] span{box-shadow:0 0 0 2px #ffe1a8}
 .localPeople [hidden],.localPeople:empty{display:none!important}
 .yearBook{display:block;margin:10px 0 6px auto;padding:7px 20px;font:inherit;font-family:var(--serif);letter-spacing:.23em;color:var(--ink);background:rgba(186,148,77,.12);border:1px solid var(--frame);border-radius:22px;cursor:pointer}
 .yearsList{margin:18px 8px}.yearsList section{position:relative;border-left:1px solid var(--frame);padding:0 0 14px 18px}
@@ -8998,6 +9006,14 @@ document.head.appendChild(placeStyle);
 
 function Zi() {
 			let a = q.placeList(p);
+ // 只合併民宅的附屬設施，宮苑、寺觀與山寨照舊。
+ const home=a.find(z=>z.id==="home"&&!z.locked);
+ const yard=a.find(z=>z.id==="zdYard"&&z.name==="自家宅院"&&!z.locked);
+ if(p.age>=3&&home&&yard){
+  const acts=[...new Map([...home.acts,...yard.acts].map(x=>[x.id,x])).values()];
+  a=a.filter(z=>z!==yard).map(z=>z===home?{...home,acts,left:acts.filter(x=>x.ok).length}:z);
+  if(ya==="zdYard"){ya="home";Ll=ya;ln="宅邸"}
+ }
 			if (p.age < 3) {
 				const HID =
 						["ryFu", "ryWz", "ryZr", "ryGz", "ryAg", "hdHg", "hdYx", "gq", "euXc", "gate", "khZh", "khZf"].find((k) => a.some((e) => e.id === k)) ||
@@ -9008,7 +9024,7 @@ function Zi() {
 					try {
 						H = plPeople({ id: HID, acts: [] });
 					} catch (e) {}
-					return `<div class="yr"><h2>${M(hm ? hm.name : "自家宅院")}</h2><button class="btn ghost" id="placeback" style="min-height:36px;padding:0 14px">返回 ›</button></div>${ribbon(HID)}<div class="localPeople">${H.h}</div><p class="muted small" style="margin:0 0 12px">你還在襁褓之中，哪兒也去不了。睜開眼，看見的就是這些人。三歲起，才能自己做主。</p>`;
+					return `<div class="yr"><h2>${M(hm ? hm.name : "自家宅院")}</h2><button class="btn ghost" id="placeback" style="min-height:36px;padding:0 14px">返回 ›</button></div>${ribbon(HID)}<div class="localPeople">${H.h}</div>${H.shrine?Hi({id:HID,acts:[],shrine:H.shrine}):""}<p class="muted small" style="margin:0 0 12px">你還在襁褓之中，哪兒也去不了。睜開眼，看見的就是這些人。三歲起，才能自己做主。</p>`;
 				}
 				ya = "";
 				a = a.map((e) =>
@@ -9694,6 +9710,20 @@ const tiles=new Map(),N=312,S=N/313.5;
   return id
  }
  function fitCloth(c,img,b,pt,id,robe){
+  if(b===58){
+   // Head leans to the viewer's right. The base of the neck is left of the mouth.
+   const panel58=fittedPanel(img,id,cutIndex(b));
+   const frame=c.getImageData(0,0,N,N),pixels=frame.data,paper=headPaper(b,tile(b).p);
+   for(let y=200;y<N;y++)for(let x=0;x<N;x++){
+    const u=x-152,edge=212+Math.max(0,Math.abs(u)-39)*.39;
+    if(y<edge-6||Math.abs(u)<40)continue;
+    const i=4*(y*N+x),j=4*((15+y%55)*N+4+x%16),a=Math.min(1,(y-edge+6)/6);
+    for(let h=0;h<3;h++)pixels[i+h]+=a*(paper[h]+Math.max(-5,Math.min(5,pixels[j+1]-paper[1]))-pixels[i+h]);
+   }
+   c.putImageData(frame,0,0);
+   c.save();c.translate(153,217);c.rotate(.052);c.drawImage(panel58,-192,-8,384,176);c.restore();return;
+  }
+
   const [span,collar,drop,,old]=tailoring(b),cx=pt[0],lip=pt[4];
   const beard=whiskers(c,b,pt);
   // Lip-to-collar depth, left and right neck radii and centre offset in portrait units.
@@ -9751,7 +9781,7 @@ const tiles=new Map(),N=312,S=N/313.5;
  // Compose a seated figure from the same painted face. Remove only paper connected to the outer edges.
  function sitting(c,b,pt,f,r,w,d,hash,age){
   const head=c.getImageData(0,0,N,N),p=head.data;
-  const nf=age>=18&&r==='courtesan'&&!f, cx=Math.round(pt[0]*S), chin=Math.round((pt[4]+37)*S);
+  const nf=age>=18&&r==='courtesan'&&!f, cx=Math.round((b===58?153:pt[0])*S), chin=Math.round((pt[4]+37)*S);
   // 0–11 original robes, 12–15 Youming, 16–23 working and travelling clothes.
   const robe=robeFor(d.robe??({marquis:5,huang:6,fei:3,tai:3,wang:5,gz:3,monk:9,nun:23,daoist:10,hu:11,gzhe:11,xia:23,bandit:23,beggar:19,military:8,guard:8,scholar:7,doctor:21,gongnv:1,eunuch:4,courtesan:f?0:5})[r]??(w>=4?(f?[0,2,3]:[5,7,18])[hash("silk")%3]:
    w<=1?(f?[19,22]:[19,20,23])[hash("cotton")%(f?2:3)]:
@@ -15033,14 +15063,16 @@ return `<div class="chroom svroom plsv">${svg}</div><div class="svpop" id="plpop
 					});
 					it("#svpx").onclick = () => ((Sv = ""), (pop.innerHTML = ""));
 				};
-			vt.querySelectorAll(".svroom [data-sv]").forEach((g) => {
+			const swap=vt.querySelector("#changePatient");
+ if(swap)swap.onclick=()=>{Sv="bench";openPop("bench");pop.scrollIntoView({block:"nearest"})};
+ vt.querySelectorAll(".svroom [data-sv]").forEach((g) => {
 				const f = () => {
 					const h = g.dataset.sv,
 						all = map[h] || [],
 						L = all.filter((o) => o.ok);
 					if ((h === "doc" || h === "lady") && !L.length) return;
 					if (!L.length) return void (all[0] && all[0].why && kt(all[0].why));
-					if (L.length === 1 && all.length === 1) return ((Sv = ""), fire(L[0]));
+					if (h!=="bench" && L.length === 1 && all.length === 1) return ((Sv = ""), fire(L[0]));
 					((Sv = Sv === h ? "" : h), Sv ? openPop(h) : (pop.innerHTML = ""));
 				};
 				((g.onclick = f), (g.onkeydown = (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), f())));
@@ -31423,8 +31455,13 @@ ${
 					zA = window.RGSCROLL.zd(q.zdArt(p));
 				} catch {}
 			let l = `${a.kind === "wed" && a.st !== "gate" ? window.BANNER.html("wed") : ""}${zA||((a.kind==="wed"&&a.st!=="gate")||a.kind==="pchat"&&a.st!=="gate"?"":ribbon(a.kind,true))}<div class="kicker">${M(a.name)}</div><div class="vtop"><span>身上 <b>${a.money}</b> 兩</span><span>已花 <b>${a.spent}</b> 兩</span>${a.slots > 20 ? "" : `<span>餘 <b>${a.slots}</b> 時辰</span>`}</div>`;
-			if (a.st === "gate")
-				l += `<h3 style="font-size:22px;margin:4px 0 6px">${M(a.name)}</h3><p class="narr" style="margin:0 0 12px">${M(a.scene)}</p><div class="opts">${a.gate.map((r) => `<button class="opt" data-s="gate" data-i="${M(String(r.id))}" ${r.ok ? "" : "disabled"}>${M(r.label)}${r.sub ? `<small>${M(r.sub)}</small>` : ""}</button>`).join("")}</div><button class="btn ghost" data-s="leave" style="width:100%;margin-top:12px">轉身離開</button>`;
+			if(a.patient){
+ const x=a.patient;
+ l+='<div class="clinicFor"><div><small>正在看診 · '+M(x.rel)+(x.age!=null?' · '+x.age+'歲':'')+'</small><br><b>'+M(x.name)+'</b>　'+M(x.status)+'</div>'+(!a.inc&&a.slots&&a.canChange?'<button class="btn ghost" id="changePatient">換人看診</button>':'')+'</div>';
+ }
+ if(a.kind==="clinic"&&a.st==="gate"){a.name="今日誰看診？";a.scene="選擇一位看診人。換人不耗時，同一趟共用五個時辰。"}
+ if (a.st === "gate")
+ l += `<h3 style="font-size:22px;margin:4px 0 6px">${M(a.name)}</h3><p class="narr" style="margin:0 0 12px">${M(a.scene)}</p><div class="opts">${a.gate.map((r) => `<button class="opt" data-s="gate" data-i="${M(String(r.id))}" ${r.ok ? "" : "disabled"}>${M(r.label)}${r.sub ? `<small>${M(r.sub)}</small>` : ""}</button>`).join("")}</div><button class="btn ghost" data-s="leave" style="width:100%;margin-top:12px">轉身離開</button>`;
 			else {
 				l += `<div class="vbars" style="grid-template-columns:repeat(${a.bars.length},1fr)">${a.bars.map((d) => `<div><span>${M(d.n)}</span>${n(d.v, d.c)}</div>`).join("")}</div>`;
 				const r = Ma && Ma.t ? Ma.t : "",

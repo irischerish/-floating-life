@@ -1330,12 +1330,18 @@ function line(S, intent, vars, second) {
   return t;
 }
 function calc(S, intent, vars, second) {
+ if(S.home&&intent==="herday"){
+  if(S.dayMemo?.answer)return {who:"she",t:S.dayMemo.answer,dA:0,dM:0};
+  second=true;
+ }
   let [dA, dM] = (TFX[S.G.t] && TFX[S.G.t][intent]) || FX[intent] || [0, 0];
   intent === "love" && (dA = S.aff >= 70 ? 8 : -1);
   intent === "love_f" && S.aff >= 70 && (dA = 6);
   // 怕你的人，說幾句好話暖不回來
   S.fear && dA > 0 && (dA = Math.round(dA / 3));
-  return { who: "she", t: line(S, intent, vars, second), dA, dM };
+  const answer=line(S,intent,vars,second);
+ if(S.home&&intent==="herday"&&S.dayMemo)S.dayMemo.answer=answer;
+ return {who:"she",t:answer,dA,dM};
 }
 const ill = (S) => S.P.hp < 55 || S.P.sick;
 const fix = (S, id) => {
@@ -1630,7 +1636,7 @@ const API = {
     // 簡體字、空白先整理成繁體再比對
     const t = norm(t0);
     if (!S.home) for (let i = 0; i < DISH.length; i++) if (t.includes(DISH[i][0])) return (dishI(S, R, i), R);
-    const h = hits(S, t);
+    const h = hits(S, t);if(S.home&&(h.includes("herday")||/今[天日兒].{0,8}(?:做|忙|幹|干).{0,4}(?:什麼|什么|啥)|今[天日兒].{0,6}怎麼過/.test(t)))return (sayI(S,R,"herday"),R);
     const solo = h.find((x) => /^(past|poor|bye)$/.test(x));
     if (solo) return (solo === "past" ? pastI(S, R) : sayI(S, R, solo), R);
     if (h.length >= 2) {
@@ -33868,7 +33874,7 @@ ${V() ? "門房見是女子，面露難色；見你備了束脩，又遞上家�
 		G = {},
 		vj = () => fa().mk;
 	G.clinic = {
-		auto: () => "self",
+		auto: () => null,
 		name: () =>
 			Le({ south: "回春堂", plain: "濟世堂", north: "百草堂", shu: "青囊藥鋪", coast: "懷仁堂", cap: "太醫舊署分號" }),
 		scene: () =>
@@ -34761,7 +34767,8 @@ ${V() ? "門房見是女子，面露難色；見你備了束脩，又遞上家�
 				logs: t.logs, sources:t.sources||[],
 				money: e.money,
 				spent: t.spent,
-				bars: r.bars(t),
+				patient:t.kind==="clinic"&&t.st!=="gate"?r.patient(t):null,
+ canChange:t.kind==="clinic"&&r.gate(t).some(g=>g.id.replace(/^(vip|well):/,"")!==(t.who==="self"?"self":t.vip)),bars:r.bars(t),
 				inc: t.inc
 					? {
 							text: t.inc.text,
@@ -34874,6 +34881,7 @@ ${V() ? "門房見是女子，面露難色；見你備了束脩，又遞上家�
 		const d = n.money;
 		(u.free || i.slots--, u.cost && (i.spent += pa(u.cost)));
 		let g = u.run() || "";
+ if(i.kind==="clinic"&&(t.startsWith("who_")||i.who!=="self")){i.pg=null;$p(i,g,u.label);return f(g)}
 		if (((i.pg = null), !(i.kind==="dx"&&i.mode==="out") && !i.inc && c(0.55))) {
 			const w = xp(i.kind, i);
 			w &&
@@ -71890,7 +71898,7 @@ ${_a(e.name)}`,
 			(r.care = 0),
 			(r.sev0 = null),
 			(r.k = null),
-			(r.st = null),
+			(r.clinicStart = null),
 			(r.gain = null),
 			(r.cured = 0),
 			`你扶著${t.rel}${t.name}走進藥堂，在長凳上候診。`
@@ -71953,7 +71961,7 @@ ${_a(e.name)}`,
 						(d.care = 0),
 						(d.sev0 = null),
 						(d.k = null),
-						(d.st = null),
+						(d.clinicStart = null),
 						(d.gain = null),
 						(d.cured = 0),
 						w ? `你扶著${w.rel}${w.name}走進藥堂，在長凳上候診。` : ""
@@ -71970,7 +71978,7 @@ ${_a(e.name)}`,
 			const I = j.o.ill;
 			if (d.sev0 == null) {
 				const k = I.vy === n.year ? I.vn || 0 : 0;
-				((d.sev0 = I.sev), (d.k = k), (d.gain = 0.6 * Math.pow(0.5, k)), (d.st = I.sev - (I.prog || 0)));
+				((d.sev0 = I.sev), (d.k = k), (d.gain = 0.6 * Math.pow(0.5, k)), (d.clinicStart = I.sev - (I.prog || 0)));
 			}
 			if (d.care >= d.sev0 + 2) {
 				d.cured = 1;
@@ -72076,7 +72084,7 @@ ${_a(e.name)}`,
 					];
 				const k = d.k != null ? d.k : w.vy === n.year ? w.vn || 0 : 0,
 					S0 = d.sev0 == null ? w.sev : d.sev0,
-					St = d.st != null ? d.st : w.sev - (w.prog || 0),
+					St = d.clinicStart != null ? d.clinicStart : w.sev - (w.prog || 0),
 					gn = d.gain != null ? d.gain : 0.6 * Math.pow(0.5, k),
 					T = S0 + 2,
 					p = Math.min(1, (d.care || 0) / T),
@@ -155238,27 +155246,50 @@ function evMg() {
 					.map((g) => ({ id: "sw_" + g.id, grp: g.id === "sell" ? "擺攤" : "逛", label: g.id === "sell" ? "改去擺攤賣貨" : "收攤，回去逛逛買買", cost: 0, free: !0, why: "", run: () => { const dd = d.disc, tx = G.mk.pick(d, g.id); return (dd != null && (d.disc = dd), tx); } })),
 			);
 	}
-	// 醫館：進門直接看自己的病；要陪家人看，在畫面裡換
-	{
-		const O0 = G.clinic.ops,
-			nowWho = (d) => (d.who === "vip" ? "vip:" + d.vip : d.who || "self");
-		G.clinic.ops = (d) =>
-			O0(d).concat(
-				G.clinic
-					.gate(d)
-					.filter((g) => String(g.id) !== nowWho(d) && g.ok !== !1)
-					.map((g) => ({
-						id: "who_" + g.id,
-						grp: "看診的人",
-						label: String(g.label).replace(/^自己看診/, "換回自己看診"),
-						cost: 0,
-						free: !0,
-						why: "",
-						run: () => ((d.act = {}), G.clinic.pick(d, g.id) || "你換了個人看診。"),
-					})),
-			);
-	}
-	// 當鋪：典當、贖當、買死當貨，都要跟朝奉討價還價
+	 // 看診以病人為單位，時辰和花費仍屬同一趟。
+ {
+ const C=G.clinic, gate=C.gate, pick=C.pick, ops=C.ops, bars=C.bars;
+ const companions=()=>K$().filter(r=>r.o.alive!==false&&!r.o.dead&&!r.o.gone&& (r.o.ill||r.key==="sp"&&Y()||!r.o.away&&r.key.startsWith("kid:")&&r.age<=14));
+ const info=r=>r.o.ill?[r.o.ill.dz,cv(r.o)].filter(Boolean).join("・"):"平安脈";
+ C.gate=d=>[gate(d)[0],...companions().map(r=>({id:(r.o.ill?"vip:":"well:")+r.key,label:r.rel+"・"+r.name+"（"+r.age+"歲）",sub:info(r),ok:true}))];
+ const fields=["act","care","sev0","k","clinicStart","gain","cured"];
+ function active(d){
+  if(d.who==="spouse"||d.who==="kid"){
+   const r=companions().find(r=>d.who==="spouse"?r.key==="sp":r.key.startsWith("kid:")&&r.age<=14);
+   d.vip=r?.key;d.who=r?.o.ill?"vip":"well";
+  }
+  return d.who==="self"?"self":d.vip;
+ }
+ C.patient=d=>{
+  const key=active(d);
+  if(key==="self")return {name:n.name,rel:"自己",age:n.age,status:n.ills.map(i=>i.n).join("、")||"無病調養"};
+  const r=key&&il(key);
+  return r?{name:r.name,rel:r.rel,age:r.age,status:d.cured?"本次診治已畢":info(r)}:{name:"請另選看診人",rel:"",status:""};
+ };
+ C.pick=(d,id)=>{
+  const visits=d.visits||(d.visits={}),prev=active(d);
+  if(d.st!=="gate"&&prev)visits[prev]=Object.fromEntries(fields.map(k=>[k,d[k]]));
+  for(const k of fields)d[k]=null;
+  d.act={};d.pg=null;d.vip=null;
+  let msg;
+  if(id.startsWith("well:")){
+   d.who="well";d.vip=id.slice(5);
+   msg="你陪"+il(d.vip).name+"坐下，請大夫把平安脈。";
+  }else msg=pick(d,id);
+  d.st="main";
+  Object.assign(d,visits[active(d)]||{});
+  return msg;
+ };
+ C.bars=d=>d.st==="gate"?[]:active(d)!=="self"&&d.who==="well"?[{n:"平安脈",v:d.act.pulse?100:0,c:"#46867c"}]:bars(d);
+ C.ops=d=>{
+  const key=active(d),person=C.patient(d);
+  const actions=key==="self"?ops(d):!key||!il(key)?[]:d.who==="vip"?ops(d):[{id:"pulse",grp:"診治",label:"請平安脈",cost:Ie(d,2),why:d.act.pulse?"已診過了":"",run:()=>{d.act.pulse=1;return "脈象平穩，起居有節便好，不必用藥。"}},...ops(d).filter(o=>key==="sp"&&o.id==="fert")];
+  return actions.map(o=>({...o,run:()=>person.name+" · "+o.run()})).concat(C.gate(d)
+   .filter(g=>g.id.replace(/^(vip|well):/,"")!==key)
+   .map(g=>({id:"who_"+g.id,grp:"看診的人",label:g.label+(g.sub?" · "+g.sub:""),cost:0,free:true,why:"",run:()=>C.pick(d,g.id)})));
+ };
+ }
+// 當鋪：典當、贖當、買死當貨，都要跟朝奉討價還價
 	const PW_SHELF = [
 			["舊玉鐲", 40, "玉色有些混，戴久了倒是溫潤。"],
 			["銅鏡", 18, "背面鑄著雙魚，鏡面磨得還亮。"],
@@ -155542,7 +155573,7 @@ function evMg() {
 		jg === "none" && typeof yzHas == "function" && yzHas() && (jg = "medic");
 		jg === "none" && n.flags && n.flags.roy && (jg = "palace");
 		return {
-			home: 1,
+			home: 1,dayMemo:hc.dayMemo||(hc.dayMemo={}),
 			k: "home",
 			rel: t.kind === "pchat" ? (t.rel === "ws" || t.rel === "hs" ? "fling" : t.rel === "hou" ? "conc" : t.rel) : e.mode === "zhuixu" ? (e.g === "m" ? "zxin" : "zxwife") : "",
 			ta: (e.g || (n.gender === "m" ? "f" : "m")) === "m" ? "他" : "她",
@@ -155604,7 +155635,7 @@ function evMg() {
  if(sp&&sp===n.spouse&&sp.starId!=null){
   const line=R.lines.find(l=>l.who==='she');
   if(line&&op==='open')line.t=fate.voice(sp.starId);
-  else if(line&&hc.turn===2)line.t+=' '+fate.voice(sp.starId);
+  else if(line&&S.prevI!=="herday"&&hc.turn===2)line.t+=' '+fate.voice(sp.starId);
   if(op!=='open'&&fate.once(n,45)){Z(3);se(1)}
  }
 		// 夜話加的情意，一年最多 15 點
@@ -246179,7 +246210,7 @@ body:has(#ssDialog[open]){overflow:hidden}
 .ssCoin{background:transparent url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJnIiBjeD0iLjM0IiBjeT0iLjE3IiByPSIuODciPjxzdG9wIHN0b3AtY29sb3I9IndoaXRlIi8+PHN0b3Agb2Zmc2V0PSIuNDgiIHN0b3AtY29sb3I9IiNmZmRmZGMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZDhkODciLz48L3JhZGlhbEdyYWRpZW50PjwvZGVmcz48cGF0aCBkPSJNMjYgNDhRNSA1NyA2IDM2UTIyIDM1IDI2IDQ4TTM2IDQ3UTYwIDU5IDU5IDMyUTM5IDM0IDM2IDQ3IiBmaWxsPSIjNzdiZGIwIiBzdHJva2U9IiM0Yjk0OGEiLz48cGF0aCB0cmFuc2Zvcm09InJvdGF0ZSgwIDMxIDMxKSIgZD0iTTMxIDMzQzIxIDI4IDEzIDEgMjYgNEwzMSA3IDM2IDRDNDkgMSA0MSAyOCAzMSAzMyIgZmlsbD0idXJsKCNnKSIgc3Ryb2tlPSIjY2E3MzYxIiBzdHJva2Utd2lkdGg9IjEuNCIvPjxwYXRoIHRyYW5zZm9ybT0icm90YXRlKDcyIDMxIDMxKSIgZD0iTTMxIDMzQzIxIDI4IDEzIDEgMjYgNEwzMSA3IDM2IDRDNDkgMSA0MSAyOCAzMSAzMyIgZmlsbD0idXJsKCNnKSIgc3Ryb2tlPSIjY2E3MzYxIiBzdHJva2Utd2lkdGg9IjEuNCIvPjxwYXRoIHRyYW5zZm9ybT0icm90YXRlKDE0NCAzMSAzMSkiIGQ9Ik0zMSAzM0MyMSAyOCAxMyAxIDI2IDRMMzEgNyAzNiA0QzQ5IDEgNDEgMjggMzEgMzMiIGZpbGw9InVybCgjZykiIHN0cm9rZT0iI2NhNzM2MSIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48cGF0aCB0cmFuc2Zvcm09InJvdGF0ZSgyMTYgMzEgMzEpIiBkPSJNMzEgMzNDMjEgMjggMTMgMSAyNiA0TDMxIDcgMzYgNEM0OSAxIDQxIDI4IDMxIDMzIiBmaWxsPSJ1cmwoI2cpIiBzdHJva2U9IiNjYTczNjEiIHN0cm9rZS13aWR0aD0iMS40Ii8+PHBhdGggdHJhbnNmb3JtPSJyb3RhdGUoMjg4IDMxIDMxKSIgZD0iTTMxIDMzQzIxIDI4IDEzIDEgMjYgNEwzMSA3IDM2IDRDNDkgMSA0MSAyOCAzMSAzMyIgZmlsbD0idXJsKCNnKSIgc3Ryb2tlPSIjY2E3MzYxIiBzdHJva2Utd2lkdGg9IjEuNCIvPjxjaXJjbGUgY3g9IjMxIiBjeT0iMzEiIHI9IjgiIHN0cm9rZT0iI2ZmZWZiZCIgc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSIjZTlhMjQzIi8+PGNpcmNsZSBjeD0iMjkiIGN5PSIyOCIgcj0iMyIgZmlsbD0iI2ZmZiIvPjxwYXRoIGZpbGw9IiNmOGM2NjMiIHN0cm9rZT0iI2ZmZjZjZSIgZD0iTTU0IDBRNTQgMTEgNjQgMTJRNTUgMTMgNTQgMjRRNTMgMTMgNDQgMTJRNTMgMTEgNTQgMCIvPjwvc3ZnPg==) center/contain no-repeat;border:0;box-shadow:none;filter:drop-shadow(0 1px 1px #81563245);cursor:inherit}
 .ssCoin:before,.ssCoin:after{display:none}
 #aList small .ssCoin,.atoast small .ssCoin{width:1.42em;height:1.42em;margin:0 .12em}
-</style><link rel="stylesheet" href="./ink229.css"><style>html body .paper.lwstack p,html body .paper.lwstack p *{color:#3d291b!important;opacity:1!important;-webkit-text-fill-color:#3d291b!important}.letterRoute{margin:14px 0;padding:10px 12px;border-left:2px solid #bb9657;background:rgba(174,148,80,.11);line-height:1.8}</style><script src="./paint230.js?v=249"></script><script src="./fsl-230-ui.js?v=249"></script>
+</style><link rel="stylesheet" href="./ink229.css"><style>html body .paper.lwstack p,html body .paper.lwstack p *{color:#3d291b!important;opacity:1!important;-webkit-text-fill-color:#3d291b!important}.letterRoute{margin:14px 0;padding:10px 12px;border-left:2px solid #bb9657;background:rgba(174,148,80,.11);line-height:1.8}</style><script src="./paint230.js?v=250"></script><script src="./fsl-230-ui.js?v=250"></script>
 <script>
 /* 數字鍵：1 本年、2 外出、3 自身、4 名冊、5 年表、6 過年；面板開著時改選選項 */
 document.addEventListener("keydown", function (ev) {
