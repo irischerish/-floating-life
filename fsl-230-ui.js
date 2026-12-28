@@ -5992,7 +5992,7 @@ function It() {
 				(t.innerHTML = a
 					.map(
 						(n) =>
-							`<div class="ai">${gt(n, !1, 40)}<div><small>${e[n].sec ? "隱藏成就・" : ""}名冊留名${nw[n] && !p.cheated ? `　+${e[n].pt} 點` : ""}</small><b>${M(e[n].n)}</b><span>${M(e[n].d)}</span></div></div>`,
+							`<div class="ai">${gt(n, !1, 40)}<div><small>${e[n].sec ? "隱藏成就・" : ""}名冊留名${nw[n] && !p.cheated ? `　${ssCoin}+${e[n].pt} 點` : ""}</small><b>${M(e[n].n)}</b><span>${M(e[n].d)}</span></div></div>`,
 					)
 					.join("")),
 				t.addEventListener("click", () => t.remove()),
@@ -6034,7 +6034,7 @@ function It() {
  list.innerHTML=L.slice(n*12,n*12+12).map(e=>{
  const t=a[e.id],hidden=tab&&!t;
  if(hidden)return `<div class="unlit">${icon(13)}<small>尚未揭曉</small></div>`;
- return `<details class="${t?'lit':'unlit'}"><summary>${gt(e.id,!t)}<div><small>${M(e.g)} · ${e.pt} 點</small><b>${M(e.n)}</b><small>${t?M(t.who||'前世')+(t.age!=null?' · '+Number(t.age)+'歲':''):M(e.h||e.d)}</small></div></summary><p>${t?gt(e.id,false,126):""}${M(e.d)}</p></details>`
+ return `<details class="${t?'lit':'unlit'}"><summary>${gt(e.id,!t)}<div><small>${M(e.g)} · ${ssCoin}${e.pt} 點</small><b>${M(e.n)}</b><small>${t?M(t.who||'前世')+(t.age!=null?' · '+Number(t.age)+'歲':''):M(e.h||e.d)}</small></div></summary><p>${t?gt(e.id,false,126):""}${M(e.d)}</p></details>`
  }).join('')||'<p>未找到相符的成就。</p>';
  foot.innerHTML=`<button ${n?'':'disabled'}>上一頁</button>${n+1} / ${Math.ceil(L.length/12)||1}　共 ${L.length} 項<button ${(n+1)*12>=L.length?'disabled':''}>下一頁</button>`;
  foot.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{draw(page+(i?1:-1));root.closest('.panel').scrollTop=0})
@@ -6307,23 +6307,31 @@ const charmTilt=(()=>{
   const b=document.querySelector('#ssMotion');if(!b)return;
   b.querySelector("span").textContent=label();b.setAttribute('aria-pressed',String(active));b.disabled=asking;
  }
- function tick(){
-  v=(v+(target-angle)*.07)*.78;angle+=v;tail+=(angle+v*3-tail)*.14;
+ let lastFrame=0,tailSpeed=0;
+ function tick(time){
+  let dt=lastFrame?Math.min(0.04,(time-lastFrame)/1000):1/60;lastFrame=time;
+  const steps=Math.ceil(dt*120)||1,h=dt/steps;
+  for(let j=0;j<steps;j++){
+   v+=((target-angle)*115-14*v)*h;angle+=v*h;
+   tailSpeed+=((target-tail)*72-10*tailSpeed-2*v)*h;tail+=tailSpeed*h
+  }
   doc.style.setProperty('--ssSwing',angle.toFixed(2)+'deg');
-  doc.style.setProperty('--ssTail',tail.toFixed(2)+'deg');
-  frame=Math.abs(v)+Math.abs(angle-target)+Math.abs(tail-angle)>.03?requestAnimationFrame(tick):0
+  doc.style.setProperty('--ssTail',(tail-angle).toFixed(2)+'deg');
+  frame=Math.abs(v)+Math.abs(tailSpeed)+Math.abs(target-angle)+Math.abs(tail-angle)>.025?requestAnimationFrame(tick):0
  }
  function read(e){
   if(!active||document.hidden||!Number.isFinite(e.gamma)||!Number.isFinite(e.beta))return;
   if(!ready){ready=true;clearTimeout(timeout);doc.classList.add('ssTilt');sync()}
-  const a=(screen.orientation?.angle??window.orientation??0)*Math.PI/180;
-  const roll=e.gamma*Math.cos(a)+e.beta*Math.sin(a);
-  target=Math.max(-14,Math.min(14,-roll*.56));
-  if(!frame)frame=requestAnimationFrame(tick)
+  const rad=Math.PI/180,b=e.beta*rad,g=e.gamma*rad,a=(screen.orientation?.angle??window.orientation??0)*rad;
+  const x=Math.cos(b)*Math.sin(g),y=Math.sin(b);
+  const right=x*Math.cos(a)+y*Math.sin(a),down=y*Math.cos(a)-x*Math.sin(a);
+  const tilt=Math.hypot(right,down)<.09?0:-Math.atan2(right,down)/rad;
+  target=Math.max(-30,Math.min(30,tilt));
+  if(!frame){lastFrame=0;frame=requestAnimationFrame(tick)}
  }
  function pause(){
   clearTimeout(timeout);removeEventListener('deviceorientation',read);cancelAnimationFrame(frame);
-  ready=false;frame=v=angle=target=tail=0;doc.classList.remove('ssTilt');
+  ready=false;lastFrame=tailSpeed=frame=v=angle=target=tail=0;doc.classList.remove('ssTilt');
   doc.style.removeProperty('--ssSwing');doc.style.removeProperty('--ssTail')
  }
  function stop(msg=''){active=false;status=msg;pause();sync()}
@@ -6378,6 +6386,8 @@ function ssOpen(tab){
  el.innerHTML=`<header><button data-op="back">‹ 返回</button><div class="ssBal">${ssCoin} 輪迴點 <b>${Ee().pts}</b></div><button data-op="rules">籤規</button></header><div id="ssStage"></div><canvas></canvas>`;
  document.body.append(el);el.showModal();
  const stage=el.querySelector('#ssStage'),bal=el.querySelector('.ssBal'),num=bal.querySelector('b'),cv=el.querySelector('canvas'),ctx=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const fitJade=()=>{const foot=stage.querySelector('.ssFoot');if(foot&&!stage.querySelector('.ssCast'))stage.style.setProperty('--footH',Math.max(0,el.getBoundingClientRect().bottom-foot.getBoundingClientRect().top+8)+'px')};
+ const fitObserver=new ResizeObserver(fitJade);fitObserver.observe(el);
  let page='home',timer,ani,burst=[],clock=0;
  const dots=Array.from({length:21},()=>[Math.random(),Math.random(),.3+Math.random()]);
  function paint(t){
@@ -6391,7 +6401,7 @@ function ssOpen(tab){
  function button(op,label,c='',off=false){return `<button data-op="${op}" class="${c}" ${off?'disabled':''}>${label}</button>`}
  function home(msg=''){
  clearTimeout(timer);page='home';num.textContent=Ee().pts;
- stage.innerHTML=`<div class="ssShrine"><div class="ssTitle">三生石<small>一籤一遇　只在今生</small></div><div class="ssBamboo"></div><div class="ssCup"></div></div><div class="ssFoot"><p role="status">${msg|| (jadeState()==='held'?'結緣玉限定 · 重複每籤返 3 點':Ee().pts<5?'輪迴點不足五點，可於人生結局獲得。':'天賦與人物同池 · 重複每籤返 3 點')}</p>${jadeState()==='held'?button('jade','<i class="pairIcon"></i>以玉求十籤 · 免費','pairUse'):''}<div class="ssControls">${button('1','求一籤<small>'+ssCoin+' 5</small>','ssGold',Ee().pts<5)}${button('10','求十籤<small>'+ssCoin+' 45</small>','ssRed',Ee().pts<45)}</div><div class="ssLinks">${button('mine','此生所得')}${button('pool','籤譜')}${p.destiny.last?button('last','上次求籤'):''}</div></div>`
+ stage.innerHTML=`<div class="ssShrine"><div class="ssTitle">三生石<small>一籤一遇　只在今生</small></div><div class="ssBamboo"></div><div class="ssCup"></div></div><div class="ssFoot"><p role="status">${msg|| (jadeState()==='held'?'結緣玉限定 · 重複每籤返 3 點':Ee().pts<5?'輪迴點不足五點，可於人生結局獲得。':'天賦與人物同池 · 重複每籤返 3 點')}</p>${jadeState()==='held'?button('jade','<i class="pairIcon"></i>以玉求十籤 · 免費','pairUse'):''}<div class="ssControls">${button('1','求一籤<small>'+ssCoin+' 5</small>','ssGold',Ee().pts<5)}${button('10','求十籤<small>'+ssCoin+' 45</small>','ssRed',Ee().pts<45)}</div><div class="ssLinks">${button('mine','此生所得')}${button('pool','籤譜')}${p.destiny.last?button('last','上次求籤'):''}</div></div>`;fitObserver.disconnect();fitObserver.observe(el);fitObserver.observe(stage.querySelector('.ssFoot'));fitJade()
  }
  function board(id,s){page=id;stage.innerHTML='<section class="ssBoard">'+s+'</section>'}
  function item(k){
@@ -6475,7 +6485,7 @@ function focus(z,j=-1){
  }
  el.onclick=e=>{let op=e.target.closest('[data-op]')?.dataset.op;if(op)route(op)};
  el.oncancel=e=>{e.preventDefault();back()};
- el.onclose=()=>{stopPages();document.removeEventListener('visibilitychange',queuePage);cancelAnimationFrame(ani);clearTimeout(timer);el.remove();if(xe==='play'&&!p.pending.length)Dt(true)};
+ el.onclose=()=>{fitObserver.disconnect();stopPages();document.removeEventListener('visibilitychange',queuePage);cancelAnimationFrame(ani);clearTimeout(timer);el.remove();if(xe==='play'&&!p.pending.length)Dt(true)};
  route(tab)
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ss]');if(b)ssOpen(b.dataset.ss)});
