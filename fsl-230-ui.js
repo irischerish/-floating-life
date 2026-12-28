@@ -8921,7 +8921,7 @@ function Zi() {
 				f || (ya = ""),
 				f
 					? `<div class="yr"><h2>${M(f.name)}</h2><button class="btn ghost" id="placeback" style="min-height:36px;padding:0 14px">返回 ›</button></div>${paintRoll(f)}<p class="muted small" style="margin:0 0 12px">${M(f.desc)}</p>${f.prog ? (f.prog.top ? '<p class="small muted" style="margin:-6px 0 12px">本業進境：已到這一行的頂了。</p>' : `<div class="small" style="margin:-6px 0 12px"><div style="display:flex;justify-content:space-between"><span>本業進境 ${f.prog.xp}／${f.prog.need}　下一步：${M(f.prog.next)}</span><span class="muted">今年做了 ${f.prog.n} 件</span></div><div style="height:6px;background:rgba(201,168,106,.18);border-radius:3px;margin-top:6px;overflow:hidden"><div style="width:${Math.max(2, Math.round((f.prog.xp / f.prog.need) * 100))}%;height:100%;background:#C9A86A;border-radius:3px"></div></div><div class="muted" style="margin-top:4px">練手、接活、出攤、辦差——做一件本行的事長一點進境；進境滿了、本事與門檻也到，歲末便有機會晉升。</div></div>`) : ""}
-    ${f.id==="home"?playHistory():""}${plSvHTML(f)}${plBody(plSvStrip(f))}</div>`
+    ${f.id==="home"?playHistory():""}${plSvHTML(f)}${plBody(plSvStrip(f))}`
 					: `<div class="yr gsyr"><h2>${p.job && p.job.id === "consort" ? "宮中" : "外出"}</h2>${p.age < 3 ? "" : gsTalkBtn()}</div>
     ${plGrid(a)}`
 			);
