@@ -9615,32 +9615,100 @@ const tiles=new Map(),N=312,S=N/313.5;
   }
   pic.putImageData(data,0,0);return pic.canvas;
  }
+ const neckline={"0":[30,13,34,13],"1":[31,14,33,14],"2":[30,13,33,13],"3":[29,13,36,13],"4":[32,11,36,10],"5":[31,11,36,11],"6":[33,10,36,9],"7":[31,12,37,12],"8":[32,11,38,10],"9":[33,9,37,9],"10":[31,10,36,10],"11":[45,5,39,5],"12":[31,11,36,11],"13":[32,11,34,11],"14":[30,11,33,11],"15":[30,11,35,10],"16":[32,6,35,6],"17":[31,6,34,6],"18":[30,6,34,5],"19":[32,6,36,6],"20":[31,6,37,5],"21":[32,6,36,5],"22":[30,6,34,5],"23":[31,6,37,5],"60":[29,9,64,8],"61":[32,9,57,9],"62":[45,8,49,8],"63":[47,7,46,7],"64":[50,8,44,9],"65":[33,5,65,6],"66":[34,6,57,6],"67":[44,7,51,6],"68":[46,7,51,7],"69":[50,7,52,7],"70":[36,3,68,3],"71":[36,3,61,4],"72":[46,6,53,6],"73":[47,5,53,5],"74":[50,3,50,4],"75":[38,0,67,0],"76":[39,0,63,2],"77":[47,2,55,2],"78":[47,3,49,3],"79":[51,1,53,2],"80":[32,1,60,1],"81":[35,1,55,2],"82":[43,2,48,2],"83":[43,2,46,2],"84":[47,1,46,2],"85":[36,1,62,1],"86":[35,0,55,0],"87":[43,0,53,0],"88":[46,0,48,1],"89":[47,0,46,0],"160":[35,7,53,7],"161":[42,7,45,7],"162":[46,6,44,6],"163":[36,3,49,3],"164":[41,3,44,3],"165":[46,4,41,4],"166":[36,2,49,2],"167":[42,2,45,2],"168":[45,3,41,3]};
+ // Dedicated garment panels, coordinates relative to the nape.
+ // neck radius, shoulder elevation, lapel length, collar return, shoulder flare
+ const shapes=[
+  [39,4,42,4,1.03],[35,3,45,4,1.02],[41,6,51,3,1.04],
+  [35,3,56,3,1.01],[48,11,60,4,1.12],[44,6,57,4,1.05],
+  [39,8,48,3,1.05],[46,8,57,4,1.06],[48,9,60,5,1.08],
+  [33,7,47,4,1.04],[42,14,48,4,1.10],[58,17,66,5,1.12]
+ ];
+ function cutIndex(b){return b===136?11:Object.values(cuts).indexOf(tailoring(b))}
+ function panel(img,id,key){
+  const [radius,lift,length,back,flare]=shapes[key],robe=id<24;
+  const [span,collar]=Object.values(cuts)[key]||[545,432];
+  const [lx,ly,rx,ry]=neckline[id],width=robe?span:collar;
+  const h=robe?width*1.226:169;
+  const source=canvas(img.width,img.height);source.drawImage(img,0,0);
+  const p=source.getImageData(0,0,img.width,img.height).data;
+  const out=canvas(384,176),data=out.createImageData(384,176),q=data.data;
+  const clamp=t=>Math.min(1,Math.max(0,t));
+  for(let y=0;y<176;y++)for(let x=0;x<384;x++){
+   const dx=x-192,u=Math.abs(dx),v=y-8,sgn=dx<0?-1:1;
+   const tip=(dx<0?lx:rx)*width/400;
+   const apex=(dx<0?ly:ry)/(robe?490:165);
+   const slope=clamp((u-radius)/112);
+   const z=v+lift*slope*clamp((135-v)/68);
+   const f=clamp(1-Math.max(0,z)/100);
+   const a=u<=radius?u*tip/radius:tip+(u-radius)/flare;
+   const sx=(.5+sgn*(a*f+u*(1-f))/width)*img.width;
+   const sy=(apex+(z*(1+(56/length-1)*f))/h)*img.height;
+   if(sx<0||sy<0||sx>=img.width-1||sy>=img.height-1)continue;
+   const ix=Math.floor(sx),iy=Math.floor(sy),r=sx-ix,t=sy-iy;
+   const i=(iy*img.width+ix)*4,j=(y*384+x)*4;
+   for(let l=0;l<4;l++){
+    const m=i+l,n=m+img.width*4;
+    q[j+l]=(p[m]*(1-r)+p[m+4]*r)*(1-t)+(p[n]*(1-r)+p[n+4]*r)*t;
+   }
+  }
+  out.putImageData(data,0,0);
+  // The back of the collar turns under the neck rather than ending in points.
+  for(const side of [-1,1]){
+   const x=192+side*radius;
+   out.save();out.globalCompositeOperation='destination-over';
+   out.translate(x,8);out.scale(side,1);
+   out.beginPath();out.moveTo(-2,1);out.quadraticCurveTo(3,-back,7,5);out.lineTo(13,17);out.lineTo(0,14);out.closePath();
+   out.clip();out.drawImage(out.canvas,x-7,17,15,12,-3,-4,18,22);
+   out.fillStyle='rgba(56,34,20,.22)';out.fillRect(-3,-4,18,22);out.restore();
+  }
+  return out.canvas
+ }
+ const variants=new Map();
+ function fittedPanel(img,id,key){
+  const original=tile(id<12?180+id:id<24?198+id:id).img;
+  if(img!==original)return panel(img,id,key);
+  let sheet=variants.get(key);
+  if(!sheet){
+   sheet=new Image();variants.set(key,sheet);
+   sheet.src=wardrobeFiles[key];
+  }
+  if(!sheet.complete||sheet.naturalWidth!==3456)return panel(img,id,key);
+  const idx=id<24?id:id<90?id-36:id-106;
+  const part=canvas(384,176);
+  part.drawImage(sheet,idx%9*384,Math.floor(idx/9)*176,384,176,0,0,384,176);
+  return part.canvas
+ }
+ const wardrobeFiles=Array.from({length:12},(_,k)=>"./tailor248/"+k+".webp");
  function fitCloth(c,img,b,pt,id,robe){
   const [span,collar,drop,,old]=tailoring(b),cx=pt[0],lip=pt[4];
   const beard=whiskers(c,b,pt);
   // Lip-to-collar depth, left and right neck radii and centre offset in portrait units.
   const [depth,left,right,shift=0]=({
-   127:[29,46,46],15:[37,43,43],5:[34,36,34],11:[33,41,42],24:[24,41,36,-3],
+   127:[29,46,46],15:[37,43,43],5:[34,36,35],11:[33,41,42],24:[22,39,34,-3],
    26:[24,49,47],46:[20,41,41],133:[21,46,46],135:[26,49,47],
-   136:[35,57,56],157:[32,34,31,3],252:[29,50,48],149:[31,48,48],
-   200:[24,33,34],201:[24,34,34],202:[25,34,34],203:[23,36,36],
+   136:[45,58,57],157:[32,34,31,3],252:[29,50,48],149:[31,48,48],
+   200:[24,32,32],201:[24,34,34],202:[25,34,34],203:[23,36,36],
    240:[29,40,38],45:[24,42,42]
   })[b]||[drop+11,Math.round(collar*.116),Math.round(collar*.116)];
-  const centre=cx+shift+(robe?-1:-3),width=robe?span:collar,height=robe?span*1.226:Math.max(142,339-lip);
-  const top=lip+depth-(robe?11:5);
+  const [lx,ly,rx,ry]=neckline[id],centre=cx+shift,width=robe?span:Math.max(collar,2*Math.max(centre,314-centre)+6);
+  const height=robe?span*1.226:Math.max(142,339-lip);
+  const seam=lip+depth+({127:-4,15:2,11:2,5:1,136:-4,252:1,157:2,200:-1}[b]||0);
+  const top=seam-(ly+ry)*height/(robe?980:330);
   const frame=c.getImageData(0,0,N,N),p=frame.data,base=tile(b).p;
   const paper=headPaper(b,base);
   const flow=[36,37,41,43,56,123,128,130,135,136,137,138,139,140,141,142,143,157,243,252,253,254,255].includes(b);
   const clamp=x=>Math.max(0,Math.min(1,x));
   for(let y=Math.floor(lip*S);y<N;y++)for(let x=0;x<N;x++){
    const v=y/S-lip,dx=x/S-cx-shift,u=Math.abs(dx),i=4*(y*N+x),side=dx<0?left:right;
-   const edge=b===136?29:b>=252&&b<=255?24:b===41?16:b===135?24:b===24?10:b===11&&dx< -56?42+Math.max(0,85-u)*.52:b===5?20:(b===46||b===133?18:old-5)+Math.max(0,u-side)*.33;
+   const edge=b>=200&&b<=203?7:b===15?17:b===136?29:b>=252&&b<=255?24:b===41?16:b===135?24:b===24?10:b===157?18:b===11&&dx< -56?42+Math.max(0,85-u)*.52:b===5?20:(b===46||b===133?18:old-5)+Math.max(0,u-side)*.33;
    if(v<edge-4)continue;
    const j=((12+y%93)*N+3+x%17)*4,grain=Math.max(-6,Math.min(5,base[j+1]-paper[1]));
+   if(b===136)continue;
    const neck=clamp((side+1+Math.max(0,v-depth)*.19-u)/2.6);
-   const hair=b===157&&dx<0;
+   const hair=b===157&&dx< -34;
    if((b===136||b>=252&&b<=255)&&u>side-4&&v>27){
-    const t=v-27,sy=(lip+27+t*(b===136?.23:.29))*S,sx=x-Math.sign(dx)*t*(b===136?.08:.13);
+    const t=v-27,sy=(lip+27+t*(b===136?.16:.29))*S,sx=x-Math.sign(dx)*t*(b===136?.12:.13);
     const a=sx-Math.floor(sx),d=sy-Math.floor(sy),source=4*(Math.floor(sy)*N+Math.floor(sx));
     for(let h=0;h<3;h++){
      const n=source+h;
@@ -9648,9 +9716,10 @@ const tiles=new Map(),N=312,S=N/313.5;
     }
    }
    const strand=clamp((u-side+4)/6)*clamp((164-p[i+1])/48)*clamp((79+.35*(u-50)-v)/5);
-   const preserve=b===36||b===128||b===130||b===143?clamp((u-side+4)/6):(b===136||b>=252&&b<=255)?clamp((u-side+4)/6):b===41?clamp((84-u)/9)*clamp((u-49)/5):b===24?clamp((u-45)/6)*clamp(((dx>0?23:17)-v+grain*.3)/5):b>=136&&b<=143||b===37||b===56||b===123||b===250||b===243?strand:b===135?clamp((u-side+7)/7)*clamp(((dx<0?46:57)-.012*(u-119)**2+grain*.63-v+Math.max(0,97-u)*1.22)/5):hair?clamp((u-side+2)/5):flow?clamp((u-side-6)/8)*clamp((edge+20-v)/8):0;
-   if(b!==127&&u>side+2&&v<old+Math.max(0,u-side)*.34-4&&b!==41&&b!==24&&b!==135&&b!==136&&b<252)continue;
-   const a=clamp((v-edge+4)/5)*clamp((v-(b===24?6:11))/6)*(1-preserve);
+   const preserve=b===36||b===128||b===130||b===143?clamp((u-side+4)/6):(b===136||b>=252&&b<=255)?clamp((u-side+4)/6):b===41?clamp((84-u)/9)*clamp((u-49)/5):b===24?dx>47?clamp((24-v)/3):0:b>=136&&b<=143||b===37||b===56||b===123||b===250||b===243?strand:b===135?clamp((u-side+7)/7)*clamp(((dx<0?46:57)-.012*(u-119)**2+grain*.63-v+Math.max(0,97-u)*1.22)/5):hair?clamp((u-side+2)/5):flow?clamp((u-side-6)/8)*clamp((edge+20-v)/8):0;
+   if(u>side+16&&v<old+Math.max(0,u-side)*.28-8&&b!==41&&b!==24&&b!==135&&b!==136&&b<200)continue;
+   if(b===157&&dx< -34&&dx>=-69&&v>18){const j=4*(Math.floor((lip+16+v*.07)*S)*N+x-Math.min(9,Math.floor((v-18)*.6)));for(let h=0;h<3;h++)p[i+h]+=clamp((v-18)/11)*clamp((dx+69)/10)*(base[j+h]+grain-p[i+h]);}
+   const a=clamp((v-edge+4)/5)*clamp((v-(b===24?5:b>=200&&b<=203?4:11))/6)*(1-preserve);
    const protect=clamp((depth+8+(side-u)*.95-v)/6);
    const k=4*(Math.floor((lip+Math.min(depth+20,Math.max(depth+8,v-6)))*S)*N+Math.floor((cx+shift+dx*.63)*S));
    for(let h=0;h<3;h++){
@@ -9660,7 +9729,10 @@ const tiles=new Map(),N=312,S=N/313.5;
    }
   }
   c.putImageData(frame,0,0);
-  c.drawImage(img,centre-width/2,top,width,height);
+  const key=cutIndex(b),cloth=fittedPanel(img,id,key);
+  const neckY=b===136?lip+29:seam;
+  const sx=(left+right)/(2*shapes[key][0]);
+  c.drawImage(cloth,centre-192*sx,neckY-8,384*sx,176);
   if(beard)c.drawImage(beard,0,0,N/S,N/S);
  }
  // Compose a seated figure from the same painted face. Remove only paper connected to the outer edges.
