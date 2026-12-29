@@ -6036,7 +6036,7 @@ function It() {
  achBk();
  const a=It(),all=q.ACHS,groups=[...new Set(all.map(e=>e.g))],count=L=>L.filter(e=>a[e.id]).length+'/'+L.length;
  const icon=i=>`<i style="background-position:${i%4*100/3}% ${Math.floor(i/4)*100/3}%"></i>`;
- ee(`<section id="aBook"><header>${icon(15)}<div><div class="kicker">傳世名冊</div><strong>成就圖鑑</strong>　${count(all)}<div style="height:4px;background:#b896632e;margin-top:6px"><div style="height:100%;background:#a15139;width:${100*countNum()/all.length}%"></div></div></div></header>
+ ee(`<section id="aBook"><header>${icon(15)}<div><div class="kicker">傳世名冊</div><strong>成就</strong>　${count(all)}<div style="height:4px;background:#b896632e;margin-top:6px"><div style="height:100%;background:#a15139;width:${100*countNum()/all.length}%"></div></div></div></header>
  <small>歷世首次留名可得輪迴點。一般四點，隱藏八點。</small>
  <nav>${['一般','隱藏'].map((t,i)=>`<button>${t} ${count(all.filter(e=>+!!e.sec===i))}</button>`).join('')}</nav>
  <aside><select aria-label="成就類別"></select><select aria-label="收錄狀態"><option>全部</option><option>已收錄</option><option>未收錄</option></select></aside>
@@ -6269,8 +6269,9 @@ function openEvents(back){
  </style><div class="kicker">浮生錄</div><h2>活動</h2>
  ${r?`<details class="card"><summary>輪迴商店已結束 · 已退 ${Number(r.amount)} 點</summary>${r.ids.map(id=>q.BUFFS.find(b=>b.id===id)).filter(Boolean).map(b=>M(b.n)+'　'+b.cost+' 點').join('<br>')}</details>`:''}
  <h3>當期</h3><div id="evLive"></div>${fair(week,true)}
+ <h3>永久</h3>
+ ${roll('燕','燕歸時，故人來','三生石 · 免費十連，每份存檔限領一次',jadeBanner())}
  <h3>往期</h3><div id="evPast"></div>${fair(week-1,false)}
- ${roll('燕','燕歸時，故人來','往期贈禮 · 結緣玉',jadeBanner())}
  <button class="btn" id="cl">返回</button>`);
  const live=it('#evLive'),past=it('#evPast');
  function pair(count){
@@ -6314,7 +6315,7 @@ function jadeBanner(){
  <p>三生石畔，六十般天賦，十段相逢。也許有一天，你會在陌生的眉眼裡，認出故人的笑。</p>
  <div class="pairFaces" aria-hidden="true">${[0,1,2,3,4,5,6,7,8,9].map(i=>ssFace(i).replace('data-portrait-id','data-guest')).join('')}</div>
  <button id="pairClaim" ${state?'disabled':''}>${state==='used'?'結緣玉已用 · 十籤已開':state==='held'?'已領取 · 結緣玉一枚':'收下結緣玉 · 免費求十籤'}</button>
- <div id="pairStatus" role="status">進入此生，點信匣旁的玉環，選「以玉求十籤」。重複每籤返 3 點。每份本機紀錄限領一次，可留到來世使用。</div></div></section>`
+ <div id="pairStatus" role="status">進入此生，點信匣旁的玉環，選「以玉求十籤」。重複每籤返 3 點。每份存檔限領一次，可留到來世使用。</div></div></section>`
 }
 function jadeClaim(){
  const btn=it('#pairClaim');if(!btn)return;
@@ -6432,7 +6433,7 @@ function ssOpen(tab){
  const F=q.fate;F.start(p);
  const el=document.createElement('dialog');
  el.id='ssDialog';el.setAttribute('aria-label','三生石');
- el.innerHTML=`<header><button data-op="back">‹ 返回</button><div class="ssBal">${ssCoin} 輪迴點 <b>${Ee().pts}</b></div><button data-op="rules">籤規</button></header><div id="ssStage"></div><canvas></canvas>`;
+ el.innerHTML=`<header><button data-op="back">‹ 返回</button><div class="ssBal">${ssCoin} 輪迴點 <b>${Ee().pts}</b></div><button data-op="rules">結緣說明</button></header><div id="ssStage"></div><canvas></canvas>`;
  document.body.append(el);el.showModal();
  const stage=el.querySelector('#ssStage'),bal=el.querySelector('.ssBal'),num=bal.querySelector('b'),cv=el.querySelector('canvas'),ctx=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const fitJade=()=>{const foot=stage.querySelector('.ssFoot');if(foot&&!stage.querySelector('.ssCast'))stage.style.setProperty('--footH',Math.max(0,el.getBoundingClientRect().bottom-foot.getBoundingClientRect().top+8)+'px')};
@@ -6481,7 +6482,13 @@ function ssOpen(tab){
  }
  function rules(){
  const d=Ee().sanshi||{};
- board('rules',`<div><h2>籤規</h2><p>每生自帶三項天賦。新天賦全數生效，已過的年歲不追補。抽得的人物與天賦只留此生，子女另承血脈。無須付費。</p><h3>一籤五點 · 十籤四十五點</h3><p>結緣玉可求十籤，不扣輪迴點，重複每籤返 3 點，與一般求籤共用保底。返還的點數可自由使用。</p><p>單籤、十籤與結緣玉都一樣。重複的天賦或人物，每張返還 3 輪迴點。</p><h3>每籤機率（含人物）</h3><p>天品　1.5%　其中人物占全池 0.5%<br>絕品　8%　其中人物占全池 2%<br>上品　28%　其中人物占全池 6%<br>良品　62.5%　全為天賦</p><p>連續未得，至第 10 籤至少上品、第 30 籤至少絕品、第 100 籤必為天品。連續 50 籤未得新人物、200 籤未得新天品人物時，優先補齊未遇者，若與品級保底衝突先保品級。計數跨世保留。</p><p>距保底最多　上品 ${10-(d.ten||0)} · 絕品 ${30-(d.ss||0)} · 天品 ${100-(d.ur||0)} 籤</p><h3>有緣相逢</h3><p>十八歲起，照「此生所得」指引外出。來年再訪，彼此有意、情分滿六十且可自由婚配，再隔年便能在自家議親。也可長作知己。</p>${button('home','知曉了','ssGold')}</div>`)
+ board('rules',`<div class="jadeGuide"><h2>結緣說明</h2><h3>距保底最多還需</h3>
+ <div class="jadeSteps">${[['上品',10,d.ten],['絕品',30,d.ss],['天品',100,d.ur]].map(([name,n,v])=>'<div>'+name+'<strong>'+Math.max(1,n-(v||0))+' 籤</strong><progress max="'+n+'" value="'+(v||0)+'"></progress></div>').join('')}</div>
+ <p>每 10 籤至少一張上品以上，30 籤至少一張絕品以上，100 籤必得天品。各品級分別計數，跨世保留。</p>
+ <h3>結緣花費</h3><p>一籤 5 點，十籤 45 點。結緣玉或十連券可抵十籤，與一般求籤共用保底。重複的天賦或人物，每張返還 3 輪迴點。無須付費。</p>
+ <h3>每籤機率</h3><table><thead><tr><th>品級</th><th>合計</th><th>天賦</th><th>人物</th></tr></thead><tbody>${[['天品',1.5,1,0.5],['絕品',8,6,2],['上品',28,22,6],['良品',62.5,62.5,0]].map(([k,...v])=>'<tr><th>'+k+'</th>'+v.map(x=>'<td>'+x+'%</td>').join('')+'</tr>').join('')}</tbody></table>
+ <p>連續 50 籤未得新人物、200 籤未得新天品人物時，優先補齊未遇者。若與品級保底衝突，先保品級。</p>
+ <h3>此生所得</h3><p>每生自帶三項天賦。新天賦全數生效，已過的年歲不追補。人物與天賦只留此生，子女另承血脈。</p><h3>有緣相逢</h3><p>十八歲起，照「此生所得」指引外出。來年再訪，彼此有意、情分滿六十且可自由婚配，再隔年便能在自家議親。也可長作知己。</p>${button('home','知曉了','ssGold')}</div>`)
  }
  function last(){
  const a=p.destiny.last;
@@ -6657,7 +6664,7 @@ function festivalPlayers(s){
 				["activities","活動","當期與往期活動","M4 4h16v16H4z M8 2v5 M16 2v5 M4 9h16 M12 11l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"],
 				["collb","寶閣","金御寶閣","M3 11h18v10H3z M3 11V8q0-4 4-4h10q4 0 4 4v3 M6 4v17 M18 4v17 M10 11v4h4v-4"],
 				["book","畫卷","結局畫卷","M5 3h14v18H5z M3 3h18 M3 21h18 M5 16l5-6 4 5 2-2 3 3 M14 7a1 1 0 1 0 2 0 1 1 0 1 0-2 0"],
-				["achb","成就圖鑑","傳世名冊","M6 3h12v5q0 6-6 8-6-2-6-8z M6 5H2q0 7 6 7 M18 5h4q0 7-6 7 M12 16v5 M7 21h10"],
+				["achb","成就","傳世名冊","M6 3h12v5q0 6-6 8-6-2-6-8z M6 5H2q0 7 6 7 M18 5h4q0 7-6 7 M12 16v5 M7 21h10"],
 				["sndc","音效","音樂與音效","M9 17V5l11-2v12 M9 9l11-2 M9 17a3.5 2.7 0 1 1-7 0 3.5 2.7 0 1 1 7 0 M20 15a3.5 2.7 0 1 1-7 0 3.5 2.7 0 1 1 7 0"],
 				["chlog","更新","更新紀要","M5 3h14v18H5z M3 6h4 M3 12h4 M3 18h4 M10 8h6 M10 12h6 M10 16h4"]
 			];
@@ -7475,8 +7482,13 @@ function bornFromLetter(t){
  q.fate.start(s)
  return s
 }
+const rareItem=x=>x&&q.HEIR.find(h=>h.t>=3&&h.id===x.cid&&h.n===x.n)
 window.familyGame={
- status(){const s=fe(me);return {children:matchChildren(s),money:s?.money||0,departed:s?.departed||[],canBirth:(!s||s.dead&&s.recorded)&&['start','end'].includes(xe),items:(s?.items||[]).map(x=>x.n),alive:s&&!s.dead}},
+ exhibit(name){
+  const h=q.HEIR.find(x=>x.n===name&&x.t>=3)
+  return h?'<div style="background:radial-gradient(ellipse at top,#675039,#29211e);padding:14px 0;border-bottom:6px ridge #966944">'+q.heirSvg(h.id,92)+'</div><strong style="display:block;padding:6px">'+h.n+'</strong><small>'+q.HEIR_T[h.t]+'</small>':''
+ },
+ status(){const s=fe(me);return {children:matchChildren(s),money:s?.money||0,departed:s?.departed||[],canBirth:(!s||s.dead&&s.recorded)&&['start','end'].includes(xe),sentRelic:s?.sentRelic,items:(s?.items||[]).map(x=>rareItem(x)?.n),alive:s&&!s.dead}},
  async change(cmd){
   return window.fslVault.cross(async data=>{
    const s=data.save,act=cmd.act
@@ -7491,7 +7503,7 @@ window.familyGame={
    const life=s.hallLife||[s.name,s.era,s.year-s.age,s.fam.father?.name,s.fam.mother?.name].join('|')
    if(act==="relic"){
     const item=s.items?.[cmd.i]
-    if(!item?.n||s.sentRelic||s.age<1)throw Error("本世已傳寶或物品不在。")
+    if(!rareItem(item)||item.n!==cmd.name||s.sentRelic||s.age<1)throw Error("本世已傳寶或物品不在。")
     s.sentRelic=item.n
     return {act,key:await digest(life),item:item.n,author:s.name}
    }

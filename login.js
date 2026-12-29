@@ -509,6 +509,8 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
   <small>訪客仍可獨自遊玩。首次登入請看清兩份進度，再選擇要保留的一卷，覆蓋後無法合併。</small>`
   b.before(a)
  }
+ const shelf=rows=>'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr));gap:10px">'+rows+'</div>'
+ const showTreasure=(name,foot)=>{const art=window.familyGame.exhibit(name);return art?'<div style="text-align:center;background:#f9edd3;color:#452e19;border:4px double #946b40;padding-bottom:10px">'+art+'<div>'+foot+'</div></div>':''}
  const pages={home:"宗族",send:"送子成家",match:"天下婚帖",offers:"往來庚帖",book:"夫妻合傳",birth:"投生帖",adopt:"慈幼堂",friends:"世交",mail:"驛站",treasure:"珍寶閣",fair:"天下盛會",trade:"商號",news:"天下風聞"}
  const route={hall:"match",home:"home",zdYard:"home",post:"mail",tea:"news",school:"friends",market:"trade",estate:"treasure",orphan:"adopt",temple:"adopt",dojo:"fair",lib:"friends",pawn:"treasure"}
  const title={hall:"月老祠 · 千里姻緣",home:"拜訪線上宗祠",zdYard:"拜訪線上宗祠",post:"驛站 · 寄送家書",school:"世交 · 登門求學",temple:"慈幼堂 · 認養後人"}
@@ -563,8 +565,8 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
     const a=JSON.parse(f.profile)
     return box(a.surname+a.name+(f.sworn?' · 兩家世交':''),showOwner(a)+wbutton("登門拜訪","visitHall",f.player)+'<div class="kinrow">'+['書信','世交','雅宴','賀禮','回禮'].map(k=>wbutton(k,'letter',f.player+':'+k)).join('')+'</div>'+mine.filter(o=>!o.p.trained).map(o=>wbutton('送'+o.p.name+'求學','study',f.player+':'+o.id)).join(''))
    }).join('')||empty('可從好友名帖結交新朋友。'))
-  if(tab==='treasure')return wbutton("查看珍藏","visitHall",w.id)+empty("每一世可留一件物品的圖錄與原主姓名，不會移走行囊中的實物。")+
-   (s.items.map((a,i)=>a?wbutton('收錄'+a,'relic',i):'').join('')||'行囊暫無藏品。')
+  if(tab==='treasure')return wbutton("查看珍藏","visitHall",w.id)+empty("傳世、絕世奇珍方可入櫃。每世限留一件圖錄，實物仍在行囊。")+
+   (s.sentRelic?empty('本世已收錄。'):s.items.some(Boolean)?shelf(s.items.map((a,i)=>a?showTreasure(a,wbutton('收錄','relic',i)):'').join('')):empty('行囊暫無傳世或絕世奇珍。'))
   if(tab==='trade')return box("合夥行商",'<p>每日可發一帖。由另一家合夥，期滿一日各得兩點，七日內回來結算。</p>'+['香料','綢緞','茶葉'].map((a,i)=>wbutton(a,'trade',i)).join('')+w.trade.map(a=>'<p>'+esc(a.item)+' · '+(a.partner?'已合夥':a.owner===w.id?'待人合夥':wbutton('一同經營','join',a.id))+' '+left(a.closes-w.now)+'</p>').join(''))
   return box('茶樓風聞',w.news.map(x=>'<p>'+pair(x)+'　喜結連理。</p>').join('')||'近日風平浪靜。')+group(['fair','trade'])
  }
@@ -605,7 +607,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
   try{
    if(cmd==='visitHall'){
     const a=await getWorld('cabinet',{target:val});if(val!==w.id)getWorld('visit',{target:val,kind:'拜訪'}).catch(()=>{})
-    frame(banner(JSON.parse(a.profile))+'<section>'+showOwner(JSON.parse(a.profile))+wbutton('返回','go',tab)+box('珍寶閣',a.relics.map(x=>{const r=JSON.parse(x.item);return '<p>'+esc(r.author)+' · '+esc(r.name)+'</p>'}).join('')||'尚無藏品。')+box('畫像長廊',a.lives.map(x=>{const r=JSON.parse(x.entry);return '<details><summary>'+esc(r.name)+' · '+esc(r.title)+'</summary><div class="portrait">'+window.__avatar(r.name,r.gender,r.age,60,{dress:{w:3}})+'</div><p>'+esc(r.line)+'</p></details>'}).join('')||'尚無紀錄。')+'</section>')
+    frame(banner(JSON.parse(a.profile))+'<section>'+showOwner(JSON.parse(a.profile))+wbutton('返回','go',tab)+box('珍寶閣',a.relics.length?shelf(a.relics.map(x=>{const r=JSON.parse(x.item);return showTreasure(r.name,'原主 · '+esc(r.author))}).join('')):'尚無藏品。')+box('畫像長廊',a.lives.map(x=>{const r=JSON.parse(x.entry);return '<details><summary>'+esc(r.name)+' · '+esc(r.title)+'</summary><div class="portrait">'+window.__avatar(r.name,r.gender,r.age,60,{dress:{w:3}})+'</div><p>'+esc(r.line)+'</p></details>'}).join('')||'尚無紀錄。')+'</section>')
     return
    }
    if(cmd==='collect')await window.fslVault.collect(w.reward.earned,w.reward.due)
@@ -624,8 +626,9 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
     await window.familyGame.change({act:cmd,t:w.tickets.find(t=>t.id===val)})
     d.close();return
    }else if(cmd==='relic'){
-    if(!confirm('每世只可收錄一件，確定選這件？'))return
-    await window.familyGame.change({act:cmd,i:+val})
+    const name=window.familyGame.status().items[+val]
+    if(!name||!confirm('每世只可收錄一件，確定收錄「'+name+'」？'))return
+    await window.familyGame.change({act:cmd,i:+val,name})
    }else if(cmd==='letter'){
     const detail={赴宴:'今夜松風正好，攜一壺清茶前來。',書信:'庭前花發，忽念故人。近來起居可安？',世交:'願兩家長相往來，世世相知。',雅宴:'後園設小宴，盼君攜茶來聚。',賀禮:'送上一枝新梅，願滿庭春色。',回禮:'承蒙厚意，回贈一盞春茶。'}[second]
     if(!confirm('送出'+second+'？'+detail))return
