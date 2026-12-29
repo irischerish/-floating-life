@@ -6388,22 +6388,37 @@ function ssOpen(tab){
  const stage=el.querySelector('#ssStage'),bal=el.querySelector('.ssBal'),num=bal.querySelector('b'),cv=el.querySelector('canvas'),ctx=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const fitJade=()=>{const foot=stage.querySelector('.ssFoot');if(foot&&!stage.querySelector('.ssCast'))stage.style.setProperty('--footH',Math.max(0,el.getBoundingClientRect().bottom-foot.getBoundingClientRect().top+8)+'px')};
  const fitObserver=new ResizeObserver(fitJade);fitObserver.observe(el);
- let page='home',timer,ani,burst=[],clock=0;
+ let castTime=0,page='home',timer,ani,burst=[],clock=0;
  const dots=Array.from({length:21},()=>[Math.random(),Math.random(),.3+Math.random()]);
  function paint(t){
  ani=requestAnimationFrame(paint);if(t-clock<28)return;clock=t;
  const w=cv.width=el.clientWidth,h=cv.height=el.clientHeight;
- for(const [x,y,v] of dots){ctx.fillStyle='rgba(190,91,73,'+(.4+.35*Math.sin(t*.002+x*20))+')';ctx.beginPath();ctx.arc(x*w+10*Math.sin(t*.0007+y*16),((y+1-(t*.000035*v)%1)%1)*h,v*1.4,0,7);ctx.fill()}
+ if(page==="home"||page==="cast"){
+ const casting=page==="cast",bw=Math.min(w,h*.60);
+ for(let i=0;i<(casting?42:13);i++){
+ const [x,y,v]=dots[i%21],phase=t*.0011+i*17;
+ const f=(y+t*v*.000085)%1;
+ ctx.save();
+ if(casting){
+ const radius=(t-castTime)*.00045*bw*(.4+v);
+ ctx.translate(w/2+bw*.054+Math.sin(phase*2)*radius,h*.48+Math.cos(phase*2)*radius);
+ }else ctx.translate(w/2+(x-.5)*bw+Math.sin(phase)*23,h*f);
+ ctx.rotate(phase*1.5);ctx.scale(.9+.4*Math.cos(phase),.8);
+ ctx.globalAlpha=casting?.87:.68*Math.sin(Math.PI*f);
+ ctx.fillStyle=i%2?"#c36959":"#e8967a";
+ ctx.beginPath();ctx.moveTo(-5,0);ctx.bezierCurveTo(-1,-5,6,-4,5,0);ctx.bezierCurveTo(4,3,1,4,-5,0);ctx.fill();ctx.restore();
+ }
+ }else for(const [x,y,v] of dots){ctx.fillStyle='rgba(190,91,73,'+(.4+.35*Math.sin(t*.002+x*20))+')';ctx.beginPath();ctx.arc(x*w+10*Math.sin(t*.0007+y*16),((y+1-(t*.000035*v)%1)%1)*h,v*1.4,0,7);ctx.fill()}
  burst=burst.filter(([a,b,start,col])=>{const r=(t-start)/1150;if(r>1)return false;ctx.globalAlpha=1-r;ctx.fillStyle=col;{const px=w/2+a*Math.sqrt(Math.abs(r)),py=h*.45+b*r+r*r*140;if(Math.abs(px-w/2)>Math.min(w*.445,225,h*.24)){ctx.beginPath();ctx.arc(px,py,1.65,0,Math.PI*2);ctx.fill()}};return true})
  }
  if(!still)ani=requestAnimationFrame(paint);
  function pop(rank){if(still||rank==='R')return;const c={SR:'#b45937ac',SSR:'#824385aa',UR:'#df9902cc'}[rank];burst.push(...Array.from({length:rank==='UR'?50:18},()=>[(Math.random()-.5)*650,(Math.random()-.74)*800,performance.now(),c]))}
  function button(op,label,c='',off=false){return `<button data-op="${op}" class="${c}" ${off?'disabled':''}>${label}</button>`}
  function home(msg=''){
- clearTimeout(timer);page='home';num.textContent=Ee().pts;
- stage.innerHTML=`<div class="ssShrine"><div class="ssTitle">三生石<small>一籤一遇　只在今生</small></div><div class="ssBamboo"></div><div class="ssCup"></div></div><div class="ssFoot"><p role="status">${msg|| (jadeState()==='held'?'結緣玉限定 · 重複每籤返 3 點':Ee().pts<5?'輪迴點不足五點，可於人生結局獲得。':'天賦與人物同池 · 重複每籤返 3 點')}</p>${jadeState()==='held'?button('jade','<i class="pairIcon"></i>以玉求十籤 · 免費','pairUse'):''}<div class="ssControls">${button('1','求一籤<small>'+ssCoin+' 5</small>','ssGold',Ee().pts<5)}${button('10','求十籤<small>'+ssCoin+' 45</small>','ssRed',Ee().pts<45)}</div><div class="ssLinks">${button('mine','此生所得')}${button('pool','籤譜')}${p.destiny.last?button('last','上次求籤'):''}</div></div>`;fitObserver.disconnect();fitObserver.observe(el);fitObserver.observe(stage.querySelector('.ssFoot'));fitJade()
+ clearTimeout(timer);page='home';el.classList.add('plum');num.textContent=Ee().pts;
+ stage.innerHTML=`<div class="ssShrine"><div class="ssTitle">三生石<small>一籤一遇　只在今生</small></div><div class="plumLight"></div></div><div class="ssFoot"><p role="status">${msg|| (jadeState()==='held'?'結緣玉限定 · 重複每籤返 3 點':Ee().pts<5?'輪迴點不足五點，可於人生結局獲得。':'天賦與人物同池 · 重複每籤返 3 點')}</p>${jadeState()==='held'?button('jade','<i class="pairIcon"></i>以玉求十籤 · 免費','pairUse'):''}<div class="ssControls">${button('1','求一籤<small>'+ssCoin+' 5</small>','ssGold',Ee().pts<5)}${button('10','求十籤<small>'+ssCoin+' 45</small>','ssRed',Ee().pts<45)}</div><div class="ssLinks">${button('mine','此生所得')}${button('pool','籤譜')}${p.destiny.last?button('last','上次求籤'):''}</div></div>`;fitObserver.disconnect();fitObserver.observe(el);fitObserver.observe(stage.querySelector('.ssFoot'));fitJade()
  }
- function board(id,s){page=id;stage.innerHTML='<section class="ssBoard">'+s+'</section>'}
+ function board(id,s){el.classList.remove('plum');page=id;stage.innerHTML='<section class="ssBoard">'+s+'</section>'}
  function item(k){
  const i=k-60,s=F.people[i],d=p.destiny,t=F.talents[k],own=s?d.stars[i]:F.has(p,k);
  return s?{rank:s.rank,title:s.name,art:ssFace(i),tag:own?.name?M(own.name):s.loc,txt:s.quote+'<br>'+ (own?F.info(p,i):s.loc+' · '+s.intro)+'<br>子女血脈 · '+s.gene+'（'+s.effect+'）'}:{rank:t[0],title:t[1],art:ssArt(k),tag:'天賦',txt:t[2]+(d.hits[k]?.y===p.year?' · 本年已觸發':'')}
@@ -6464,7 +6479,7 @@ function focus(z,j=-1){
  if(!jadeWrite(s,m,use))return home('本機空間不足或無法儲存，未扣點。')
  }catch(e){return home(e.message||'未能求籤。')}
  Object.assign(p,s);
- page='cast';stage.querySelector('.ssShrine').classList.add('ssCast');stage.querySelector('.ssFoot').innerHTML='<p>籤落有聲，且看今生。</p>';bal.classList.add('pay');
+ castTime=performance.now();page='cast';stage.querySelector('.ssShrine').classList.add('ssCast');stage.querySelector('.ssFoot').innerHTML='<p>籤落有聲，且看今生。</p>';bal.classList.add('pay');
  let start=performance.now();
  function tick(t){if(!el.open||page!=='cast')return;
  const pct=Math.min(1,(t-start)/750);num.textContent=from-Math.round(pct*(count===1?5:45));if(pct<1)requestAnimationFrame(tick)}
@@ -10366,7 +10381,94 @@ const Rn = new Map();
 			),
 				(it("#cl").onclick = () => (f ? f() : ne())));
 		}
-		function Da(a, f, e) {
+		function bindNursery(key){
+ const m=/^kid:(\d+)$/.exec(key);if(!m)return;
+ const child=p.kids[+m[1]],head=vt.querySelector(".fdw:not(.gone) .fmh");
+ const available=()=>child&&child.alive&&!child.dead&&!child.away&&!child.gone&&!child.priv&&!child.emperor&&!child.married&&child.age>=0&&child.age<3&&!p.dead&&!(p.jail>0)&&!p.pending?.length&&!q.familyBlocked(p,key);
+ if(!head||!available())return;
+ const btn=document.createElement("button");btn.className="cotEnter";btn.type="button";
+ btn.textContent="照料寶寶　›";head.after(btn);
+ btn.onclick=()=>{
+ if(!available()||document.querySelector("#cotRoom"))return;
+ const d=document.createElement("dialog"),name=M(child.nick||child.name||"寶寶"),[room,label]=q.nursery(p);
+ const seed=[...child.name||"兒"].reduce((a,c)=>a+c.codePointAt(0),+m[1]);
+ const foods=child.age===0?["乳汁"]:["乳汁","小米粥","蒸蛋羹","梨泥","南瓜泥","山藥糊"];
+ const fav=child.age===0?0:1+seed%5;
+ const state=child.nursery?.year===p.year?child.nursery:{year:p.year,foods:[],nap:false};
+ const poor=room===6||room===0;
+ d.id="cotRoom";d.setAttribute("aria-label","照料"+child.name);
+ d.style.setProperty("--linen",(child.g==="f"?["#cf765b","#b76474","#ce876c"]:["#557f84","#508975","#6b799a"])[seed%3]);
+ d.innerHTML=`<div class="cotHead"><div><b>${name}</b>　${child.age?child.age+"歲":"襁褓"}<small>${M(label)}　·　親密 <span></span></small></div><button data-do="close" aria-label="返回人物頁">返回</button></div>
+ <div class="mat"><button class="toddler" data-do="pat" aria-label="摸摸寶寶">
+ <svg viewBox="0 0 180 146" fill="none" stroke="#674230" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+ <defs><radialGradient id="cheekLight" cx=".6" cy=".38" r=".68"><stop stop-color="#fff1d5"/><stop offset=".8" stop-color="#ffd6ad"/><stop offset="1" stop-color="#e8a880"/></radialGradient><linearGradient id="tuft" x2=".25" y2="1"><stop stop-color="#634331"/><stop offset="1" stop-color="#302329"/></linearGradient></defs>
+ <ellipse cx="88" cy="132" rx="73" ry="7" stroke="none" fill="#5a331746"/>
+ <g class="tiny">
+ <g class="moving">
+ <g fill="var(--linen)"><path class="rear" d="M58 95q17 22-2 28l-30 1-4-10 15-3-6-16Z"/><path class="reach" d="M101 90l21 24q10-1 14 6l-2 4h-22L86 101Z"/>
+ <path d="M26 105Q14 78 53 76L96 68Q119 86 97 113L55 114Z"/>
+ <path fill="#fff2cc" d="M67 74l9-1 5 40-9 2Z"/><path d="M72 87q-19-14-13-1l13 1q14-14 12 0H72l-8 10m8-10 9 10" stroke="#f5dc9e"/>
+ <g class="rear near"><path d="M39 86Q61 86 62 112Q62 133 26 129L25 116L39 113Q28 109 32 98"/><path fill="#fff2cc" d="M28 114l6-1 3 17-8 1Z"/><path fill="#854437" d="M28 115Q12 104 11 117Q10 131 30 130Z"/></g>
+ <g class="reach near"><path d="M81 93Q77 116 90 128L106 124Q98 110 104 94"/><path fill="#ffe9b4" d="M86 122l17-6 4 8-17 6Z"/><path d="M94 130q2 5 19 2 7-5-8-9Z" fill="#ffd2a7"/></g></g></g>
+ <g class="doze"><rect x="16" y="103" rx="12" width="149" height="32" fill="#ead0ab"/><path d="M19 130Q1 71 74 72Q106 72 119 127Z" fill="var(--linen)"/><path d="M32 109q24-21 47-9m-42 16q24-19 47-8" stroke="#ffe6b9"/></g>
+ <g class="bob">
+ <path d="M78 69Q50 21 102 14Q149 6 154 50L142 75Z" fill="url(#tuft)"/>
+ ${seed%2?'<circle cx="97" cy="15" r="13" fill="url(#tuft)"/><path stroke="var(--linen)" stroke-width="5" d="M85 22l21-5"/>':'<path fill="url(#tuft)" d="M101 20Q85 4 114 6L108 10Q120 6 121 19Z"/>'}
+ <path d="M78 57C55 48 62 82 81 78Q91 98 120 96Q172 94 153 52L149 39Q129 41 121 27Q115 39 90 39L86 57Z" fill="url(#cheekLight)"/>
+ <path d="M92 48q6-5 13-3m29 0q6-1 10 3M120 69l3 1" stroke="#975641"/>
+ <g fill="#ea9078" opacity=".48" stroke="none"><ellipse cx="91" cy="72" rx="10" ry="5"/><ellipse cx="145" cy="71" rx="9" ry="5"/></g>
+ <g class="eyes" stroke="none" fill="#432721"><ellipse cx="101" cy="61" rx="5.3" ry="7"/><ellipse cx="139" cy="60" rx="5" ry="7"/><g fill="white"><circle cx="103" cy="58" r="2"/><circle cx="141" cy="57" r="2"/></g></g>
+ <path class="shut" d="M94 60q7 7 14 0m24-1q7 7 13 0"/>
+ <path class="smile" fill="#b45144" d="M112 76q9 4 16-1-5 16-16 1Z"/>
+ </g></g>
+ <g class="tub"><path fill="#b27a4e" d="M20 98L29 135Q83 146 152 135L161 98Z"/><path d="M28 126Q90 138 154 126M24 111Q90 122 157 111" stroke="#654431" stroke-width="5"/><path d="M48 104v33m45-36v39m39-36v33"/><ellipse cx="91" cy="99" rx="71" ry="8" fill="#98c6bd"/><g stroke="#fff" fill="#fffc"><circle cx="51" cy="93" r="9"/><circle cx="62" cy="95" r="6"/><circle cx="125" cy="97" r="5"/><circle cx="142" cy="89" r="9"/></g></g>
+ <g class="spoon"><path d="M123 80q14 17 20 1l33-6" stroke="#794529" stroke-width="6"/><ellipse cx="134" cy="80" rx="10" ry="4" fill="#ffe4ab"/></g>
+ </svg></button><div class="cotFx"></div></div>
+ <div class="cotTalk" role="status"></div><div class="cotMenu"></div><div class="cotActions"></div>
+ <div class="cotNote">不耗銀兩與精力。每年初次照料，親密＋1。</div>`;
+ const mat=d.querySelector(".mat"),talk=d.querySelector(".cotTalk"),menu=d.querySelector(".cotMenu"),fx=d.querySelector(".cotFx");
+ mat.style.backgroundImage=window.cotArt[room===9?1:0];
+ mat.style.backgroundPosition=room===9?"center":(room%3*50)+"% "+(Math.floor(room/3)*50)+"%";
+ mat.style.backgroundSize=room===9?"cover":"304% 304%";
+ let timer,mode="";
+ const action=(id,t)=>'<button data-do="'+id+'">'+t+'</button>';
+ function render(text){
+ d.querySelector(".cotHead span").textContent=child.aff??50;
+ mat.dataset.mode=state.nap?"sleep":mode;
+ talk.textContent=text;
+ d.querySelector(".cotActions").innerHTML=state.nap?action("wake","輕喚醒來"):action("food","餵食")+action("pat","摸摸")+action("wash",poor?"擦澡":"洗澡")+action("bed","哄睡");
+ menu.innerHTML=mode==="food"?foods.map((t,i)=>action("eat"+i,t+(state.foods.includes(t)?" ✓":""))).join(""):"";
+ }
+ function idle(){return state.nap?"睡得正香，小手還攥著衣角。":(state.foods.length?"吃過"+state.foods.join("、")+"。":"")+(state.wash?"身上乾乾淨淨的。":"")+(state.pat?"一見你就伸手討抱。":"輕點小腦袋，摸摸孩子。")}
+ function play(kind,symbol,text){
+ mode=kind;fx.replaceChildren();
+ for(let i=0;i<6;i++){let z=document.createElement("i");z.textContent=symbol;z.style.cssText="left:"+(25+Math.random()*50)+"%;animation-delay:"+i*.14+"s";fx.append(z)}
+ if(!state.bond){state.bond=true;if((child.aff??50)<100){child.aff=(child.aff??50)+1;text+="　親密＋1"}}
+ child.nursery=state;Vt();render(text);
+ if(!state.nap)timer=setTimeout(()=>{mode="";render(idle())},3200);
+ }
+ d.onclick=ev=>{
+ const op=ev.target.closest("[data-do]")?.dataset.do;if(!op)return;
+ if(op==="close"||!available())return d.close();
+ clearTimeout(timer);
+ if(op==="wake"){state.nap=false;return play("pat","✧","揉揉眼睛，打了個小小的呵欠。")}
+ if(state.nap)return render("你輕輕摸了摸額頭。孩子翻個身，又睡熟了。");
+ if(op==="food"){mode=mode==="food"?"":"food";return render(!mode?idle():child.age?"今日想吃些什麼？":"尚在襁褓，先餵些奶。")}
+ if(op.startsWith("eat")&&mode==="food"){
+ const i=+op.slice(3),food=foods[i];if(!food)return;
+ if(!state.foods.includes(food))state.foods.push(food);
+ return play(i===0?"milk":"eat","✧",i===0?"小口小口喝著奶，靠在你懷裡打了個嗝。":i===fav?"才嚐了一口"+food+"，便笑得瞇起了眼。原來最愛這一味！":"你把"+food+"吹涼了些，孩子張嘴吃了一口。");
+ }
+ if(op==="pat"){state.pat=true;play("pat","♥","你揉了揉小腦袋，孩子咯咯笑著，捉住了你的手指。")}
+ if(op==="wash"){state.wash=true;play(poor?"pat":"bath","○",poor?"你用溫熱的布巾，細細擦淨小手小腳。":"木盆裡水花四濺，你也跟著濕了半截袖子。")}
+ if(op==="bed"){state.nap=true;play("sleep","♪","你輕哼著小曲，懷裡的呼吸漸漸勻了。")}
+ };
+ d.onclose=()=>{clearTimeout(timer);d.remove();if(ll===key){Dt(true);Da(key,true)}};
+ document.body.append(d);render(idle());d.showModal();
+ };
+}
+
+function Da(a, f, e) {
 			(f || un.clear(), e && (il = e));
 			const t = Ya[a];
  if(t&&q.familyBlocked(p,a)){
@@ -10435,7 +10537,7 @@ const Rn = new Map();
 						);
 					}
 				})(),
-				vt.querySelector(".yearBook")?.addEventListener("click",()=>openAnnals(a)),vt.querySelectorAll("[data-ask]").forEach((n) => (n.onclick = () => plAskOpen(n.dataset.ask, a))),
+				bindNursery(a),vt.querySelector(".yearBook")?.addEventListener("click",()=>openAnnals(a)),vt.querySelectorAll("[data-ask]").forEach((n) => (n.onclick = () => plAskOpen(n.dataset.ask, a))),
 				(it("#cl").onclick = () => {
 					((ll = null), ne());
 				}),
