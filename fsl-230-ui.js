@@ -6253,7 +6253,8 @@ function openEvents(back){
  const m=Ee(),r=m.shopReturn;
  const week=Math.floor((Date.now()+28800000)/604800000);
  const names=['曲水流觴','百花雅集','風華會'],skills=['資質','才藝','容貌'];
- const roll=(icon,name,note,body)=>`<details class="evRoll"><summary><span class="evSeal">${icon}</span><span><b>${name}</b><small>${note}</small></span><span>⌄</span></summary><div>${body}</div></details>`;
+ const icons={觴:"M4 5h16q0 10-8 10T4 5M12 15v5M7 20h10M5 9h14",花:"M12 10C1-5-1 16 10 12C-6 19 17 29 12 14C22 29 28 5 14 12C29 8 13-6 12 10Z",風:"M2 9h12a3 3 0 1 0-3-3M3 13h16a2 2 0 1 0-2-2M6 17h8a2 2 0 1 1-2 2",燕:"M12 10L2 4l5 10 5 1 5-1 5-10-10 6M12 15l-4 6 4-3 4 3-4-6"};
+ const roll=(icon,name,note,body)=>`<div class="evRoll"><button class="rollBtn" aria-expanded="false"><span class="evSeal">${icons[icon]?'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="'+icons[icon]+'"/></svg>':icon}</span><span><b>${name}</b><small>${note}</small></span><span>⌄</span></button><div hidden>${body}</div></div>`;
  function fair(w,current){
   const i=w%3;
   const date=d=>new Date(d*86400000).toISOString().slice(5,10).replace('-','／');
@@ -6261,23 +6262,29 @@ function openEvents(back){
  }
  ee(`<style>
  .evRoll{margin:10px 0;border:1px solid #af915b70;border-radius:9px;overflow:hidden}
- .evRoll summary{background:linear-gradient(105deg,#f9efd9,#e1ebdc);color:#30483e;display:flex;align-items:center;gap:13px;padding:15px;cursor:pointer;list-style:none}
- .evRoll summary span:nth-child(2){flex:1}.evRoll b{font-size:19px;letter-spacing:.14em}.evRoll small{display:block;line-height:1.6;margin-top:4px;font-size:14px}
- .evSeal{border:3px double #f6dfb4;background:#944638;color:#fff6d9;border-radius:9px;font:23px/42px serif;width:42px;text-align:center;transform:rotate(-4deg)}
+ .evRoll .rollBtn{width:100%;text-align:left;border:0;font:inherit;background:linear-gradient(105deg,#f9efd9,#e1ebdc);color:#30483e;display:flex;align-items:center;gap:13px;padding:15px;cursor:pointer;list-style:none}
+ .evRoll .rollBtn span:nth-child(2){flex:1}.evRoll b{font-size:19px;letter-spacing:.14em}.evRoll small{display:block;line-height:1.6;margin-top:4px;font-size:14px}
+ .evSeal{display:grid;place-items:center;height:42px;border:3px double #f6dfb4;background:#944638;color:#fff6d9;border-radius:9px;font:23px/42px serif;width:42px;text-align:center;transform:rotate(-4deg)}
  .evRoll>div{padding:14px;line-height:1.8}.evRoll img{width:100%;display:block}.evRoll .btn{margin-top:10px}
  </style><div class="kicker">浮生錄</div><h2>活動</h2>
  ${r?`<details class="card"><summary>輪迴商店已結束 · 已退 ${Number(r.amount)} 點</summary>${r.ids.map(id=>q.BUFFS.find(b=>b.id===id)).filter(Boolean).map(b=>M(b.n)+'　'+b.cost+' 點').join('<br>')}</details>`:''}
- <h3>當期活動</h3><div id="evLive"></div>${fair(week,true)}
- <h3>往期活動</h3><div id="evPast"></div>${fair(week-1,false)}
+ <h3>當期</h3><div id="evLive"></div>${fair(week,true)}
+ <h3>往期</h3><div id="evPast"></div>${fair(week-1,false)}
  ${roll('燕','燕歸時，故人來','往期贈禮 · 結緣玉',jadeBanner())}
  <button class="btn" id="cl">返回</button>`);
  const live=it('#evLive'),past=it('#evPast');
  function pair(count){
   const ended=count>=10;
   const html=roll('<img src="./swallow.png" alt="">','一線成雙',ended?'已額滿 · 得獎者仍可領券':count==null?'聯姻活動 · 名額待確認':'首十組聯姻 · 尚餘 '+(10-count)+' 組','<img src="./thread.png" alt="一線成雙">首十組結親的兩家各得十連券一張，首組另得雙燕同心徽章。同兩家只計首次。回封面進線上宗祠領券。<button class="btn" data-event="">前往線上宗祠</button>');
+  const expanded=live.querySelector('[aria-expanded=true]');
   live.innerHTML=ended?'':html;past.innerHTML=ended?html:'';
-  (ended?past:live).querySelector('button').onclick=()=>{ne();window.eventGate(null)};
+  if(expanded)(ended?past:live).querySelector('.rollBtn').click();
+  (ended?past:live).querySelector('[data-event]').onclick=()=>{ne();window.eventGate(null)};
  }
+ vt.querySelector('.panel').addEventListener('click',e=>{
+  const b=e.target.closest('.rollBtn');if(!b)return;
+  const body=b.nextElementSibling;body.hidden=!body.hidden;b.setAttribute('aria-expanded',String(!body.hidden));b.lastElementChild.textContent=body.hidden?'⌄':'⌃'
+ });
  pair(null);
  it('[data-event="fair"]').onclick=()=>{ne();window.eventGate('fair')};
  it('#pairClaim').onclick=jadeClaim;
@@ -6340,7 +6347,7 @@ const charmTilt=(()=>{
   const steps=Math.ceil(dt*120)||1,h=dt/steps;
   for(let j=0;j<steps;j++){
    v+=((target-angle)*115-14*v)*h;angle+=v*h;
-   tailSpeed+=((target-tail)*72-10*tailSpeed-2*v)*h;tail+=tailSpeed*h
+   tailSpeed+=((target-tail)*66-7*tailSpeed-3.6*v)*h;tail+=tailSpeed*h
   }
   doc.style.setProperty('--ssSwing',angle.toFixed(2)+'deg');
   doc.style.setProperty('--ssTail',(tail-angle).toFixed(2)+'deg');
@@ -6353,7 +6360,7 @@ const charmTilt=(()=>{
   const x=Math.cos(b)*Math.sin(g),y=Math.sin(b);
   const right=x*Math.cos(a)+y*Math.sin(a),down=y*Math.cos(a)-x*Math.sin(a);
   const tilt=Math.hypot(right,down)<.09?0:-Math.atan2(right,down)/rad;
-  target=Math.max(-30,Math.min(30,tilt));
+  target=Math.max(-39,Math.min(39,tilt*1.16));
   if(!frame){lastFrame=0;frame=requestAnimationFrame(tick)}
  }
  function pause(){
@@ -6458,14 +6465,14 @@ function ssOpen(tab){
  function button(op,label,c='',off=false){return `<button data-op="${op}" class="${c}" ${off?'disabled':''}>${label}</button>`}
  function home(msg=''){
  clearTimeout(timer);page='home';el.classList.add('plum');num.textContent=Ee().pts;
- stage.innerHTML=`<div class="ssShrine"><div class="ssTitle">三生石<small>一籤一遇　只在今生</small></div><div class="plumLight"></div></div><div class="ssFoot"><p role="status">${msg|| (jadeState()==='held'?'結緣玉限定 · 重複每籤返 3 點':Ee().pts<5?'輪迴點不足五點，可於人生結局獲得。':'天賦與人物同池 · 重複每籤返 3 點')}</p>${Ee().pairTickets>0?button('coupon','十連券 × '+Ee().pairTickets+' · 求十籤','pairUse'):''}${jadeState()==='held'?button('jade','<i class="pairIcon"></i>以玉求十籤 · 免費','pairUse'):''}<div class="ssControls">${button('1','求一籤<small>'+ssCoin+' 5</small>','ssGold',Ee().pts<5)}${button('10','求十籤<small>'+ssCoin+' 45</small>','ssRed',Ee().pts<45)}</div><div class="ssLinks">${button('mine','此生所得')}${button('pool','籤譜')}${p.destiny.last?button('last','上次求籤'):''}</div></div>`;fitObserver.disconnect();fitObserver.observe(el);fitObserver.observe(stage.querySelector('.ssFoot'));fitJade()
+ stage.innerHTML=`<div class="ssShrine"><div class="ssTitle">三生石<small>一籤一遇　只在今生</small></div><div class="ssPetals">${Array.from({length:15},(_,i)=>'<i style="--x:'+i*6+'%;--t:-'+(i*1.39)+'s"></i><b style="--x:'+(25+i*17%50)+'%;--y:'+(60+i*7%11)+'%;--t:-'+i*.73+'s"></b>').join('')}</div><div class="plumLight"></div></div><div class="ssFoot"><p role="status">${msg|| (jadeState()==='held'?'結緣玉限定 · 重複每籤返 3 點':Ee().pts<5?'輪迴點不足五點，可於人生結局獲得。':'天賦與人物同池 · 重複每籤返 3 點')}</p>${Ee().pairTickets>0?button('coupon','十連券 × '+Ee().pairTickets+' · 求十籤','pairUse'):''}${jadeState()==='held'?button('jade','<i class="pairIcon"></i>以玉求十籤 · 免費','pairUse'):''}<div class="ssControls">${button('1','求一籤<small>'+ssCoin+' 5</small>','ssGold',Ee().pts<5)}${button('10','求十籤<small>'+ssCoin+' 45</small>','ssRed',Ee().pts<45)}</div><div class="ssLinks">${button('mine','此生所得')}${button('pool','籤譜')}${p.destiny.last?button('last','上次求籤'):''}</div></div>`;fitObserver.disconnect();fitObserver.observe(el);fitObserver.observe(stage.querySelector('.ssFoot'));fitJade()
  }
  function board(id,s){el.classList.remove('plum');page=id;stage.innerHTML='<section class="ssBoard">'+s+'</section>'}
  function item(k){
  const i=k-60,s=F.people[i],d=p.destiny,t=F.talents[k],own=s?d.stars[i]:F.has(p,k);
  return s?{rank:s.rank,title:s.name,art:ssFace(i),tag:own?.name?M(own.name):s.loc,txt:s.quote+'<br>'+ (own?F.info(p,i):s.loc+' · '+s.intro)+'<br>子女血脈 · '+s.gene+'（'+s.effect+'）'}:{rank:t[0],title:t[1],art:ssArt(k),tag:'天賦',txt:t[2]+(d.hits[k]?.y===p.year?' · 本年已觸發':'')}
  }
- function card({card:k,refund:r},op){let z=item(k);return button(op,`<span class="ssWash">${z.art}<span class="ssInk"><b>${z.title.replace("，","<br>")}</b><em>${ssRank(z.rank)}</em></span></span><small>${r?'返還 '+r+' 點':z.tag}</small>`,'ssUnit '+z.rank+' ssCard')}
+ function card({card:k,refund:r},op){let z=item(k);return button(op,`<span class="ssWash">${z.art}${['UR','SSR'].includes(z.rank)?'<span class="ssGlints">'+Array.from({length:z.rank==='UR'?13:6},(_,i)=>'<i style="--x:'+(3+i*37%87)+'%;--y:'+(4+i*23%86)+'%;--t:-'+i*.41+'s"></i>').join('')+'</span>':''}<span class="ssInk"><b>${z.title.replace("，","<br>")}</b><em>${ssRank(z.rank)}</em></span></span><small>${r?'返還 '+r+' 點':z.tag}</small>`,'ssUnit '+z.rank+' ssCard')}
  function book(all){
  const f=p.destiny;
  function rows(title,ids){
@@ -6658,9 +6665,10 @@ function festivalPlayers(s){
 		}
 
 		const previousEdition=window.rollUpdate;
-window.rollUpdate={v:"v2.4.2",d:"畫中故人",t:"一線成雙",s:[
+window.rollUpdate={v:"v2.4.3",d:"庭前有客",t:"一線成雙",s:[
+ ["輪迴商店取消 · 全額退點",["!舊檔已買的加持，不論是否選用，都按原價退回輪迴點，每項只退一次。當世已獲的能力保留。請到原商店位置的「活動」查看退點明細。"]],
+ ["庭前有客",["點宗祠裡的屋舍可入正堂、童房、月老祠、藏書樓與會友亭。登入後，點遊戲右上角雙人圖示，公開雅名名帖、找好友與收信。開啟請勿打擾可停收新邀請及書信。","三生石換上月下桃花，絕品、天品在單張與總覽都能看見金光。"]],
  ["畫中故人",["三生石十位有緣人添了各自的坐姿。子女承嗣後，父母仍沿用相識時的專屬畫像。"]],
- ["活動簿",["輪迴商店已結束。舊檔已購加持按原價退回輪迴點，當世取得的能力照舊。從封面「活動」可看退點明細、當期盛會與往期贈禮。"]],
  ["線上宗祠 · 與玩家結親",["往日送兒女出門，你只能站在門前，目送花轎轉過街角。如今，紅線那頭，也有一位玩家在等這封庚帖。","用 Google 登入，從封面進「線上宗祠」，取雅名、題堂號。每一世各有際遇，歷世先祖都能在此留傳。"]],
  ["月老祠 · 兩家一紙婚書",["養育兒女至十八歲，情分滿四十，備好妝聘與新居。到紅娘館送出婚帖，與另一家互換庚帖，等對方應允。","締約滿現實一天，兩家便可翻閱夫妻合傳。若有兒女，兩家可申領投生帖，每名孩子只託付一家。"]],
  ["首十組聯姻有禮",["!全服前十組成功締約的家主，兩家各得三生石十連券一張。首組也在其內。","第一組兩位家主另得「雙燕同心」紀念徽章，下一版茶樓將以兩人的遊戲雅名傳講這段佳話。","依伺服器締約先後計算，同兩家只計首次。回封面進線上宗祠領券，於三生石免費求十籤，重複每籤返三點。"]],
@@ -7584,7 +7592,7 @@ const vl = (a, f) => `<div class="rollbar">${f || ""}<button class="btn primary"
 		}
 		function El() {
 			const a = p.health < 35;
-			return `<header class="top"><div class="tq" aria-hidden="true" style="--th:${Math.max([...p.name].length * 40, [...q.eraLabel(p)].length * 18) + 12}px"><i>命</i><span>${M(p.name)}</span><em>${M(q.eraLabel(p))}</em></div><div class="who">${ke(p.name, p.gender, p.age, p.looks, { cls: "sm", dress: q.dress(p, "me"), gear: q.gearWorn(p) })}<span class="wnm"><b>${M(p.name)}</b><span class="muted"><span class="gx">${p.gender === "m" ? "男" : "女"} · </span>${_(p.age)}</span></span><span class="hbtns"><button class="mailb thmb bbsys" id="bbsysg" aria-label="百寶書" title="百寶書（設定・收藏・攻略）">${BB_SYS}</button><button class="mailb" id="homeb" aria-label="回封面" title="回封面（進度已自動存檔）"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M5.8 9.6V20h12.4V9.6"/><path d="M10 20v-5.5h4V20"/></svg></button><button class="mailb" id="bagb" aria-label="行囊" title="行囊"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 7.2C8.5 4.6 10 3.5 12 3.5s3.5 1.1 3.5 3.7"/><path d="M8.2 7.2h7.6c2.4 1.8 4.2 5.3 4.2 8.6 0 3-2.3 4.7-5 4.7H9c-2.7 0-5-1.7-5-4.7 0-3.3 1.8-6.8 4.2-8.6z"/><path d="M9.6 11.3h4.8"/></svg>${(p.items || []).some((f) => !f.seen) ? '<i class="dot"></i>' : ""}</button><button class="mailb" id="mailb" aria-label="信匣" title="信匣"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M3 6l9 7 9-7"/></svg>${(p.letters || []).some((f) => !f.read) ? `<i>${p.letters.filter((f) => !f.read).length}</i>` : ""}</button>${ssEntry()}</span></div>
+			return `<header class="top"><div class="tq" aria-hidden="true" style="--th:${Math.max([...p.name].length * 40, [...q.eraLabel(p)].length * 18) + 12}px"><i>命</i><span>${M(p.name)}</span><em>${M(q.eraLabel(p))}</em></div><div class="who">${ke(p.name, p.gender, p.age, p.looks, { cls: "sm", dress: q.dress(p, "me"), gear: q.gearWorn(p) })}<span class="wnm"><b>${M(p.name)}</b><span class="muted"><span class="gx">${p.gender === "m" ? "男" : "女"} · </span>${_(p.age)}</span></span><span class="hbtns"><button class="mailb thmb bbsys" id="bbsysg" aria-label="百寶書" title="百寶書（設定・收藏・攻略）">${BB_SYS}</button><button class="mailb" id="homeb" aria-label="回封面" title="回封面（進度已自動存檔）"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M5.8 9.6V20h12.4V9.6"/><path d="M10 20v-5.5h4V20"/></svg></button><button class="mailb" id="bagb" aria-label="行囊" title="行囊"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 7.2C8.5 4.6 10 3.5 12 3.5s3.5 1.1 3.5 3.7"/><path d="M8.2 7.2h7.6c2.4 1.8 4.2 5.3 4.2 8.6 0 3-2.3 4.7-5 4.7H9c-2.7 0-5-1.7-5-4.7 0-3.3 1.8-6.8 4.2-8.6z"/><path d="M9.6 11.3h4.8"/></svg>${(p.items || []).some((f) => !f.seen) ? '<i class="dot"></i>' : ""}</button><button class="mailb" id="mailb" aria-label="信匣" title="信匣"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M3 6l9 7 9-7"/></svg>${(p.letters || []).some((f) => !f.read) ? `<i>${p.letters.filter((f) => !f.read).length}</i>` : ""}</button><button id="playerFriends" class="mailb" aria-label="好友 · 名帖與來信" title="好友 · 名帖與來信" ${window.fslAuth?.id()?'':'disabled'}><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.65"><circle cx="9" cy="8" r="3.6"/><path d="M2 20c0-8.6 14-8.6 14 0M15 5a3.5 3.5 0 0 1 0 7M17 14q5 1 5 6"/></svg></button>${ssEntry()}</span></div>
     <div class="meta"><span>${q.eraLabel(p)} · ${M((p.regionName || "").slice(0, 2))}${q.eraName(p.order)}</span><span>${M(q.jobTitle(p))}</span><span><b>${Math.round(p.money)}</b> 兩</span>${q.mood(p) ? `<span>心情：${q.mood(p)}</span>` : ""}${p.mourning > 0 ? `<span>守孝 ${p.mourning} 年</span>` : ""}</div>
     <div class="hp ${a ? "low" : ""}" title="康健"><i style="width:${p.health}%"></i></div><div class="hpl${a ? " low" : ""}">康健 ${Math.round(p.health)}</div>${(() => {
 				const S = [["容貌", "looks"], ["體魄", "body"], ["學識", "mind"], ["才藝", "art"], ["謀略", "wit"], ["品德", "virtue"]].filter(([, k]) => typeof p[k] == "number");
