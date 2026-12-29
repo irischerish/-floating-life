@@ -6258,7 +6258,7 @@ function openEvents(back){
  function fair(w,current){
   const i=w%3;
   const date=d=>new Date(d*86400000).toISOString().slice(5,10).replace('-','／');
-  return roll(['觴','花','風'][i],names[i],date(w*7)+' — '+date(w*7+6)+'　比'+skills[i],current?'從線上宗祠進入宗族往來，選擇本週盛會，派一名族人赴會。<button class="btn" data-event="fair">前往盛會</button>':'上週盛會已散席。');
+  return roll(['觴','花','風'][i],names[i],date(w*7)+' — '+date(w*7+6)+'　比'+skills[i],current?'天下盛會每週四零時換場（臺灣時間）。本週'+['曲水接詩','花下獻藝','畫樓展姿'][i]+'，取'+skills[i]+'的八成加上臨場發揮 0 至 20 分，前二十名登榜。<p>登入 Google 並建立宗祠後，家主可親赴，也能派成年本人、在家成年未婚子女或月老祠未婚族人。每家每週免費一次，無須送婚帖。</p><button class="btn" data-event="fair">前往盛會</button>':'上週盛會已散席。');
  }
  ee(`<style>
  .evRoll{margin:10px 0;border:1px solid #af915b70;border-radius:9px;overflow:hidden}
@@ -6665,7 +6665,8 @@ function festivalPlayers(s){
 		}
 
 		const previousEdition=window.rollUpdate;
-window.rollUpdate={v:"v2.4.3",d:"庭前有客",t:"一線成雙",s:[
+window.rollUpdate={v:"v2.4.4",d:"庭前有客",t:"一線成雙",s:[
+ ["天下盛會",["家主可親赴，也可派當世成年本人或在家成年未婚子女，不必先送婚帖。封面「活動」可查看本週比試、計分及赴會名單。"]],
  ["輪迴商店取消 · 全額退點",["!舊檔已買的加持，不論是否選用，都按原價退回輪迴點，每項只退一次。當世已獲的能力保留。請到原商店位置的「活動」查看退點明細。"]],
  ["庭前有客",["點宗祠裡的屋舍可入正堂、童房、月老祠、藏書樓與會友亭。登入後，點遊戲右上角雙人圖示，公開雅名名帖、找好友與收信。開啟請勿打擾可停收新邀請及書信。","三生石換上月下桃花，絕品、天品在單張與總覽都能看見金光。"]],
  ["畫中故人",["三生石十位有緣人添了各自的坐姿。子女承嗣後，父母仍沿用相識時的專屬畫像。"]],

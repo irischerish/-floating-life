@@ -494,7 +494,17 @@ function season(at=Date.now()){
  const getWorld=(act,args={})=>api("world",{act,...args},auth.token())
  const left=(ms)=>ms>0?'尚餘 '+Math.ceil(ms/3600000)+' 小時':'已到期'
  const opts=(list,fn)=>list.map((a,i)=>'<option value="'+i+'">'+esc(fn(a))+'</option>').join('')
+ function fairContent(w){
+  const i=w.week%3,skill=['資質','才藝','容貌'][i],date=d=>new Date(d*86400000).toISOString().slice(0,10).replaceAll('-','／')
+  const intro=['一觴隨水而來，杯停誰前，誰便接句作詩。此席看的是才思敏捷。','花下設席，各家輪番獻藝。琴曲、丹青、舞袖，皆可博得滿堂喝采。','燈火初上，來客依次登上畫樓。一身風儀，最能教人過目難忘。'][i]
+  const title=['曲水流觴','百花雅集','風華會'][i]
+  return box(title,'<p>'+intro+'</p><p>'+date(w.week*7)+' 至 '+date(w.week*7+6)+'<br>臺灣時間每週四零時換場。</p><p>本週比<b>'+skill+'</b>。取八成，再加臨場發揮 0 至 20 分，四捨五入。每家限一位，報名即結算，不耗時辰與銀兩，不影響承嗣或婚配。</p><small>成績前二十名登榜，本期沒有額外獎品。</small>')+
+  (w.entered?box('本週已赴會',esc(w.entered.entry)+' · '+w.entered.score+' 分。下週可再參加。'):
+  box('選一位赴會','<p>家主可直接赴會，基礎值為 60。也可派當世成年本人、在家成年未婚子女，或月老祠未婚族人。無須先送婚帖。</p>'+w.candidates.map(c=>'<p class="hr"><span>'+esc(c.name)+'<br><small>'+esc(c.role)+' · '+skill+' '+c.value+'</small></span>'+wbutton('赴會','contest',c.key,'main')+'</p>').join('')+'<small>'+esc(w.note)+'</small>'))+
+  box('本週榜單',w.fair.map((x,j)=>'<p>'+(j+1)+'　'+esc(x.entry)+' · '+x.score+' 分</p>').join('')||'尚無人赴會，首席虛位以待。')
+ }
  function content(w){
+  if(tab==='fair')return fairContent(w)
   const s=window.familyGame.status(),kin=w.kin.map(x=>({...x,p:JSON.parse(x.person)}))
   const mine=kin.filter(x=>x.owner===w.id&&!x.married),available=mine.filter(x=>x.expires>w.now)
   const self=id=>kin.find(x=>x.id===id)
@@ -529,11 +539,14 @@ function season(at=Date.now()){
    }).join('')||empty('可從好友名帖結交新朋友。'))
   if(tab==='treasure')return wbutton("查看珍藏","visitHall",w.id)+empty("每一世可留一件物品的圖錄與原主姓名，不會移走行囊中的實物。")+
    (s.items.map((a,i)=>a?wbutton('收錄'+a,'relic',i):'').join('')||'行囊暫無藏品。')
-  if(tab==='fair')return box(['曲水流觴','百花雅集','風華會'][w.week%3],'<p>每週一名族人赴會。本週比'+['資質','才藝','容貌'][w.week%3]+'，另看臨場發揮。</p>'+mine.map(o=>wbutton('派'+o.p.name+'赴會','contest',o.id)).join('')+w.fair.map((x,i)=>'<p>'+(i+1)+'　'+esc(x.entry)+'　'+x.score+' 分</p>').join(''))
   if(tab==='trade')return box("合夥行商",'<p>每日可發一帖。由另一家合夥，期滿一日各得兩點，七日內回來結算。</p>'+['香料','綢緞','茶葉'].map((a,i)=>wbutton(a,'trade',i)).join('')+w.trade.map(a=>'<p>'+esc(a.item)+' · '+(a.partner?'已合夥':a.owner===w.id?'待人合夥':wbutton('一同經營','join',a.id))+' '+left(a.closes-w.now)+'</p>').join(''))
   return box('茶樓風聞',w.news.map(x=>'<p>'+pair(x)+'　喜結連理。</p>').join('')||'近日風平浪靜。')+group(['fair','trade'])
  }
  async function worldPage(page='home'){
+  if(local()&&page==='fair'){
+   frame('<section><h2>天下盛會</h2><p>每週輪比資質、才藝、容貌。每家可免費派一人，取本週能力的八成加上臨場 0 至 20 分，前二十名登榜。</p><p>請回封面登入 Google，建立線上宗祠，即可由家主親赴。無須先有子女。</p></section>')
+   return
+  }
   if(local()){
    frame('<section><h2>家門往來</h2><p>請回封面登入 Google，建立本尊後再來。訪客進度仍可留在本機。</p></section>')
    return
@@ -542,7 +555,9 @@ function season(at=Date.now()){
   tab=page
   frame('<section><p>展卷中…</p></section>')
   try{
-   const w=await getWorld('read')
+   if(page==='fair')await window.fslVault.flush()
+   const w=await getWorld(page==='fair'?'fairRead':'read')
+   if(page==='fair'&&(window.fslVault.pending()||window.fslVault.busy()))w.note='進度尚未同步，顯示上次雲端名單。 '+w.note
    if(!d.open||requestNo!==n||owner!==auth.id())return
    worldData=w
    frame(banner(state.profile)+'<section><footer>'+wbutton('回宗祠','back')+wbutton('宗族總覽','go','home')+'</footer><h2>'+pages[tab]+'</h2>'+content(w)+'</section>')
@@ -568,7 +583,11 @@ function season(at=Date.now()){
     return
    }
    if(cmd==='collect')await window.fslVault.collect(w.reward.earned,w.reward.due)
-   else if(cmd==='send'){
+   else if(cmd==='contest'){
+    const c=w.candidates.find(x=>x.key===val)
+    if(!c||!confirm('確定由'+c.name+'赴會？本週只可參加一次，姓名及成績可能公開登榜。'))return
+    await getWorld('contest',{own:val,week:w.week})
+   }else if(cmd==='send'){
     const box=b.closest('article'),home=+box.querySelector('[data-home]').value,gift=+box.querySelector('[data-gift]').value,s=window.familyGame.status(),a=s.children[val]
     if(home+gift>s.money)throw Error("現銀不足，請調整妝聘。")
     if(!confirm('為'+a.person.name+'支付 '+(home+gift)+' 兩？離家後不再參與本世說親、承嗣或年度事件。姓名、出身及能力將隨婚帖公開。'))return
@@ -603,7 +622,7 @@ function season(at=Date.now()){
  async function gate(page){
   if(d.open)return
   await openHall()
-  if(d.open&&state?.profile&&page)await worldPage(page)
+  if(d.open&&page&&(state?.profile||local()&&page==='fair'))await worldPage(page)
  }
  css.textContent+=`
  #familyHall .kinrow{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
