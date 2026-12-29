@@ -2947,7 +2947,24 @@ function itemSprite(q, it) {
 	for (const [Ut, Be] of ISKW) if (Ut.test(na)) return Be === "book" ? BKL() : Be;
 	return ISKIND[it] || "gift";
 }
+const familyNames="蒸蛋羹 清蒸魚 蒜香蝦仁 清炒時蔬 爆炒雞丁 紅燒肉 燉羊肉 炸魚塊 涼拌豆腐 魚頭豆腐湯 冬瓜排骨湯 麻婆豆腐 素齋雜燴 八寶鴨 紅燒魚肉 山珍燉盅 肉包子 桂花糕 核桃酥 老母雞湯 冰糖燕窩 寶寶粥 小米粥 梨泥 南瓜泥 山藥糊 乳汁 湯圓 小餛飩 湯麵 紅豆湯 蓮藕片 粽子 蔥油餅 鮮桃片 白飯".split(" ");
+function dishNo(name){
+ const s=String(name).split("・").pop(),k=familyNames.indexOf(s);
+ return k>=0?k:({雞蛋羹:0,蔥燒豆腐:8,韭菜炒蛋:4,醋溜白菜:3})[s]??(/麵/.test(s)?29:/湯|燉/.test(s)?15:/包|籠/.test(s)?16:35)
+}
+function dishIcon(name,size=46){
+ const n=dishNo(name);
+ return '<i aria-hidden="true" class="familyDish" style="width:'+size+'px;height:'+size+'px;background-position:'+n%6*20+'% '+Math.floor(n/6)*20+'%"></i>'
+}
+document.documentElement.style.setProperty("--dishes",'url('+window.childArt.dishes.src+')');
+function mealPlate(ctx,x,y,name){
+ const im=window.childArt.dishes;if(!im.naturalWidth)return false;
+ const i=dishNo(name),w=im.naturalWidth/6;
+ ctx.save();ctx.beginPath();ctx.arc(x,y,49,0,Math.PI*2);ctx.clip();ctx.drawImage(im,w*(i%6),w*Math.floor(i/6),w,w,x-49,y-49,98,98);ctx.restore();return true
+}
+
 function itemIcon(q, it, na) {
+if(it==="dish")return dishIcon(q,na||36);
 	const Ut = itemSprite(q, it),
 		Be = ISPR[Ut] || ISPR.gift,
 		QS = String(q || ""),
@@ -10226,7 +10243,7 @@ const Rn = new Map();
 				return '<span class="muted small">你還太小，只能被抱著、哄著，說不了話，也做不了什麼。</span>';
 			const t = (g) =>
 					`<button class="fbtn"${g.hl ? ' style="border-color:#d4a84a;background:rgba(212,168,74,.18);color:#f3dc9a"' : ""} data-fam="${a}:${f}:${g.k}" ${g.ok ? "" : "disabled"} title="${M(g.ok ? g.desc : g.why)}">${M(g.name)}${g.cost ? `<i>${g.cost}兩</i>` : ""}${g.ok ? "" : `<em>${M(g.why)}</em>`}</button>`,
-				n = q.famMenu(p, a, f),
+				n = q.famMenu(p, a, f).filter(r=>a!=="kid"||!q.careOK(p,f)||["give","abandon"].includes(r.k)),
 				l = q.persWho(p, a, f),
 				i = (() => {
 					try {
@@ -10382,92 +10399,90 @@ const Rn = new Map();
 				(it("#cl").onclick = () => (f ? f() : ne())));
 		}
 		function bindNursery(key){
- const m=/^kid:(\d+)$/.exec(key);if(!m)return;
- const child=p.kids[+m[1]],head=vt.querySelector(".fdw:not(.gone) .fmh");
- const available=()=>child&&child.alive&&!child.dead&&!child.away&&!child.gone&&!child.priv&&!child.emperor&&!child.married&&child.age>=0&&child.age<3&&!p.dead&&!(p.jail>0)&&!p.pending?.length&&!q.familyBlocked(p,key);
- if(!head||!available())return;
- const btn=document.createElement("button");btn.className="cotEnter";btn.type="button";
- btn.textContent="照料寶寶　›";head.after(btn);
+ const match=/^kid:(\d+)$/.exec(key),head=vt.querySelector(".fdw:not(.gone) .fmh");
+ if(!match||!head)return;
+ const i=+match[1],c=p.kids[i];if(!q.careOK(p,i))return;
+ const btn=document.createElement("button");
+ btn.className="cotEnter";btn.textContent=c.age<3?"照料寶寶　›":"陪伴孩子　›";head.after(btn);
  btn.onclick=()=>{
- if(!available()||document.querySelector("#cotRoom"))return;
- const d=document.createElement("dialog"),name=M(child.nick||child.name||"寶寶"),[room,label]=q.nursery(p);
- const seed=[...child.name||"兒"].reduce((a,c)=>a+c.codePointAt(0),+m[1]);
- const foods=child.age===0?["乳汁"]:["乳汁","小米粥","蒸蛋羹","梨泥","南瓜泥","山藥糊"];
- const fav=child.age===0?0:1+seed%5;
- const state=child.nursery?.year===p.year?child.nursery:{year:p.year,foods:[],nap:false};
- const poor=room===6||room===0;
- d.id="cotRoom";d.setAttribute("aria-label","照料"+child.name);
- d.style.setProperty("--linen",(child.g==="f"?["#cf765b","#b76474","#ce876c"]:["#557f84","#508975","#6b799a"])[seed%3]);
- d.innerHTML=`<div class="cotHead"><div><b>${name}</b>　${child.age?child.age+"歲":"襁褓"}<small>${M(label)}　·　親密 <span></span></small></div><button data-do="close" aria-label="返回人物頁">返回</button></div>
- <div class="mat"><button class="toddler" data-do="pat" aria-label="摸摸寶寶">
- <svg viewBox="0 0 180 146" fill="none" stroke="#674230" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
- <defs><radialGradient id="cheekLight" cx=".6" cy=".38" r=".68"><stop stop-color="#fff1d5"/><stop offset=".8" stop-color="#ffd6ad"/><stop offset="1" stop-color="#e8a880"/></radialGradient><linearGradient id="tuft" x2=".25" y2="1"><stop stop-color="#634331"/><stop offset="1" stop-color="#302329"/></linearGradient></defs>
- <ellipse cx="88" cy="132" rx="73" ry="7" stroke="none" fill="#5a331746"/>
- <g class="tiny">
- <g class="moving">
- <g fill="var(--linen)"><path class="rear" d="M58 95q17 22-2 28l-30 1-4-10 15-3-6-16Z"/><path class="reach" d="M101 90l21 24q10-1 14 6l-2 4h-22L86 101Z"/>
- <path d="M26 105Q14 78 53 76L96 68Q119 86 97 113L55 114Z"/>
- <path fill="#fff2cc" d="M67 74l9-1 5 40-9 2Z"/><path d="M72 87q-19-14-13-1l13 1q14-14 12 0H72l-8 10m8-10 9 10" stroke="#f5dc9e"/>
- <g class="rear near"><path d="M39 86Q61 86 62 112Q62 133 26 129L25 116L39 113Q28 109 32 98"/><path fill="#fff2cc" d="M28 114l6-1 3 17-8 1Z"/><path fill="#854437" d="M28 115Q12 104 11 117Q10 131 30 130Z"/></g>
- <g class="reach near"><path d="M81 93Q77 116 90 128L106 124Q98 110 104 94"/><path fill="#ffe9b4" d="M86 122l17-6 4 8-17 6Z"/><path d="M94 130q2 5 19 2 7-5-8-9Z" fill="#ffd2a7"/></g></g></g>
- <g class="doze"><rect x="16" y="103" rx="12" width="149" height="32" fill="#ead0ab"/><path d="M19 130Q1 71 74 72Q106 72 119 127Z" fill="var(--linen)"/><path d="M32 109q24-21 47-9m-42 16q24-19 47-8" stroke="#ffe6b9"/></g>
- <g class="bob">
- <path d="M78 69Q50 21 102 14Q149 6 154 50L142 75Z" fill="url(#tuft)"/>
- ${seed%2?'<circle cx="97" cy="15" r="13" fill="url(#tuft)"/><path stroke="var(--linen)" stroke-width="5" d="M85 22l21-5"/>':'<path fill="url(#tuft)" d="M101 20Q85 4 114 6L108 10Q120 6 121 19Z"/>'}
- <path d="M78 57C55 48 62 82 81 78Q91 98 120 96Q172 94 153 52L149 39Q129 41 121 27Q115 39 90 39L86 57Z" fill="url(#cheekLight)"/>
- <path d="M92 48q6-5 13-3m29 0q6-1 10 3M120 69l3 1" stroke="#975641"/>
- <g fill="#ea9078" opacity=".48" stroke="none"><ellipse cx="91" cy="72" rx="10" ry="5"/><ellipse cx="145" cy="71" rx="9" ry="5"/></g>
- <g class="eyes" stroke="none" fill="#432721"><ellipse cx="101" cy="61" rx="5.3" ry="7"/><ellipse cx="139" cy="60" rx="5" ry="7"/><g fill="white"><circle cx="103" cy="58" r="2"/><circle cx="141" cy="57" r="2"/></g></g>
- <path class="shut" d="M94 60q7 7 14 0m24-1q7 7 13 0"/>
- <path class="smile" fill="#b45144" d="M112 76q9 4 16-1-5 16-16 1Z"/>
- </g></g>
- <g class="tub"><path fill="#b27a4e" d="M20 98L29 135Q83 146 152 135L161 98Z"/><path d="M28 126Q90 138 154 126M24 111Q90 122 157 111" stroke="#654431" stroke-width="5"/><path d="M48 104v33m45-36v39m39-36v33"/><ellipse cx="91" cy="99" rx="71" ry="8" fill="#98c6bd"/><g stroke="#fff" fill="#fffc"><circle cx="51" cy="93" r="9"/><circle cx="62" cy="95" r="6"/><circle cx="125" cy="97" r="5"/><circle cx="142" cy="89" r="9"/></g></g>
- <g class="spoon"><path d="M123 80q14 17 20 1l33-6" stroke="#794529" stroke-width="6"/><ellipse cx="134" cy="80" rx="10" ry="4" fill="#ffe4ab"/></g>
- </svg></button><div class="cotFx"></div></div>
- <div class="cotTalk" role="status"></div><div class="cotMenu"></div><div class="cotActions"></div>
- <div class="cotNote">不耗銀兩與精力。每年初次照料，親密＋1。</div>`;
- const mat=d.querySelector(".mat"),talk=d.querySelector(".cotTalk"),menu=d.querySelector(".cotMenu"),fx=d.querySelector(".cotFx");
- mat.style.backgroundImage=window.cotArt[room===9?1:0];
- mat.style.backgroundPosition=room===9?"center":(room%3*50)+"% "+(Math.floor(room/3)*50)+"%";
- mat.style.backgroundSize=room===9?"cover":"304% 304%";
- let timer,mode="";
- const action=(id,t)=>'<button data-do="'+id+'">'+t+'</button>';
- function render(text){
- d.querySelector(".cotHead span").textContent=child.aff??50;
- mat.dataset.mode=state.nap?"sleep":mode;
- talk.textContent=text;
- d.querySelector(".cotActions").innerHTML=state.nap?action("wake","輕喚醒來"):action("food","餵食")+action("pat","摸摸")+action("wash",poor?"擦澡":"洗澡")+action("bed","哄睡");
- menu.innerHTML=mode==="food"?foods.map((t,i)=>action("eat"+i,t+(state.foods.includes(t)?" ✓":""))).join(""):"";
+ if(!q.careOK(p,i)||document.querySelector("#cotRoom"))return;
+ const d=document.createElement("dialog"),name=c.nick||c.name,[room,place]=q.nursery(p);
+ const data=q.careData(p,i),g=data.g,infant=!g,poor=[0,6].includes(room);
+ const outfit=q.dress(p,"kid",i),id=outfit.outfit||"",kit=/^k[1-5]$/.test(id)?+id[1]:0;
+ const face=+ke(c.name,c.g,c.age,c.looks,{dress:outfit}).match(/data-paint="(\d+)"/)?.[1];
+ const row=infant?(/^b[1-4]$/.test(id)?1+Number(id[1]):face===1?1:0):(g-1)*2+(c.g==="f"?0:1);
+ d.id="cotRoom";d.setAttribute("aria-label","陪伴"+name);
+ d.innerHTML=`<div class="cotHead"><div><b>${M(name)}</b>　${c.age?c.age+"歲":"襁褓"}<small>${M(place)}　·　${M(data.cloth)}</small></div><button data-do="close">返回</button></div>
+ <div class="mat"><button data-do="${infant?"pat":"chat"}" class="toddler" aria-label="${infant?"摸摸孩子":"與孩子聊天"}"><canvas width="320" height="320"></canvas></button><div class="careProp"></div><div class="cotFx"></div></div>
+ <div class="careStats"></div><div class="cotTalk" role="status"></div><div class="cotMenu"></div><div class="cotActions"></div>
+ <div class="cotNote">陪伴不耗精力與時辰。${infant?"睡著了也能輕喚醒來。":"各項功課每年可教一次。"}</div>`;
+ const get=s=>d.querySelector(s),mat=get(".mat"),talk=get(".cotTalk"),menu=get(".cotMenu"),fx=get(".cotFx"),art=window.childArt[infant?"babies":"kids"],cv=get("canvas"),ctx=cv.getContext("2d");
+ mat.style.backgroundImage=window.cotArt[room===9?1:0];mat.style.backgroundPosition=room===9?"center":(room%3*50)+"% "+(Math.floor(room/3)*50)+"%";mat.style.backgroundSize=room===9?"cover":"304% 304%";
+ mat.dataset.age=g;
+ let timer,mode="",selected=null,tab="",event=false,pose=0,step;
+ const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+ function frame(){
+ if(!art.naturalWidth)return;
+ const col=infant?(mode==="sleep"?3:mode?2:pose):kit;
+ const xs=infant?[0,263,544,748,1024]:[0,229,438,647,855,1064,1254];
+ const ys=infant?[0,258,514,769,1024,1279,1536]:[0,234,469,680,893,1082,1254];
+ const x=xs[col],y=ys[row],w=xs[col+1]-x,h=ys[row+1]-y,s=300/Math.max(w,h);
+ ctx.clearRect(0,0,320,320);ctx.drawImage(art,x,y,w,h,(320-w*s)/2,312-h*s,w*s,h*s)
  }
- function idle(){return state.nap?"睡得正香，小手還攥著衣角。":(state.foods.length?"吃過"+state.foods.join("、")+"。":"")+(state.wash?"身上乾乾淨淨的。":"")+(state.pat?"一見你就伸手討抱。":"輕點小腦袋，摸摸孩子。")}
- function play(kind,symbol,text){
- mode=kind;fx.replaceChildren();
- for(let i=0;i<6;i++){let z=document.createElement("i");z.textContent=symbol;z.style.cssText="left:"+(25+Math.random()*50)+"%;animation-delay:"+i*.14+"s";fx.append(z)}
- if(!state.bond){state.bond=true;if((child.aff??50)<100){child.aff=(child.aff??50)+1;text+="　親密＋1"}}
- child.nursery=state;Vt();render(text);
- if(!state.nap)timer=setTimeout(()=>{mode="";render(idle())},3200);
+ art.decode().then(frame).catch(()=>{get(".toddler").innerHTML=ke(c.name,c.g,c.age,c.looks,{dress:outfit})});
+ if(infant&&!still)step=setInterval(()=>{if(!mode){pose^=1;frame()}},480);
+ const action=(k,label,disabled=false)=>'<button data-do="'+k+'" '+(disabled?"disabled":"")+'>'+label+'</button>';
+ const foodBtn=(k,t,note)=>action(k,dishIcon(t)+M(t)+(note?'<small>'+M(note)+'</small>':''));
+ const label=t=>'<b class="careGroup">'+t+'</b>';
+ const lessons=Object.entries(q.careLessons).filter(([,l])=>l[0]===g);
+ const tabs=[["food",infant?"餵食":"吃點心"],...(infant?[["pat","摸摸"],["wash",poor?"擦澡":"洗澡"],["bed","哄睡"]]:[["learn",["","啟蒙","讀書","經藝"][g]],["chat","說說話"]]),["fam",infant?"玩耍":"相處"]];
+ function draw(msg){
+ const {year:st,foods,bag}=q.careData(p,i);
+ const list=q.famMenu(p,"kid",i).filter(r=>!["give","abandon","pyao","pfrm"].includes(r.k));
+ const old=()=>list.map(r=>action("old-"+r.k,M(r.name)+(r.cost?"<small>"+r.cost+" 兩</small>":"")+(!r.ok?"<small>"+M(r.why)+"</small>":""),!r.ok)).join("");
+ if(st.nap){mode="sleep";tab=""}
+ mat.dataset.mode=mode;frame();
+ get(".careStats").textContent="親密 "+Math.round(c.aff??50)+(g?"　·　教養 "+Math.round(c.edu||0)+"　·　資質 "+Math.round(c.tal??50):"");
+ talk.textContent=msg||(st.nap?"孩子睡得正香，還攥著小被角。":c.lastLesson?.y===p.year-1?"「去年一起學的『"+c.lastLesson.title+"』，我還記得呢！」":g?["","「你來啦！今日能陪我玩嗎？」","「我有個字不會寫，教教我好嗎？」","「我在書裡讀到一句話，想聽你講講。」"][g]:"小手撐著席子，朝你爬來。");
+ get(".cotActions").innerHTML=st.nap?action("wake","輕喚醒來"):tabs.map(([k,t])=>action(k,t)).join("");
+ menu.innerHTML=tab==="fam"?old():tab==="learn"?lessons.map(([k,l])=>action("lesson-"+k,l[1]+(st[k]?" ✓":""),!!st[k])).join(""):tab==="food"?label("行囊食盒 · "+(c.age===0?"尚在吃奶":c.age<3?"粥、羹與軟泥":"當年熟食"))+(bag.length?bag.map(o=>foodBtn("bag-"+o.j,o.name,o.shop?"買來的":"親手做")).join(""):label(c.age?"還沒有適齡熟食":"滿一歲再添輔食"))+
+ label("家常飲食 · 不動用行囊")+foods.map((t,j)=>foodBtn("food-"+j,t,st.foods.includes(t)?"吃過了":"")).join(""):
+ tab==="confirm"?action("yes","餵一份")+action("food","再看看"):"";
  }
- d.onclick=ev=>{
- const op=ev.target.closest("[data-do]")?.dataset.do;if(!op)return;
- if(op==="close"||!available())return d.close();
- clearTimeout(timer);
- if(op==="wake"){state.nap=false;return play("pat","✧","揉揉眼睛，打了個小小的呵欠。")}
- if(state.nap)return render("你輕輕摸了摸額頭。孩子翻個身，又睡熟了。");
- if(op==="food"){mode=mode==="food"?"":"food";return render(!mode?idle():child.age?"今日想吃些什麼？":"尚在襁褓，先餵些奶。")}
- if(op.startsWith("eat")&&mode==="food"){
- const i=+op.slice(3),food=foods[i];if(!food)return;
- if(!state.foods.includes(food))state.foods.push(food);
- return play(i===0?"milk":"eat","✧",i===0?"小口小口喝著奶，靠在你懷裡打了個嗝。":i===fav?"才嚐了一口"+food+"，便笑得瞇起了眼。原來最愛這一味！":"你把"+food+"吹涼了些，孩子張嘴吃了一口。");
+ function close(){d.close()}
+ d.onclose=()=>{clearInterval(step);clearTimeout(timer);d.remove();if(event){ll=null;re(true)}else if(ll===key){Dt(true);Da(key,true)}};
+ function perform(op,arg){
+ const res=q.careAct(p,i,op,arg);
+ if(!res.ok){draw(res.text);return}
+ Vt();tab="";mode=op==="wash"?(poor?"wipe":"bath"):op==="bed"?"sleep":op;
+ get(".careProp").innerHTML=res.dish?dishIcon(res.dish,62):mode==="bath"?'<i class="pail"></i>':"";
+ fx.innerHTML=["","", ""].map((_,j)=>'<i style="left:'+(34+j*16)+'%;animation-delay:'+j*.18+'s">'+(mode==="bath"?"○":mode==="sleep"?"♪":op==="pat"?"♥":"✧")+'</i>').join("");
+ draw(res.text);
+ if(mode!=="sleep")timer=setTimeout(()=>{mode="";mat.dataset.mode="";get(".careProp").replaceChildren();frame()},2800);
  }
- if(op==="pat"){state.pat=true;play("pat","♥","你揉了揉小腦袋，孩子咯咯笑著，捉住了你的手指。")}
- if(op==="wash"){state.wash=true;play(poor?"pat":"bath","○",poor?"你用溫熱的布巾，細細擦淨小手小腳。":"木盆裡水花四濺，你也跟著濕了半截袖子。")}
- if(op==="bed"){state.nap=true;play("sleep","♪","你輕哼著小曲，懷裡的呼吸漸漸勻了。")}
+ d.onclick=e=>{
+ const op=e.target.closest("[data-do]")?.dataset.do;if(!op)return;
+ if(op==="close"||!q.careOK(p,i))return close();
+ if(op!=="wake"&&q.careData(p,i).year.nap){talk.textContent="你輕輕拍拍被子，孩子翻個身，又睡熟了。";return}
+ clearTimeout(timer);mode="";get(".careProp").replaceChildren();fx.replaceChildren();
+ if(["food","learn","fam"].includes(op)){
+ tab=tab===op?"":op;draw(tab?({food:"想吃些什麼？",learn:"挑一樣，坐下來慢慢教。",fam:"今年還想一起做些什麼？"})[op]:"");return}
+ if(op.startsWith("old-")){
+ const result=q.famAct(p,"kid",i,op.slice(4));if(!result.ok){draw(result.why);return}
+ Vt();if(p.pending?.length||p.dead||!q.careOK(p,i)){event=true;close();return}
+ draw(result.text);return;
+ }
+ if(op.startsWith("bag-")){
+ const index=Number(op.slice(4));selected={index,item:p.items[index]};if(!selected.item)return;
+ tab="confirm";draw("要把「"+selected.item.n+"」餵給"+name+"嗎？行囊會少一份。");return}
+ if(op==="yes"&&tab==="confirm")return perform("bag",selected);
+ if(op.startsWith("food-"))return perform("food",data.foods[+op.slice(5)]);
+ if(op.startsWith("lesson-"))return perform(op.slice(7));
+ perform(op,op==="wash"&&poor);
  };
- d.onclose=()=>{clearTimeout(timer);d.remove();if(ll===key){Dt(true);Da(key,true)}};
- document.body.append(d);render(idle());d.showModal();
+ document.body.append(d);draw();d.showModal();
  };
 }
-
 function Da(a, f, e) {
 			(f || un.clear(), e && (il = e));
 			const t = Ya[a];
@@ -13761,7 +13776,12 @@ G[1].known=p.flags.childPlay?.shapes||[];					m(G[1], (l) => {
 				});
 				return;
 			}
-			if (!e && (a === "hm_wok" || a === "hm_cook") && t && t.ok) {
+			if(!e&&["family_egg","family_rice","hm_cook"].includes(a)&&t?.ok){
+ const top=["zhen","meat","veg"].find(k=>p.items?.some(o=>o.k==="mat"&&o.mt===k));
+ const [id,name]=a==="family_egg"?["zdan","雞蛋羹"]:a==="family_rice"?["porridge","寶寶粥"]:({veg:["cqing","清炒時蔬"],meat:["hong","紅燒魚肉"],zhen:["simmer","山珍燉盅"]})[top];
+ chfCook({id,name,diff:2,sk:p.art},score=>{if(score!=null&&score>=0){q.setMg(p,"wok",score);$a(a,f,1)}});return
+}
+if (!e && a === "hm_wok" && t && t.ok) {
 				chfCook({ home: "wok", name: "炒菜", sk: p.art, diff: 2 }, (l) => {
 					l != null && (q.setMg(p, "wok", l), $a(a, f, 1));
 				});
@@ -13819,6 +13839,7 @@ G[1].known=p.flags.childPlay?.shapes||[];					m(G[1], (l) => {
 				return;
 			}
 			const n = q.act(p, a);
+const dishReady=n.ok&&["family_egg","family_rice","hm_cook"].includes(a)?p.items?.at(-1):null;
 			if (!n.ok) {
 				kt(n.why || "無法進行");
 				return;
@@ -13833,7 +13854,7 @@ p.flags && p.flags.gossip && (p.flags.gossip = null),
 }
 			const pq = !!(p.pending.length && we === "place" && (ya || p.flags.childPlay?.records?.[a]) && !p.dead && n.text); if ((pq ? (ne(), Dt(!0)) : re(!0), we === "place" && (ya || p.flags.childPlay?.records?.[a]) && !p.dead && n.text && (pq || (!p.pending.length && !vt.querySelector(".panel"))))) {
 				(ee(
-					`<div class="kicker">${M((q.placeList(p).find((l) => l.id === ya) || {}).name || "外出")}</div><div class="narr">${sourceTag(t?.name||n.source||"行動")}${String(
+					`<div class="kicker">${M((q.placeList(p).find((l) => l.id === ya) || {}).name || "外出")}</div><div class="narr">${sourceTag(t?.name||n.source||"行動")}${dishReady?.k==="dish"?dishIcon(dishReady.n,78):""}${String(
 						n.text,
 					)
 						.split(/\n+/)
@@ -27113,7 +27134,7 @@ mgPaper.scene(t,0,n,l,.25),
 						((C.fillStyle = "#3a3a40"), C.beginPath(), C.ellipse(150, 196, 98, 22, 0, 0, 7), C.fill());
 						((C.fillStyle = chfMix("#a8bcc0", cfg.soup || "#f4f0e2", P)), C.beginPath(), C.ellipse(150, 200, 88, 17, 0, 0, 7), C.fill());
 						(C.save(), C.beginPath(), C.ellipse(150, 200, 88, 17, 0, 0, 7), C.clip());
-						chfDots(C, 8, (i, a, b, c) => chfBit(C, (cfg.bits || [cfg.main])[i % (cfg.bits || [cfg.main]).length] || "豬肉", 80 + a * 140, 198 + b * 8 + Math.sin(st.tt * 3 + i) * 1.5, 1.3, c * 6, P * 0.6, "chunk"));
+						if(cfg.rice)chfDots(C,48,(i,a,b)=>{C.fillStyle="#fffae8";C.beginPath();C.ellipse(70+a*160,188+b*25,3,1.6,a*5,0,7);C.fill()});else chfDots(C, 8, (i, a, b, c) => chfBit(C, (cfg.bits || [cfg.main])[i % (cfg.bits || [cfg.main]).length] || "豬肉", 80 + a * 140, 198 + b * 8 + Math.sin(st.tt * 3 + i) * 1.5, 1.3, c * 6, P * 0.6, "chunk"));
 						C.fillStyle = "rgba(255,255,255,.55)";
 						chfDots(C, Math.round(T / 8), (i, a, b) => (C.beginPath(), C.arc(70 + a * 160, 194 + b * 12, 1.5 + ((st.tt * 6 + i) % 3), 0, 7), C.fill()));
 						C.restore();
@@ -27627,6 +27648,8 @@ mgPaper.scene(t,0,n,l,.25),
 			},
 		};
 	const chfDISH = {
+ porridge:{n:"寶寶粥",main:"米",fire:0,time:1,steps:()=>[{k:"heat",v:"soup",title:"淘好米，文火熬粥"}],cfg:()=>({soup:"#fff7d9",rice:true})},
+ simmer:{n:"山珍燉盅",main:"蘑菇",fire:0,time:2,steps:()=>[{k:"cut",ing:"蘑菇",style:"slice"},{k:"heat",v:"clay",title:"文火煨山珍"}]},
 		zdan: { n: "蒸蛋羹", main: "雞蛋", fire: 0, time: 0, steps: (m) => [...(m === "雞蛋" ? [] : chfPrep(m, "dice")), { k: "crack", n: 3 }, { k: "stir", v: "egg" }, { k: "skim", v: "egg", n: 6 }, { k: "heat", v: "steam" }], cfg: () => ({ dishArt: chfArt.egg }) },
 		zyu: {
 			n: "清蒸魚",
@@ -27765,7 +27788,7 @@ mgPaper.scene(t,0,n,l,.25),
 		Object.assign(cfg, D.cfg ? D.cfg(main) : {});
 		cfg.main = cfg.main || main;
 		cfg.steps = D.steps(main, cfg).filter(Boolean);
-		cfg.plate = (C, x, y, q) => (cfg.dishArt ? (chfPlate(C, x, y, Object.assign({}, cfg, { bits: [] }), q), cfg.dishArt(C, x, y - 4, 1, { cfg })) : chfPlate(C, x, y, cfg, q));
+		cfg.plate = (C, x, y, q) => mealPlate(C,x,y,a.name&&familyNames.includes(a.name)?a.name:D.n)||(cfg.dishArt ? (chfPlate(C, x, y, Object.assign({}, cfg, { bits: [] }), q), cfg.dishArt(C, x, y - 4, 1, { cfg })) : chfPlate(C, x, y, cfg, q));
 		return cfg;
 	}
 	function chfCook(a, f) {

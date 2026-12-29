@@ -11477,12 +11477,13 @@ const errand=ct.find(j=>j.id==="erm_"+u.id);
 			return l === "kid" ? s : s.filter((f) => t.age >= lv(l, f.k));
 		};
 	}
-	function Cq(e) {
+	function careMember(st,k,i){return k==="kid"&&st.kids?.[i]?.age<12}
+function Cq(e) {
 		return function (t, r, i) {
 			const s = e(t, r, i);
 			return (
 				(n = t),
-				a3(BA(r, i)) >= r3 &&
+				!careMember(n,r,i) && a3(BA(r, i)) >= r3 &&
 					s.forEach((l) => {
 						l.ok && !ww.includes(l.k) && ((l.ok = !1), (l.why = SA));
 					}),
@@ -11811,7 +11812,8 @@ return boundReg(e[0])?rows.filter(o=>!["propose","elope"].includes(o.k)):rows;
 	function Tq(e) {
 		return function (t, r, i, s) {
 			n = t;
-			const l = BA(r, i);
+			if(careMember(t,r,i))return e(t,r,i,s);
+const l = BA(r, i);
 			if (!ww.includes(s) && a3(l) >= r3) return { ok: !1, why: SA };
 			const f = e(t, r, i, s);
 			return ((n = t), f && f.ok && !ww.includes(s) && (a3(), (n.flags.soc.m[l] = (n.flags.soc.m[l] || 0) + 1)), f);
@@ -242779,7 +242781,77 @@ for(const [id,title,price,desc,why] of [
 		else ((h.it.qty -= 1), h.it.qty <= 0 && n.stock.splice(n.stock.indexOf(h.it), 1));
 		return h;
 	}
-	function fdAdd(nm, v, q, bf, shop, note) {
+	function careOK(s,i){
+ const c=s.kids?.[i];
+ return !!(c?.alive&&!c.dead&&!c.away&&!c.gone&&!c.priv&&!c.emperor&&!c.married&&c.age>=0&&c.age<12&&!s.dead&&!(s.jail>0)&&!s.pending?.length&&!kinBlocked(s,"kid",i));
+}
+function careData(s,i){
+ if(!careOK(s,i))return null;
+ const c=s.kids[i],age=c.age,g=age<3?0:age<6?1:age<9?2:3;
+ const year=c.nursery?.year===s.year?c.nursery:{year:s.year,foods:[]};
+ if(!Array.isArray(year.foods))year.foods=[];if(g)year.nap=false;
+ const foods=age===0?["乳汁"]:g===0?["乳汁","小米粥","梨泥","南瓜泥","山藥糊"]:g===1?["小米粥","小餛飩","南瓜泥","鮮桃片"]:g===2?["蔥油餅","湯麵","紅豆湯","小餛飩"]:["蓮藕片","蔥油餅","紅豆湯","湯麵","鮮桃片"];
+ const bag=[];
+ if(age>0) (s.items||[]).forEach((o,j)=>{
+ if(o.k==="dish"&&(o.y==null||o.y===s.year)&&(o.qty??1)>0&&!/酒|醉/.test(o.n)&&
+ (age>=3||/粥|蛋羹|泥|糊/.test(o.n)))bag.push({j,name:o.n,shop:!!o.shop});
+ });
+ return {year,foods,bag,g,cloth:clCat(c.cl?.id)?.n||"家常衣裳"};
+}
+const careLessons={
+ word:[1,"看圖識字","你畫了一彎新月，孩子伸手在旁邊添了一顆星。「那這個字呢？」","edu",1],
+ paint:[1,"指尖畫花","指尖點了五瓣梅花。孩子又按了兩個小手印，說是來採蜜的蝴蝶。","tal",1],
+ count:[1,"數銅錢","一枚、兩枚……數到最後，還有一枚躲在小手心裡。","edu",1],
+ primer:[2,"讀《論語》","讀到「有朋自遠方來」，孩子挪了挪坐墊，請你扮一回遠道來的朋友。","edu",2],
+ tune:[2,"教唱小曲","你唱上句，孩子接下句。末了搶了個拍子，兩人一齊笑了。","tal",1],
+ write:[2,"臨帖習字","你扶正筆桿。孩子收起第一張歪歪斜斜的字，說要留到明年比一比。","edu",1],
+ books:[3,"講四書","你念《孟子》裡的「老吾老，以及人之老」。孩子想起街口拄杖的老翁，問明日能否去看看他。","edu",2],
+ classics:[3,"讀五經","翻到《詩經》的〈桃夭〉，孩子把書放下，試著將那幾句唱了出來。","edu",1],
+ music:[3,"習琴辨音","你撥了一段短調，孩子先在膝上輕叩，再把漏掉的一音找了回來。","tal",1],
+ ink:[3,"水墨寫意","你示範濃淡乾濕四筆。孩子在紙角補上一葉扁舟，整幅山水忽然有了去處。","tal",1]
+};
+function careAct(s,i,op,arg){
+ n=s;
+ const data=careData(s,i);if(!data)return {ok:false,text:"眼下無法陪伴。"};
+ const c=s.kids[i],st=data.year,L=careLessons[op],who=c.nick||c.name;
+ const fail=text=>({ok:false,text});
+ if(st.nap&&op!=="wake")return fail("孩子還睡著，先讓孩子歇一歇。");
+ let text="",dish="";
+ if(L){
+ if(L[0]!==data.g||st[op])return fail("今年的功課已做過。");
+ const old=c[L[3]]??(L[3]==="tal"?50:0);c[L[3]]=Math.min(100,old+L[4]);
+ text=L[2]+(old<c[L[3]]?"　"+(L[3]==="tal"?"資質":"教養")+"＋"+Number((c[L[3]]-old).toFixed(1)):"");
+ c.lastLesson={y:s.year,title:L[1]};
+ }else if(op==="bag"||op==="food"){
+ if(op==="bag"){
+ const entry=data.bag.find(r=>r.j===arg.index);
+ if(!entry||s.items[entry.j]!==arg.item)return fail("這份菜已不在行囊。");
+ const item=arg.item;dish=item.n;
+ if(item.qty>1){item.v=Math.round(item.v*(item.qty-1)/item.qty);item.qty--}else s.items.splice(entry.j,1);
+ text=(entry.shop?"你打開食盒，取出":"你端出親手做的")+dish+"。"+(c.age<3?"你舀起一小匙，孩子張嘴接住了。":"孩子把碗往你面前一推：「你也嚐一口！」")+"　行囊減少一份。";
+ }else{
+ if(!data.foods.includes(arg))return fail("換一樣吃吧。");
+ dish=arg;const fav=data.foods[[...c.name].reduce((k,ch)=>k+ch.codePointAt(0),i)%data.foods.length];
+ text=dish==="乳汁"?"孩子依在懷裡，小口喝著奶。":dish===fav?"一見"+dish+"，孩子便笑了。原來最愛這一味！":"你和孩子分著吃了些"+dish+"。";
+ }
+ if(!st.foods.includes(dish))st.foods.push(dish);
+ }else if(op==="chat"&&data.g){
+ text=["","「我把最圓的石頭藏起來啦。你要看嗎？」","「今天寫的字，最後一行比第一行好看多了。」","「等我能自己出遠門了，頭一封信一定寫給你。」"][data.g];
+ }else if(data.g===0){
+ if(op==="wake"&&st.nap){st.nap=false;text="小手揉著眼睛，打了個呵欠。"}
+ else if(op==="bed"){st.nap=true;text="你哼著小曲，孩子攥著你的衣角睡著了。"}
+ else if(op==="wash")text=arg?"你用溫布巾細細擦淨小手小腳。":"小手一拍，木盆裡濺起水花，打濕了你的袖口。";
+ else if(op==="pat")text="小臉往你掌心蹭了蹭，笑得露出一點小牙。";
+ else return fail("眼下做不了。");
+ }else return fail("已過了這個年紀。");
+ if(L||op==="wash"||op==="pat")st[op]=true;
+ if(!st.bond){st.bond=true;if((c.aff??50)<100){c.aff=(c.aff??50)+1;text+="　親密＋1"}}
+ c.nursery=st;(c.iy??={}).care=s.year;
+ if(L||op==="bag")x("陪伴"+who+" · "+(L?L[1]:"吃了"+dish),"a");
+ return {ok:true,text,dish};
+}
+
+function fdAdd(nm, v, q, bf, shop, note) {
 		n.items || (n.items = []);
 		if (n.items.length >= 24) return !1;
 		n.items.push({ n: nm, k: "dish", v, q, y: n.year, from: n.age, note: note || (shop ? "廚館買來的熟食。今年之內吃掉，過了年就餿。" : "自家做的。今年之內吃掉、送人或拿去寄賣，過了年就餿。"), bf: bf || null, shop: shop ? 1 : 0 });
@@ -242878,7 +242950,15 @@ for(const [id,title,price,desc,why] of [
 			return `掌櫃掀開食盒嘗了一口${L.some((i) => (i.q || 0) >= 0.85) ? "，眼睛一亮：「這個好賣。」" : "，點點頭。"}不到半天，${L.map((i) => i.n).join("、")}都賣完了，扣掉抽成，你得了 ${s} 兩。`;
 		},
 	});
-	C({
+	for(const [id,name,price,desc] of [["family_egg","雞蛋羹",2,"打散雞蛋，撇淨浮沫，文火蒸熟。"],["family_rice","寶寶粥",1,"淘米入鍋，慢火熬至米粒綿軟。"]]){
+ C({id,place:"kitchen",cat:"飲食",n:"做"+name,d:desc+"現買食材 "+price+" 兩，做成一份收進行囊。",min:10,cost:()=>price,hide:()=>n.jail>0,
+ need:()=>n.items?.length>=24?"行囊已滿，請先騰出一格。":"",
+ run:()=>{const score=_u("wok"),quality=score??.55;
+ fdAdd(name,price,quality,null,0);b("art",.25*quality);
+ return name+"做好了，裝進食盒。可到名冊陪伴孩子時從行囊取用，過年即餿。"+ll(score)}
+ });
+}
+ C({
 		id: "hm_cook",
 		place: "home",
 		cat: "養成",
@@ -242886,7 +242966,7 @@ for(const [id,title,price,desc,why] of [
 		d: "用行囊裡的食材做一道菜，裝進食盒。自己吃能回復精力，也能送人，或拿到飯館寄賣。用的料越好，菜越值錢。",
 		min: 10,
 		hide: () => n.jail > 0,
-		need: mtNeed,
+		need: ()=>mtNeed()||((n.items||[]).length>=24&&mtAll().filter(i=>MTK[i.mt].t==="food").sort((a,b)=>MTK[b.mt].p-MTK[a.mt].p)[0]?.qty>1?"行囊已滿，請先騰出一格。":""),
 		run: () => {
 			const e = _u("wok"),
 				t = e ?? 0.55,
@@ -243374,7 +243454,7 @@ for(const [id,title,price,desc,why] of [
 		nd_sell: 99,
 		hb_buy: 99,
 		hb_sell: 99,
-		hm_cook: 3,
+		family_egg:99,family_rice:99,hm_cook: 3,
 		hm_herb: 2,
 		dx_prep: 99,
 		dx_sellrx: 99,
@@ -245807,7 +245887,7 @@ regLoad(state);finishTempleYear(true);
 				return { ok: !0, text: Br("pchat") };
 			},
 			cheat: zX,
-			nursery(e){
+			careOK,careData,careAct,careLessons,nursery(e){
  const d=e.dw||{},pal=palaceRoom(e),roy=e.flags?.roy;
  if(pal)return [pal==="冷宮"||pal==="城外尼庵"?1:4,pal];
  if(roy?.he&&!roy.heBack)return [8,"汗帳"];
@@ -246346,51 +246426,40 @@ body:has(#ssDialog[open]){overflow:hidden}
 #cotRoom::backdrop{background:#22180dc2}
 .cotHead,.cotMenu,.cotActions{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:7px}
 .cotHead b{font-size:21px;letter-spacing:.12em}
-.cotHead small{display:block;color:#82644a}
-#cotRoom .mat{aspect-ratio:1.5;position:relative;overflow:hidden;isolation:isolate}
-#cotRoom .toddler{position:absolute;bottom:7%;padding:0;width:43%;left:28.5%;background:none;border:none;box-shadow:none}
-.toddler svg{display:block;overflow:visible}
-.mat[data-mode=""] .toddler{animation:creep 10s linear infinite}
-.mat[data-mode=""] .rear,.mat[data-mode=""] .reach{transform-box:fill-box;transform-origin:50% 15%;animation:stepBaby .92s infinite ease-in-out}
-.mat[data-mode=""] :is(.rear.near,.reach:not(.near)){animation-delay:-.46s}
-@keyframes stepBaby{0%,100%{transform:rotate(-18deg)}48%{transform:rotate(18deg)}76%{transform:translateY(-7px)}}
-@keyframes creep{0%,100%{transform:translateX(-52%)}46%{transform:translateX(52%)}49%,50%{transform:translateX(52%) scaleX(-1)}96%{transform:translateX(-52%) scaleX(-1)}}
-.bob{transform-origin:110px 88px;animation:nod .92s ease-in-out infinite alternate}
-@keyframes nod{to{transform:translateY(4px) rotate(4deg)}}
-.eyes{transform-origin:120px 61px;animation:wink 4s infinite}
-@keyframes wink{0%,82%,87%,100%{transform:none}84%{transform:scaleY(.07)}}
-.toddler :is(.tub,.doze,.spoon,.shut),.mat:is([data-mode=sleep],[data-mode=pat]) .eyes,.mat[data-mode=sleep] :is(.moving,.smile){display:none}
-.mat[data-mode=bath] .tub,.mat[data-mode=eat] .spoon,.mat[data-mode=sleep] :is(.doze,.shut),.mat[data-mode=pat] .shut{display:block}
-.mat[data-mode=eat] .spoon{animation:spoon 1.3s infinite alternate}
-@keyframes spoon{to{transform:translate(28px,16px)}}
-.mat[data-mode=sleep] .bob{animation:snooze 2s ease-in-out infinite alternate}
-@keyframes snooze{from{transform:translate(0,15px) rotate(22deg)}to{transform:translate(0,19px) rotate(22deg)}}
-.mat[data-mode=sleep]:after{content:"";position:absolute;inset:0;background:#273b6a45;pointer-events:none}
-.mat[data-mode=pat] .bob{animation-duration:.28s}
-.cotFx i{position:absolute;bottom:32%;font:24px Georgia;color:#b54232;text-shadow:0 0 3px white;opacity:0;animation:riseBaby 2s ease-out;pointer-events:none}
+.familyDish{display:inline-block;flex-shrink:0;background:var(--dishes) no-repeat;background-size:600% 600%;border-radius:50%;vertical-align:middle;margin:auto;box-shadow:0 2px 6px #58331e27}
+.cotHead small,#cotRoom button small{display:block;color:#806047;font-size:13px}
+#cotRoom .mat{aspect-ratio:1.52;position:relative;overflow:hidden;isolation:isolate}
+#cotRoom .toddler{position:absolute;bottom:5%;padding:0;width:43%;left:28.5%;background:none;border:none;box-shadow:none}
+#cotRoom .toddler canvas{display:block;width:100%;filter:drop-shadow(0 3px 2px #60391c58)}
+#cotRoom .mat[data-age="1"] .toddler{width:45%;left:27.5%}
+#cotRoom .mat[data-age="2"] .toddler{width:49%;left:25.5%}
+#cotRoom .mat[data-age="3"] .toddler{width:54%;left:23%}
+.mat[data-age="0"][data-mode=""] .toddler{animation:crawlRoom 11s linear infinite}
+@keyframes crawlRoom{0%,100%{transform:translateX(-55%)}46%{transform:translateX(55%)}49%,50%{transform:translateX(55%) scaleX(-1)}96%{transform:translateX(-55%) scaleX(-1)}}
+.mat[data-mode=sleep]:after{content:"";position:absolute;inset:0;background:#25356344;pointer-events:none}
+.careProp{position:absolute;bottom:6%;left:65%;pointer-events:none}
+.mat[data-mode=bath] .careProp{left:34%;width:32%;bottom:7%;height:17%}
+.pail{display:block;border-radius:10% 10% 32% 32%;height:100%;background:repeating-linear-gradient(90deg,#976442,#c48e52 12%,#6d4931 13%);border-block:4px double #614025;box-shadow:0 -4px #8ac5be}
+.cotFx i{position:absolute;bottom:36%;font:24px Georgia;color:#b54232;text-shadow:0 0 3px white;opacity:0;animation:riseBaby 2s ease-out;pointer-events:none}
 .mat[data-mode=bath] .cotFx i{color:white}
 @keyframes riseBaby{20%{opacity:1}100%{opacity:0;transform:translate(12px,-105px)}}
-.cotTalk{padding:12px 17px 4px;min-height:3.6em;font-size:15px}
-#cotRoom .cotActions button{flex:1;padding:7px 0;background:#42645b;color:#fff9e7}
+.careStats{font-size:14px;letter-spacing:.05em;background:#e9d6ae7d;text-align:center;padding:6px}
+.cotTalk{padding:11px 16px 2px;font-size:15px}
+.cotActions{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:1fr;grid-template-columns:none}
+#cotRoom .cotActions button{padding:7px 1px;background:#42645b;color:#fff9e7;font-size:15px}
 .cotNote{padding:0 16px 15px;color:#765939;font-size:13px}
-.cotMenu{display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:0}
-#cotRoom .cotMenu button{padding:5px 1px;font-size:14px}
-.cotMenu:empty{display:none}
-@media(prefers-reduced-motion:reduce){#cotRoom *{animation:none!important}.mat[data-mode=sleep] .bob{transform:translateY(17px)}}
-.mat[data-mode=bath] .moving{display:none}
-.mat[data-mode=bath] .tiny{transform:translate(-21px,2px)}
-.mat[data-mode=bath] .tub g{animation:waterPop .7s infinite alternate ease-in-out}
-@keyframes waterPop{to{transform:translateY(-5px)}}
-#cotRoom button:focus-visible,#ssDialog.plum button:focus-visible{outline:2px solid #a47242;outline-offset:-3px}
-#cotRoom button:focus:not(:focus-visible){outline:none}
-.mat[data-mode=milk] .eyes,.mat[data-mode=milk] .smile{display:none}
-.mat[data-mode=milk] .shut{display:block}
-.mat[data-mode=milk] .bob{animation-duration:.5s}
+.cotMenu{display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:0;align-items:stretch}
+#cotRoom .cotMenu button{padding:6px 1px;font-size:14px}
+#cotRoom .cotMenu button:disabled{opacity:.64;cursor:default}
+#cotRoom .cotMenu .familyDish{display:block;margin-bottom:3px}
+.cotMenu:empty{display:none}.careGroup{grid-column:1/-1;font-size:14px;font-weight:500;color:#865139}
 #cotRoom .cotHead button{white-space:nowrap}
-#cotRoom .cotTalk{min-height:3.9em}
-#ssDialog.plum .ssFoot .ssLinks button{position:relative}
-#ssDialog.plum .ssFoot .ssLinks button+button:before{top:calc(50% - 7px);left:-3px;margin:0}
-</style><link rel="stylesheet" href="./ink229.css"><style>html body .paper.lwstack p,html body .paper.lwstack p *{color:#3d291b!important;opacity:1!important;-webkit-text-fill-color:#3d291b!important}.letterRoute{margin:14px 0;padding:10px 12px;border-left:2px solid #bb9657;background:rgba(174,148,80,.11);line-height:1.8}</style><script src="./paint230.js?v=252"></script><script src="./fsl-230-ui.js?v=252"></script>
+#cotRoom .cotMenu:has([data-do=yes]){grid-template-columns:1fr 1fr}
+#cotRoom .cotMenu button[data-do=yes]{background:#984a34;color:white}
+#cotRoom .cotMenu:has([data-do^=old-]){max-height:31dvh;overflow:auto;grid-template-columns:repeat(2,1fr)}
+#cotRoom .cotActions{position:sticky;bottom:0;background:#faf1dd}
+@media(prefers-reduced-motion:reduce){#cotRoom *{animation:none!important}}
+</style><link rel="stylesheet" href="./ink229.css"><style>html body .paper.lwstack p,html body .paper.lwstack p *{color:#3d291b!important;opacity:1!important;-webkit-text-fill-color:#3d291b!important}.letterRoute{margin:14px 0;padding:10px 12px;border-left:2px solid #bb9657;background:rgba(174,148,80,.11);line-height:1.8}</style><script src="./paint230.js?v=253"></script><script src="./fsl-230-ui.js?v=253"></script>
 <script>
 /* 數字鍵：1 本年、2 外出、3 自身、4 名冊、5 年表、6 過年；面板開著時改選選項 */
 document.addEventListener("keydown", function (ev) {
