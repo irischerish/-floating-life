@@ -6404,7 +6404,22 @@ function ssArt(k){
  return `<span class="ssPainting" style="background-image:var(--talentArt${Math.floor(k/20)});background-position:${n%5*25}% ${Math.floor(n/5)*100/3}%"></span>`
 }
 function ssFace(i){return `<span class="ssFace" data-portrait-id="${i}" style="--portraitX:${(i%5+.1)/4.2*100}%;background-image:url(${ssImage(i)});background-position:${i%5*25}% ${i>=5?100:0}%"></span>`}
-function ssPortrait(i,c=''){return `<svg data-portrait-id="${i}"  class="px ${c}" style="overflow:hidden" viewBox="${i%5*400+5} ${Math.floor(i/5)*400+5} 390 390"><image href="${ssImage(i)}" width="2000" height="800" preserveAspectRatio="none"/></svg>`}
+function specialPerson(state,name,g){
+ if(!state||name===state.name)return null;
+ const parent=state.fam?.[g==='f'?'mother':'father'];
+ const valid=o=>o?.name===name&&Number.isInteger(o.starId)&&o.starId>=0&&o.starId<10&&(o.starId<5?'m':'f')===g;
+ if(valid(parent))return parent;
+ if(valid(state.spouse))return state.spouse;
+ return state.net?.find(valid);
+}
+function seatedStar(i){
+ // The five silhouettes have different sleeve widths. The bottom sits behind the desk.
+ const male=i<5, edges=male?[0,446,869,1316,1737,2172]:[0,437,866,1297,1734,2172];
+ const j=i%5,x=edges[j]+4,w=edges[j+1]-x-4;
+ return `<svg data-figure="star-${i}" x="0" y="22" width="360" height="470" viewBox="${x} 0 ${w} 724" preserveAspectRatio="xMidYMid meet" style="overflow:hidden!important" pointer-events="none"><image href="./seated-${male?'m':'f'}.png" width="2172" height="724"/></svg>`
+}
+
+function ssPortrait(i,c=''){return `<svg data-portrait-id="${i}"  class="px ${c}" style="overflow:hidden!important;clip-path:inset(0)" preserveAspectRatio="xMidYMid slice" viewBox="${i%5*400+5} ${Math.floor(i/5)*400+5} 390 390"><image href="${ssImage(i)}" width="2000" height="800" preserveAspectRatio="none"/></svg>`}
 function ssOpen(tab){
  if(!p||xe!=='play'||p.dead||p.pending?.length||document.querySelector('#ssDialog'))return;
  const F=q.fate;F.start(p);
@@ -6643,7 +6658,8 @@ function festivalPlayers(s){
 		}
 
 		const previousEdition=window.rollUpdate;
-window.rollUpdate={v:"v2.4.1",d:"活動與退點",t:"一線成雙",s:[
+window.rollUpdate={v:"v2.4.2",d:"畫中故人",t:"一線成雙",s:[
+ ["畫中故人",["三生石十位有緣人添了各自的坐姿。子女承嗣後，父母仍沿用相識時的專屬畫像。"]],
  ["活動簿",["輪迴商店已結束。舊檔已購加持按原價退回輪迴點，當世取得的能力照舊。從封面「活動」可看退點明細、當期盛會與往期贈禮。"]],
  ["線上宗祠 · 與玩家結親",["往日送兒女出門，你只能站在門前，目送花轎轉過街角。如今，紅線那頭，也有一位玩家在等這封庚帖。","用 Google 登入，從封面進「線上宗祠」，取雅名、題堂號。每一世各有際遇，歷世先祖都能在此留傳。"]],
  ["月老祠 · 兩家一紙婚書",["養育兒女至十八歲，情分滿四十，備好妝聘與新居。到紅娘館送出婚帖，與另一家互換庚帖，等對方應允。","締約滿現實一天，兩家便可翻閱夫妻合傳。若有兒女，兩家可申領投生帖，每名孩子只託付一家。"]],
@@ -8961,7 +8977,7 @@ function furnish(wrap){
  const garden=document.createElement('div');garden.className='garden';
  garden.style.cssText='left:'+x+'%;width:'+w+'%;top:'+y+'%;height:'+h+'%;background-image:url('+window.paperPlates[3]+');background-position:'+(area%3*50)+'% '+((2+Math.floor(area/3))*100/3)+'%';
  room.append(garden);
- const group=seatedKin.filter(r=>!([p.spouse,...(p.net||[])].some(o=>o?.starId!=null&&o.name===r.name&&o.g===r.g)&&r.age<50)).slice(0,3);
+ const group=seatedKin.slice(0,3);
  if(!group.length)return;
  const show=()=>{
  if(!room.isConnected||!album.ready())return;
@@ -10284,7 +10300,8 @@ const Rn = new Map();
 		window.__meAv = () => { try { return p ? ke(p.name, p.gender, p.age, p.looks, { cls: "sm", dress: q.dress(p, "me"), gear:q.gearWorn(p) }) : ""; } catch (e) { return ""; } };
 		window.__npcAv = (n, g, ag) => { try { return ke(n, g || "m", ag || 40, 50, { cls: "sm" }); } catch (e) { return ""; } };
 		function ke(a, f, e, t, n) {
- if(p&&a!==p.name&&e<50){const star=[p.spouse,...(p.net||[])].find(o=>o?.starId!=null&&o.name===a&&o.g===f);if(star)return ssPortrait(star.starId,n?.cls||'')}
+ const special=specialPerson(p,a,f);
+ if(special)return n?.figure?seatedStar(special.starId):ssPortrait(special.starId,n?.cls||'');
  if(!album.ready())return el(a,f,e,t,n);
 			let l;
 			try {
