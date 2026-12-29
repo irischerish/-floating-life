@@ -6231,53 +6231,59 @@ function bagK(a) {
 			const a = fe(Qe) || {};
 			return ((a.pts = a.pts || 0), (a.own = a.own || []), (a.sel = (a.sel || []).filter((f) => a.own.includes(f))), a);
 		}
-		function kn(a) {
-			return a.reduce((f, e) => f + ((q.BUFFS.find((t) => t.id === e) || {}).cost || 0), 0);
-		}
-		function yl(a) {
-			const f = Ee();
-			let e = f.sel.slice(),
-				t = "";
-			const n = () => {
-				(ee(`<div class="kicker">輪迴商店</div><h3 style="font-size:22px;margin-bottom:4px">輪迴加持</h3><p class="muted small" style="margin:0 0 10px">點數買下的加持永久屬於你，之後每一世都能免費選用；同類只能選一檔。點數不花就一直留著。</p>
-      <div class="card" style="margin-bottom:10px"><div class="kv"><span>${ssCoin} 持有點數</span><b>${f.pts}</b></div><div class="kv"><span>已解鎖</span><b>${f.own.length} / ${q.BUFFS.length}</b></div></div>
-      <div class="shopg">${q.BUFFS.map((l) => {
-				const i = f.own.includes(l.id),
-					o = e.includes(l.id);
-				return `<button class="buff ${o ? "on" : ""}" data-b="${l.id}" ${!i && l.cost > f.pts ? "disabled" : ""}><b>${M(l.n)}</b><small>${M(l.d)}</small><i>${i ? (o ? "此生選用" : "已解鎖") : t === l.id ? "再點一下買下" : l.cost + " 點"}</i></button>`;
-			}).join("")}</div>
-      <div class="row2" style="margin-top:12px"><button class="btn" id="shclr">都不選</button><button class="btn primary" id="shok">確定</button></div>`),
-					vt.querySelectorAll("[data-b]").forEach(
-						(l) =>
-							(l.onclick = () => {
-								const i = q.BUFFS.find((s) => s.id === l.dataset.b);
-								f.own.includes(i.id)
-									? e.includes(i.id)
-										? ((e = e.filter((s) => s !== i.id)), (t = ""))
-										: ((e = e.filter((s) => q.BUFFS.find((r) => r.id === s).g !== i.g).concat(i.id)), (t = ""))
-									: t !== i.id
-										? (t = i.id)
-										: f.pts >= i.cost &&
-											((f.pts -= i.cost),
-											f.own.push(i.id),
-											(t = ""),
-											(e = e.filter((s) => q.BUFFS.find((r) => r.id === s).g !== i.g).concat(i.id)),
-											(f.sel = e),
-											oe(Qe, f),
-											kt(`買下了「${i.n}」，往後每一世都能選用`));
-								const o = vt.querySelector(".panel").scrollTop;
-								(n(), (vt.querySelector(".panel").scrollTop = o));
-							}),
-					),
-					(it("#shclr").onclick = () => {
-						((e = []), (t = ""), n());
-					}),
-					(it("#shok").onclick = () => {
-						((f.sel = e), oe(Qe, f), ne(), (a || Ha)());
-					}));
-			};
-			n();
-		}
+		function retireShop(meta){
+ if(!Array.isArray(meta?.own)||!meta.own.length)return false;
+ const catalog=new Map(q.BUFFS.map(b=>[b.id,b.cost]));
+ const ids=[...new Set(meta.own)],known=ids.filter(id=>Number.isFinite(catalog.get(id)));
+ if(!known.length)return false;
+ const amount=known.reduce((sum,id)=>sum+catalog.get(id),0);
+ meta.pts=(meta.pts??0)+amount;
+ meta.shopReturn={ids:known,amount};
+ meta.own=ids.filter(id=>!known.includes(id));
+ meta.sel=[];
+ return true;
+}
+function refundAtHome(){
+ const old=fe(Qe);
+ if(!old?.own?.length)return;
+ const next={...old};
+ if(retireShop(next)&&!commitLocal([[Qe,next]]))kt("退點尚未儲存，請保留原檔並騰出空間。");
+}
+function openEvents(back){
+ const m=Ee(),r=m.shopReturn;
+ const week=Math.floor((Date.now()+28800000)/604800000);
+ const names=['曲水流觴','百花雅集','風華會'],skills=['資質','才藝','容貌'];
+ const roll=(icon,name,note,body)=>`<details class="evRoll"><summary><span class="evSeal">${icon}</span><span><b>${name}</b><small>${note}</small></span><span>⌄</span></summary><div>${body}</div></details>`;
+ function fair(w,current){
+  const i=w%3;
+  const date=d=>new Date(d*86400000).toISOString().slice(5,10).replace('-','／');
+  return roll(['觴','花','風'][i],names[i],date(w*7)+' — '+date(w*7+6)+'　比'+skills[i],current?'從線上宗祠進入宗族往來，選擇本週盛會，派一名族人赴會。<button class="btn" data-event="fair">前往盛會</button>':'上週盛會已散席。');
+ }
+ ee(`<style>
+ .evRoll{margin:10px 0;border:1px solid #af915b70;border-radius:9px;overflow:hidden}
+ .evRoll summary{background:linear-gradient(105deg,#f9efd9,#e1ebdc);color:#30483e;display:flex;align-items:center;gap:13px;padding:15px;cursor:pointer;list-style:none}
+ .evRoll summary span:nth-child(2){flex:1}.evRoll b{font-size:19px;letter-spacing:.14em}.evRoll small{display:block;line-height:1.6;margin-top:4px;font-size:14px}
+ .evSeal{border:3px double #f6dfb4;background:#944638;color:#fff6d9;border-radius:9px;font:23px/42px serif;width:42px;text-align:center;transform:rotate(-4deg)}
+ .evRoll>div{padding:14px;line-height:1.8}.evRoll img{width:100%;display:block}.evRoll .btn{margin-top:10px}
+ </style><div class="kicker">浮生錄</div><h2>活動</h2>
+ ${r?`<details class="card"><summary>輪迴商店已結束 · 已退 ${Number(r.amount)} 點</summary>${r.ids.map(id=>q.BUFFS.find(b=>b.id===id)).filter(Boolean).map(b=>M(b.n)+'　'+b.cost+' 點').join('<br>')}</details>`:''}
+ <h3>當期活動</h3><div id="evLive"></div>${fair(week,true)}
+ <h3>往期活動</h3><div id="evPast"></div>${fair(week-1,false)}
+ ${roll('燕','燕歸時，故人來','往期贈禮 · 結緣玉',jadeBanner())}
+ <button class="btn" id="cl">返回</button>`);
+ const live=it('#evLive'),past=it('#evPast');
+ function pair(count){
+  const ended=count>=10;
+  const html=roll('<img src="./swallow.png" alt="">','一線成雙',ended?'已額滿 · 得獎者仍可領券':count==null?'聯姻活動 · 名額待確認':'首十組聯姻 · 尚餘 '+(10-count)+' 組','<img src="./thread.png" alt="一線成雙">首十組結親的兩家各得十連券一張，首組另得雙燕同心徽章。同兩家只計首次。回封面進線上宗祠領券。<button class="btn" data-event="">前往線上宗祠</button>');
+  live.innerHTML=ended?'':html;past.innerHTML=ended?html:'';
+  (ended?past:live).querySelector('button').onclick=()=>{ne();window.eventGate(null)};
+ }
+ pair(null);
+ it('[data-event="fair"]').onclick=()=>{ne();window.eventGate('fair')};
+ it('#pairClaim').onclick=jadeClaim;
+ it('#cl').onclick=()=>{ne();if(back)back()};
+ fetch('https://fusheng-renjian.fusheng-iris.workers.dev/v1',{method:'POST',body:JSON.stringify({op:'festivalCount'}),credentials:'omit'}).then(x=>x.json()).then(x=>{if(live.isConnected&&Number.isInteger(x.count))pair(x.count)}).catch(()=>{});
+}
 const stoneNames=["聽雨客","採薇人","松間客","遠行舟","望月人","折柳客","一蓑煙雨","雲中鶴","枕書人","溪上客","踏雪客","山中人"];
 const stoneAPI="https://fusheng-luming.ripplingcookie256.chatgpt.site/v1/stone";
 async function stoneRequest(body,fresh){
@@ -6453,7 +6459,7 @@ function ssOpen(tab){
  }
  function rules(){
  const d=Ee().sanshi||{};
- board('rules',`<div><h2>籤規</h2><p>每生自帶三項天賦。新天賦全數生效，已過的年歲不追補。抽得的人物與天賦只留此生，子女另承血脈。無須付費。</p><h3>一籤五點 · 十籤四十五點</h3><p>結緣玉可求十籤，不扣輪迴點，重複每籤返 3 點，與一般求籤共用保底。玉不可用於輪迴商店，返還的點數可自由使用。</p><p>單籤、十籤與結緣玉都一樣。重複的天賦或人物，每張返還 3 輪迴點。</p><h3>每籤機率（含人物）</h3><p>天品　1.5%　其中人物占全池 0.5%<br>絕品　8%　其中人物占全池 2%<br>上品　28%　其中人物占全池 6%<br>良品　62.5%　全為天賦</p><p>連續未得，至第 10 籤至少上品、第 30 籤至少絕品、第 100 籤必為天品。連續 50 籤未得新人物、200 籤未得新天品人物時，優先補齊未遇者，若與品級保底衝突先保品級。計數跨世保留。</p><p>距保底最多　上品 ${10-(d.ten||0)} · 絕品 ${30-(d.ss||0)} · 天品 ${100-(d.ur||0)} 籤</p><h3>有緣相逢</h3><p>十八歲起，照「此生所得」指引外出。來年再訪，彼此有意、情分滿六十且可自由婚配，再隔年便能在自家議親。也可長作知己。</p>${button('home','知曉了','ssGold')}</div>`)
+ board('rules',`<div><h2>籤規</h2><p>每生自帶三項天賦。新天賦全數生效，已過的年歲不追補。抽得的人物與天賦只留此生，子女另承血脈。無須付費。</p><h3>一籤五點 · 十籤四十五點</h3><p>結緣玉可求十籤，不扣輪迴點，重複每籤返 3 點，與一般求籤共用保底。返還的點數可自由使用。</p><p>單籤、十籤與結緣玉都一樣。重複的天賦或人物，每張返還 3 輪迴點。</p><h3>每籤機率（含人物）</h3><p>天品　1.5%　其中人物占全池 0.5%<br>絕品　8%　其中人物占全池 2%<br>上品　28%　其中人物占全池 6%<br>良品　62.5%　全為天賦</p><p>連續未得，至第 10 籤至少上品、第 30 籤至少絕品、第 100 籤必為天品。連續 50 籤未得新人物、200 籤未得新天品人物時，優先補齊未遇者，若與品級保底衝突先保品級。計數跨世保留。</p><p>距保底最多　上品 ${10-(d.ten||0)} · 絕品 ${30-(d.ss||0)} · 天品 ${100-(d.ur||0)} 籤</p><h3>有緣相逢</h3><p>十八歲起，照「此生所得」指引外出。來年再訪，彼此有意、情分滿六十且可自由婚配，再隔年便能在自家議親。也可長作知己。</p>${button('home','知曉了','ssGold')}</div>`)
  }
  function last(){
  const a=p.destiny.last;
@@ -6626,7 +6632,7 @@ function festivalPlayers(s){
 			const tools=[
 				["svmgr","存檔","存檔管理","M5 3h11l4 4v14H4V3h1 M8 3v6h8V3 M8 21v-8h8v8 M13 5v2"],
 				["famb","家譜","家族書","M9 3h6v5H9z M12 8v4 M5 16v-4h14v4 M3 16h5v5H3z M16 16h5v5h-5z"],
-				["shop","商店","輪迴商店","M4 11v10h16V11 M2 9l3-6h14l3 6q-2 5-5 1-2 4-5 0-3 4-5 0-3 4-5-1z M10 21v-6h4v6 M8 4 7 9 M16 4l1 5"],
+				["activities","活動","當期與往期活動","M4 4h16v16H4z M8 2v5 M16 2v5 M4 9h16 M12 11l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"],
 				["collb","寶閣","金御寶閣","M3 11h18v10H3z M3 11V8q0-4 4-4h10q4 0 4 4v3 M6 4v17 M18 4v17 M10 11v4h4v-4"],
 				["book","畫卷","結局畫卷","M5 3h14v18H5z M3 3h18 M3 21h18 M5 16l5-6 4 5 2-2 3 3 M14 7a1 1 0 1 0 2 0 1 1 0 1 0-2 0"],
 				["achb","成就圖鑑","傳世名冊","M6 3h12v5q0 6-6 8-6-2-6-8z M6 5H2q0 7 6 7 M18 5h4q0 7-6 7 M12 16v5 M7 21h10"],
@@ -6637,7 +6643,8 @@ function festivalPlayers(s){
 		}
 
 		const previousEdition=window.rollUpdate;
-window.rollUpdate={v:"v2.4.0",d:"線上互動大改版",t:"一線成雙",s:[
+window.rollUpdate={v:"v2.4.1",d:"活動與退點",t:"一線成雙",s:[
+ ["活動簿",["輪迴商店已結束。舊檔已購加持按原價退回輪迴點，當世取得的能力照舊。從封面「活動」可看退點明細、當期盛會與往期贈禮。"]],
  ["線上宗祠 · 與玩家結親",["往日送兒女出門，你只能站在門前，目送花轎轉過街角。如今，紅線那頭，也有一位玩家在等這封庚帖。","用 Google 登入，從封面進「線上宗祠」，取雅名、題堂號。每一世各有際遇，歷世先祖都能在此留傳。"]],
  ["月老祠 · 兩家一紙婚書",["養育兒女至十八歲，情分滿四十，備好妝聘與新居。到紅娘館送出婚帖，與另一家互換庚帖，等對方應允。","締約滿現實一天，兩家便可翻閱夫妻合傳。若有兒女，兩家可申領投生帖，每名孩子只託付一家。"]],
  ["首十組聯姻有禮",["!全服前十組成功締約的家主，兩家各得三生石十連券一張。首組也在其內。","第一組兩位家主另得「雙燕同心」紀念徽章，下一版茶樓將以兩人的遊戲雅名傳講這段佳話。","依伺服器締約先後計算，同兩家只計首次。回封面進線上宗祠領券，於三生石免費求十籤，重複每籤返三點。"]],
@@ -7192,7 +7199,7 @@ function clDay() {
 			return d < 0 ? "還沒備份過，建議現在下載一份" : d === 0 ? "今天備份過" : d >= 3 ? `上次備份是 ${d} 天前，該再下載一份了` : `上次備份是 ${d} 天前`;
 		}
 		let clAuto = 0;
-		function Ha() {window.SND?.mood("calm");
+		function Ha() {refundAtHome();window.SND?.mood("calm");
 			xe = "start";
 			const a = fe(me),
 				f = fe(He) || {},
@@ -7228,7 +7235,7 @@ const cl = it("#chlog");
 			it("#reborn").onclick = () => {
  if(a&&!a.dead)return kt(q.dreamPlace(a)==="破廟"?"請續玩，前往城外破廟探看古鐘。":"請續玩，到自身頁聽鐘。");
  if(a?.ending){p=a;re();return}
- ( (gRoll = {}), (p = q.newLife({ gender: Xe === "r" ? void 0 : Xe, buffs: Ee().sel, carry: Ee().carry, cab: Object.keys(Ee().coll || {}), recent: Ee().evRecent, })), (gRoll[Xe] = p), Al()); };
+ ( (gRoll = {}), (p = q.newLife({ gender: Xe === "r" ? void 0 : Xe, buffs: [], carry: Ee().carry, cab: Object.keys(Ee().coll || {}), recent: Ee().evRecent, })), (gRoll[Xe] = p), Al()); };
 			const t = it("#cont");
 			(t &&
 				a &&
@@ -7238,7 +7245,7 @@ const cl = it("#chlog");
 ((p = fe(me)||a), (xe = "play"), (we = "now"), (ma = null), (Ve = []), (ha = ""), moonArrival(), re());
 
 }),
-				(it("#shop").onclick = () => yl()),
+				(it("#activities").onclick = () => openEvents()),
 (it("#stoneCover").onclick=()=>stoneOpen()),
 				(it("#book").onclick = ri),
 				(it("#achb").onclick = se),
@@ -7349,6 +7356,7 @@ function goodBundle(o){
 }
 let lifeFrozen=false
 window.lifeBridge={
+ retireShop,
  keys:[me,Qe,He,pa,tt,giftKey,moonKey],
  cover:()=>xe==="start",
  freeze(){lifeFrozen=true;he()},
@@ -7513,7 +7521,7 @@ const vl = (a, f) => `<div class="rollbar">${f || ""}<button class="btn primary"
 				: ""
 		}
     ${vl("go")}</div>`;
-			const f = () => { ((p = q.newLife({ gender: Xe === "r" ? void 0 : Xe, buffs: Ee().sel, carry: Ee().carry, cab: Object.keys(Ee().coll || {}), recent: Ee().evRecent, })), (gRoll[Xe] = p), Al()); }; (Kt.querySelectorAll("[data-g]").forEach( (t) => (t.onclick = () => { if (t.dataset.g === Xe) return; ((gRoll[Xe] = p), (Xe = t.dataset.g), gRoll[Xe] ? ((p = gRoll[Xe]), Al()) : f()); }), ), (it("#again").onclick = f));
+			const f = () => { ((p = q.newLife({ gender: Xe === "r" ? void 0 : Xe, buffs: [], carry: Ee().carry, cab: Object.keys(Ee().coll || {}), recent: Ee().evRecent, })), (gRoll[Xe] = p), Al()); }; (Kt.querySelectorAll("[data-g]").forEach( (t) => (t.onclick = () => { if (t.dataset.g === Xe) return; ((gRoll[Xe] = p), (Xe = t.dataset.g), gRoll[Xe] ? ((p = gRoll[Xe]), Al()) : f()); }), ), (it("#again").onclick = f));
 			const e = () => {
 				{
 					const n = it("#gname"),
@@ -8005,7 +8013,7 @@ const vl = (a, f) => `<div class="rollbar">${f || ""}<button class="btn primary"
 			"孩子小的時候，多陪陪，長大了才會親近你。",
 			"妻妾之間的事，疼誰、冷誰，都會有後果。",
 			"不想再輪迴一遍的遺憾，不妨把它寫進這一世的志向裡。",
-			"輪迴商店的加持，能讓下一世開局好很多。",
+			"從封面的活動，可查看當期與往期盛會。",
 			"藏得再深的事，也可能被人撞見；做事之前先想想後果。",
 			"有些信，寫了不一定寄；有些話，說了不一定能收回。",
 			"夫妻吵架冷處理，可能越拖越遠；也可能越冷越清醒。",
@@ -14283,7 +14291,7 @@ function gsLbl(p) {
 			["冊", "成就", "一般與隱藏成就", () => se()],
 ["碑","留名碑","天下玩家的人生評分",()=>stoneOpen()],
 			["卷", "結局畫卷", "走過的每一種結局", () => ri()],
-			["商", "輪迴商店", "用輪迴點數換加成", () => yl()],
+			["節", "活動", "當期與往期活動", () => openEvents()],
 			["寶", "金御寶閣", "收藏的珍寶", () => si()],
 			["譜", "家譜", "歷代先人", () => fl()],
 			["誌", "更新紀要", UPD[0].v + "・" + UPD[0].t, () => chlogOpen()],
@@ -32615,11 +32623,11 @@ const o = it("#book2");
       ${Cl()}${ssBirth(p)}
       <div class="serif" style="font-size:15px;line-height:1.75;margin:10px 0 8px">${dn === "heir" ? `承接<b>${M(Je.name)}</b>的家業。` : `生於<b>${M(p.originName)}</b>。${M(p.originDesc)}`}</div>
       ${xl(a, e)}</div>
-    <div class="card" style="margin:0"><div class="kv"><span>${ssCoin} 輪迴點數</span><b>${f.pts}</b></div><div class="kv"><span>已選加持</span><span>${f.sel.length ? f.sel.map((t) => M((q.BUFFS.find((n) => n.id === t) || {}).n || t)).join("、") : "尚未選擇"}</span></div><div class="kv"><span>傳世寶物</span><span>${f.carry ? M(f.carry.n) : "尚未選擇"}</span></div>
-      <div class="row2" style="margin-top:8px"><button class="btn" id="pshop">輪迴商店</button><button class="btn" id="pcarry">傳世寶物</button></div></div>
+    <div class="card" style="margin:0"><div class="kv"><span>${ssCoin} 輪迴點數</span><b>${f.pts}</b></div><div class="kv"><span>傳世寶物</span><span>${f.carry ? M(f.carry.n) : "尚未選擇"}</span></div>
+      <div class="row2" style="margin-top:8px"><button class="btn" id="pEvents">活動</button><button class="btn" id="pcarry">傳世寶物</button></div></div>
     ${vl("pgo")}</div>`),
 				Kt.querySelectorAll("[data-g]").forEach( (t) => (t.onclick = () => { if (t.dataset.g === Xe) return; ((gRoll[Xe] = p), (Xe = t.dataset.g), gRoll[Xe] ? ((p = gRoll[Xe]), Hn()) : Nn(dn, qn)); }), ),
-				(it("#pshop").onclick = () => yl(Hn)),
+				(it("#pEvents").onclick = () => openEvents(Hn)),
 				(it("#pcarry").onclick = oi),
 				(it("#preroll").onclick = () => Nn(dn, qn)),
 				(it("#pback").onclick = () => {
@@ -32691,7 +32699,7 @@ const o = it("#book2");
 			const a = Ee().coll || {},
 				f = Object.keys(a);
 			(ee(
-				`<div class="kicker">金御寶閣・展覽櫃</div><h3 style="font-size:22px;margin-bottom:6px">已陳列 ${f.length} 件</h3><p class="muted small" style="margin:0 0 8px">擺進櫃中的珍藏，會為此後每一世帶來福蔭，與輪迴商店的加持分開疊加。</p><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">${q.HEIR.map(
+				`<div class="kicker">金御寶閣・展覽櫃</div><h3 style="font-size:22px;margin-bottom:6px">已陳列 ${f.length} 件</h3><p class="muted small" style="margin:0 0 8px">擺進櫃中的珍藏，會為此後每一世帶來福蔭。</p><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">${q.HEIR.map(
 					(e) =>
 						a[e.id]
 							? `<div style="background:linear-gradient(var(--pp1),var(--pp2));border:2px solid var(--ppink2);border-radius:3px;padding:10px;text-align:center;color:var(--ppink)"><div style="background:#2b2018;border-radius:4px;padding:6px 0">${q.heirSvg(e.id, 64)}</div><b style="display:block;margin-top:6px">${M(e.n)}</b><small style="color:var(--ppink2);font-size:12px">${M(q.HEIR_T[e.t])}・得過 ${a[e.id]} 世</small><div class="small" style="margin:4px 0;color:var(--ppred)"><b>${M(q.buffText(e.id))}</b></div><div class="small" style="text-align:left;color:var(--ppink);line-height:1.6">${M(e.st)}</div></div>`

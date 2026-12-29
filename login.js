@@ -539,6 +539,7 @@ function season(at=Date.now()){
   }catch(err){warn(err);find('[role=alert]')?.scrollIntoView({block:'nearest'})}
   finally{locking=false;b.disabled=false}
  })
+ window.eventGate=gate
  async function gate(page){
   if(d.open)return
   await openHall()

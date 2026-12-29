@@ -75,6 +75,7 @@
   try{
    d.textContent="正在核對兩地的進度…"
    const a=game.read(),r=await call(v,"loadLife"),b=r.rev?await unpack(r.body):null
+   const migrated=game.retireShop(b?.meta);let uploadMigration=migrated
    const local=JSON.stringify(a)
    rev=r.rev
    if(local!==JSON.stringify(b)){
@@ -83,6 +84,7 @@
     d.textContent="正在接續此生…"
     if(frozen||!game.cover()||local!==JSON.stringify(game.read()))throw Error("本機進度已變，請重新登入。")
     if(side==="up"){
+     uploadMigration=false
      const body=await pack(local)
      if(frozen||local!==JSON.stringify(game.read()))throw Error("本機進度已變，請重新登入。")
      rev=(await call(v,"saveLife",{rev,body})).rev
@@ -92,6 +94,7 @@
     }
    }
    if(frozen)throw Error("本機進度已變，請重新登入。")
+   if(uploadMigration){const body=await pack(JSON.stringify(b));rev=(await call(v,"saveLife",{rev,body})).rev}
    user=v;blocked=dirty=false;tell("Google · 已同步")
    return true
   }catch(e){alert(error(e));return false}finally{d.close();d.remove()}
