@@ -47795,7 +47795,7 @@ function bT(e) {
 			/^(fsx[A-Z]|funeral|parLast|ghDream$|will|kin[A-Z]|dr[A-Z]|mBandit|mVillage|mChallenge|mGuard|split|sbOrphan|orphan|kd[A-Z]|ad[A-Z]|elderCare|lfInLawVisit|lfMil|inlaw|pyComrade|grief|bond|sp[A-Z]|st[A-Z]|bh[A-Z]|lf[A-Z]|cp[A-Z]|lc[A-Z]|lk[A-Z])/,
 		yT = /去世|已逝|早逝|亡故|過世|病逝|牌位|墓|祭|忌日|遺物|遺言|生前|已不在|不在了|離世|守孝|喪|思念/,
 		kT = /二老|兩老|老兩口|爹娘|父母(?!官)|雙親|母親|父親|阿娘|阿爹|娘(?!子|家|們|娘)|爹|爸|媽(?!祖)/,
-		$T = /(繡|新|姑|老闆|乳|嬸|大|舅|姨|伯|師|漁|織|採|洗|店|女|岳|婆|蠶|賣花|賣魚|廚|船|媒|教|奶|歌|舞|酒|茶|賬房)娘/g;
+		$T = /(繡|新|姑|老闆|乳|嬸|大|舅|姨|伯|師|漁|織|採|洗|店|女|岳|婆|蠶|賣花|賣魚|廚|船|媒|教|奶|歌|舞|酒|茶|賬房|紅|花|琴|醫|繡花|伴|喜|紡)娘/g;
 	function Nj(e, t) {
 if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScribe|jlGuard|dc2Poison|tuAlumGrateful|tuAlumDead|mwGrown|mwNightLater|yoLostKid|yoKidBack|yoRain)$/.test(e))return t;
 		if (!t || typeof t != "string" || !n || !n.fam || !n.fam.mother || !n.fam.father) return t;
@@ -92795,7 +92795,7 @@ ${e.text}`
 			"spSmall",
 			"小事爭執",
 			(e) =>
-				`為了一件小事，你與${e.name}又吵了起來：${$(["誰該去添柴火", "該不該請客人吃飯", "孩子的功課", "買不買那件東西"])}。聲音越來越大。`,
+				`為了一件小事，你與${e.name}又吵了起來：${$(["誰該去添柴火", "該不該請客人吃飯", ...(n.kids||[]).some(k=>k.alive&&!k.dead&&!k.away&&!k.gone&&!k.priv&&!k.married&&k.age>=5&&k.age<18)?["孩子的功課"]:[], "買不買那件東西"])}。聲音越來越大。`,
 			[
 				[
 					"先讓一步",
@@ -103357,6 +103357,7 @@ function j7() {
 }
 
 function M7() {
+ if(N()==="matchmaker")return mmCareer();
  if(stitchJob(n))return {name:"從業・繡坊",desc:"你現在是「"+Te()+"」。"+(n.job.boss?"受僱於"+n.job.boss+"。":n.job.shop?"自營"+n.job.shop+"。":"")};
  if(nfCareer(n)){
  const lv=n.job.lv+1;
@@ -105236,7 +105237,21 @@ if (N() === "sect" && typeof sxM7 == "function") return sxM7();
 			t.rep = Math.max(0, Math.min(100, t.rep + e));
 		},
 		_3 = () => n.wit * 0.35 + tt().rep * 0.3 + (n.job ? n.job.lv * 6 : 0) + Math.min(15, tt().ok);
-	xi.matchmaker = (e) => tt().ok >= Math.ceil(e * 1.5) && tt().rep >= 30 + e * 9;
+	let mmPick=null;function mmGate(lv){return {happy:Math.ceil(lv*1.5),rep:30+lv*9}}
+ function mmCount(m){return m.matchYear===n.year?m.thisYear:m.pairs.filter(a=>a.y===n.year).length}
+ function mmSuccess(m){m.thisYear=mmCount(m)+1;m.matchYear=n.year;m.made++}
+ function mmCareer(){
+ const m=tt(),lv=n.job.lv+1,{happy,rep}=mmGate(lv),next=ge.matchmaker.lv[lv],due=m.pairs.filter(a=>a.y<n.year).length;
+ let desc="現任"+Te()+"。已說成 "+m.made+" 樁，眼下可回訪 "+due+" 樁。";
+ if(next){
+ desc+="升"+next+"須美滿親事  "+m.ok+"／"+happy+" 樁、口碑 "+m.rep+"／"+rep+"。";
+ if(m.ok<happy)desc+="還差 "+(happy-m.ok)+" 樁美滿親事。"+(due?"可去「登門回訪」。":"說成親事後，隔年才能回訪。");
+ if(m.rep<rep)desc+="口碑還差 "+(rep-m.rep)+"。";
+ desc+=(xi.matchmaker(lv)&&n.job.xp>=j6(n.job.lv)?"條件已齊，":"進境與條件達標後，")+"歲末有機會晉升，謀略越高越有利。"
+ }
+ return {name:"從業・媒婆",desc}
+ }
+ xi.matchmaker = lv=>tt().ok>=mmGate(lv).happy&&tt().rep>=mmGate(lv).rep;
 	const iH = ["家貧", "家境尚可", "家底殷實"],
 		Bm = (e, t) => {
 			const r = e === "f" ? y(15, 26) : y(17, 32);
@@ -105303,19 +105318,19 @@ if (N() === "sect" && typeof sxM7 == "function") return sxM7();
 			id: "mm_match",
 			cat: "謀生",
 			n: "說合親事",
-			d: "從簿子上挑一男一女，兩邊跑腿遞話，說成了收謝媒錢。",
+			d: "翻開姻緣簿，自選一對或看推薦。上門後兩人都會從簿中劃去，說成才收謝媒錢。",
 			min: 25,
 			hide: () => !vs() || !Je(),
 			need: () => (Xw(tt()) ? "" : "手上還沒有合適的一男一女，先去串門打聽"),
 			run: () => {
 				const e = tt(),
-					t = Xw(e);
+					t = mmPick?.state===n?Xw({leads:[mmPick.a,mmPick.b]}):Xw(e);
 				if (!t) return "簿子上的人湊不成對。";
 				const { a: r, b: i } = t,
 					s = Math.max(0.1, Math.min(0.92, t.sc + _3() / 260 + (e.sty === "smooth" ? 0.05 : 0)));
 				if ((A3(e, r), A3(e, i), c(s, "wit"))) {
 					const l = y(6, 14) + n.job.lv * 5 + (r.w + i.w) * 4;
-					(a("money", l), e.made++, yr(2), a("fame", 1), b("wit", 0.6));
+					(a("money", l), mmSuccess(e), yr(2), a("fame", 1), b("wit", 0.6));
 					const f = c(
 						Math.max(0.15, Math.min(0.9, t.sc + 0.3 + (e.sty === "honest" ? 0.08 : 0))) * (r.hid || i.hid ? 0.55 : 1),
 					);
@@ -105465,7 +105480,7 @@ if (N() === "sect" && typeof sxM7 == "function") return sxM7();
 					() => {
 						const e = tt();
 						return (
-							e.lie++,
+							mmSuccess(e),e.lie++,
 							a("money", 30),
 							a("virtue", -2),
 							e.pairs.push({ a: "那戶人家的兒子", b: "被瞞著的姑娘", y: n.year, happy: !1, hid: !0 }),
@@ -105479,7 +105494,7 @@ if (N() === "sect" && typeof sxM7 == "function") return sxM7();
 						if ((a("virtue", 2), yr(3), c(0.5))) {
 							const e = tt();
 							return (
-								e.made++,
+								mmSuccess(e),
 								a("money", 8),
 								e.pairs.push({ a: "那戶人家的兒子", b: "知情的姑娘", y: n.year, happy: !0, hid: !1 }),
 								"女方的娘沉默了很久，說：「我女兒不嫌他。」親事成了，你只收到一份不多的謝媒錢，可心裡踏實。"
@@ -105550,7 +105565,7 @@ if (N() === "sect" && typeof sxM7 == "function") return sxM7();
 						if ((a("virtue", 2), c(0.45 + _3() / 400, "wit"))) {
 							const e = tt();
 							return (
-								e.made++,
+								mmSuccess(e),
 								e.ok++,
 								yr(4),
 								a("fame", 2),
@@ -105572,7 +105587,7 @@ if (N() === "sect" && typeof sxM7 == "function") return sxM7();
 						if ((a("virtue", 1), c(0.6))) {
 							const e = tt();
 							return (
-								e.made++,
+								mmSuccess(e),
 								e.ok++,
 								yr(2),
 								a("money", 6),
@@ -105597,7 +105612,7 @@ if (N() === "sect" && typeof sxM7 == "function") return sxM7();
 						if ((a("virtue", 2), yr(2), c(0.4 + _3() / 300, "wit"))) {
 							const e = tt();
 							return (
-								e.made++,
+								mmSuccess(e),
 								e.pairs.push({ a: "莊稼漢", b: "外鄉寡婦", y: n.year, happy: !0, hid: !1 }),
 								"你跑了半年，替他找到一位帶著孩子的寡婦。兩人在村口見了面，他笨手笨腳地把雞蛋遞過去，她也笑了。"
 							);
@@ -105724,7 +105739,7 @@ if (N() === "sect" && typeof sxM7 == "function") return sxM7();
 						if ((a("virtue", 2), c(0.5))) {
 							const e = tt();
 							return (
-								e.made++,
+								mmSuccess(e),
 								e.ok++,
 								yr(3),
 								a("money", 5),
@@ -105759,7 +105774,7 @@ if (N() === "sect" && typeof sxM7 == "function") return sxM7();
 						if ((b("wit", 0.5), c(0.35 + _3() / 300, "wit"))) {
 							const e = tt();
 							return (
-								e.made++,
+								mmSuccess(e),
 								yr(4),
 								a("fame", 3),
 								a("money", 60),
@@ -105787,7 +105802,7 @@ if (N() === "sect" && typeof sxM7 == "function") return sxM7();
 						return t
 							? (A3(e, t.a),
 								A3(e, t.b),
-								e.made++,
+								mmSuccess(e),
 								yr(2),
 								a("money", 25),
 								e.pairs.push({ a: t.a.nm, b: t.b.nm, y: n.year, happy: c(0.6), hid: !1 }),
@@ -106702,7 +106717,7 @@ if (N() === "sect" && typeof sxM7 == "function") return sxM7();
 				},
 				{
 					t: "說成第一樁親事",
-					h: () => "先去「串門打聽」攢些名冊，再挑一男一女「說合親事」。",
+					h: () => "先去「串門打聽」攢些名冊，再點「說合親事」，從簿中點選兩人，或請人推薦一對。",
 					a: ["mm_visit", "mm_match"],
 					ok: () => ql("made") >= 1,
 				},
@@ -225819,7 +225834,7 @@ ${Ga()}又開始去坤寧宮了。有人說，娘娘如今站在${Nr().gfN}貴�
 			"matchmaker",
 			"mmA05",
 			"頭一門親",
-			{ lv: [0, 1] },
+			{ lv: [0, 1],ok:()=>!tt().made&&!tt().pairs.length&&!tt().bad&&!tt().ok&&!qn().matches },
 			"你自己說的頭一門親：賣豆腐的張家小子，二十二歲，老實；繡坊的劉家姑娘，十九歲，手巧。兩家都是本分人。",
 			[
 				[
@@ -225889,7 +225904,7 @@ ${Ga()}又開始去坤寧宮了。有人說，娘娘如今站在${Nr().gfN}貴�
 			"matchmaker",
 			"mmA08",
 			"出師",
-			{ lv: [0, 0], ok: () => qn().matches >= 2 },
+			{ lv: [0, 0], ok: () => (tt().made+(qn().matches||0)) >= 2 },
 			"師傅說你可以自己接活了。她送了你一把紅傘、一塊紅帕子：「傘是遮風擋雨的，帕子是擦眼淚的——有時候是新娘的，有時候是你自己的。」",
 			[
 				[
@@ -226050,12 +226065,12 @@ ${Ga()}又開始去坤寧宮了。有人說，娘娘如今站在${Nr().gfN}貴�
 			"matchmaker",
 			"mmA14",
 			"一年三十門",
-			{ lv: [0, 3] },
-			"這一年，你說了三十多門親，跑遍了城裡城外。鞋磨破了五雙，紅傘換了一把，嗓子啞了兩回。",
+			{ lv: [0, 3],ok:()=>mmCount(tt())>=30 },
+			"這一年，你說成的親事已滿三十門，跑遍了城裡城外。鞋磨破了五雙，紅傘換了一把，嗓子啞了兩回。",
 			[
 				[
 					"再接再厲",
-					o("第二年，你說了四十門。城裡人說，嫁女娶媳，不找你，就像過年不貼春聯。", { xp: 5, h: -3, fn: () => Vs() }),
+					o("你換了雙新鞋，又出了門。城裡人說，嫁女娶媳，不找你，就像過年不貼春聯。", { xp: 5, h: -3, fn: () => Vs() }),
 				],
 				["挑著接", o("你只接你覺得能說好的。少了一半，可成的那些，你都敢保證。", { xp: 4, fn: () => Vs() })],
 			],
@@ -226064,7 +226079,7 @@ ${Ga()}又開始去坤寧宮了。有人說，娘娘如今站在${Nr().gfN}貴�
 			"matchmaker",
 			"mmA15",
 			"紅娘館",
-			{ lv: [1, 1], ok: () => qn().matches >= 4 },
+			{ lv: [1, 1], ok: () => (tt().made+(qn().matches||0)) >= 4 },
 			"師傅老了，跑不動了。她在城中心租了一間鋪面，掛上了「紅娘館」的招牌，讓你來管。「往後不用你滿街跑了，讓人家上門來找你。」",
 			[
 				[
@@ -226587,7 +226602,7 @@ ${Ga()}又開始去坤寧宮了。有人說，娘娘如今站在${Nr().gfN}貴�
 			"matchmaker",
 			"mmA36",
 			"月老",
-			{ lv: [2, 2], ok: () => qn().matches >= 6 },
+			{ lv: [2, 2], ok: () => (tt().made+(qn().matches||0)) >= 6 },
 			"城隍廟旁邊的月老祠，香火越來越盛。廟祝跟你說，好多人求完了月老，轉頭就來紅娘館找你。他笑著說：「你這是搶月老的生意。」",
 			[
 				[
@@ -245887,7 +245902,13 @@ regLoad(state);finishTempleYear(true);
 				return { ok: !0, text: Br("pchat") };
 			},
 			cheat: zX,
-			careOK,careData,careAct,careLessons,nursery(e){
+			mmBook(state){n=state;const m=tt(),best=Xw(m);return m.leads.map(o=>({o,wealth:iH[o.w],trait:traitLabel(o.tr,o.g),best:o===best?.a||o===best?.b}))},
+ mmOffer(state,a,b){
+ n=state;const m=tt();
+ if(!vs()||!Je()||state.pending?.length||a?.g!=="m"||b?.g!=="f"||!m.leads.includes(a)||!m.leads.includes(b)||!Xw({leads:[a,b]}))return {ok:false,why:"這兩位眼下無法說合，請重新翻簿。"};
+ mmPick={state,a,b};try{return l6(state,"mm_match")}finally{mmPick=null}
+ },
+ careOK,careData,careAct,careLessons,nursery(e){
  const d=e.dw||{},pal=palaceRoom(e),roy=e.flags?.roy;
  if(pal)return [pal==="冷宮"||pal==="城外尼庵"?1:4,pal];
  if(roy?.he&&!roy.heBack)return [8,"汗帳"];
@@ -246433,9 +246454,9 @@ body:has(#ssDialog[open]){overflow:hidden}
 #cotRoom .toddler canvas{display:block;width:100%;filter:drop-shadow(0 3px 2px #60391c58)}
 #cotRoom .mat[data-age="1"] .toddler{width:45%;left:27.5%}
 #cotRoom .mat[data-age="2"] .toddler{width:49%;left:25.5%}
-#cotRoom .mat[data-age="3"] .toddler{width:54%;left:23%}
+#cotRoom .mat[data-age="3"] .toddler{width:56%;left:22%}
 .mat[data-age="0"][data-mode=""] .toddler{animation:crawlRoom 11s linear infinite}
-@keyframes crawlRoom{0%,100%{transform:translateX(-55%)}46%{transform:translateX(55%)}49%,50%{transform:translateX(55%) scaleX(-1)}96%{transform:translateX(-55%) scaleX(-1)}}
+@keyframes crawlRoom{0%,100%{transform:translateX(-55%)}49.99%{transform:translateX(55%)}50%{transform:translateX(55%) scaleX(-1)}99.99%{transform:translateX(-55%) scaleX(-1)}}
 .mat[data-mode=sleep]:after{content:"";position:absolute;inset:0;background:#25356344;pointer-events:none}
 .careProp{position:absolute;bottom:6%;left:65%;pointer-events:none}
 .mat[data-mode=bath] .careProp{left:34%;width:32%;bottom:7%;height:17%}
@@ -246459,7 +246480,7 @@ body:has(#ssDialog[open]){overflow:hidden}
 #cotRoom .cotMenu:has([data-do^=old-]){max-height:31dvh;overflow:auto;grid-template-columns:repeat(2,1fr)}
 #cotRoom .cotActions{position:sticky;bottom:0;background:#faf1dd}
 @media(prefers-reduced-motion:reduce){#cotRoom *{animation:none!important}}
-</style><link rel="stylesheet" href="./ink229.css"><style>html body .paper.lwstack p,html body .paper.lwstack p *{color:#3d291b!important;opacity:1!important;-webkit-text-fill-color:#3d291b!important}.letterRoute{margin:14px 0;padding:10px 12px;border-left:2px solid #bb9657;background:rgba(174,148,80,.11);line-height:1.8}</style><script src="./paint230.js?v=253"></script><script src="./fsl-230-ui.js?v=253"></script>
+</style><link rel="stylesheet" href="./ink229.css"><style>html body .paper.lwstack p,html body .paper.lwstack p *{color:#3d291b!important;opacity:1!important;-webkit-text-fill-color:#3d291b!important}.letterRoute{margin:14px 0;padding:10px 12px;border-left:2px solid #bb9657;background:rgba(174,148,80,.11);line-height:1.8}</style><script src="./paint230.js?v=254"></script><script src="./fsl-230-ui.js?v=254"></script>
 <script>
 /* 數字鍵：1 本年、2 外出、3 自身、4 名冊、5 年表、6 過年；面板開著時改選選項 */
 document.addEventListener("keydown", function (ev) {
