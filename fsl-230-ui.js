@@ -6416,7 +6416,7 @@ function seatedStar(i){
  // The five silhouettes have different sleeve widths. The bottom sits behind the desk.
  const male=i<5, edges=male?[0,446,869,1316,1737,2172]:[0,437,866,1297,1734,2172];
  const j=i%5,x=edges[j]+4,w=edges[j+1]-x-4;
- return `<svg data-figure="star-${i}" x="0" y="22" width="360" height="470" viewBox="${x} 0 ${w} 724" preserveAspectRatio="xMidYMid meet" style="overflow:hidden!important" pointer-events="none"><image href="./seated-${male?'m':'f'}.png" width="2172" height="724"/></svg>`
+ return `<svg data-figure="star-${i}" x="${180-w*235/724}" y="22" width="${w*470/724}" height="470" viewBox="${x} 0 ${w} 724" preserveAspectRatio="none" style="overflow:hidden!important" pointer-events="none"><image href="./seated-${male?'m':'f'}.png" width="2172" height="724"/></svg>`
 }
 
 function ssPortrait(i,c=''){return `<svg data-portrait-id="${i}"  class="px ${c}" style="overflow:hidden!important;clip-path:inset(0)" preserveAspectRatio="xMidYMid slice" viewBox="${i%5*400+5} ${Math.floor(i/5)*400+5} 390 390"><image href="${ssImage(i)}" width="2000" height="800" preserveAspectRatio="none"/></svg>`}
