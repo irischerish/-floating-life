@@ -179,5 +179,19 @@
    }finally{writing=false}
   }finally{gate.close();gate.remove()}
  }
- window.fslVault={cross,collect,connect,stop,change,flush,status:()=>status,busy:()=>writing,pending:()=>dirty}
+ async function revise(profile,hallRev,pts){
+  await flush()
+  if(!user||writing||dirty||blocked||frozen||game.read()?.meta?.pts!==pts)throw Error("請先同步進度再修訂。")
+  writing=true
+  try{
+   const r=await call(user,"hallWrite",{profile,rev:hallRev,lifeRev:rev,fee:50})
+   if(r.lifeRev!==rev+1||r.pts!==pts-50||!game.payHall(pts))throw Error()
+   rev=r.lifeRev
+  }catch(e){
+   if(e.status===400)throw Error("名籍或點數不符，未扣點。")
+   blocked=true;tell("請重新登入並接續雲端。")
+   throw Error("請重新登入核對雲端名籍與點數，勿重複送出。")
+  }finally{writing=false}
+ }
+ window.fslVault={revise,cross,collect,connect,stop,change,flush,status:()=>status,busy:()=>writing,pending:()=>dirty}
 })()

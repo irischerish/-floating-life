@@ -6665,13 +6665,14 @@ function festivalPlayers(s){
 		}
 
 		const previousEdition=window.rollUpdate;
-window.rollUpdate={v:"v2.4.5",d:"庭前有客",t:"一線成雙",s:[
+window.rollUpdate={v:"v2.4.6",d:"庭前有客",t:"一線成雙",s:[
+ ["家主名籍",["家主赴會三項能力隨當季門望成長，每升一階加 5，由 60 至 95。首次立祠免費。日後修訂名號、堂名、家訓、小像、形貌或衣裳，每次確認保存收 50 輪迴點，多項一起改只收一次。名帖公開與勿擾設定仍可免費調整。"]],
  ["名籍與玉佩",["新登入可勾選記住此裝置 30 天，共用裝置請取消。流蘇收擺後回正，為好友按鈕留出空間。"]],
  ["天下盛會",["家主可親赴，也可派當世成年本人或在家成年未婚子女，不必先送婚帖。封面「活動」可查看本週比試、計分及赴會名單。"]],
  ["輪迴商店取消 · 全額退點",["!舊檔已買的加持，不論是否選用，都按原價退回輪迴點，每項只退一次。當世已獲的能力保留。請到原商店位置的「活動」查看退點明細。"]],
  ["庭前有客",["點宗祠裡的屋舍可入正堂、童房、月老祠、藏書樓與會友亭。登入後，點遊戲右上角雙人圖示，公開雅名名帖、找好友與收信。開啟請勿打擾可停收新邀請及書信。","三生石換上月下桃花，絕品、天品在單張與總覽都能看見金光。"]],
  ["畫中故人",["三生石十位有緣人添了各自的坐姿。子女承嗣後，父母仍沿用相識時的專屬畫像。"]],
- ["線上宗祠 · 與玩家結親",["往日送兒女出門，你只能站在門前，目送花轎轉過街角。如今，紅線那頭，也有一位玩家在等這封庚帖。","用 Google 登入，從封面進「線上宗祠」，取雅名、題堂號。每一世各有際遇，歷世先祖都能在此留傳。"]],
+ ["線上玩法開放 · 與玩家結親",["往日送兒女出門，你只能站在門前，目送花轎轉過街角。如今，紅線那頭，也有一位玩家在等這封庚帖。","用 Google 登入，從封面進「線上宗祠」，取雅名、題堂號。每一世各有際遇，歷世先祖都能在此留傳。"]],
  ["月老祠 · 兩家一紙婚書",["養育兒女至十八歲，情分滿四十，備好妝聘與新居。到紅娘館送出婚帖，與另一家互換庚帖，等對方應允。","締約滿現實一天，兩家便可翻閱夫妻合傳。若有兒女，兩家可申領投生帖，每名孩子只託付一家。"]],
  ["首十組聯姻有禮",["!全服前十組成功締約的家主，兩家各得三生石十連券一張。首組也在其內。","第一組兩位家主另得「雙燕同心」紀念徽章，下一版茶樓將以兩人的遊戲雅名傳講這段佳話。","依伺服器締約先後計算，同兩家只計首次。回封面進線上宗祠領券，於三生石免費求十籤，重複每籤返三點。"]],
  ["童房 · 故人來訪",["挑一位小寶寶在童房迎客，好友不必同時上線也能來摸摸他。童房與照料頁的爬行動作一併調整。"]],
@@ -7086,7 +7087,7 @@ const UPD = [window.rollUpdate,previousEdition,
  const search=(ph)=>`<input type="search" aria-label="${ph}" id="bookSearch" placeholder="${ph}"><p class="small" hidden id="emptyBook">找不到相符內容，換個詞試試。</p>`;
  let body;
  if(tab==="new")body=localWarning()+`
- <div class="jHeading"><h3>${M(u.v)} · ${M(u.t)}</h3><small>${M(u.d)}</small></div><img src="./thread.png" alt="一線成雙" style="width:100%;display:block;border-radius:8px"><div style="padding:14px;background:#f8efd9;color:#553421;border-bottom:1px solid #ba955e;line-height:1.7;display:flow-root"><img width="78" style="float:right;border-radius:50%;margin-left:8px" src="./swallow.png" alt="雙燕同心"><b>線上宗祠開放了</b><br>與玩家結親，前十組兩家各贈十連券。<br>首組另贈雙燕同心，雅名入茶樓傳說。</div>${u.s.map(card).join('')}<details class="handbook"><summary>往期贈禮 · 燕歸時</summary>${jadeBanner()}</details><details class="handbook"><summary>往期傳聞 · 北山有約</summary>
+ <div class="jHeading"><h3>${M(u.v)} · ${M(u.t)}</h3><small>${M(u.d)}</small></div><img src="./thread.png" alt="一線成雙" style="width:100%;display:block;border-radius:8px"><div style="padding:14px;background:#f8efd9;color:#553421;border-bottom:1px solid #ba955e;line-height:1.7;display:flow-root"><img width="78" style="float:right;border-radius:50%;margin-left:8px" src="./swallow.png" alt="雙燕同心"><b>線上玩法開放</b><br>與玩家結親，前十組兩家各贈十連券。<br>首組另贈雙燕同心，雅名入茶樓傳說。</div>${u.s.map(card).join('')}<details class="handbook"><summary>往期贈禮 · 燕歸時</summary>${jadeBanner()}</details><details class="handbook"><summary>往期傳聞 · 北山有約</summary>
  <section id="northHint" style="background:#1c3438;color:#f8ecd1;border:4px double #bc9c67;margin:8px 0 16px;position:relative;isolation:isolate;padding:16px 16px 19px;font-family:var(--serif);line-height:1.8;overflow:hidden">
 <svg aria-hidden="true" viewBox="0 0 360 112" preserveAspectRatio="none" style="position:absolute;inset:auto 0 0;width:100%;height:104px;z-index:-1">
 <path fill="#365359" d="M0 32L28 18 62 48 96 31 145 70 184 54 210 63 264 22 277 30 308 8 360 43V112H0Z"/>
@@ -7383,6 +7384,13 @@ function goodBundle(o){
 let lifeFrozen=false
 window.lifeBridge={
  retireShop,
+ payHall(before,guestRecord){
+  const m=fe(Qe)
+  if(lifeFrozen||!Number.isFinite(before)||before<50||m?.pts!==before)return false
+  const rows=[[Qe,{...m,pts:before-50}]]
+  if(guestRecord)rows.push(['fsl.hall.guest.v1',guestRecord])
+  return commitLocal(rows)
+ },
  keys:[me,Qe,He,pa,tt,giftKey,moonKey],
  cover:()=>xe==="start",
  freeze(){lifeFrozen=true;he()},

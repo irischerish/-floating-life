@@ -226,7 +226,7 @@
   const fields=[["surname","姓氏",2],["name","雅名（不含姓）",6],["style","別號",8],["house","堂名",8],["motto","家訓",32]]
   frame(banner(base.surname?base:null)+'<section><form><div class="hr owner"><div class="portrait">'+portrait(base)+'</div><div><button type="button" id="hFace">換一幅小像</button><p><small>家主容貌與當世人物分開。</small></p></div></div><div class="fields">'+
    fields.map(([k,label,max])=>'<label '+(k==='motto'?'style="grid-column:1/-1"':'')+'>'+label+'<input name="'+k+'" value="'+esc(base[k])+'" maxlength="'+max+'" placeholder="'+(k==='style'||k==='motto'?'選填':'必填')+'" '+(k==='style'||k==='motto'?'':'required')+'></label>').join('')+
-   '<label>形貌<select name="gender"><option value="f">女子</option><option value="m">男子</option></select></label><label>衣裳<select name="robe">'+['一','二','三','四','五',...levels.slice(1,rank()+1)].map((a,i)=>'<option value="'+(i+1)+'">'+(i<5?'第'+a+'式':a+' · 新衣')+'</option>').join('')+'</select></label></div><p><small>名號與堂名請用漢字。'+(local()?'訪客宗祠保存在此瀏覽器，可於登入後另行認領。':'名籍隨 Google 帳號保存，換檔不會改寫。本次僅自己可見。')+'</small></p><footer><button type="button" id="hBack">取消</button><button class="main">'+(state.profile?'保存名籍':'鈐印立祠')+'</button></footer></form></section>')
+   '<label>形貌<select name="gender"><option value="f">女子</option><option value="m">男子</option></select></label><label>衣裳<select name="robe">'+['一','二','三','四','五',...levels.slice(1,rank()+1)].map((a,i)=>'<option value="'+(i+1)+'">'+(i<5?'第'+a+'式':a+' · 新衣')+'</option>').join('')+'</select></label></div><p><small>名號與堂名請用漢字。'+(local()?'訪客宗祠保存在此瀏覽器，可於登入後另行認領。':'名籍隨 Google 帳號保存，換檔不會改寫。新立宗祠預設公開姓氏、雅名與堂名，可在好友名帖關閉。')+'</small></p><footer><button type="button" id="hBack">取消</button><button class="main">'+(state.profile?'確認修訂 · 50 輪迴點':'鈐印立祠 · 免費')+'</button></footer></form></section>')
   const form=find("form"),el=form.elements
   let face=base.face
   el.gender.value=base.gender;el.robe.value=base.robe
@@ -250,12 +250,23 @@
   locking=true
   d.querySelectorAll('button').forEach(b=>b.disabled=true)
   try{
+   const paid=!!state.profile&&!claim
+   let pts
+   if(paid){
+    if(Object.keys(profile).every(k=>profile[k]===state.profile[k]))throw Error("名籍沒有變動，未扣點。")
+    pts=window.lifeBridge.read()?.meta?.pts??0
+    if(pts<50)throw Error('現有 '+pts+' 輪迴點，還差 '+(50-pts)+' 點。')
+    if(!confirm('本次修訂名籍收取 50 輪迴點。確認後由 '+pts+' 點變為 '+(pts-50)+' 點，確定保存？')){d.querySelectorAll("button").forEach(b=>b.disabled=false);return}
+   }
    if(local()){
     const old=guest()
     if(old.rev!==state.rev)throw Error("名籍已變動，請重新開啟。")
-    localStorage.setItem(guestKey,JSON.stringify({profile,rev:state.rev+1,founded:state.founded||Date.now()}))
+    const record={profile,rev:state.rev+1,founded:state.founded||Date.now()}
+    if(!paid)localStorage.setItem(guestKey,JSON.stringify(record))
+    else if(!window.lifeBridge.payHall(pts,record))throw Error("未能儲存名籍，請核對本機進度。")
    }else{
-    if(!state.profile||!claim)await api('hallWrite',{profile,rev:state.rev})
+    if(paid)await window.fslVault.revise(profile,state.rev,pts)
+    else if(!state.profile)await api('hallWrite',{profile,rev:state.rev})
     if(claim){
      localStorage.setItem('fsl.hall.claim',owner)
      for(const a of entries(null))await api("hallRecord",{entry:a,imported:true})
@@ -275,7 +286,7 @@
    find("#hCreate").onclick=()=>edit()
   }else{
    frame(banner(p)+'<section>'+showOwner(p)+(p.motto?'<p class="poem">'+esc(p.motto)+'</p>':'')+
-    '<div class="hr"><small>立祠於 '+new Date(state.founded).toLocaleDateString('zh-TW')+'</small><button id="hEdit">修訂名籍</button></div>'+
+    '<div class="hr"><small>立祠於 '+new Date(state.founded).toLocaleDateString('zh-TW')+'</small><button id="hEdit">修訂名籍 · 50 點</button></div>'+
     (canClaim&&localStorage.getItem("fsl.hall.claim")===owner?'<button id="hClaim">續傳訪客先祖</button>':'')+
     festival(state.pairs)+standing()+'<footer><button id=mapBack>回庭院</button><button class="main" id="hRoom">童房</button></footer><h3>此生</h3>'+(now?esc(now.name)+' · '+now.age+' 歲 · '+esc(now.job):'尚待投生')+
     '<h3>歷世先祖</h3>'+(state.entries.map(a=>'<details><summary>'+esc(a.name)+' · '+a.age+' 歲　'+esc(a.title)+'　功績 ＋'+points(a)+'</summary><small>'+esc(a.job)+'</small><p>'+esc(a.line)+'</p></details>').join('')||'<small>立祠後收卷的人生，會在此留下名字。</small>')+
@@ -325,8 +336,10 @@ function season(at=Date.now()){
  const d=new Date(at+8*3600000)
  return d.getUTCFullYear()+'-'+(d.getUTCMonth()<6?'1':'2')
 }
+const houseMarks=[0,10,30,65,120,200,320,500]
+const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
  const levels=["寒門","殷實人家","鄉里名門","書香世家","郡望大族","簪纓世族","百年望族","千秋世家"]
- const marks=[0,10,30,65,120,200,320,500]
+ const marks=houseMarks
  const colours=["#915241","#873e32","#733627","#37705d","#244e46","#435177","#653960","#95691b"]
  const values={S:15,A:10,B:6,C:3,D:1}
  const points=a=>Object.hasOwn(values,a.grade)?values[a.grade]:0
@@ -336,7 +349,7 @@ function season(at=Date.now()){
   const n=state.current||0,i=marks.filter(m=>m<=n).length-1,next=marks[i+1]
   const [year,half]=state.term.split('-')
   const pct=next?100*(n-marks[i])/(next-marks[i]):100
-  return '<small>'+year+' 年'+(half==='1'?'上半年 · 7 月 1 日':'下半年 · 明年 1 月 1 日')+' 換季</small><details><summary>門望　<b>'+levels[i]+'</b>　'+n+' 點'+(next?' · 尚差 '+(next-n)+' 點':' · 已至最高階')+'</summary>'+
+  return '<small>'+year+' 年'+(half==='1'?'上半年 · 7 月 1 日':'下半年 · 明年 1 月 1 日')+' 換季</small><p>家主赴會 · 資質、才藝、容貌各 ' +houseValue(n)+'　<small>每階加 5，隨賽季重算</small></p><details><summary>門望　<b>'+levels[i]+'</b>　'+n+' 點'+(next?' · 尚差 '+(next-n)+' 點':' · 已至最高階')+'</summary>'+
    '<p>歷代功績　'+score()+' 點</p><p>每半年換季，臺灣時間元旦與七月初一零時起，門望回到寒門。衣飾、印章與庭院按歷代功績永久解鎖。</p><p>立祠後，每世按結局評級入冊一次。大夢初醒只記傳，不加門望。輪迴點另計。</p><p>S ＋15　A ＋10　B ＋6　C ＋3　D ＋1</p>'+
    marks.map((m,k)=>'<div class="hr" style="color:'+(k<=rank()?colours[k]:'#766f64')+'"><span>'+(k===i?'◆ ':'')+levels[k]+'</span><small>'+m+' 點 · '+(k===0?'素衣朱印':('新衣第'+k+'式'+([2,4,6].includes(k)?'、新庭院':'')))+'</small></div>').join('')+
    '</details><div style="height:4px;margin:0 0 15px;background:#ddcfb5"><div style="height:100%;width:'+pct+'%;background:'+colours[i]+'"></div></div>'
@@ -513,7 +526,7 @@ function season(at=Date.now()){
   const title=['曲水流觴','百花雅集','風華會'][i]
   return box(title,'<p>'+intro+'</p><p>'+date(w.week*7)+' 至 '+date(w.week*7+6)+'<br>臺灣時間每週四零時換場。</p><p>本週比<b>'+skill+'</b>。取八成，再加臨場發揮 0 至 20 分，四捨五入。每家限一位，報名即結算，不耗時辰與銀兩，不影響承嗣或婚配。</p><small>成績前二十名登榜，本期沒有額外獎品。</small>')+
   (w.entered?box('本週已赴會',esc(w.entered.entry)+' · '+w.entered.score+' 分。下週可再參加。'):
-  box('選一位赴會','<p>家主可直接赴會，基礎值為 60。也可派當世成年本人、在家成年未婚子女，或月老祠未婚族人。無須先送婚帖。</p>'+w.candidates.map(c=>'<p class="hr"><span>'+esc(c.name)+'<br><small>'+esc(c.role)+' · '+skill+' '+c.value+'</small></span>'+wbutton('赴會','contest',c.key,'main')+'</p>').join('')+'<small>'+esc(w.note)+'</small>'))+
+  box('選一位赴會','<p>家主赴會看當季門望，寒門起始 60，每升一階加 5，最高 95。改名、換小像或衣裳不影響成績。也可派當世成年本人、在家成年未婚子女，或月老祠未婚族人。無須先送婚帖。</p>'+w.candidates.map(c=>'<p class="hr"><span>'+esc(c.name)+'<br><small>'+esc(c.role)+' · '+skill+' '+c.value+'</small></span>'+wbutton('赴會','contest',c.key,'main')+'</p>').join('')+'<small>'+esc(w.note)+'</small>'))+
   box('本週榜單',w.fair.map((x,j)=>'<p>'+(j+1)+'　'+esc(x.entry)+' · '+x.score+' 分</p>').join('')||'尚無人赴會，首席虛位以待。')
  }
  function content(w){
