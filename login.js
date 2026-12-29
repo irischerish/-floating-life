@@ -2,12 +2,22 @@
  const api="https://fusheng-renjian.fusheng-iris.workers.dev/v1",storage="fsl.auth.v1"
  let active=null,busy=false,loading,serial=0,ready=false
  const hex=a=>Array.from(new Uint8Array(a),v=>v.toString(16).padStart(2,'0')).join("")
- const read=()=>{try{return sessionStorage.getItem(storage)}catch{return null}}
+ const stored=()=>{try{return localStorage.getItem(storage)}catch{return null}}
+ const read=()=>{try{return sessionStorage.getItem(storage)||stored()}catch{return stored()}}
+ window.addEventListener("storage",e=>{
+  if((e.key===storage||e.key===null)&&active&&active.remember&&stored()!==active.token){
+   active=null;window.fslVault?.stop();window.dispatchEvent(new Event("fslIdentity"));location.reload()
+  }
+ })
  function set(v){
   if(!v)window.fslVault?.stop()
   active=v
   window.dispatchEvent(new Event("fslIdentity"))
-  try{if(v)sessionStorage.setItem(storage,v.token);else sessionStorage.removeItem(storage)}catch{}
+  try{
+   sessionStorage.removeItem(storage)
+   if(v?.remember)localStorage.setItem(storage,v.token)
+   else{localStorage.removeItem(storage);if(v)sessionStorage.setItem(storage,v.token)}
+  }catch{if(v){v.remember=false;try{sessionStorage.setItem(storage,v.token)}catch{}}}
   document.querySelector("#rj")?.close()
   for(const b of document.querySelectorAll(".fslSeal"))b.textContent=v?"印　我的名籍":"印　登入／訪客"
  }
@@ -43,13 +53,14 @@
   #fslLogin .gis{display:flex;justify-content:center;min-width:0}
   </style><div class="moon"><h2>浮生錄</h2>一世一卷　故人可尋
   <svg viewBox="0 0 400 55" aria-hidden="true"><path fill="#819689" d="M0 9L54 21 86 14 209 46 339 8 400 29V55H0Z"/><path fill="#a8b099" d="M0 16L101 39 145 24 272 47 400 20V55H0Z"/><path fill="#faf3df" d="M0 35Q172 67 400 33V55H0Z"/></svg></div>
-  <div class="fslLoginPane"><strong></strong><div class="gis"></div><p role="status"></p><button class="fslSignIn"></button><button class="guest"></button><small>登入後同步一份進度。若有差異，由你決定以哪一份覆蓋另一份。共用裝置的其他使用者仍可讀取本機存檔。</small></div>`
+  <div class="fslLoginPane"><strong></strong><label style="display:block;margin:10px 0;font-size:15px"><input type="checkbox" checked id="keepLogin" style="width:auto"> 記住此裝置 30 天（共用裝置請取消）</label><div class="gis"></div><p role="status"></p><button class="fslSignIn"></button><button class="guest"></button><small>登入後同步一份進度。若有差異，由你決定以哪一份覆蓋另一份。共用裝置的其他使用者仍可讀取本機存檔。</small></div>`
   const get=s=>d.querySelector(s),title=get("strong"),note=get("[role=status]"),main=get(".fslSignIn"),guest=get(".guest"),gis=get(".gis")
   function render(){
+   get("#keepLogin").parentElement.style.display=active?"none":"block"
    title.textContent=active?"名籍 · "+active.id.slice(0,12):"以名籍相認，或自在遊歷"
    main.textContent=active?"返回遊戲":"使用 Google 登入"
    guest.textContent=active?"登出並以訪客遊玩":"訪客遊玩"
-   note.textContent=active?"此分頁最多保持登入十二小時。":"只以 Google 驗證身分，不公開姓名或信箱。"
+   note.textContent=active?(active.remember?"此裝置已記住登入，最長 30 天。":"此分頁最多保持登入十二小時。"):"只以 Google 驗證身分，不公開姓名或信箱。"
    main.hidden=false;gis.replaceChildren()
   }
   document.body.append(d);d.showModal();render()
@@ -63,7 +74,7 @@
     if(window.fslVault?.pending()&&!confirm("尚未同步。登出後本機仍保留進度，下次登入再比對。確定登出？"))return
     busy=true
     const token=active.token;set(null)
-    try{await apiCall({op:"logout",token})}catch{render();note.textContent="本機已登出，伺服器撤銷未確認，登入憑證最遲十二小時失效。";return}finally{busy=false}
+    try{await apiCall({op:"logout",token})}catch{render();note.textContent="本機已登出，伺服器撤銷未確認，登入憑證最遲三十天失效。";return}finally{busy=false}
    }else set(null)
    d.close()
   }
@@ -83,7 +94,8 @@
      if(!live()||busy)return
      busy=true;note.textContent="核對名籍中…"
      try{
-      const info=await apiCall({op:"login",proof,credential})
+      const remember=get("#keepLogin").checked
+      const info=await apiCall({op:"login",proof,credential,remember});info.remember=remember
       if(!live())return
       if(window.fslVault&&!await window.fslVault.connect(info)){
        apiCall({op:"logout",token:info.token}).catch(()=>{});d.close();return
@@ -109,10 +121,11 @@
   gate.textContent="正在確認名籍…";gate.oncancel=e=>e.preventDefault()
   document.body.append(gate);gate.showModal()
   apiCall({op:"session",token}).then(async({id})=>{
-   const info={id,token}
-   if(!serial&&read()===token&&(!window.fslVault||await window.fslVault.connect(info)))set(info)
-   else set(null)
-  }).catch(()=>{set(null);if(window.fslVault)alert("登入逾期或暫時離線，目前使用本機進度。")}).finally(()=>gate.remove())
+   const info={id,token,remember:stored()===token}
+   if(serial||read()!==token)return
+   const ok=!window.fslVault||await window.fslVault.connect(info)
+   if(read()===token)set(ok?info:null)
+  }).catch(e=>{if(e.status===401&&read()===token)set(null);alert(e.status===401?"登入逾期，請重新登入。":"暫時未能恢復登入，已保留名籍。請稍後重新整理。")}).finally(()=>gate.remove())
  }
 })()
 

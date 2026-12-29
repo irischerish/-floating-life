@@ -6360,7 +6360,7 @@ const charmTilt=(()=>{
   const x=Math.cos(b)*Math.sin(g),y=Math.sin(b);
   const right=x*Math.cos(a)+y*Math.sin(a),down=y*Math.cos(a)-x*Math.sin(a);
   const tilt=Math.hypot(right,down)<.09?0:-Math.atan2(right,down)/rad;
-  target=Math.max(-39,Math.min(39,tilt*1.16));
+  target=Math.max(-8,Math.min(8,tilt));
   if(!frame){lastFrame=0;frame=requestAnimationFrame(tick)}
  }
  function pause(){
@@ -6368,7 +6368,7 @@ const charmTilt=(()=>{
   ready=false;lastFrame=tailSpeed=frame=v=angle=target=tail=0;doc.classList.remove('ssTilt');
   doc.style.removeProperty('--ssSwing');doc.style.removeProperty('--ssTail')
  }
- function stop(msg=''){active=false;status=msg;pause();sync()}
+ function stop(msg=''){doc.classList.add('charmRest');active=false;status=msg;pause();sync()}
  function start(){
   if(document.hidden||!active)return;
   addEventListener('deviceorientation',read);
@@ -6383,7 +6383,7 @@ const charmTilt=(()=>{
   try{
    const D=window.DeviceOrientationEvent;
    if(typeof D.requestPermission==='function'&&await D.requestPermission()!=='granted')return stop('未授權 · 重試');
-   active=true;start()
+   doc.classList.remove('charmRest');active=true;start()
   }catch{stop('無法感應 · 重試')}finally{asking=false;sync()}
  }
  document.addEventListener('visibilitychange',()=>document.hidden?pause():start());
@@ -6665,7 +6665,8 @@ function festivalPlayers(s){
 		}
 
 		const previousEdition=window.rollUpdate;
-window.rollUpdate={v:"v2.4.4",d:"庭前有客",t:"一線成雙",s:[
+window.rollUpdate={v:"v2.4.5",d:"庭前有客",t:"一線成雙",s:[
+ ["名籍與玉佩",["新登入可勾選記住此裝置 30 天，共用裝置請取消。流蘇收擺後回正，為好友按鈕留出空間。"]],
  ["天下盛會",["家主可親赴，也可派當世成年本人或在家成年未婚子女，不必先送婚帖。封面「活動」可查看本週比試、計分及赴會名單。"]],
  ["輪迴商店取消 · 全額退點",["!舊檔已買的加持，不論是否選用，都按原價退回輪迴點，每項只退一次。當世已獲的能力保留。請到原商店位置的「活動」查看退點明細。"]],
  ["庭前有客",["點宗祠裡的屋舍可入正堂、童房、月老祠、藏書樓與會友亭。登入後，點遊戲右上角雙人圖示，公開雅名名帖、找好友與收信。開啟請勿打擾可停收新邀請及書信。","三生石換上月下桃花，絕品、天品在單張與總覽都能看見金光。"]],
