@@ -142,8 +142,12 @@
  css.textContent=`
  #familyGate{display:inline-flex;align-items:center;gap:.4em;color:inherit}
  #familyGate:before{content:"宗";font:15px serif;background:#913b2e;color:#fff0cb;border:3px double #f2ddae;border-radius:4px;padding:1px 3px}
- #familyHall{color:#3a3429;background:#f8f2e4;border:1px solid #b79c68;box-shadow:0 18px 70px #15181866;border-radius:10px;width:min(578px,94vw);max-width:none;max-height:92dvh;padding:0;margin:auto;font:16px/1.7 "Noto Serif TC",serif;overscroll-behavior:contain}
- #familyHall::backdrop{background:#102a29aa}
+ body.inHall #app{display:none!important}
+ body.inHall{overflow:hidden;background:#f8f2e4;padding:0}
+ #familyHall[hidden]{display:none!important}
+ #familyHall{box-sizing:border-box;color:#3a3429;background:linear-gradient(115deg,#eee3ca,#faf6eb 25%,#fcf7ea 75%,#eee3ca);width:100%;height:100dvh;overflow:auto;overscroll-behavior:contain;margin:0;padding:env(safe-area-inset-top) max(0px,calc((100% - 1080px)/2)) env(safe-area-inset-bottom);font:16px/1.7 "Noto Serif TC",serif}
+ #familyHall #hClose{min-height:44px;padding-inline:16px}
+ @media(min-width:850px){#familyHall .inkBand{height:190px}#familyHall>section{padding-inline:44px}#familyHall .kinrow button{min-height:46px}}
  #familyHall *{box-sizing:border-box}
  #familyHall header,#familyHall footer,#familyHall .hr{display:flex;gap:10px;align-items:center;justify-content:space-between}
  #familyHall header{position:sticky;top:0;background:#f8f2e4;z-index:4;padding:8px 14px;border-bottom:1px solid #cabd9c;letter-spacing:.16em}
@@ -174,8 +178,27 @@
  #familyHall button:disabled{opacity:.6}
  `
  document.head.append(css)
- const d=document.createElement("dialog")
- d.id="familyHall";document.body.append(d)
+ const d=document.createElement("main")
+ d.id="familyHall";d.hidden=true;d.setAttribute("aria-label","線上宗祠")
+ document.querySelector('#app').after(d)
+ let previousFocus,previousY=0
+ Object.defineProperty(d,'open',{get:()=>!d.hidden})
+ function enterHall(){
+  previousFocus=document.activeElement;previousY=window.scrollY
+  document.body.classList.add('inHall');d.hidden=false
+ }
+ d.close=()=>{
+  if(!d.open)return
+  serial++;requestNo++;state=null
+  d.hidden=true;d.replaceChildren();document.body.classList.remove('inHall')
+  previousFocus?.focus({preventScroll:true});window.scrollTo(0,previousY)
+  d.dispatchEvent(new Event('close'))
+ }
+ document.addEventListener('keydown',e=>{
+  if(!d.open||document.querySelector('dialog[open]'))return
+  if(e.key==='Escape'){e.preventDefault();if(!locking)d.close()}
+  e.stopPropagation()
+ })
  const find=s=>d.querySelector(s)
  let owner,token,state,serial=0,locking=false
  const local=()=>!owner
@@ -208,8 +231,9 @@
   }catch{}
  }
  function frame(html){
-  d.innerHTML='<header>宗祠 · '+(local()?"訪客":"我的名籍")+'<button type="button" id="hClose">返回</button></header>'+html+'<section role="alert"></section>'
-  find("#hClose").onclick=()=>d.close()
+  d.innerHTML='<header>線上宗祠 · '+(local()?"訪客":"我的名籍")+'<button type="button" id="hClose">返回</button></header>'+html+'<section role="alert"></section>'
+  find("#hClose").onclick=()=>{if(!locking)d.close()}
+  find("#hClose").focus({preventScroll:true})
   d.scrollTop=0
  }
  function warn(e){find('[role=alert]').textContent=e.message||"請稍後再試。"}
@@ -313,7 +337,7 @@
  async function openHall(){
   const run=++serial
   owner=auth.id();token=auth.token()
-  if(!d.open)d.showModal()
+  if(!d.open)enterHall()
   frame('<section><p>展卷中…</p></section>')
   try{
    let data
@@ -330,8 +354,6 @@
    state=data;view()
   }catch(e){frame('<section>暫時無法展卷，請稍後重試。</section>');warn(e)}
  }
- d.oncancel=e=>{if(locking)e.preventDefault()}
- d.onclose=()=>{serial++;state=null;d.replaceChildren()}
 function season(at=Date.now()){
  const d=new Date(at+8*3600000)
  return d.getUTCFullYear()+'-'+(d.getUTCMonth()<6?'1':'2')

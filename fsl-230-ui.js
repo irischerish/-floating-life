@@ -6473,7 +6473,7 @@ function ssOpen(tab){
  const i=k-60,s=F.people[i],d=p.destiny,t=F.talents[k],own=s?d.stars[i]:F.has(p,k);
  return s?{rank:s.rank,title:s.name,art:ssFace(i),tag:own?.name?M(own.name):s.loc,txt:s.quote+'<br>'+ (own?F.info(p,i):s.loc+' · '+s.intro)+'<br>子女血脈 · '+s.gene+'（'+s.effect+'）'}:{rank:t[0],title:t[1],art:ssArt(k),tag:'天賦',txt:t[2]+(d.hits[k]?.y===p.year?' · 本年已觸發':'')}
  }
- function card({card:k,refund:r},op){let z=item(k);return button(op,`<span class="ssWash">${z.art}${['UR','SSR'].includes(z.rank)?'<span class="ssGlints">'+Array.from({length:z.rank==='UR'?13:6},(_,i)=>'<i style="--x:'+(3+i*37%87)+'%;--y:'+(4+i*23%86)+'%;--t:-'+i*.41+'s"></i>').join('')+'</span>':''}<span class="ssInk"><b>${z.title.replace("，","<br>")}</b><em>${ssRank(z.rank)}</em></span></span><small>${r?'返還 '+r+' 點':z.tag}</small>`,'ssUnit '+z.rank+' ssCard')}
+ function card({card:k,refund:r},op){let z=item(k);return button(op,`<span class="ssWash">${z.art}${['UR','SSR'].includes(z.rank)?'<span class="ssGlints">'+Array.from({length:z.rank==='UR'?13:6},(_,i)=>'<i style="--x:'+(3+i*37%87)+'%;--y:'+(4+i*23%86)+'%;--t:-'+i*.41+'s"></i>').join('')+'</span>':''}<span class="ssInk"><b>${z.title.replace("，",'<span class="ssBreak"></span><br>')}</b><em>${ssRank(z.rank)}</em></span></span><small>${r?'返還 '+r+' 點':z.tag}</small>`,'ssUnit '+z.rank+' ssCard')}
  function book(all){
  const f=p.destiny;
  function rows(title,ids){
