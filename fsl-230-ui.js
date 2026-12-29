@@ -10424,41 +10424,41 @@ const Rn = new Map();
  const spoon=document.createElementNS("http://www.w3.org/2000/svg","svg");
  spoon.setAttribute("viewBox","0 0 760 500");spoon.setAttribute("aria-hidden","true");spoon.style.cssText="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none";
  mat.append(spoon);
+ const scenery=document.createElement("div");
+ scenery.style.cssText="position:absolute;inset:0;pointer-events:none;background:inherit;transform-origin:50% 58%";
+ mat.prepend(scenery);
+ cv.style.transformOrigin="50% 40%";
+ function endMeal(){
+ spoon.style.display="none";cv.style.transform="";scenery.style.transform="";
+ }
  function serve(food){
- spoon.style.display="none";
+ endMeal();
  if(!infant||!food||food==="乳汁"||still)return;
- const rice=/粥/.test(food),colors=/南瓜/.test(food)?["#dc7621","#ffc65b"]:/蛋/.test(food)?["#edb340","#fff198"]:/小米/.test(food)?["#dfb251","#ffe5a0"]:/梨/.test(food)?["#d4c686","#fff6c9"]:/山藥/.test(food)?["#dcc9b4","#fff3e6"]:["#ddd6c6","#fffdf4"];
- spoon.innerHTML=`<defs>
- <linearGradient id="cotSkin" x2=".16" y2="1"><stop stop-color="#fff0d7"/><stop offset=".5" stop-color="#f0c5a2"/><stop offset="1" stop-color="#ce8e72"/></linearGradient>
- <linearGradient id="cotWood" x2="0" y2="1"><stop stop-color="#f4d293"/><stop offset=".35" stop-color="#ac6336"/><stop offset="1" stop-color="#633722"/></linearGradient>
- <linearGradient id="cotSleeve" x2="0" y2="1"><stop stop-color="#b7c5ad"/><stop offset=".6" stop-color="#687f73"/><stop offset="1" stop-color="#435e57"/></linearGradient></defs>
- <g class="feeding" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">
- <g stroke="#98684d" fill="url(#cotSkin)">
- <path d="M340 89 Q280 62 246 29 Q220 4 183 0 L132 -7 Q119 -8 115 2 Q101 5 103 16 Q104 24 119 25 L153 30 Q161 56 195 64 Q231 72 285 114Z"/>
- <path d="M203 41 Q189 45 179 29 L167 6 Q162 -2 151 1 L136 5 Q121 9 128 19 L147 24 L158 44 Q169 61 184 60"/>
- <path d="M161 39 Q164 50 154 51 Q141 52 136 38 L130 17 Q132 5 144 11Z"/>
- <path d="M143 32 Q146 42 137 44 Q124 45 119 30 L115 14 Q119 6 129 10Z"/></g>
- <path fill="url(#cotWood)" stroke="#744126" d="M-10 -1 Q-11 14 7 16 Q31 18 41 7 L222 21 Q233 18 221 11 L42 -2 Q27 -13 -10 -1Z"/>
- <path stroke="#f3d99c" stroke-width="2" fill="none" d="M-7 0 Q8 9 37 1 L205 14"/>
+  const rice=/粥/.test(food),colors=/南瓜/.test(food)?["#dc7621","#ffc65b"]:/蛋/.test(food)?["#edb340","#fff198"]:/小米/.test(food)?["#dfb251","#ffe5a0"]:/梨/.test(food)?["#d4c686","#fff6c9"]:/山藥/.test(food)?["#dcc9b4","#fff3e6"]:["#ddd6c6","#fffdf4"];
+ spoon.innerHTML=`<defs><linearGradient id="cotWood" x2="0" y2="1"><stop stop-color="#e6bd87"/><stop offset=".56" stop-color="#aa6538"/><stop offset="1" stop-color="#71442d"/></linearGradient></defs>
+ <g class="feeding" stroke-linejoin="round" stroke-linecap="round">
+ <path fill="url(#cotWood)" stroke="#77482c" stroke-width="1.3" d="M-5 0 Q5 -9 37 -3 Q46 0 57 1 L164 5 C186 6 187 23 163 20 L52 10 C35 9 35 18 12 13 Q-6 10 -5 0Z"/>
+ <path d="M-2 1 Q14 7 35 2 M50 4 L165 9" fill="none" stroke="#fae0a6" stroke-width="2"/>
  <g class="bite"><path d="M-7 -1 Q-5 -9 4 -9 Q18 -17 33 -4 L37 0 Q16 9 -7 -1" fill="${colors[0]}"/>
  <path fill="${colors[1]}" d="M-4 -3 Q10 -16 28 -5 Q23 0 1 0Z"/>
  ${rice?Array.from({length:10},(_,i)=>'<ellipse cx="'+(i*3.5)+'" cy="'+(-2-i%3*2)+'" rx="2.1" ry="1.2" fill="'+colors[1]+'"/>').join(""):""}</g>
- <path fill="url(#cotSkin)" stroke="#9b654c" d="M222 19 Q206 10 188 7 L158 -3 Q140 -11 127 -3 Q117 8 131 15 Q142 19 154 18 Q174 35 193 35"/>
- <path fill="#fbe0c6" stroke="#ce987d" d="M129 1 Q135 -4 147 2 L144 11 Q129 13 129 1Z"/>
- <path d="M254 28 Q238 78 213 103 L510 266 L555 82Z" fill="url(#cotSleeve)" stroke="#485e54"/>
- <path d="M267 33 Q254 80 225 107" stroke="#f1ddad" stroke-width="6" fill="none"/>
- <path d="M278 36 Q266 75 235 113 M288 39 Q278 78 244 117" fill="none" stroke="#e2ca92"/><path d="M307 56 q42 4 92 39 M294 89 q51 32 80 41" stroke="#d0d1b4" fill="none"/>
  </g>`;
- spoon.style.display="block"
+ spoon.style.display="block";
  }
  function feedFrame(u,x,y){
  if(spoon.style.display==="none")return;
- const lift=smooth((u-.43)/.98),out=smooth((u-1.83)/.92),up=lift-out;
- const X=558+(x-558)*up+245*(1-smooth(u/.4))+272*out,Y=389+(y-389)*up-48*Math.sin(up*Math.PI)+57*out;
- spoon.querySelector(".feeding").setAttribute("transform","translate("+X+" "+Y+") rotate("+(up*12-12+out*17)+")");
- spoon.querySelector(".bite").setAttribute("opacity",smooth((u-.25)/.25)*(1-smooth((u-1.45)/.3)));
+ const close=smooth(u/.76)*(1-smooth((u-2.36)/.82)),z=1+close*1.04;
+ cv.style.transform="translateY("+(-13*close)+"%) scale("+z+")";
+ scenery.style.transform="scale("+(1+.35*close)+")";
+ const t=smooth((u-.78)/.75)*(1-smooth((u-1.93)/.55));
+ const X=380+(x-380)*z+3+(1-t)*254;
+ const Y=279+(y-279)*z-42.5*close+2+18*t+(1-t)*125-22*Math.sin(t*Math.PI);
+ const group=spoon.querySelector(".feeding");
+ group.setAttribute("opacity",smooth((u-.75)/.36)*(1-smooth((u-2.19)/.30)));
+ group.setAttribute("transform","translate("+X+" "+Y+") rotate("+(25-13*t)+") scale(1.14)");
+ spoon.querySelector(".bite").setAttribute("opacity",1-smooth((u-1.54)/.31));
  }
- const xs=infant?[0,263,544,748,1024]:[0,229,438,647,855,1064,1254],ys=infant?[0,258,514,769,1024,1279,1536]:[0,234,469,680,893,1082,1254];
+  const xs=infant?[0,263,544,748,1024]:[0,229,438,647,855,1064,1254],ys=infant?[0,258,514,769,1024,1279,1536]:[0,234,469,680,893,1082,1254];
  const unit=infant?1024/350:1254/650,cache=[];
  const smooth=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
  function part(col){
@@ -10476,7 +10476,7 @@ const Rn = new Map();
  function frame(now=performance.now()){
  if(!art.naturalWidth)return;
  if(previous!==mode){previous=mode;reaction=now}
- const t=still?0:(now-start)/1000,active=mode&&mode!=="sleep",u=still?0:(now-reaction)/1000;
+ const tasting=spoon.style.display==="block",t=still||tasting?0:(now-start)/1000,active=mode&&mode!=="sleep"&&!tasting,u=still?0:(now-reaction)/1000;
  const col=infant?(mode==="sleep"?3:mode?2:Math.floor(t*2.6)%2):kit;
  const {im,w,h,cx,eye,neck}=part(col),sleep=mode==="sleep";
  const breath=still?0:Math.sin(t*(sleep?2.2:2.7)),beat=active?Math.sin(Math.min(1,u/2.8)*Math.PI):0;
@@ -10561,17 +10561,17 @@ const Rn = new Map();
  function perform(op,arg){
  const res=q.careAct(p,i,op,arg);
  if(!res.ok){draw(res.text);return}
- Vt();tab="";serve(res.dish);mode=op==="wash"?(poor?"wipe":"bath"):op==="bed"?"sleep":op;
- get(".careProp").innerHTML=res.dish?dishIcon(res.dish,infant?Math.round(mat.clientWidth*.177):62):mode==="bath"?'<i class="pail"></i>':"";
- fx.innerHTML=["","", ""].map((_,j)=>'<i style="left:'+(34+j*16)+'%;animation-delay:'+j*.18+'s">'+(mode==="bath"?"○":mode==="sleep"?"♪":op==="pat"?"♥":"✧")+'</i>').join("");
+ Vt();tab="";previous="";serve(res.dish);mode=op==="wash"?(poor?"wipe":"bath"):op==="bed"?"sleep":op;
+ const feeding=spoon.style.display==="block";get(".careProp").innerHTML=feeding?"":res.dish?dishIcon(res.dish,infant?Math.round(mat.clientWidth*.177):62):mode==="bath"?'<i class="pail"></i>':"";
+ fx.innerHTML=feeding?"":["","", ""].map((_,j)=>'<i style="left:'+(34+j*16)+'%;animation-delay:'+j*.18+'s">'+(mode==="bath"?"○":mode==="sleep"?"♪":op==="pat"?"♥":"✧")+'</i>').join("");
  draw(res.text);
- if(mode!=="sleep")timer=setTimeout(()=>{mode="";mat.dataset.mode="";spoon.style.display="none";get(".careProp").replaceChildren();frame()},2800);
+ if(mode!=="sleep")timer=setTimeout(()=>{mode="";mat.dataset.mode="";endMeal();get(".careProp").replaceChildren();frame()},feeding?3250:2800);
  }
  d.onclick=e=>{
  const op=e.target.closest("[data-do]")?.dataset.do;if(!op)return;
  if(op==="close"||!q.careOK(p,i))return close();
  if(op!=="wake"&&q.careData(p,i).year.nap){talk.textContent="你輕輕拍拍被子，孩子翻個身，又睡熟了。";return}
- clearTimeout(timer);mode="";spoon.style.display="none";get(".careProp").replaceChildren();fx.replaceChildren();
+ clearTimeout(timer);mode="";endMeal();get(".careProp").replaceChildren();fx.replaceChildren();
  if(["food","learn","fam"].includes(op)){
  tab=tab===op?"":op;draw(tab?({food:"想吃些什麼？",learn:"挑一樣，坐下來慢慢教。",fam:"今年還想一起做些什麼？"})[op]:"");return}
  if(op.startsWith("old-")){
