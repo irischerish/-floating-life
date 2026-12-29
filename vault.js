@@ -143,7 +143,7 @@
    if(!data)throw Error("請先開始一世人生。")
    const before=JSON.stringify(data)
    data.meta??={}
-   data.meta.pts=(data.meta.pts||0)+due
+   if(reward==="coupon")data.meta.pairTickets=(data.meta.pairTickets||0)+1;else data.meta.pts=(data.meta.pts||0)+due
    const body=await pack(JSON.stringify(data))
    if(blocked)throw Error("請重新比對存檔。")
    rev=(await call(user,"saveLife",{rev,body,reward,due})).rev

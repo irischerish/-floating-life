@@ -263,12 +263,13 @@
    frame(banner(p)+'<section>'+showOwner(p)+(p.motto?'<p class="poem">'+esc(p.motto)+'</p>':'')+
     '<div class="hr"><small>立祠於 '+new Date(state.founded).toLocaleDateString('zh-TW')+'</small><button id="hEdit">修訂名籍</button></div>'+
     (canClaim&&localStorage.getItem("fsl.hall.claim")===owner?'<button id="hClaim">續傳訪客先祖</button>':'')+
-    standing()+'<footer><button class=main id=hWorld>月老祠 · 宗族往來</button></footer><footer><button class="main" id="hRoom">童房 · 探望好友</button></footer><h3>此生</h3>'+(now?esc(now.name)+' · '+now.age+' 歲 · '+esc(now.job):'尚待投生')+
+    festival(state.pairs)+standing()+'<footer><button class=main id=hWorld>月老祠 · 宗族往來</button></footer><footer><button class="main" id="hRoom">童房 · 探望好友</button></footer><h3>此生</h3>'+(now?esc(now.name)+' · '+now.age+' 歲 · '+esc(now.job):'尚待投生')+
     '<h3>歷世先祖</h3>'+(state.entries.map(a=>'<details><summary>'+esc(a.name)+' · '+a.age+' 歲　'+esc(a.title)+'　功績 ＋'+points(a)+'</summary><small>'+esc(a.job)+'</small><p>'+esc(a.line)+'</p></details>').join('')||'<small>立祠後收卷的人生，會在此留下名字。</small>')+
     (state.next?'<button id="moreHall">再翻一頁</button>':'')+
     (past.length?'<details><summary>本檔結局畫卷 · '+past.length+' 種</summary>'+past.map(a=>'<p>'+esc(a.title)+' · '+Number(a.n)+' 回</p>').join('')+'</details>':'')+
     '<p><small>'+(local()?'訪客宗祠僅存於此瀏覽器。':'名籍隨帳號保存。此生與結局畫卷依目前存檔顯示。')+'</small></p></section>')
    find("#hRoom").onclick=nurseryPage;find("#hWorld").onclick=()=>worldPage("home")
+   for(const btn of d.querySelectorAll("[data-coupon]"))btn.onclick=async()=>{btn.disabled=true;try{await window.fslVault.collect("coupon",Number(btn.dataset.coupon));btn.textContent="十連券已領"}catch(e){warn(e);btn.disabled=false}}
    find('#hEdit').onclick=()=>edit()
    if(find('#moreHall'))find('#moreHall').onclick=async ev=>{
     ev.target.disabled=true
@@ -406,9 +407,27 @@ function season(at=Date.now()){
    }
   }catch(e){warn(e)}
  }
+ function festival(pairs){
+  if(!pairs?.length)return ''
+  return '<section>'+(pairs.some(x=>x.pos===1)?'<img src="./swallow.png" width="90" alt="雙燕同心"><h3>雙燕同心 · 首締良緣</h3><p>兩家雅名將載入下版茶樓傳說。</p>':'')+pairs.map(x=>'<p>一線成雙 · 第 '+x.pos+' 組　'+(x.paid?'十連券已領':('<button data-coupon="'+x.pos+'">收下十連券</button>'))+'</p>').join('')+'</section>'
+ }
+ function announcement(b){
+  const a=document.createElement('details')
+  a.style.cssText='margin:12px auto;max-width:620px;line-height:1.8;text-align:left'
+  a.innerHTML=`<summary style="cursor:pointer"><img src="./thread.png" alt="一線成雙" style="display:block;width:100%;border-radius:8px">線上大改版 · 一線成雙　｜　首十組聯姻有禮 ▾</summary>
+  <p>從前，送兒女出門，故事就寫到了這裡。如今，紅線的另一端，也有一戶人家，正等著這封庚帖。</p>
+  <p>以 Google 登入，在「線上宗祠」題下雅名。養大兒女，備好新居與妝聘，從紅娘館前往月老祠，與另一位玩家結親。一日之後，兩家便可共讀兒女一生的合傳。</p>
+  <img src="./swallow.png" alt="雙燕同心限定徽章" width="88" style="float:right;margin:6px;border-radius:50%">
+  <b>開卷之禮 · 一線成雙</b>
+  <p>全服最先締約的十組，兩家各贈三生石十連券一張。第一組另得「雙燕同心」限定徽章，兩位家主的雅名將寫進下一版茶樓傳說。</p>
+  <p>依伺服器締約先後為準，同兩家只計首次。回封面進宗祠領券，再到三生石以券求十籤。重複每籤返三點。</p>
+  <p>童房裡，寶寶也學會了慢慢往前爬。好友來訪時，別忘了摸摸他。</p>
+  <small>訪客仍可獨自遊玩。首次登入請看清兩份進度，再選擇要保留的一卷，覆蓋後無法合併。</small>`
+  b.before(a)
+ }
  const pages={home:"宗族",send:"送子成家",match:"天下婚帖",offers:"往來庚帖",book:"夫妻合傳",birth:"投生帖",adopt:"慈幼堂",friends:"世交",mail:"驛站",treasure:"珍寶閣",fair:"天下盛會",trade:"商號",news:"天下風聞"}
  const route={hall:"match",home:"home",zdYard:"home",post:"mail",tea:"news",school:"friends",market:"trade",estate:"treasure",orphan:"adopt",temple:"adopt",dojo:"fair",lib:"friends",pawn:"treasure"}
- const title={hall:"月老祠 · 千里姻緣",home:"拜訪本尊宗祠",zdYard:"拜訪本尊宗祠",post:"驛站 · 寄送家書",school:"世交 · 登門求學",temple:"慈幼堂 · 認養後人"}
+ const title={hall:"月老祠 · 千里姻緣",home:"拜訪線上宗祠",zdYard:"拜訪線上宗祠",post:"驛站 · 寄送家書",school:"世交 · 登門求學",temple:"慈幼堂 · 認養後人"}
  const wbutton=(label,op,v='',cls='')=>'<button type="button" class="'+cls+'" data-cmd="'+op+'" data-val="'+esc(v)+'">'+esc(label)+'</button>'
  const box=(name,body)=>'<article class="kinbox"><h3>'+esc(name)+'</h3>'+body+'</article>'
  const empty=text=>'<p class="poem">'+text+'</p>'
@@ -548,7 +567,7 @@ function season(at=Date.now()){
  window.familyNav=(we,ya,root,back,s)=>{
   if(we==='me'){
    const leaf=root.querySelector('.leaf'),first=leaf.querySelector('.card')||leaf.firstElementChild
-   first?.after(tile("本尊宗祠",null,"家印 · 門望 · 歷世先祖"))
+   first?.after(tile("線上宗祠",null,"家印 · 門望 · 歷世先祖"))
   }
   if(back&&route[ya]){
    const b=tile(title[ya]||pages[route[ya]],route[ya],"宗族往來 · 不耗精力")
@@ -564,8 +583,8 @@ function season(at=Date.now()){
   const b=document.querySelector('#familyGate')
   if(!b)return
   const current=auth.id()
-  const update=(p,n)=>{if(p&&b.isConnected&&auth.id()===current)b.innerHTML=game.banner(0)+esc(p.surname+'氏宗祠 · '+p.name)+' ›<small>'+esc(p.house)+(n?' · 新庚帖與合傳 '+n+' 件':' · 童房 · 月老祠')+'</small>'}
-  if(!current){b.innerHTML=game.banner(0)+'本尊宗祠 ›<small>立家開卷 · 童房 · 月老祠</small>';update(guest().profile);return}
+  const update=(p,n)=>{if(p&&b.isConnected&&auth.id()===current)b.innerHTML=game.banner(0)+'線上宗祠 · '+esc(p.name)+' ›<small>'+esc(p.house)+(n?' · 新庚帖與合傳 '+n+' 件':' · 童房 · 月老祠')+'</small>'}
+  if(!current){b.innerHTML=game.banner(0)+'線上宗祠 ›<small>與玩家聯姻 · 探訪好友童房</small>';update(guest().profile);return}
   api('hallRead').then(r=>{if(r.profile){update(r.profile);getWorld('notice').then(x=>update(r.profile,x.n)).catch(()=>{})}}).catch(()=>{})
  }
  window.addEventListener('fslIdentity',refreshGate)
@@ -573,8 +592,8 @@ function season(at=Date.now()){
  function onlineAttach(){
   const home=document.querySelector('#stoneCover')
   if(home&&!document.querySelector('#familyGate')){
-   const b=tile('本尊宗祠',null,'立家開卷 · 童房 · 月老祠')
-   b.id='familyGate';home.parentElement.before(b);refreshGate()
+   const b=tile('線上宗祠',null,'與玩家聯姻 · 探訪好友童房')
+   b.id='familyGate';home.parentElement.before(b);announcement(b);refreshGate()
   }
   const again=document.querySelector('#again2')
   if(again&&!document.querySelector('#bloodBirth')){

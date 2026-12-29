@@ -6437,7 +6437,7 @@ function ssOpen(tab){
  function button(op,label,c='',off=false){return `<button data-op="${op}" class="${c}" ${off?'disabled':''}>${label}</button>`}
  function home(msg=''){
  clearTimeout(timer);page='home';el.classList.add('plum');num.textContent=Ee().pts;
- stage.innerHTML=`<div class="ssShrine"><div class="ssTitle">三生石<small>一籤一遇　只在今生</small></div><div class="plumLight"></div></div><div class="ssFoot"><p role="status">${msg|| (jadeState()==='held'?'結緣玉限定 · 重複每籤返 3 點':Ee().pts<5?'輪迴點不足五點，可於人生結局獲得。':'天賦與人物同池 · 重複每籤返 3 點')}</p>${jadeState()==='held'?button('jade','<i class="pairIcon"></i>以玉求十籤 · 免費','pairUse'):''}<div class="ssControls">${button('1','求一籤<small>'+ssCoin+' 5</small>','ssGold',Ee().pts<5)}${button('10','求十籤<small>'+ssCoin+' 45</small>','ssRed',Ee().pts<45)}</div><div class="ssLinks">${button('mine','此生所得')}${button('pool','籤譜')}${p.destiny.last?button('last','上次求籤'):''}</div></div>`;fitObserver.disconnect();fitObserver.observe(el);fitObserver.observe(stage.querySelector('.ssFoot'));fitJade()
+ stage.innerHTML=`<div class="ssShrine"><div class="ssTitle">三生石<small>一籤一遇　只在今生</small></div><div class="plumLight"></div></div><div class="ssFoot"><p role="status">${msg|| (jadeState()==='held'?'結緣玉限定 · 重複每籤返 3 點':Ee().pts<5?'輪迴點不足五點，可於人生結局獲得。':'天賦與人物同池 · 重複每籤返 3 點')}</p>${Ee().pairTickets>0?button('coupon','十連券 × '+Ee().pairTickets+' · 求十籤','pairUse'):''}${jadeState()==='held'?button('jade','<i class="pairIcon"></i>以玉求十籤 · 免費','pairUse'):''}<div class="ssControls">${button('1','求一籤<small>'+ssCoin+' 5</small>','ssGold',Ee().pts<5)}${button('10','求十籤<small>'+ssCoin+' 45</small>','ssRed',Ee().pts<45)}</div><div class="ssLinks">${button('mine','此生所得')}${button('pool','籤譜')}${p.destiny.last?button('last','上次求籤'):''}</div></div>`;fitObserver.disconnect();fitObserver.observe(el);fitObserver.observe(stage.querySelector('.ssFoot'));fitJade()
  }
  function board(id,s){el.classList.remove('plum');page=id;stage.innerHTML='<section class="ssBoard">'+s+'</section>'}
  function item(k){
@@ -6457,7 +6457,7 @@ function ssOpen(tab){
  }
  function last(){
  const a=p.destiny.last;
- board('last',`<div><h2>此番所得</h2><p>${p.destiny.lastJade?'結緣玉一枚':'花費 '+(a.length===1?5:45)+' 點'}　返還 ${a.reduce((s,b)=>s+b.refund,0)} 點</p><div class="ssCards">${a.map((z,j)=>card(z,'view'+j)).join('')}</div>${a.filter(o=>o.card>=60&&!o.refund).map(o=>'<p>'+item(o.card).title+' · 緣分已開啟<br>'+F.info(p,o.card-60)+'</p>').join('')}<div class="ssControls">${button('mine','此生所得')}${button('home','收籤','ssGold')}</div></div>`)
+ board('last',`<div><h2>此番所得</h2><p>${p.destiny.lastCoupon?'十連券一張':p.destiny.lastJade?'結緣玉一枚':'花費 '+(a.length===1?5:45)+' 點'}　返還 ${a.reduce((s,b)=>s+b.refund,0)} 點</p><div class="ssCards">${a.map((z,j)=>card(z,'view'+j)).join('')}</div>${a.filter(o=>o.card>=60&&!o.refund).map(o=>'<p>'+item(o.card).title+' · 緣分已開啟<br>'+F.info(p,o.card-60)+'</p>').join('')}<div class="ssControls">${button('mine','此生所得')}${button('home','收籤','ssGold')}</div></div>`)
  }
  let origin='home',paused=false,turn,advance;
  function queuePage(){
@@ -6494,10 +6494,10 @@ function focus(z,j=-1){
  }
  function cast(count,use=false){
  if(page!=='home')return;
- if(use&&jadeState()!=="held")return home("結緣玉已使用。");Zt();let s,m,a,from;
+ const coupon=use==="coupon";if(coupon&&!(Ee().pairTickets>0))return home("十連券已用。");if(use&&!coupon&&jadeState()!=="held")return home("結緣玉已使用。");Zt();let s,m,a,from;
  try{
- s=JSON.parse(JSON.stringify(p));m=JSON.parse(JSON.stringify(Ee()));from=m.pts;a=F.draw(s,m,count,Math.random,use);
- if(!jadeWrite(s,m,use))return home('本機空間不足或無法儲存，未扣點。')
+ s=JSON.parse(JSON.stringify(p));m=JSON.parse(JSON.stringify(Ee()));from=m.pts;if(coupon)m.pairTickets--;a=F.draw(s,m,count,Math.random,!!use);s.destiny.lastCoupon=coupon;if(coupon&&s.log.length)s.log[s.log.length-1].t=s.log[s.log.length-1].t.replace("結緣玉","十連券");
+ if(!jadeWrite(s,m,use&&!coupon))return home('本機空間不足或無法儲存，未扣點。')
  }catch(e){return home(e.message||'未能求籤。')}
  Object.assign(p,s);
  castTime=performance.now();page='cast';stage.querySelector('.ssShrine').classList.add('ssCast');stage.querySelector('.ssFoot').innerHTML='<p>籤落有聲，且看今生。</p>';bal.classList.add('pay');
@@ -6513,7 +6513,7 @@ function focus(z,j=-1){
  if(op==='pause'&&advance){
  paused=!paused;stage.querySelector('[data-op=pause]').textContent=paused?'繼續':'暫停';queuePage();return}
  stopPages();
- if(op==='jade'){cast(10,true);return}if(op==='back')back();else if(op==='1'||op==='10')cast(+op);else if(op==='rules')rules();else if(op==='last')last();else if(op==='mine'||op==='pool')book(op==='pool');
+ if(op==='coupon'){cast(10,'coupon');return}if(op==='jade'){cast(10,true);return}if(op==='back')back();else if(op==='1'||op==='10')cast(+op);else if(op==='rules')rules();else if(op==='last')last();else if(op==='mine'||op==='pool')book(op==='pool');
  else if(op.startsWith('look')){origin=page;focus({card:+op.slice(4)})}
  else if(op.startsWith('view')){origin='last';focus(p.destiny.last[+op.slice(4)])}
  else if(op.startsWith('next')){let j=+op.slice(4);focus(p.destiny.last[j],j)}
@@ -6636,7 +6636,16 @@ function festivalPlayers(s){
 			return tools.map(([id,label,full,path])=>`<button class="inkTool${id==="chlog"&&!clSeen()?" unread":""}" id="${id}" title="${full}" aria-label="${full}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${path}"/></svg><span>${label}</span></button>`).join("");
 		}
 
-		const UPD = [window.rollUpdate,
+		const previousEdition=window.rollUpdate;
+window.rollUpdate={v:"v2.4.0",d:"線上互動大改版",t:"一線成雙",s:[
+ ["線上宗祠 · 與玩家結親",["往日送兒女出門，你只能站在門前，目送花轎轉過街角。如今，紅線那頭，也有一位玩家在等這封庚帖。","用 Google 登入，從封面進「線上宗祠」，取雅名、題堂號。每一世各有際遇，歷世先祖都能在此留傳。"]],
+ ["月老祠 · 兩家一紙婚書",["養育兒女至十八歲，情分滿四十，備好妝聘與新居。到紅娘館送出婚帖，與另一家互換庚帖，等對方應允。","締約滿現實一天，兩家便可翻閱夫妻合傳。若有兒女，兩家可申領投生帖，每名孩子只託付一家。"]],
+ ["首十組聯姻有禮",["!全服前十組成功締約的家主，兩家各得三生石十連券一張。首組也在其內。","第一組兩位家主另得「雙燕同心」紀念徽章，下一版茶樓將以兩人的遊戲雅名傳講這段佳話。","依伺服器締約先後計算，同兩家只計首次。回封面進線上宗祠領券，於三生石免費求十籤，重複每籤返三點。"]],
+ ["童房 · 故人來訪",["挑一位小寶寶在童房迎客，好友不必同時上線也能來摸摸他。童房與照料頁的爬行動作一併調整。"]],
+ ["訪客與雲端存檔",["訪客仍可獨自遊玩，進度保存在原瀏覽器。登入後若有兩份進度，請先核對姓名、年歲和輪迴點，再選保留哪一卷。覆蓋後無法合併。"]]
+]};
+const UPD = [window.rollUpdate,previousEdition,
+
 {v:"v2.2.9",d:"三生有幸",t:"金箔映月",s:[["畫中行",["外出以小圖標辨路，入內再見風景。到山裡，再選垂釣、打獵或採藥，眼前也隨之換景。茶樓合為一景，點畫中金點或展開選單便能互動。"]],["戶房新冊",["入青樓、南風館者登奴籍。贖身解契，盤下樓館方轉為樂籍。子女承襲雙親較低的身籍，可至戶房為一家復良。"]],["南風館",["入館即與原家斷親，停收家書，不再相邀。身契未解，媒人不再登門。"]],["展卷見喜",["上品映朱光，絕品落紫英，天品月滿畫中。人物與天賦改用同幅畫卷，十籤遇到珍品時也會多停片刻。"]],["花街舊契",["南風館的同僚、職銜與自立門戶依館別區分。身契未解不能直接辭職。新契贖身須付入手銀的兩倍，再加當前身價。舊契未記入手銀的，沿用原價。"]],["細處拾遺",["修正籤規的保底倒數、獻藝評語與晉升提示。"]]]},
 {v:"v2.2.3",d:"三生有幸",t:"弦上浮生",s:[["新曲三闋",["平日聽《江南初晴》，宮中聽《朱闕聞鐘》，病中、守喪與回首此生時聽《燈下故人》。可在封面或百寶書開啟音樂。"]],["十籤展卷",["畫卷自動逐幅展開，人物多停片刻。可暫停、繼續或直接看總覽。"]],["緣分與舊書",["不能議親時，緣分頁改為提示知己往來。聖上尋書時會核對駐顏原書是否仍在。"]]]},{v:"v2.2.2",d:"三生有幸",t:"雙燕銜春",s:[["結緣玉",["贈一枚結緣玉，可在三生石免費求十籤，與平常求籤共用保底。玉不能在輪迴商店使用。重複每籤加碼返還 3 點，可自由使用。"]],["畫卷題印",["天品、絕品、上品、良品各有印色。題詩與印記重新對齊。"]]]},{v:"v2.2.1",d:"三生有幸",t:"名冊擴充",s:[["交友名額",["一般交友開放六十位，三生石有緣人另計。舊存檔直接適用，新增相識不再擠走最早的朋友。"]]]},{v:"v2.2.0",d:"三生有幸",t:"三生石",s:[["求籤",["信匣旁的玉環可開啟三生石。輪迴點五點一籤，四十五點十籤，重複返還一半（舊制，現為每張 3 點）。"]],["天賦與血脈",["天生三項，後得皆可同時生效。當世籤緣不帶入來生，親生子女另承血脈。"]],["有緣人",["十位有緣人各有際遇。依指引赴約，來年再訪，從一紙聘書到婚後閒話，都由你選。"]]]},
 {v:"v2.1.5",d:"江月照人",t:"北山有約",s:[["江月舊禮",["江月玉佩與二百兩盤纏已停止新領。先前預領的照常入袋，已領的仍可傳家。"]],["兒女成家",["孩子另立門戶後，仍可在信匣寫信，也能從行囊送去合身的衣裳。"]],["承嗣",["自營青樓、南風館按樂籍計算門第，降一級，寒門為底。家產照常承繼，個人名望照舊。人物資料另列樓館聲望。"]]]},
@@ -7038,13 +7047,13 @@ function festivalPlayers(s){
  const u=UPD[0];
  if(tab==="new")try{localStorage.setItem("fsl.clv",u.v);it("#chlog")?.classList.remove("unread")}catch{}
  const card=([h,ls])=>`<section class="inkSection"><h3>${M(h)}</h3>${ls.map(y=>`<p class="point${y[0]==="!"?" emph":""}">${M(y.replace(/^!/,""))}</p>`).join("")}</section>`;
- const tabs=[["new","更新紀要"],["about","遊戲介紹"],["guide","浮生攻略"]];
+ const tabs=[["new","大改版公告"],["about","遊戲介紹"],["guide","浮生攻略"]];
  const faq=([h,ls],i)=>`<details class="handbook" ${i===0?"open":""}><summary>${M(h)}</summary>${ls.map(x=>"<p>"+M(x)+"</p>").join("")}</details>`;
  const help=`<div class="inkBackup"><h3>此生一卷</h3><button id="toSaves">自動存檔與換機 ›</button></div>`;
  const search=(ph)=>`<input type="search" aria-label="${ph}" id="bookSearch" placeholder="${ph}"><p class="small" hidden id="emptyBook">找不到相符內容，換個詞試試。</p>`;
  let body;
  if(tab==="new")body=localWarning()+`
- <div class="jHeading"><h3>${M(u.v)} · ${M(u.t)}</h3><small>${M(u.d)}</small></div>${jadeBanner()}<details class="handbook"><summary>往期傳聞 · 北山有約</summary>
+ <div class="jHeading"><h3>${M(u.v)} · ${M(u.t)}</h3><small>${M(u.d)}</small></div><img src="./thread.png" alt="一線成雙" style="width:100%;display:block;border-radius:8px"><div style="padding:14px;background:#f8efd9;color:#553421;border-bottom:1px solid #ba955e;line-height:1.7;display:flow-root"><img width="78" style="float:right;border-radius:50%;margin-left:8px" src="./swallow.png" alt="雙燕同心"><b>線上宗祠開放了</b><br>與玩家結親，前十組兩家各贈十連券。<br>首組另贈雙燕同心，雅名入茶樓傳說。</div>${u.s.map(card).join('')}<details class="handbook"><summary>往期贈禮 · 燕歸時</summary>${jadeBanner()}</details><details class="handbook"><summary>往期傳聞 · 北山有約</summary>
  <section id="northHint" style="background:#1c3438;color:#f8ecd1;border:4px double #bc9c67;margin:8px 0 16px;position:relative;isolation:isolate;padding:16px 16px 19px;font-family:var(--serif);line-height:1.8;overflow:hidden">
 <svg aria-hidden="true" viewBox="0 0 360 112" preserveAspectRatio="none" style="position:absolute;inset:auto 0 0;width:100%;height:104px;z-index:-1">
 <path fill="#365359" d="M0 32L28 18 62 48 96 31 145 70 184 54 210 63 264 22 277 30 308 8 360 43V112H0Z"/>
@@ -7056,7 +7065,7 @@ function festivalPlayers(s){
 <div style="font-size:16px">「聽說北山埋著一位女冠，死時年近九旬，容貌卻仍是二八年華。」</div>
 <div style="margin:6px 0 11px">茶館裡，缺了兩根手指的老頭忽然笑了。<br>「長生是假，駐顏倒是真的。」</div>
 <div style="border-top:1px solid #c8a77188;padding-top:9px;color:#ffe5ae;font-size:15px">你正欲追問，他卻晃了晃空蕩蕩的酒壺。</div>
-<details style="margin-top:10px"><summary style="cursor:pointer;color:#fff0cc">窗外，月亮升起來了……</summary><div style="padding:8px 0">遠處山門深鎖。有人說，那裡從不收男子為徒。<br>老頭往窗外瞥了一眼。<br>「可凡事，總有例外。」</div></details></section></details>${u.s.map(card).join("")}${help}
+<details style="margin-top:10px"><summary style="cursor:pointer;color:#fff0cc">窗外，月亮升起來了……</summary><div style="padding:8px 0">遠處山門深鎖。有人說，那裡從不收男子為徒。<br>老頭往窗外瞥了一眼。<br>「可凡事，總有例外。」</div></details></section></details>${help}
  <div class="jHeading"><h3>歷代紀要</h3><small>共 ${UPD.length-1} 版</small></div>
  ${search("找舊版本或關鍵字，例如「師門」")}
  ${UPD.slice(1).map(v=>`<details class="handbook oldEdition"><summary>${M(v.v)}　${M(v.d)}</summary>${v.s.map(card).join("")}</details>`).join("")}`;
