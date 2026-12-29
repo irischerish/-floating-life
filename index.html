@@ -11289,7 +11289,7 @@ ${l.name}聽說後冷了臉，幾日都不與你說話。`))),
 			r = [],
 			// 宮裡、王府沒有「家」這一格：夫妻、妾室這些家中的事，放到自己的住處
 			HM = (idCtx().pal || idCtx().t === "kh") && typeof todHome == "function" ? todHome() : "home",
-			i = (u) => (/^mys_(go|burn)$/.test(u.id)?letterPlace(e.flags.mys?.at):u.career && u.career() ? "career" : HM !== "home" && PAL_HOME_IDS.has(u.id) ? HM : u.place);
+			i = (u) => (u.id==="nq_find"?seekSite(e.flags.nq):/^mys_(go|burn)$/.test(u.id)?letterPlace(e.flags.mys?.at):u.career && u.career() ? "career" : HM !== "home" && PAL_HOME_IDS.has(u.id) ? HM : u.place);
 		let WP = null;
 		for (const u of vt) {
 			const d = ct.filter((w) => i(w) === u.id && s6(w) !== "hide");
@@ -50144,9 +50144,19 @@ if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScr
 				peek: "少年的袖口露出一枚玉環，雕工極好，絕不是尋常人家的東西。",
 			},
 		],
-		a$ = [
-			{
-				id: "nightwatch",
+		escortDamage=e=>({
+ pigeon:"鴿籠被撞歪了，幾隻信鴿受了驚，直撲騰翅膀",
+ jar:"青花罐磕在車沿，墊罐的棉絮散了一地",
+ salt:"兩袋「藥材」被劃破了，眾人忙著縫補袋口",
+ letter:"裝信的錦囊被扯破了，信封也皺了角",
+ coffin:"棺木蹭掉了一片黑漆",
+ bride:e.bride===2?"轎簾被扯破了一角":"轎杠撞了樹，轎裡的姑娘嚇得直哭",
+ empty:"樟木箱的銅扣撞歪了",
+ boy:"少年躲閃不及，擦破了手臂"
+ }[e.cargo.id]||"行裝受了損"),
+ a$ = [
+   {
+    id: "nightwatch",
 				f: (e) => !0,
 				make: (e) => ({
 					text: "鏢車停在林邊的空地上，營火噼啪作響。夜深了，林子裡不時有窸窣聲，分不清是風、是野獸，還是人。",
@@ -50162,14 +50172,14 @@ if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScr
 									(sc >= 0.99 && I("watchAll"), sc >= 0.8)
 										? ((s.rep += 4), a("fame", 1), "摸過來的毛賊一個個被你喝破，剩下的連滾帶爬逃回了林子。天亮時，趟子手們看你的眼神都變了。")
 										: sc >= 0.5
-											? ((e.hp -= 6), (s.rep += 1), "大半的賊被你喝退了，只有一個趁亂割走了一包貨。")
-											: ((e.hp -= 24), a("health", -3), (s.rep -= 2), "你看花了眼，對著樹影大喊大叫，真正的賊卻從背後摸進了營地，搶走了好幾箱貨。")
+											? ((e.hp -= 6), (s.rep += 1), "大半的賊被你喝退了，混亂中"+escortDamage(e)+"。")
+											: ((e.hp -= 24), a("health", -3), (s.rep -= 2), "你看花了眼，對著樹影大喊大叫，真正的賊卻從背後摸進了營地，混亂中"+escortDamage(e)+"。")
 								);
 							},
 						},
 						{
 							label: "輪班守夜，自己先睡",
-							run: () => (c(0.55) ? "一夜無事。天亮時，守夜的趟子手打著哈欠說，林子裡只有幾隻野鹿。" : ((e.hp -= 15), "守夜的趟子手打了個盹，醒來時少了兩箱貨。")),
+							run: () => (c(0.55) ? "一夜無事。天亮時，守夜的趟子手打著哈欠說，林子裡只有幾隻野鹿。" : ((e.hp -= 15), "守夜的趟子手打了個盹，醒來時才發現"+escortDamage(e)+"。")),
 						},
 					],
 				}),
@@ -50178,8 +50188,8 @@ if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScr
 				id: "cant",
 				f: (e) => !0,
 				make: (e) => {
-					const t = $(FT),
-						r = [{ t: t.good, g: 1 }, { t: t.bad[0] }, { t: t.bad[1] }].sort(() => ke() - 0.5);
+					const t = FT.find(x=>e.enc?.text?.startsWith(x.q))||$(FT),
+						r = [{ t: t.good, g: 1 }, { t: t.bad[0] }, { t: t.bad[1] }].sort((a,b)=>e.enc?e.enc.opts.findIndex(x=>x.label===a.t)-e.enc.opts.findIndex(x=>x.label===b.t):ke()-.5);
 					return {
 						text:
 							t.q +
@@ -50194,7 +50204,7 @@ if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScr
 										? ((s.rep += 3), "暗處一陣窸窣，似乎有人點了點頭。「過吧。」你從那兩邊的目光中穿了過去。")
 										: ((e.hp -= 22),
 											(s.rep -= 2),
-											"林子裡安靜了一瞬，隨後一陣梆子響，幾個人影從路邊撲出來「借」走了半車東西。這趟損失不輕。");
+											"林子裡安靜了一瞬，隨後一陣梆子響，幾個人影從路邊撲出來攔住去路。突圍時"+escortDamage(e)+"。");
 								},
 							}))
 							.concat(
@@ -50227,8 +50237,8 @@ if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScr
 							label: "強渡",
 							run: () =>
 								c(0.45 + n.body / 250 + kc("qing"), "body")
-									? ((e.hp -= 8), "你們手牽手涉過去，貨箱浸了點水，人沒事。" + u0("qing"))
-									: ((e.hp -= 28), a("health", -4), "一個浪頭把貨車掀翻了半邊，你們撈了半夜才把貨救上來。"),
+									? ((e.hp -= 8), "你們手牽手涉過去，行囊浸了點水，人沒事。" + u0("qing"))
+									: ((e.hp -= 28), a("health", -4), "浪頭打來，眾人踉蹌著爬上岸。清點時才發現，"+escortDamage(e)+"。"),
 						},
 						{
 							label: "就地等水退",
@@ -50244,9 +50254,9 @@ if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScr
 			},
 			{
 				id: "traitor",
-				f: (e) => !0,
+    f:e=>e.cargo.id==="salt",
 				make: (e) => ({
-					text: "夜裡，一個資歷最老的趟子手湊到你身邊，壓低聲音：「這趟鏢的東家我認識，他不缺這點貨。咱們只要‘丟’一箱，三人平分，神不知鬼不覺。」",
+					text: "夜裡，一個資歷最老的趟子手湊到你身邊，壓低聲音：「這趟鏢的東家我認識，他不缺這點貨。咱們只要‘丟’一袋，三人平分，神不知鬼不覺。」",
 					opts: [
 						{
 							label: "「這話我當沒聽過。」",
@@ -50263,7 +50273,7 @@ if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScr
 									? ((Jn().rep += 4),
 										b("wit", 1),
 										"你順著他的話頭，把他背後的主子套了出來——原來是對頭鏢局。你悄悄換了貨車的位次。")
-									: ((e.hp -= 18), "他看出你在套他，當夜就動了手腳。第二天一早，貨少了一箱。"),
+									: ((e.hp -= 18), "他看出你在套他，當夜就動了手腳。第二天一早，少了一袋「藥材」。"),
 						},
 						{
 							label: "真的動了心",
@@ -50272,7 +50282,7 @@ if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScr
 								(Jn().rep -= 8),
 								a("virtue", -3),
 								(e.traitor = 1),
-								"你收了他的銀子。一箱貨「丟」在了半路。這件事在你心裡壓了很久。"
+								"你收了他的銀子。一袋「藥材」「丟」在了半路。這件事在你心裡壓了很久。"
 							),
 						},
 					],
@@ -50285,10 +50295,10 @@ if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScr
 					text: "前面是官關，軍士攔住去路，一個小吏翻看著你的路引：「裝的是什麼？打開看看。」",
 					opts: [
 						{
-							label: "塞幾兩銀子，求個方便（8 兩）",
+							label: "塞幾兩銀子，求個方便",cost:8,
 							need: P(8),
 							run: () => (
-								a("money", -8),
+								
 								c(0.75)
 									? "小吏掂了掂銀子，擺手放行：「下次早點備好路引。」"
 									: ((e.days -= 1), "他收了銀子，還是翻了翻貨，耽誤了半日。")
@@ -50298,7 +50308,7 @@ if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScr
 							label: "亮出鏢旗與號牌，講規矩",
 							run: () =>
 								c(0.35 + Jn().rep / 150)
-									? "小吏看了鏢旗，臉色緩下來：「是XX鏢局的啊，過吧。」"
+									? "小吏看了鏢旗，臉色緩下來：「"+(n.job?.shop||n.job?.boss?"原來是"+(n.job.shop||n.job.boss)+"的鏢。":"旗號和路引都對得上。")+"過吧。」"
 									: ((e.days -= 2), "小吏冷笑：「這年頭，誰都敢亮鏢旗。」查了足足一個時辰。"),
 						},
 						{
@@ -50330,7 +50340,7 @@ if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScr
 							label: "不管，裹緊毯子睡",
 							run: () =>
 								c(0.3)
-									? ((e.hp -= 14), "你一覺睡到天亮，起來才發現貨車少了一個角。")
+									? ((e.hp -= 14), "你一覺睡到天亮，起來才發現"+escortDamage(e)+"。")
 									: "一夜無事。那火光和念經聲，直到雞叫才散。",
 						},
 						{
@@ -50347,7 +50357,7 @@ if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScr
 				id: "child",
 				f: (e) => !0,
 				make: (e) => ({
-					text: "一個瘦小的孩子攔在路中間，抱著一隻瘸腿的狗，仰著臉：「叔叔，捎我一程吧，我娘在前面的鎮子裡。」鏢行有鏢規：貨不載人。",
+					text: "一個瘦小的孩子攔在路中間，抱著一隻瘸腿的狗，仰著臉：「好心人，捎我一程吧，我娘在前面的鎮子裡。」鏢行有鏢規：貨不載人。",
 					opts: [
 						{ label: "照規矩，不載", run: () => ((Jn().rep += 1), "孩子沒哭，抱著狗站在路邊，一直看著你的車走遠。") },
 						{
@@ -50358,12 +50368,12 @@ if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScr
 									? (a("virtue", 3),
 										(Jn().rep -= 2),
 										"孩子在車尾坐了一路，到了鎮口，一個婦人哭著跑過來把他抱住。老鏢頭罵你壞了規矩，卻沒真生氣。")
-									: ((e.hp -= 14), "孩子在車上亂動，碰翻了貨。他母親根本不在那個鎮上。")
+									: ((e.hp -= 14), "孩子在車上亂動，"+escortDamage(e)+"。他母親根本不在那個鎮上。")
 							),
 						},
 						{
-							label: "給他幾枚銅錢，讓他自己走",
-							run: () => (a("money", -1), a("virtue", 1), "你塞給他兩個燒餅和幾枚銅錢，叮囑他沿大路走。"),
+							label: "給他些盤纏，讓他自己走",cost:1,
+							run: () => ( a("virtue", 1), "你塞給他兩個燒餅和幾枚銅錢，叮囑他沿大路走。"),
 						},
 					],
 				}),
@@ -50388,10 +50398,10 @@ if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScr
 										"你輸了半招，肩膀挨了一掌。他們沒有再為難，只是笑你「火候未到」。"),
 						},
 						{
-							label: "請他喝酒，化敵為友（10 兩）",
+							label: "請他喝酒，化敵為友",cost:10,
 							need: P(10),
 							run: () => (
-								a("money", -10),
+								
 								c(0.45 + n.wit / 250, "wit")
 									? ((Jn().rep += 4), "你借了附近酒肆擺了一桌，三杯下肚，張某竟說：「這一帶我熟，我送你們一段。」")
 									: "酒喝了，話沒投機。他放你們過去，眼神裡卻藏著冷意。"
@@ -50408,7 +50418,7 @@ if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScr
 				id: "old",
 				f: (e) => Jn().trips >= 1,
 				make: (e) => ({
-					text: "客棧裡一個頭髮花白的老鏢頭獨自喝著酒，看見你車上的旗號，嘆了口氣：「小兄弟，這趟鏢，你別接太實誠。‘實誠’這兩個字，在江湖上最容易出人命。」",
+					text: "客棧裡一個頭髮花白的老鏢頭獨自喝著酒，看見你車上的旗號，嘆了口氣：「朋友，這趟鏢，你別接太實誠。‘實誠’這兩個字，在江湖上最容易出人命。」",
 					opts: [
 						{
 							label: "請他說明白一點",
@@ -50441,7 +50451,7 @@ if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScr
 							run: () =>
 								c(0.4 + n.body / 200 + kc("fist"), "body")
 									? ((Jn().rep += 5), b("body", 1), "你當眾把一根門閂徒手掰彎了，隔壁桌的人悄悄結了賬走了。")
-									: ((e.hp -= 18), "夜裡果然有人來摸貨，雖然被擊退了，還是丟了不少。"),
+									: ((e.hp -= 18), "夜裡果然有人來摸貨，雖然被擊退了，混亂中"+escortDamage(e)+"。"),
 						},
 					],
 				}),
@@ -50493,14 +50503,12 @@ if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScr
 					},
 					{ label: "放了，回頭賠錢", run: () => ((e.lost = 1), "你看著那隻鴿子消失在天際，沒說話。") },
 					{
-						label: "在鎮上買一隻頂上",
+						label: "在鎮上買一隻頂上",cost:4,
 						run: () =>
-							n.money >= 4
-								? (a("money", -4),
+							(
 									(e.lost = 0),
 									(e.fake = 1),
-									"你在集市買了只毛色相近的鴿子塞進去，希望收貨的人不是行家。")
-								: ((e.lost = 1), "身上的錢不夠買。"),
+									"你在集市買了只毛色相近的鴿子塞進去，希望收貨的人不是行家。"),
 					},
 				],
 			}),
@@ -50568,9 +50576,9 @@ if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScr
 				text: "車隊停在一處渡口，幾個挑鹽擔的販子盯著你們的車。其中一人湊過來：「同行？這一帶的買賣，得跟我們打個招呼。」",
 				opts: [
 					{
-						label: "送上一份“茶錢”（6 兩）",
+						label: "送上一份“茶錢”",cost:6,
 						need: P(6),
-						run: () => (a("money", -6), "那人收了錢，吹了聲口哨，渡口裡再沒人盯著你們。"),
+						run: () => ( "那人收了錢，吹了聲口哨，渡口裡再沒人盯著你們。"),
 					},
 					{
 						label: "裝聽不懂，直接過",
@@ -50592,21 +50600,17 @@ if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScr
 				],
 			}),
 		};
-	function zT(e) {
-		const t = Jn(),
-			r = e.cargo;
-		let i = "",
-			s = Math.round(
-				r.pay *
-					0.5 *
-					(1 + (n.job ? n.job.lv : 0) * 0.22) *
-					(0.35 + (Math.max(0, e.hp) / 100) * 0.65) *
-					(1 + (t.rep - 30) / 220),
-			);
-		e.days < 0 && ((s = Math.round(s * 0.7)), (i += "誤了期限，東家臉色不好看，扣了三成。"));
-		const l = zs();
-		s = Math.round(s * (l === "hired" ? 0.8 : l === "owner" ? 1.25 : 1));
-		const f = e.hp >= 40;
+	function escortPrice(r,hp=100,days=10){
+ const mode=zs(),rep=Jn().rep;
+ const base=Math.round(r.pay*.5*(1+(n.job?.lv||0)*.22)*(.35+Math.max(0,hp)/100*.65)*(1+(rep-30)/220));
+ const due=days<0?Math.round(base*.7):base;
+ const net=Math.round(due*(mode==="hired"?.8:mode==="owner"?1.25:1));
+ return {net,base,due,mode,rep,share:mode==="hired"?"受僱分八成":mode==="owner"?"自營加二成五":"獨行全領"}
+}
+function zT(e) {
+ const t=Jn(),r=e.cargo,price=escortPrice(r,e.hp,e.days);
+ let s=price.net,i=e.days<0?"誤了期限，東家扣了三成。":"";
+ const f = e.hp >= 40;
 		switch ((t.trips++, f ? t.ok++ : t.lost++, r.id)) {
 			case "coffin":
 				e.opened
@@ -50648,7 +50652,7 @@ if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScr
 					? ((i +=
 							"花轎抬到夫家，轎簾一掀，裡面空空如也。夫家人氣得跳腳，要你賠。你說人是半路跑的，他們一個字也不信。"),
 						(s = 0),
-						a("money", -Math.min(Math.max(0, n.money), 20)),
+						(e.compensation=pa(Math.min(Math.max(0,n.money),20)),e.spent+=e.compensation,i+="賠付 "+e.compensation+" 兩。"),
 						(t.rep -= 12),
 						a("virtue", 1),
 						(n.flags.esBride = n.year),
@@ -50701,16 +50705,27 @@ if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScr
 				break;
 		}
 		return (
-			s > 0 &&
-				(a("money", s),
-				(i += `
-此趟酬金：${s} 兩。`)),
-			n.job && (n.job.xp = (n.job.xp || 0) + (f ? 1.4 : 0.4)),
+			s>0&&a("money",s),
+ (i+="\n"+[e.quoted!=null?"接單預估 "+e.quoted+" 兩":"", "貨況 "+e.hp+"％、鏢譽 "+price.rep+"，核算 "+price.base+" 兩",e.days<0?"逾期後 "+price.due+" 兩":"",price.share+" "+price.net+" 兩",s!==price.net?"交付增減 "+(s>price.net?"+":"")+(s-price.net)+" 兩":"","實領 "+s+" 兩"].filter(Boolean).join(" · ")),
+ n.job && (n.job.xp = (n.job.xp || 0) + (f ? 1.4 : 0.4)),
 			f && t.ok >= 8 && !n.flags.esAch && ((n.flags.esAch = 1), I("escortMaster")),
 			i
 		);
 	}
-	((G.escort = {
+	function escortEncounter(e){
+ if(e.stage!==1||typeof e.enc?.opts?.[0]?.run==="function")return;
+ const special=e.leg===1&&Pj[e.cargo.id];
+ e.used??=[];
+ if(special){e.enc=Pj[e.cargo.id](e);e.spDone=1}
+ else{
+  const legal=a$.filter(x=>x.f(e)),unused=legal.filter(x=>!e.used.includes(x.id));
+  const entry=(e.enc&&a$.find(x=>x.id===e.used.at(-1)))||$(unused.length?unused:legal);
+  if(!e.enc||e.used.at(-1)!==entry.id)e.used.push(entry.id);
+  e.enc=entry.make(e);
+ }
+ if(Jn().secret>=2&&e.hint&&!e.hinted)e.hinted=1;
+}
+((G.escort = {
 		name: () => "走鏢",
 		quiet: 1,
 		noGate: 1,
@@ -50732,15 +50747,14 @@ if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScr
 				const i = zj.slice().sort(() => ke() - 0.5);
 				((e.offers = i.slice(0, 3)), (e.stage = 0), (e.hp = 100), (e.days = 10), (e.leg = 0));
 			}
-			if (
-				(e.offers.forEach((i, s) =>
+			if(e.stage===0)e.offers.forEach((i, s) =>
 					r(
 						"o" + s,
 						"接哪一單",
-						`${i.n}——${i.tell}（酬金約 ${Math.round(i.pay * (1 + (n.job ? n.job.lv : 0) * 0.35))} 兩）`,
+						`${i.n}——${i.tell}（${escortPrice(i).share}，完好準時預估實得 ${escortPrice(i).net} 兩，另看鏢譽與交付結果）`,
 						"",
 						() => (
-							(e.cargo = i),
+							(e.cargo = i),(e.quoted=escortPrice(i).net),
 							(e.stage = 1),
 							(e.leg = 0),
 							(e.enc = null),
@@ -50748,20 +50762,9 @@ if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScr
 東家只說了一句：「別問。」`
 						),
 					),
-				),
-				e.stage === 1 && !e.enc)
-			) {
-				const i = [a$.filter((l) => l.f(e))],
-					s = a$.filter((l) => l.f(e) && !(e.used || []).includes(l.id));
-				if (((e.used = e.used || []), e.leg === 1 && Pj[e.cargo.id] && !e.spDone))
-					((e.enc = Pj[e.cargo.id](e)), (e.spDone = 1));
-				else {
-					const l = $(s.length ? s : a$);
-					(e.used.push(l.id), (e.enc = l.make(e)));
-				}
-				Jn().secret >= 2 && e.hint && !e.hinted && (e.hinted = 1);
-			}
-			return (
+				);
+ escortEncounter(e);
+return (
 				(e.enc ? e.enc.opts : []).forEach((i, s) =>
 					r(
 						"e" + s,
@@ -50779,11 +50782,11 @@ if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScr
 								l
 							);
 						},
-						{ free: !1 },
-					),
-				),
-				r(
-					"peek",
+						{free:false,cost:i.cost||0},
+     ),
+    ),
+    r(
+     "peek",
 					"鏢規",
 					"偷偷拆封看一眼（破規矩）",
 					e.cargo && !e.opened ? "" : "已經看過了",
@@ -50805,7 +50808,7 @@ if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScr
 					"到地頭，交鏢",
 					"",
 					() => {
-						const i = zT(e);
+						if(e.done||e.stage!==2)return "尚無可交的鏢。";const i = zT(e);
 						return ((e.stage = 9), (e.done = 1), i);
 					},
 					{ free: !0, hidden: e.stage !== 2 },
@@ -50823,13 +50826,13 @@ if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScr
 				(e.hp = 100),
 				(e.days = 10),
 				(e.leg = 0)),
-			e.stage === 9
+			escortEncounter(e),e.stage === 9
 				? { q: "鏢已交，這趟算是走完了。", ids: [] }
 				: e.stage === 0
 					? { q: "今天鏢局裡有三單鏢，接哪一單？", ids: ["o0", "o1", "o2"] }
 					: e.stage === 1
 						? {
-								q: `路上第 ${e.leg + 1} 段。${e.enc ? e.enc.text : ""}`,
+								q: `${e.cargo.n} · 路上第 ${e.leg + 1} 段。${e.enc ? e.enc.text : ""}`,
 								ids: ["e0", "e1", "e2", "e3"].concat(["peek"]),
 							}
 						: { q: "遠遠看見目的地的城牆了。", ids: ["deliver"] }
@@ -58356,9 +58359,12 @@ if(!r||e.stage!==2||e.done||i.y===n.year||dealBlocked(r)||!Number.isSafeInteger(
 			ord: ["鄉鄰", "小有家業", "鄉里耆老"],
 		},
 		lM = { off: "官", lit: "文", biz: "商", mil: "武", ord: "民" };
-	function Ci(e) {
+	function careerNews(i){
+ return ({"小有家業":"攢下了一份家業","鄉里耆老":"成了鄉里敬重的耆老","鋪主":"開了自己的鋪子","商號東家":"當上了商號東家","大行商":"成了大行商","舉人":"中了舉人","名士":"成了遠近聞名的名士"})[i]||"升任"+i
+}
+function Ci(e) {
 		const t = $c[e.path];
-		return Math.max(0, Math.min(t.length - 1, Math.floor((n.year - e.y + (e.bias || 0)) / 6)));
+		return Math.max(0, Math.min(t.length - 1, Math.floor((n.year - (e.careerYear??e.y) + (e.bias || 0)) / 6)));
 	}
 	function fM(e) {
 		return $c[e.path][Ci(e)];
@@ -58375,7 +58381,7 @@ if(!r||e.stage!==2||e.done||i.y===n.year||dealBlocked(r)||!Number.isSafeInteger(
 			if (r < 16) return "少年";
 			const i = $c[t.path];
 			if (!i) return e(t);
-			const s = r < 22 ? 0 : r < 30 ? 1 : r < 40 ? 2 : 9,
+			const s = r < 22 ? 0 : r < 30 || (t.path==="ord" && r<55) ? 1 : r < 40 ? 2 : 9,
 				l = Math.min(Ci(t), s, i.length - 1);
 			return i[l];
 		};
@@ -58426,14 +58432,23 @@ const merchantPeople={
  "同行的掌櫃":{min:23,max:53,job:"掌櫃",line:"上月那船貨耽擱了十日，我才知道庫裡留點餘貨有多要緊。"},
  "商友":{min:18,max:48,job:"行商",line:"我剛從南邊回來，茶價倒穩，綢緞卻比去年貴了不少。"}
 };
+function escortNPC(o){return o?.wk==="escort"||/^(鏢友|鏢局夥計|總鏢頭|同局的鏢師)$/.test(o?.rel)}
+function escortProfile(o,fresh){
+ if(!escortNPC(o))return;
+ const senior=o.wkB||o.rel==="總鏢頭",old=/老鍾|老鏢頭/.test(o.name),master=old||/師傅/.test(o.name);
+ const min=old?48:senior?36:master?32:o.name==="趟子手阿力"?17:18;
+ if(!(o.a0>=min))o.a0=fresh?y(min,old||senior?62:master?55:36):min;
+ o.tradeJob=senior?"總鏢頭":old?"鏢頭":o.name==="趟子手阿力"?"趟子手":o.rel==="鏢局夥計"?"鏢局夥計":"鏢師";
+}
 function jiangRole(o){
+ if(escortNPC(o))return "escort";
  if(o?.wk==="bandit"||/^(山寨兄弟|大當家)$/.test(o?.rel))return "bandit";
  if(o?.formerSect||o?.wk==="sect"||o?.rel==="同門師兄弟")return "sect";
  return "";
 }
 function jiangInit(st,o){
  const role=jiangRole(o);
- if(!role)return;
+ if(!role||role==="escort")return;
  const boss=o.wkB||o.rel==="大當家"||o.rel==="師父";
  if(role==="bandit"){o.tradeJob=boss?"山寨大當家":o.g==="f"?"山寨好手":"山寨兄弟";return}
  const wl=st.flags.wl;
@@ -58442,6 +58457,7 @@ function jiangInit(st,o){
 }
 function jiangLine(o){
  const role=jiangRole(o),boss=o.wkB||o.rel==="大當家"||o.rel==="師父";
+ if(role==="escort")return /鏢頭/.test(o.tradeJob)?"走鏢最要緊的是認路，也要認人。這趟過河，記得先找老渡夫問水勢。":o.tradeJob==="趟子手"?"我在前頭喊一聲鏢號，後頭就知道路平安。":"昨兒才交了鏢，馬還沒歇夠，櫃上又來問下一趟了。";
  if(role==="bandit")return boss?"寨裡這麼多張嘴，得先把過冬的糧備足。":"後山那條小路，我閉著眼都能走。哪天起了霧，你就跟著我。";
  if(role==="sect")return boss?"這一式先求站得穩。明早來找我，我再拆給你看。":o.sectName==="幽冥教"?"教裡那卷心法，越練越覺得凶險。你若也在參悟，咱們不妨對一對口訣。":"方才練到第三式，我總覺得轉身慢了半拍。咱們一道拆拆招？";
 }
@@ -58478,7 +58494,7 @@ function netInit(st,o,fresh,seed={}){
    if(o.wk&&!o.tradeJob&&!/同窗|同袍|師兄弟|姊妹|兄弟|同僚|同伴|夥伴|詩友|同行$|畫友|弟兄/.test(o.rel))o.tradeJob=o.rel;
   }
  }
- jiangInit(st,o);templeProfile(st,o,fresh);
+ escortProfile(o,fresh);jiangInit(st,o);templeProfile(st,o,fresh);
  if(o.a0==null)o.a0=o.age0??(fresh?Math.max(14,playerThen+y(-4,9)):Math.max(14,playerThen));
  if(o.wk||o.age0!=null)o.age0=o.a0;
  if(o.mar===undefined)o.mar=o.spn?{n:o.spn,g:o.g==="m"?"f":"m",net:1}:g0(o)||0;
@@ -58487,6 +58503,17 @@ function netFacts(o){
  return {name:o.name,g:o.g,age:Xn(o),rel:o.rel,job:Bi(o),tr:o.tr||"",mar:!!g0(o)};
 }
 function innRestore(st){
+ for(const o of st.net||[]){
+  if(o.turn2&&o.careerYear==null&&$c[o.turn2]&&o.y!=null){
+   o.careerYear=o.y;
+   const first=Math.min(o.y,...(o.annals||[]).map(r=>r.y).filter(Number.isFinite));
+   const minAge=26-(o.y-first);
+   o.a0=Math.max(o.a0??o.age0??0,minAge);
+   o.y=first;
+  }
+ }
+ for(const row of [...(st.log||[]),...(st.net||[]).flatMap(o=>o.annals||[])])
+ if(typeof row?.t==="string"&&row.t.startsWith("聽說"))row.t=row.t.replace(/原是鄉里耆老，如今投了軍。$/,"如今投了軍。").replace(/原是鄉里耆老，如今投了軍，成了(?:孩童|少年)。$/,"如今投了軍。").replace(/(原是.+如今.+)，成了(?:孩童|少年)。$/,"$1。").replace(/升任(小有家業|鄉里耆老)。$/,(_,x)=>careerNews(x)+"。");
 for(const o of st.net||[])netInit(st,o,false);
  for(const ev of st.pending||[]){
 if(ev.id==="jgPick"&&st.flags.jgPending==null&&st.job?.id==="official"){
@@ -58499,7 +58526,7 @@ if(ev.id==="fsxTruth"&&st.flags.fsx&&ev.opts?.[0])ev.opts[0].label=B.fsxTruth.ch
   if(ev.id!=="netAskMeet")continue;
   const o=(st.net||[]).find(r=>r.name===ev.c?.who);
 if(o?.tent&&st.flags.nAsk?.[0]===o.name&&
- ((ordainedNPC(o)&&!ev.c.templeV)||(jiangRole(o)&&!ev.c.jiangV)||ev.c.npc?.age!==Xn(o)||ev.c.npc?.g!==o.g||ev.c.npc?.job!==Bi(o)||ev.c.npc?.mar!==!!g0(o))){
+ ((escortNPC(o)&&!ev.c.escortV)||(ordainedNPC(o)&&!ev.c.templeV)||(jiangRole(o)&&!ev.c.jiangV)||ev.c.npc?.age!==Xn(o)||ev.c.npc?.g!==o.g||ev.c.npc?.job!==Bi(o)||ev.c.npc?.mar!==!!g0(o))){
 const rs=st.rs;try{ev.text=B.netAskMeet.text(st,ev.c)}finally{st.rs=rs}
 }
 
@@ -60371,10 +60398,10 @@ return e();
 					t.jtLog === void 0
 						? (t.jtLog = i)
 						: i !== t.jtLog &&
-							(t.aff >= 40 &&
-								s.indexOf(i) > s.indexOf(t.jtLog) &&
+							(t.aff >= 40 && !t.dead && !t.gone &&
+        s.indexOf(i) > s.indexOf(t.jtLog) &&
 								s.indexOf(t.jtLog) >= 0 &&
-								x(`聽說${t.rel}${t.name}升任${i}。`, "m"),
+								x("聽說"+t.rel+t.name+careerNews(i)+"。","m"),
 							(t.jtLog = i));
 				}
 				t.t !== n.year &&
@@ -67848,16 +67875,16 @@ ${_a(e.name)}`,
 		),
 		ba(
 			"newsL",
-			() => ((n.net || []).filter((e) => e.aff >= 40 && Ci(e) >= 1 && n.year - (e.nwY || -99) >= 6).length ? 0.6 : 0),
+			() => ((n.net || []).filter((e) => e.aff >= 40 && !e.dead&&!e.gone&&Ci(e)>=1&&$c[e.path]?.indexOf(Bi(e))>0 && n.year - (e.nwY || -99) >= 6).length ? 0.6 : 0),
 			() => {
-				const e = $(n.net.filter((t) => t.aff >= 40 && Ci(t) >= 1 && n.year - (t.nwY || -99) >= 6));
+				const e = $(n.net.filter((t) => t.aff >= 40 && !t.dead&&!t.gone&&Ci(t)>=1&&$c[t.path]?.indexOf(Bi(t))>0 && n.year - (t.nwY || -99) >= 6));
 				return (
 					(e.nwY = n.year),
 					{
 						tgt: { t: "net", n: e.name },
 						from: `${e.rel}${e.name}`,
 						title: "報喜書",
-						text: `告訴你一個好消息：我已升任${Bi(e)}。這些年多虧你當初的照應，我一直記在心裡。
+						text: `告訴你一個好消息：我${careerNews(Bi(e))}。這些年多虧你當初的照應，我一直記在心裡。
 日後路過，務必來坐坐。
 ${_a(e.name)}`,
 						fx: { mood: 1 },
@@ -75759,14 +75786,14 @@ if(nfBound(e)&&(!e.dw||["family","sib","nfDorm"].includes(e.dw.k)))return "住�
 		}),
 		C({
 			id: "beg_meet",
-			place: "work",
-			cat: "擇業",
+   place: "ruin",
+   cat: "江湖",
 			n: "赴丐幫大會",
 			d: "丐幫每三年在城外破廟聚一回，各地長老都到。誰坐哪把交椅，就看這一回。",
 			min: 18,
 			hide: () => !Cl() || !z1() || n.job.lv < 2,
 			need: () => (ps().meet && n.year - ps().meet < 3 ? "大會三年一回，還沒到時候" : ""),
-			run: () => ((ps().meet = n.year), O(B.begMeet), "你拄著棍子，跟著弟兄們出了城。"),
+			run: () => ((ps().meet = n.year), O(B.begMeet), "你拄著棍子穿過荒草，廟裡的弟兄們紛紛讓開一條路。"),
 		}));
 	const KP = [
 		{ t: "城東當鋪的掌櫃，偷偷收了一批官府失竊的贓物。", who: "當鋪", g: 30 },
@@ -84311,7 +84338,7 @@ ${u.qs[u.i].q}`,
 			const s = c(0.7) ? "m" : "f";
 			e.offer = {
 				kind: "findL",
-				person: { name: ne(s), g: s, age: y(24, 66), looks: y(30, 70), job: $(hR) },
+				person:(()=>{const job=$(hR);return {name:ne(s),g:s,age:y(job==="賣炭的老漢"?55:24,66),looks:y(30,70),job:job==="賣炭的老漢"&&s==="f"?"賣炭的老婦":job}})(),
 				msg: $(_A),
 				d: 0,
 				advance: 0,
@@ -84356,7 +84383,14 @@ ${u.qs[u.i].q}`,
 			? `他嘆了口氣：「我在找一個人：${t.person.name}，${t.person.age}歲，是個${t.person.job}。我想${t.msg}，可打聽了幾回都沒下落。你消息靈通，肯幫這個忙嗎？${r}」`
 			: `他想了想，說：「聽說你認識${t.friend}。我有事要找他，想${t.msg}。${t.d ? `他如今在${Oo(t.reg)}，路上約 ${t.d} 程。` : "他就在本地。"}你願意替我跑一趟嗎？${r}」`;
 	}
-	function vR() {
+	function seekSite(task){
+ if(!task)return "street";
+ const job=task.person?.job||"",from=fl[task.giver?.split(":")[1]]?.place;
+ const place=/賣炭|流浪|乞/.test(job)?"ruin":/擺渡|趕車|鏢/.test(job)?"post":/藥|醫/.test(job)?"clinic":/寫信|讀書|秀才/.test(job)?"school":/雜貨|種菜|行商/.test(job)?"market":"street";
+ return place===from?(place==="street"?"market":"street"):place;
+}
+function seekName(task){return Ch[seekSite(task)]}
+function vR() {
 		const e = zf(),
 			t = e && CA(e.offer);
 		if (!t || yt()) return "";
@@ -84397,12 +84431,12 @@ ${u.qs[u.i].q}`,
 				})),
 				(e.offer = null),
 				(e.aff = Math.min(100, e.aff + 3)),
-				`${e.call}說：「拜託了。${t.person.name}，${t.person.age}歲，是個${t.person.job}。」你記下了名字。茶樓酒肆人來人往，去那邊打聽最快。`
+				`${e.call}說：「拜託了。${t.person.name}，${t.person.age}歲，是個${t.person.job}。」你記下了名字。先去${seekName(r)}，問問那裡的熟人。`
 			);
 		const i = (n.net || []).find((s) => s.name === t.friend);
 		return i
 			? ((n.flags.nq = Object.assign(r, {
-					person: { name: i.name, g: i.g, age: 30, looks: 50, job: "你的朋友" },
+					person: { name:i.name,g:i.g,age:Xn(i),looks:i.looks??50,job:Bi(i) },
 					msg: t.msg,
 					itemName: i.name,
 					toRegion: t.reg,
@@ -84412,7 +84446,7 @@ ${u.qs[u.i].q}`,
 				(e.offer = null),
 				(e.aff = Math.min(100, e.aff + 3)),
 				t.reg === n.region
-					? `${e.call}托你替他找${i.name}。你心裡有數，他就在本城，去茶樓酒肆問問就能找到。`
+					? `${e.call}托你替他找${i.name}。你心裡有數，人就在本城，去${seekName(r)}問問。`
 					: `${e.call}托你替他找${i.name}。你想起，${i.name}如今在${Oo(t.reg)}，得走一趟。到驛站動身吧。`)
 			: "你想了想，發現你和那個人早就斷了音信。";
 	}
@@ -84522,28 +84556,25 @@ ${u.qs[u.i].q}`,
 			],
 		}),
 		C({
-			id: "nq_find",
-			place: "tea",
+			id: "nq_find",get place(){return seekSite(n?.flags?.nq)},
 			cat: "人情",
 			n: () => {
 				const e = yt();
 				return e && e.stage === "seek" ? `打聽${e.itemName}的下落` : "打聽人";
 			},
-			d: () => "向茶客、跑堂、閒漢打聽，花 2 兩茶錢。人若在本城，多半問得到。",
+			d:()=>seekSite(yt())==="ruin"?"廊下留著炭灰，向借宿的行腳人打聽，花 2 兩。":"到"+seekName(yt())+"向熟人打聽，花 2 兩。",
 			min: 12,
 			cost: () => 2,
-			hide: () => !(yt() && yt().stage === "seek") || n.jail > 0,
+			hide: () => !(yt() && yt().stage === "seek"&&(!yt().toRegion||n.region===yt().toRegion)) || n.jail > 0,
 			run: () => {
 				const e = yt(),
-					t = Ff()[n.region + ":tea"],
+					t = Ff()[n.region + ":"+seekSite(e)],
 					r = (e.friend ? 0.85 : 0.35 + n.wit / 300) + (t && t.alive ? t.aff / 400 : 0) + (n.fame || 0) / 600;
 				return c(Math.min(0.92, r))
 					? ((e.stage = "meet"),
 						O(B.nqMeet),
-						e.friend
-							? `你跟茶樓掌櫃一提${e.itemName}，掌櫃立刻指了路。`
-							: `茶客們七嘴八舌，終於有人說見過${e.itemName}，指了個去處。`)
-					: "你問了一圈，茶客們都搖頭。只有個老漢說：「好像聽說過，可記不清了。」改日再來問問。";
+						seekSite(e)==="ruin"?"行腳人指了指殿後，淡淡的炭煙正從矮牆後升起。":`你在${seekName(e)}問了幾個人，終於有人給你指了路。`)
+     : "你問了一圈，仍沒人認得這個名字。改日再來問問。";
 			},
 		}),
 		k({
@@ -84567,8 +84598,8 @@ ${u.qs[u.i].q}`,
 						aff: r.kind === "findF" ? "舊相識" : "素不相識",
 					}),
 					r.kind === "findF"
-						? `你尋到了${i.name}，他又驚又喜：「怎麼是你！」你說明了來意：${r.giverCall}想${r.msg}。`
-						: `你循著線索，在街角尋到了${i.name}。他警惕地看著你，直到你報出${r.giverCall}的名字，才緩和下來。${r.giverCall}想${r.msg}。`
+						? `你尋到了${i.name}，${i.g==="f"?"她":"他"}又驚又喜：「怎麼是你！」你說明了來意：${r.giverCall}想${r.msg}。`
+						: `你循著線索，在${seekSite(r)==="ruin"?"破廟後院":seekName(r)}尋到了${i.name}。${i.g==="f"?"她":"他"}警惕地看著你，直到你報出${r.giverCall}的名字，才緩和下來。${r.giverCall}想${r.msg}。`
 				);
 			},
 			choices: [
@@ -84757,7 +84788,7 @@ ${u.qs[u.i].q}`,
 			if (!r) return "";
 			t.who = r.name;
 			const i = r.g === "f" ? "她" : "他";
-if(ordainedNPC(r))t.templeV=1;if(jiangRole(r))t.jiangV=1;if(Object.hasOwn(tradeTalk,r.rel))t.tradeV=1;
+if(ordainedNPC(r))t.templeV=1;if(jiangRole(r))t.jiangV=1;if(escortNPC(r))t.escortV=1;if(Object.hasOwn(tradeTalk,r.rel))t.tradeV=1;
 			if(innProfile(r))t.innV=1;
 t.npc = { ...netFacts(r), looks: r.looks || 50, call: r.name, title: r.rel==="上司"?"上司・"+Bi(r):r.rel };
 			const s =
@@ -103215,7 +103246,7 @@ regCode:Math.max(book(e),e.spReg||0),
 			],
 			xia: ["dojo_go", "xa_help", "xa_bounty", "xa_escort", "xa_duel", "xa_train", "xa_wander", "xa_retire"],
 			bandit: ["bd2_go", "go_justice", "bd_raid", "bd_plan", "bd_toll", "bd_recruit", "bd_fort", "bd_vil"],
-			beggar: ["beg_work", "beg_ear", "beg_pal", "beg_turf", "beg_meet", "beg_leave"],
+			beggar: ["beg_work", "beg_ear", "beg_pal", "beg_turf", "beg_leave"],
 			chef: ["kitchen_go", "ch_cook", "ch_tavern", "ch_expand", "ch_menu", "ch_palace", "ch_leavepalace", ..._m],
 			sharper: ["gm_go", "sh_train", "sh_mark", "sh_eye", "sh_lay", ..._m],
 			escort: ["dojo_go", "es_go", "es_train", "es_hill", "es_own", ..._m],
@@ -108857,7 +108888,7 @@ if (N() === "sect" && typeof sxM7 == "function") return sxM7();
 				personYear(e,n.year,`${e.name}原本是${i}，如今${r[2]}，成了${L1(e)}（${l.n}）。`),x(`${e.name}原本是${i}，如今${r[2]}，成了${L1(e)}（${l.n}）。`, "f"));
 		}),
 			(n.net || []).forEach((e) => {
-				if (e.dead || e.ghost || inCourtCircle(e) || e.turn2 || !e.path) return;
+				if(e.dead||e.ghost||e.gone||e.tent||e.wk||e.tradeJob||e.tch||e.starId!=null||inCourtCircle(e)||e.turn2||!e.path||!$c[e.path]?.includes(Bi(e)))return;
 				const t = typeof Xn == "function" ? Xn(e) : 30;
 				if (t < 26 || t > 55 || Ci(e) < 1) return;
 				const r = d2(e) || {},
@@ -108883,11 +108914,9 @@ if (N() === "sect" && typeof sxM7 == "function") return sxM7();
 				if (!l.length || !c(0.05 + Math.max(0, i - 50) * 0.002)) return;
 				const f = l[Math.floor(Math.random() * l.length)],
 					u = Bi(e);
-				((e.turn2 = e.path),
-					(e.path = f[0]),
-					(e.y = n.year),
+				((e.turn2=e.path),(e.path=f[0]),(e.careerYear=n.year),(e.rk=0),
 					(e.bias = 0),
-					personYear(e,n.year,`聽說${e.name}原是${u}，如今${f[2]}，成了${Bi(e)}。`),x(`聽說${e.name}原是${u}，如今${f[2]}，成了${Bi(e)}。`, "f"));
+					(e.jtLog=Bi(e)),personYear(e,n.year,`聽說${e.name}原是${u}，如今${f[2]}，成了${Bi(e)}。`),x(`聽說${e.name}原是${u}，如今${f[2]}，成了${Bi(e)}。`, "f"));
 			}));
 	}),
 		(E = !1),
@@ -117002,7 +117031,7 @@ l.addPending=ad?{name:ad.n,own:ad.own,cost:ac}:null;
 					[
 						"應下，替他跑一趟（墊 3 兩）",
 						() => {
-							(a("money", -3), a("virtue", 1));
+							a("virtue", 1);
 							const e = c(0.3) ? "他次日硬塞給你一包自家曬的粗茶，說是一點心意。" : "";
 							return (
 								e && Xe("一包粗茶", "goods", 3, "小二哥回贈的粗茶。"),
@@ -117315,9 +117344,40 @@ l.addPending=ad?{name:ad.n,own:ad.own,cost:ac}:null;
 			choices: e.opts.map((t) => ({ label: t[0], need: t[2], run: () => t[1]() })),
 		});
 	});
-	const PY = () => {
+	const waiterRoutes={
+ drug:["clinic","藥鋪醫館","替小二哥抓藥","照藥方抓一副藥，送回茶樓。"],
+ pass:["market","集市商行","捎口信到城東鋪子","尋到鋪子，替茶樓的客人轉達口信。"],
+ lost:["post","驛站碼頭","循信封字號找失主","帶包袱到驛站，向驛吏打聽過往旅客。"]
+};
+function waiterReady(id,back=false){
+ const w=n.flags.waiterRun;
+ return w?.id===id&&w.reg===n.region&&!!w.back===back&&Je();
+}
+function finishWaiter(id){
+ delete n.flags.waiterRun;
+ return M4.find(x=>x.id===id).opts[0][1]();
+}
+for(const [id,[place,to,title,desc]] of Object.entries(waiterRoutes)){
+ const choice=B["xrT_"+id].choices[0];
+ choice.label="應下，前往"+to+(id==="drug"?"（到店付 3 兩）":"");
+ choice.run=()=>{
+ if(n.flags.waiterRun)return "先把手上的差事辦完吧。";
+ n.flags.waiterRun={id,reg:n.region};
+ return "你應下了。前往"+to+"，"+desc;
+ };
+ C({id:"waiter_"+id,place,cat:"人情",n:title,d:desc,min:12,cost:()=>id==="drug"?3:0,
+ hide:()=>!waiterReady(id),need:()=>waiterReady(id)?"":"差事已辦妥",run:()=>{
+ if(!waiterReady(id))return "";
+ if(id!=="drug")return finishWaiter(id);
+ n.flags.waiterRun.back=true;
+ return "藥鋪夥計紮好藥包，囑咐你趁早煎服。回茶樓交給小二哥吧。";
+ }});
+}
+C({id:"waiter_back",place:"tea",cat:"人情",n:"把藥包交給小二哥",d:"交回已付過藥錢的藥包。",min:12,cost:()=>0,
+ hide:()=>!waiterReady("drug",true),need:()=>waiterReady("drug",true)?"":"沒有要交的藥包",run:()=>waiterReady("drug",true)?finishWaiter("drug"):""});
+const PY = () => {
 			const e = Nl();
-			if (((e.off = null), n.age < 12 || !c(0.7))) return;
+			if (((e.off = null), n.flags.waiterRun || n.age < 12 || !c(0.7))) return;
 			const t = M4.filter((r) => e.aff >= r.aff && !e.last.slice(-3).includes(r.id));
 			t.length && (e.off = $(t).id);
 		},
@@ -117381,7 +117441,7 @@ l.addPending=ad?{name:ad.n,own:ad.own,cost:ac}:null;
 			},
 			{
 				label: "應下他的差事",
-				need: () => (Nl().off ? "" : "他眼下沒提什麼差事"),
+				need: () => n.flags.waiterRun?"先辦完手上的差事":(Nl().off ? "" : "他眼下沒提什麼差事"),
 				run: () => {
 					const e = Nl(),
 						t = e.off;
@@ -122700,8 +122760,8 @@ emei: { n: "峨眉派", mas: "師太座下", jue: "金頂穿雲劍", feel: "劍�
 			text: () =>
 				`那江湖客喝乾了酒，四下看了看，才壓低聲音：「${$(["幽冥教？你打聽這個做什麼……", "要找他們，不難。難的是進去了，就別想出來。", "你這樣的人，他們倒是收的。"])}城西有座破廟，香爐底下壓著東西。你自己去看。」`,
 			choices: [
-				{ label: "當夜就去城西破廟", run: () => S9("seek") },
-				{ label: "謝過他，不去了", run: () => (n.flags.knowsRuin=1,"你結了酒錢，出了茶樓。夜風一吹，你清醒了些。") },
+				{ label: "記下暗記，另尋時機前往", run: () => (n.flags.knowsRuin=1,"江湖客用酒在桌上畫了一道彎月。「出城往西，找那座破廟。」（外出 → 城外 → 城西破廟）") },
+				{ label: "謝過他，不去了", run: () => (n.flags.knowsRuin=1,"你結了酒錢，出了茶樓。若改了主意，可去城外的城西破廟。") },
 			],
 		}),
 		C({
@@ -135575,9 +135635,8 @@ ${u}`
 			xiuniang: { t: "小繡娘", place: "needle", g: "f", age: [14, 20] },
 		},
 		Ch = {
-			tea: "茶樓",
-			street: "街市",
-			market: "集市",
+   ruin:"城外 → 城西破廟",tea:"茶樓酒肆",
+			street:"街坊巷弄",market:"集市商行",
 			clinic: "藥鋪",
 			temple: "寺廟",
 			post: "驛站",
@@ -136627,7 +136686,7 @@ ${u}`
 				"一部孤本",
 				"f:lib:mind:55",
 				"m:20,s:mind:2",
-				"「有個書商出重金，求一部前朝孤本的抄本。據說就藏在書院某個角落裡。」",
+				"「有個書商出重金，求一部前朝孤本的抄本。前些年避亂，有人把書藏在城西破廟的經櫃夾層裡。」",
 				"他抄完了孤本，賺了一大筆，分了你一半，還把抄本借給你看了三天。",
 			],
 			[
@@ -136667,7 +136726,7 @@ ${u}`
 				"拳譜抄本",
 				"f:dojo:body:40",
 				"m:8,s:body:2",
-				"「武館裡有本老拳譜，館主從不拿出來。我想偷……不，借來看看。」",
+				"「老拳師當年借宿城西破廟，把拳譜抄在了廊下的石壁上。你能替我拓一份嗎？」",
 				"他對著拳譜練了一個月，終於在比試中贏了師兄一回。",
 			],
 			[
@@ -136767,7 +136826,20 @@ ${u}`
 	});
 	const xs = () => (n.flags.er = n.flags.er || { act: [], done: {}, off: {}, offY: -1, offR: "", n: 0, uid: 0 }),
 		fW = (e) => (e.role === "qier" || e.role === "shami" ? "小" + e.name.slice(-1) : e.name);
-	function uW(e, t) {
+	function routeErrand(q,ways){
+ const source=ws[q[1]]?.place;
+ const dest={yf_wang:"needle",yf_yan:"post",yf_jiang:"street",th_jiao:"clinic",cp_zhong:"street",cp_zhang:"street",cp_suo:"street",cp_hulu:"street",tr_tang:"street",tr_lun:"street",sm_zhu:"market",st_bi:"arts",cs_gu:"ruin",pl_pu:"ruin",bh_ling:"needle",bh_zhen:"lib",xn_xian:"market",xn_pa:"market"};
+ for(const path of ways)for(const step of path){
+  if(step.place===source&&["b","f","a"].includes(step.t))
+   step.place=dest[q[0]]||(source==="market"?"street":"market");
+ }
+ return ways;
+}
+function taskHint(i){
+ if(i.ready||erDishOk(i))return "回"+Ch[ws[i.role].place]+"交給"+i.call;
+ return [...new Set(vC(i).map(r=>r.t==="F"?"從驛站去"+Oo(r.reg):r.t==="d"?"備好熟食":r.t==="p"?"引薦合適的人":Ch[r.place]))].filter(Boolean).join("或");
+}
+function uW(e, t) {
 		return e
 			.split("|")
 			.map((r) =>
@@ -136809,8 +136881,7 @@ ${u}`
 		((e.offY = n.year), (e.offR = n.region), (e.off = {}));
 		const t = new Set(e.act.map((s) => s.qid));
 		let r = 0;
-		const i = Object.keys(Ch)
-			.filter((s) => s !== "home")
+		const i = Object.keys(Ch).filter(s=>s!=="home"&&s!=="ruin")
 			.sort(() => ke() - 0.5);
 		for (const s of i) {
 			if (r >= 4) break;
@@ -136842,7 +136913,7 @@ ${u}`
 			return (
 				t.act.forEach((i) =>
 					vC(i).forEach((s) => {
-						s.t !== "f" && s.t !== "d" && s.t !== "p" && (s.place === e || (e === "post" && s.t === "F")) && r.push({ a: i, s });
+						(s.t!=="f"||s.place==="ruin") && s.t !== "d" && s.t !== "p" && (s.place === e || (e === "post" && s.t === "F")) && r.push({ a: i, s });
 					}),
 				),
 				r
@@ -136870,8 +136941,7 @@ ${u}`
 	const mW = (e) => (e.t === "b" ? "買" : e.t === "f" ? "尋" : e.t === "c" ? "親手做" : "遠赴他鄉買"),
 		l5 = (e, t) => `${t.out || e.item}`,
 		yC = (e) => Math.max(0.15, Math.min(0.95, 0.3 + ((e.sk === "luck" ? n.luck : n[e.sk]) - e.lv) / 60 + 0.25));
-	(Object.keys(Ch)
-		.filter((e) => e !== "home")
+	(Object.keys(Ch).filter(e=>e!=="home"&&e!=="ruin")
 		.forEach((e) => {
 			(C({
 				id: "erm_" + e,
@@ -136940,7 +137010,7 @@ ${u}`
 					},
 				}));
 		}),
-		["tea", "street", "market", "clinic", "temple", "post", "school", "lib", "dojo", "arts", "needle", "home"].forEach(
+		["tea", "street", "market", "clinic", "temple", "post", "school", "lib", "dojo", "arts", "needle", "home","ruin"].forEach(
 			(e) => {
 				C({
 					id: "ers_" + e,
@@ -136963,7 +137033,7 @@ ${u}`
 							: i.t === "b"
 							? `${Ch[e]}裡有賣，約 ${i.cost} 兩。${s}`
 							: i.t === "f"
-								? `得自己去找，看${V4[i.sk]}，找不到改日再來。${s}`
+								? `${r.qid==="pl_pu"?"撥開廊下藤蔓，拓下石壁上的招式":"挪開殘經，細看舊經櫃的夾層"}（看${V4[i.sk]}）。${s}`
 								: i.t === "c"
 									? `買些材料回家自己做，看${V4[i.sk]}，花 2 兩。${s}`
 									: `路上約 ${Cu(n.region, i.reg)} 程，到那邊約 ${i.cost} 兩。車資另計。${s}`;
@@ -136993,7 +137063,8 @@ ${u}`
 									? (s5(t, r),
 										b(r.sk === "luck" ? "wit" : r.sk, 0.4),
 										{
-											tea: `你在茶客堆裡問了一圈，終於打聽到了${i}。`,
+											ruin:t.qid==="pl_pu"?"殘陽斜照，石壁上的人影一招一式連了起來。你用紙墨拓下一冊拳譜。":"你敲了敲櫃底，聽見空響。夾層裡一包油紙，展開正是要找的孤本。",
+ tea: `你在茶客堆裡問了一圈，終於打聽到了${i}。`,
 											temple: `你沿著後山小徑找了半日，總算尋著了${i}。`,
 											lib: `你在藏書樓的故紙堆裡翻了一整天，終於找到了${i}。`,
 											clinic: `你照著藥書比對，從藥櫃深處找出了${i}。`,
@@ -137126,7 +137197,7 @@ ${u}`
 						looks: t.looks,
 						reg: n.region,
 						item: r[3],
-						ways: uW(r[4], n.region),
+						ways:routeErrand(r,uW(r[4],n.region)),
 						got: [],
 						dl: n.year + 3,
 					};
@@ -137140,7 +137211,7 @@ ${u}`
 										: f.t === "c"
 											? "自己動手做"
 											: f.t === "f"
-												? `常去${Ch[f.place]}走動，在那裡做事時留心找找`
+												? f.place==="ruin"?"去「外出 → 城外 → 城西破廟」尋找":`常去${Ch[f.place]}走動，在那裡做事時留心找找`
 												: f.t === "d"
 													? f.dish === "*"
 														? "做一道菜或買一份熟食帶給他"
@@ -137155,7 +137226,7 @@ ${u}`
 						)
 						.join("；或者");
 					return `你點頭答應了。${i.call}又驚又喜，連連道謝。
-${i.ways.some((w) => w[0].t === "d") ? `可以${s}。熟食放不過年，別放餿了。` : i.ways.some((w) => w[0].t === "p") ? `要找${i.item}，可以${s}。三年之內辦成就好。` : `要${i.item}，可以${s}。三年之內辦成就好。`}`;
+${i.ways.some((w) => w[0].t === "d") ? `可以${s}。熟食放不過年，別放餿了。` : i.ways.some((w) => w[0].t === "p") ? `要找${i.item}，可以${s}。三年之內辦成就好。` : `要${i.item}，可以${s}。三年之內辦成就好。`}辦妥後回${Ch[ws[i.role].place]}找${i.call}。`;
 				},
 			},
 			{
@@ -137259,7 +137330,7 @@ ${i.ways.some((w) => w[0].t === "d") ? `可以${s}。熟食放不過年，別放
 		const r = [];
 		return (
 			t.act.length &&
-				r.push(["小人物的託付", t.act.map((i) => `${i.call}要${i.item}${i.ready ? "（已備妥）" : ""}`).join("；")]),
+				r.push(["小人物的託付", t.act.map((i) => `${i.call}要${i.item}（${taskHint(i)}）`).join("；")]),
 			t.n && r.push(["了結的心願", `${t.n} 樁`]),
 			r
 		);
@@ -176394,8 +176465,15 @@ function letterPlace(at){
  return at?.startsWith("城西破廟")?"ruin":at?.startsWith("渡口")?"post":at?.startsWith("城隍廟")?"temple":at?.includes("十里亭")?"pavilion":"tea";
 }
 function oldMeet(l){return l&&l.name&&!l.dead&&!l.ghost&&!l.gone&&!l.tent&&l.alive!==false&&!/亡|故|歿|喪|死|逝/.test(l.why||"")&&!(l.kin&&kinCut(n))}
+C({id:"ruin_walk",place:"ruin",cat:"江湖",min:10,n:"探看殘殿",d:"從斷牆繞進後院，看看有沒有人來過。",hide:()=>!Je()||!!xn(),run:()=>{
+ const a=xs().act.find(o=>vC(o).some(step=>step.place==="ruin"));
+ if(a)return a.qid==="pl_pu"?"西廊的藤蔓後，隱約刻著幾個扎馬步的小人。帶紙墨去拓下來吧。":"牆角的經櫃落滿了灰，唯獨底下有道新鮮的刮痕。";
+ if(Gy()&&letterPlace(Rh().at)==="ruin")return "第三根柱子上，有人新刻了一個小小的「候」字。信還在袖中，赴不赴約，由你定奪。";
+ if((n.flags.knowsRuin||n.flags.sxEvNo!=null)&&N()!=="sect")return "香爐底下有挪動過的痕跡，像是有人留下了信物。";
+ return $(["半扇門早已朽了。風一過，簷角那枚小銅鈴卻還會響。","你撥開供桌前的荒草，地上有幾行細小的爪印，通向泥像背後。","殿後有一堆冷灰，旁邊擱著半隻缺口的碗。昨夜大概有人在這裡歇腳。"]);
+}});
 vt.splice(vt.findIndex(x=>x.id==="wild")+1,0,{id:"ruin",n:"城西破廟",ic:"廟",d:"斷瓦荒階，殘香未盡。若有人相約，便來此處。"},{id:"pavilion",n:"十里亭",ic:"亭",d:"南門外的歇腳處。"});
-C({id:"ruin_seek",place:"ruin",cat:"江湖",n:"循黑衣人的指點，投奔幽冥教",d:"掀開香爐，取出令牌，隨來人入教。",min:16,hide:()=>!(n.flags.sxEvNo!=null||n.flags.knowsRuin)||!Je()||ct.find(x=>x.id==="sx_ev_seek").hide(),run:()=>S9("seek")});
+C({id:"ruin_seek",place:"ruin",cat:"江湖",n:"循暗記取令，投奔幽冥教",d:"掀開香爐，取出令牌，隨來人入教。",min:16,hide:()=>!(n.flags.sxEvNo!=null||n.flags.knowsRuin)||!Je()||ct.find(x=>x.id==="sx_ev_seek").hide(),run:()=>S9("seek")});
 	const eX = [
 			"城西破廟的第三根柱子下",
 			"渡口那棵歪脖子柳樹旁",
@@ -176438,8 +176516,7 @@ C({id:"ruin_seek",place:"ruin",cat:"江湖",n:"循黑衣人的指點，投奔幽
 		},
 	),
 		C({
-			id: "mys_go",
-			place: "tea",
+			id:"mys_go",get place(){return letterPlace(n?.flags?.mys?.at)},
 			cat: "人情",
 			n: "依信赴約",
 			d: () => (Gy() ? `那封沒有署名的信，約在${Rh().at}。` : ""),
@@ -176448,8 +176525,7 @@ C({id:"ruin_seek",place:"ruin",cat:"江湖",n:"循黑衣人的指點，投奔幽
 			run: () => (O(B.mysMeet), `到了十五那天，你揣著那封信，去了${Rh().at}。`),
 		}),
 		C({
-			id: "mys_burn",
-			place: "tea",
+			id:"mys_burn",get place(){return letterPlace(n?.flags?.mys?.at)},
 			cat: "人情",
 			n: "燒了那封信",
 			d: "不去。有些事，不知道比較好。",
@@ -243062,9 +243138,9 @@ for(const [id,title,price,desc,why] of [
 		return o;
 	}
 	// 找人：線索只能在宮裡府裡走動時聽來；聽準了地方，要親自去那裡碰
-	function pqWhere() {
+	function pqWhere(exclude) {
 		const P = (typeof wq == "function" && wq(n)) || null,
-			L = (P && P.length ? P : ["street", "market", "tea", "temple"]).filter((x) => x !== "pqP" && !/^(home|gq|ryAg|ryFu|fjFu|euXc|hdYx)$/.test(x)),
+			L = (P && P.length ? P : ["street", "market", "tea", "temple"]).filter((x) => x!==exclude && x !== "pqP" && !/^(home|gq|ryAg|ryFu|fjFu|euXc|hdYx)$/.test(x)),
 			id = $(L.length ? L : ["street"]),
 			o = vt.find((x) => x.id === id);
 		return { id, nm: o ? o.n : "那裡" };
@@ -243093,7 +243169,7 @@ for(const [id,title,price,desc,why] of [
       } else if (!Q.where && c(0.22 + n.wit / 500)) {
 							Q.clue = (Q.clue || 0) + 1;
 							add = `\n${pqHear(Q)}（${Q.name}的線索多了一條）`;
-							Q.clue >= 2 && ((Q.where = pqWhere()), (add += `\n幾條線索湊在一起，${Q.name}多半在${Q.where.nm}。可從「差事」前往尋訪。`));
+							Q.clue >= 2 && ((Q.where = pqWhere(R.place)), (add += `\n幾條線索湊在一起，${Q.name}多半在${Q.where.nm}。可從「差事」前往尋訪。`));
 						}
 					}
 					// 路人託付：要找的東西，得常去那裡走動
@@ -243102,7 +243178,7 @@ for(const [id,title,price,desc,why] of [
 						X.act.forEach((q0) => {
 							if (q0.reg !== n.region) return;
 							vC(q0).forEach((s) => {
-								if (s.t !== "f" || s.place !== R.place) return;
+								if(s.t!=="f"||s.place==="ruin"||s.place!==R.place||q0.ready)return;
 								q0.sk = (q0.sk || 0) + 1;
 								if (c(Math.min(0.7, yC(s) * 0.35 + q0.sk * 0.05), s.sk)) {
 									s5(q0, s);
@@ -245731,7 +245807,18 @@ regLoad(state);finishTempleYear(true);
 				return { ok: !0, text: Br("pchat") };
 			},
 			cheat: zX,
-			placeList: jq, letterPlace,
+			placeList: jq, letterPlace,routeNotes(state){
+ n=state;const notes=[],q=yt();
+ const wr=n.flags.waiterRun;
+ if(wr)notes.push("小二哥 · "+Oo(wr.reg)+" · "+(wr.back?"回茶樓送藥":waiterRoutes[wr.id][1]+" · "+waiterRoutes[wr.id][2]));
+ if(q?.stage==="seek")notes.push("尋"+q.itemName+" · "+(q.toRegion&&q.toRegion!==n.region?Oo(q.toRegion)+" · ":"")+seekName(q));
+ if(q?.stage==="carry")notes.push("驛站碼頭 → "+Oo(q.toRegion)+" · "+q.itemName);
+ if(q?.stage==="back"&&q.giver)notes.push("回稟"+q.giverCall+" · "+(Ch[fl[q.giver.split(":")[1]]?.place]||"原處"));
+ for(const a of state.flags.er?.act||[])if(ws[a.role])notes.push(a.call+" · "+a.item+" → "+taskHint(a));
+ if(Gy())notes.push("無名信 · "+Rh().at);
+ if((n.flags.knowsRuin||n.flags.sxEvNo!=null)&&!ct.find(x=>x.id==="ruin_seek").hide())notes.push("幽冥教暗記 · 城外 → 城西破廟");
+ return notes
+ },
 			BUFFS: t8,
 			calcPoints: (e) => Z5(e),
 			calcLegacy: (e) => yk(e),
@@ -246210,7 +246297,7 @@ body:has(#ssDialog[open]){overflow:hidden}
 .ssCoin{background:transparent url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJnIiBjeD0iLjM0IiBjeT0iLjE3IiByPSIuODciPjxzdG9wIHN0b3AtY29sb3I9IndoaXRlIi8+PHN0b3Agb2Zmc2V0PSIuNDgiIHN0b3AtY29sb3I9IiNmZmRmZGMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZDhkODciLz48L3JhZGlhbEdyYWRpZW50PjwvZGVmcz48cGF0aCBkPSJNMjYgNDhRNSA1NyA2IDM2UTIyIDM1IDI2IDQ4TTM2IDQ3UTYwIDU5IDU5IDMyUTM5IDM0IDM2IDQ3IiBmaWxsPSIjNzdiZGIwIiBzdHJva2U9IiM0Yjk0OGEiLz48cGF0aCB0cmFuc2Zvcm09InJvdGF0ZSgwIDMxIDMxKSIgZD0iTTMxIDMzQzIxIDI4IDEzIDEgMjYgNEwzMSA3IDM2IDRDNDkgMSA0MSAyOCAzMSAzMyIgZmlsbD0idXJsKCNnKSIgc3Ryb2tlPSIjY2E3MzYxIiBzdHJva2Utd2lkdGg9IjEuNCIvPjxwYXRoIHRyYW5zZm9ybT0icm90YXRlKDcyIDMxIDMxKSIgZD0iTTMxIDMzQzIxIDI4IDEzIDEgMjYgNEwzMSA3IDM2IDRDNDkgMSA0MSAyOCAzMSAzMyIgZmlsbD0idXJsKCNnKSIgc3Ryb2tlPSIjY2E3MzYxIiBzdHJva2Utd2lkdGg9IjEuNCIvPjxwYXRoIHRyYW5zZm9ybT0icm90YXRlKDE0NCAzMSAzMSkiIGQ9Ik0zMSAzM0MyMSAyOCAxMyAxIDI2IDRMMzEgNyAzNiA0QzQ5IDEgNDEgMjggMzEgMzMiIGZpbGw9InVybCgjZykiIHN0cm9rZT0iI2NhNzM2MSIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48cGF0aCB0cmFuc2Zvcm09InJvdGF0ZSgyMTYgMzEgMzEpIiBkPSJNMzEgMzNDMjEgMjggMTMgMSAyNiA0TDMxIDcgMzYgNEM0OSAxIDQxIDI4IDMxIDMzIiBmaWxsPSJ1cmwoI2cpIiBzdHJva2U9IiNjYTczNjEiIHN0cm9rZS13aWR0aD0iMS40Ii8+PHBhdGggdHJhbnNmb3JtPSJyb3RhdGUoMjg4IDMxIDMxKSIgZD0iTTMxIDMzQzIxIDI4IDEzIDEgMjYgNEwzMSA3IDM2IDRDNDkgMSA0MSAyOCAzMSAzMyIgZmlsbD0idXJsKCNnKSIgc3Ryb2tlPSIjY2E3MzYxIiBzdHJva2Utd2lkdGg9IjEuNCIvPjxjaXJjbGUgY3g9IjMxIiBjeT0iMzEiIHI9IjgiIHN0cm9rZT0iI2ZmZWZiZCIgc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSIjZTlhMjQzIi8+PGNpcmNsZSBjeD0iMjkiIGN5PSIyOCIgcj0iMyIgZmlsbD0iI2ZmZiIvPjxwYXRoIGZpbGw9IiNmOGM2NjMiIHN0cm9rZT0iI2ZmZjZjZSIgZD0iTTU0IDBRNTQgMTEgNjQgMTJRNTUgMTMgNTQgMjRRNTMgMTMgNDQgMTJRNTMgMTEgNTQgMCIvPjwvc3ZnPg==) center/contain no-repeat;border:0;box-shadow:none;filter:drop-shadow(0 1px 1px #81563245);cursor:inherit}
 .ssCoin:before,.ssCoin:after{display:none}
 #aList small .ssCoin,.atoast small .ssCoin{width:1.42em;height:1.42em;margin:0 .12em}
-</style><link rel="stylesheet" href="./ink229.css"><style>html body .paper.lwstack p,html body .paper.lwstack p *{color:#3d291b!important;opacity:1!important;-webkit-text-fill-color:#3d291b!important}.letterRoute{margin:14px 0;padding:10px 12px;border-left:2px solid #bb9657;background:rgba(174,148,80,.11);line-height:1.8}</style><script src="./paint230.js?v=250"></script><script src="./fsl-230-ui.js?v=250"></script>
+</style><link rel="stylesheet" href="./ink229.css"><style>html body .paper.lwstack p,html body .paper.lwstack p *{color:#3d291b!important;opacity:1!important;-webkit-text-fill-color:#3d291b!important}.letterRoute{margin:14px 0;padding:10px 12px;border-left:2px solid #bb9657;background:rgba(174,148,80,.11);line-height:1.8}</style><script src="./paint230.js?v=251"></script><script src="./fsl-230-ui.js?v=251"></script>
 <script>
 /* 數字鍵：1 本年、2 外出、3 自身、4 名冊、5 年表、6 過年；面板開著時改選選項 */
 document.addEventListener("keydown", function (ev) {

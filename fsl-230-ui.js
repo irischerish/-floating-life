@@ -8738,6 +8738,7 @@ function inkPlace(id){
 }
 const inkScenes={farm2:16,monk2:9,poet2:18,craft2:43,wood2:13,study2:17,biz2:0,heal2:8,stage2:5,house2:15,house3:27,house4:6,ik2:0,cricket:22,suit:38,herb:34,relief:19,haul:12,ledger:0,tea:3,boat:12,ball:22,grass:22,poem:18,fish:32,hunt:33,dig:34,wood:35,silk:36,escort:37,court:38,birth:39,bigdeal:40,lantern:42,make:43,arts:18,blind:7,camp:10,clinic:8,couple:39,csCan:16,csHua:25,csXiang:27,csYan:27,csYi:27,dojo:10,dx:8,farm:16,gamble:20,graft:17,gy:1,hall:7,ikg:23,inn:23,kitchen:19,market:4,meet:7,mk:4,needle:11,pawn:0,pchat:15,poetry:18,polo:29,post:12,rite:9,sep:0,teach:2,usd:0,wed:7,wzs:21,zd:15};
 function ribbon(key,scene=false){
+ if(key==="ruin")return '<div class="inkBand" data-land="ruin" style="height:auto;aspect-ratio:3;background:center/cover url('+window.ruinPainting+')" role="img" aria-label="城西破廟，荒草間的舊香爐"></div>';
  if(key==="craft2"&&p.gender==="f")key="needle";
  const i=scene?inkScenes[key]:null;
  const tile=i==null?inkPlace(key):i<32?inkPlace(inkTiles[i].split(" ")[0]):'<span class="inkArt i2" style="background-position:'+((i-32)%2*100)+'% '+(Math.floor((i-32)/2)*20)+'%"></span>';
@@ -8762,6 +8763,10 @@ function confirmVerb(label="",title="",make=false){
 			}
 		}
 		function plGrid(a) {
+ const hints=q.routeNotes(p);
+ return (hints.length?'<details style="margin:8px 0 14px"><summary>待辦差事（'+hints.length+'）</summary>'+hints.map(t=>'<p class="small">'+M(t)+'</p>').join("")+'</details>':"")+placeCards(a)
+}
+function placeCards(a) {
 			const zg = !!(p && p.flags && p.flags.roy && p.flags.roy.zong),
 				G = PLG.map(([t, ids]) => [zg && t === "出宮" ? "出府" : t, a.filter((e) => ids.includes(e.id)).sort((x, y) => ids.indexOf(x.id) - ids.indexOf(y.id))]),
 				used = new Set(G.flatMap((g) => g[1].map((e) => e.id))),
@@ -8960,7 +8965,7 @@ function openAnnals(key,local,back){
  if(!rows.some(r=>r.t.includes(o.crush.n)&&/三句話不離|心儀/.test(r.t)))add(o.crush.y,"心儀"+o.crush.n+"。")
  }
  if(o.foe&&typeof o.foe==="string"){now.push("交惡 · "+o.foe);if(!rows.some(r=>r.t.includes(o.foe)&&/不順眼|翻了臉/.test(r.t)))add(o.foeY,"與"+o.foe+"結下嫌隙。")}
- if(!o.turn2)add(o.y,"與你相識。")
+ if(!o.turn2||o.careerYear>o.y)add(o.y,"與你相識。")
  }
  if(k==="father"||k==="mother")add(p.year-p.age,"這一年，你來到了家中。");
  if(typeof o.job?.shop==="string")now.push("經營 · "+o.job.shop);
@@ -15012,6 +15017,7 @@ return `<div class="chroom svroom plsv">${svg}</div><div class="svpop" id="plpop
 				chips = cfg.chips ? ops.filter((o) => cfg.chips.test(o.id)) : a.all ? ops.filter((o) => !inMap.has(o) && o.ok) : [],
 				box = document.createElement("div");
 			((box.className = "chroom svroom"), (box.innerHTML = svScene(a, on)), bars.after(box));
+            if(box.querySelector("svg")) vt.querySelector(".inkBand")?.remove();
 			// 被畫面接手的按鈕藏起來，空掉的那組連標題一起收掉
 			[...Object.values(map).flat(), ...chips].forEach((o) => o.el && (o.el.style.display = "none"));
 			if (a.all) {
@@ -15415,6 +15421,7 @@ ${hs("box", "食盒：打包帶回家", 'x="260" y="104" width="40" height="32"'
 </svg>`;
 			const box = document.createElement("div");
 			((box.className = "chroom svroom"), (box.innerHTML = svg), bars.after(box));
+            if(box.querySelector("svg")) vt.querySelector(".inkBand")?.remove();
 			const ex = document.createElement("div");
 			ex.innerHTML = `${p.flags && p.flags.svHtavern ? "" : `<div class="chhint" role="dialog" aria-label="怎麼玩"><p><b>畫面裡的東西都能點</b>（有淡淡金邊的就是，手指按到、滑鼠移上去會亮起來）：牆上的菜牌點菜、桌上的酒壺叫酒、說書賣唱、鄰桌、猜拳、櫃檯、跑堂、食盒。點左邊的門結賬離開。</p><button class="btn" id="tvhok">知道了</button></div>`}<div class="svpop" id="tvpop"></div>`;
 			const lg = it("#tlog");
