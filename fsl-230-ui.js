@@ -5513,7 +5513,11 @@ if(now-last<40||document.hidden){requestAnimationFrame(frame);return}
 			),
 			ue = {},
 			oe = (a, f) => {
-				let e = a === me ? Ue(f) : JSON.stringify(f);
+    if(window.lifeBridge){
+     if(lifeFrozen)return false
+     if(window.lifeBridge.keys.includes(a))window.fslVault?.change()
+    }
+    let e = a === me ? Ue(f) : JSON.stringify(f);
 				if (!transient.has(a)&&ue[a] === e) return !0;
 				const t = e;
 				if (e && e.length > 4096)
@@ -5530,7 +5534,7 @@ if(now-last<40||document.hidden){requestAnimationFrame(frame);return}
 					return (
 						(transient.set(a,e),!Ft) &&
 							typeof kt == "function" &&
-							((Ft = 1), kt("瀏覽器的儲存空間滿了，這一步沒有存下。請到首頁「存檔」下載存檔備份。")),
+							((Ft = 1), kt("瀏覽器的儲存空間滿了，這一步沒有存下。請到首頁「存檔」確認同步狀態。")),
 						!1
 					);
 				}
@@ -6186,7 +6190,7 @@ function bagK(a) {
 			for (const a in ue) delete ue[a];
 		}
 		function Vt() {
-			p && (ta(), en(), clearTimeout(Tt), (Pt = p), (Tt = setTimeout(Zt, 120)), te());
+			p && (p.hallLife ||= crypto.randomUUID(), ta(), en(), clearTimeout(Tt), (Pt = p), (Tt = setTimeout(Zt, 120)), te());
 		}
 		(addEventListener("pagehide", Zt),addEventListener("beforeunload", Zt),
 			document.addEventListener("visibilitychange", () => {
@@ -6387,7 +6391,7 @@ function ssBirth(s,self=false){
   return '<div class="giftLine"><strong>'+M(gene)+'</strong>　'+M(a?.effect||'')+'</div>';
  };
  const star=i=>'<div class="giftLine"><strong>'+M(d.stars[i].name||F.people[i].name)+'</strong>　'+M(F.info(s,+i))+'</div>';
- return '<section class="lifeGifts" aria-label="出生特質"><div class="giftHead"><b>天生三才</b><span>出生特質</span></div><div class="giftBody">'+d.born.map(row).join('')+group('家傳血脈',d.blood,inherited,3)+(self?group('求籤所得',d.extra,row,2)+group('此生緣分',Object.keys(d.stars),star,2)+'<div class="giftBalance">'+ssCoin+' 輪迴點　'+Ee().pts+'</div>':'')+'</div></section>'
+ return '<section class="lifeGifts" aria-label="出生特質"><div class="giftHead"><b>'+(d.born.length>3?"三才與傳承":"天生三才")+'</b><span>出生特質</span></div><div class="giftBody">'+d.born.map(row).join('')+group('家傳血脈',d.blood,inherited,3)+(self?group('求籤所得',d.extra,row,2)+group('此生緣分',Object.keys(d.stars),star,2)+'<div class="giftBalance">'+ssCoin+' 輪迴點　'+Ee().pts+'</div>':'')+'</div></section>'
 }
 function ssArt(k){
  const n=k%20;
@@ -6920,7 +6924,7 @@ function festivalPlayers(s){
 						"包粽子、猜拳、鬥蟲、施粥、挖寶的選項加上了小圖示，一眼就能分辨。",
 						"燈會上說要猜燈謎，現在真的有謎面讓你猜了，謎題也多了不少。",
 						"新增花燈道具：逛燈會、猜燈謎有機會帶一盞回家，掛在床頭能讓日子過得開心些。",
-						"一世走完、投胎之前，可以直接下載存檔備份。",
+						"一世走完、投胎之前，可以直接確認同步狀態。",
 						"點開一個人時，可以看到對方最近的近況。",
 						"存檔更精簡了：一生年表裡多年前的瑣事不再保留，大事照舊記著。",
 					]],
@@ -7002,7 +7006,7 @@ function festivalPlayers(s){
 		],
 		GUIDE = [
  ["開局三步",["一、按「投胎轉世」挑選出身與姓名，再按「開始此生」。初次遊玩可選「不挑戰」。","二、從「本年」看家境與精力。年幼時能做的事少，可先看看「名冊」裡的家人。長大後到「外出」選地點，讀書或做工。","三、辦完事情就按「度過此年」。遇到抉擇時先看清條件，選完再去看年表。"]],
- ["續玩、備份與換機",["完成行動後會自動存檔。回到相同瀏覽器與網址，按「繼續此生」。未完成的小遊戲不保證保留每一步。","封面選「存檔」下載 JSON。換裝置時到新裝置上傳，核對姓名與年齡再確認。匯錯檔可回到存檔頁復原上一次換檔前的進度。","無痕視窗、清除網站資料、換瀏覽器或換網址都可能找不到原來的人生。記得另存檔案。"]],
+ ["續玩與換機",["訪客自動存在本機。回封面登入 Google，可選本機或雲端進度。換機前請確認已同步。"]],
  ["北山異聞",["茶館裡有個缺了兩根手指的老頭。旁人提起北山，他總笑人家胡說。問他哪裡說錯了，他只瞧著空酒壺。"]],
  ["拜師與談心",["在「外出」尋找名門山門，查看拜師條件。入門後可找師父或同門相處。","談心時留意畫面中泛著金邊的物件，試著點點茶具、門窗。想找不在身邊的家人，可以在名冊裡請來相見。"]],
 			["先看這裡", ["這是一款「一輩子」的遊戲：從出生活到入土，一年一年過。", "每年可以做幾件事（外出、讀書、做活、找人），再處理這一年遇上的事。做完了就按「度過此年」，進入下一年。", "這一世不順也沒關係。走過的路、撞過的牆，下一世都用得上。結局的評價裡，常藏著下一世可以試試的方向。"]],
@@ -7019,7 +7023,7 @@ function festivalPlayers(s){
 			["閒暇", ["可以養貓、狗、鳥、龜、兔、金魚，親手取名，點進去能餵、能逗、能摸。", "衣裳分粗布、常服、體面、華服幾等，越好的穿上容貌越高，體面以上還添名聲；宮裝更能讓皇上多看你幾眼。在宮裡穿逾了位分會出事。", "在繡坊裁衣要親手縫：粗布、常服好做；體面的要自備一匹綢緞、才藝 40；華服要兩匹綢緞、才藝 65，金線一針錯不得，縫壞了料子就白費了。", "一年節令都有事做；賭坊後堂可以打麻將。"]],
 			["天下大勢", ["天災、兵亂、新君登基、改朝換代，都可能落在你這一世。", "大勢來了躲不掉，但你可以選擇怎麼應對。"]],
 			["小遊戲", ["童年遊戲、討價還價、配藥、化妝、節令遊戲、賭坊牌局……很多事可以親手玩一把。", "玩得好，結果就好；玩得不好，也只是差一點。"]],
-			["幾個小訣竅", ["健康是本錢，錢是底氣，兩樣都別見底。", "不用一世做完所有事。這一世當個好大夫，下一世再去闖江湖。", "看到有意思的人，就多往來幾次，很多故事是從人開始的。", "記得到首頁「存檔」下載備份。"]],
+			["幾個小訣竅", ["健康是本錢，錢是底氣，兩樣都別見底。", "不用一世做完所有事。這一世當個好大夫，下一世再去闖江湖。", "看到有意思的人，就多往來幾次，很多故事是從人開始的。", "記得到首頁「存檔」確認同步狀態。"]],
 		],
 		ABOUT = [
 			["這是一款什麼樣的遊戲", ["投胎到舊時人間，從襁褓活到入土。這一生如何落筆，全在你。", "一年一年過下去，做些事、遇些事。數值、人脈、家業與名聲，都會留在這一世的紀錄裡。", "一世走完，可以由子女接著活，也可以轉世投胎，從另一戶人家重新開始。"]],
@@ -7036,7 +7040,7 @@ function festivalPlayers(s){
  const card=([h,ls])=>`<section class="inkSection"><h3>${M(h)}</h3>${ls.map(y=>`<p class="point${y[0]==="!"?" emph":""}">${M(y.replace(/^!/,""))}</p>`).join("")}</section>`;
  const tabs=[["new","更新紀要"],["about","遊戲介紹"],["guide","浮生攻略"]];
  const faq=([h,ls],i)=>`<details class="handbook" ${i===0?"open":""}><summary>${M(h)}</summary>${ls.map(x=>"<p>"+M(x)+"</p>").join("")}</details>`;
- const help=`<div class="inkBackup"><h3>單機版 · 本機自動存檔</h3><p>同一瀏覽器回到原網址，按「繼續此生」。換機、換網址或清除資料前，請先下載備份。</p><button id="toSaves">存檔搬家 · 下載與上傳 ›</button></div>`;
+ const help=`<div class="inkBackup"><h3>此生一卷</h3><button id="toSaves">自動存檔與換機 ›</button></div>`;
  const search=(ph)=>`<input type="search" aria-label="${ph}" id="bookSearch" placeholder="${ph}"><p class="small" hidden id="emptyBook">找不到相符內容，換個詞試試。</p>`;
  let body;
  if(tab==="new")body=localWarning()+`
@@ -7189,8 +7193,8 @@ function clDay() {
     <div class="hero"><div class="seal" aria-label="版本 2.0">2.0</div><div class="sub" aria-hidden="true">${C("歲歲年年人不同")}</div><h1 class="title" aria-label="浮生錄">${C("浮生錄")}</h1></div>
     <p class="intro">一聲啼哭，落進舊時人間。<br><span class="nw">朱門柴扉由不得你，</span><span class="nw">這一生如何落筆，卻全在你。</span></p>
     <div class="stack">
-      <div class="row2"><button class="btn ${a&&!a.dead?"fresh":"primary"}" id="reborn">投胎轉世</button><button class="btn cont" id="cont" ${a&&(!a.dead||a.ending)?"":"disabled"}>${a?.dead&&a.ending?"回看此生":"繼續此生"}<small>${a&&(!a.dead||a.ending)?M(a.name)+" · "+a.age+"歲":a?"上一世已了":"尚無存檔"}</small></button></div>
-      ${localWarning()}<div class="coverLinks" style="flex-wrap:wrap"><button id="stoneCover">留名碑</button><button id="saveHelp">本機自動存檔 ›</button><button id="aboutHelp">遊戲介紹</button><button id="guideHelp">攻略</button></div>
+      <div class="row2"><button class="btn ${a&&!a.dead?"fresh":"primary"}" id="reborn">${a&&!a.dead?"此生未了":a?.ending?"回看結局":"投胎轉世"}</button><button class="btn cont" id="cont" ${a&&(!a.dead||a.ending)?"":"disabled"}>${a?.dead&&a.ending?"回看此生":"繼續此生"}<small>${a&&(!a.dead||a.ending)?M(a.name)+" · "+a.age+"歲":a?"上一世已了":"尚無存檔"}</small></button></div>
+      ${localWarning()}<div class="coverLinks" style="flex-wrap:wrap"><button id="stoneCover">留名碑</button><button id="saveHelp">${M(window.fslVault?.status()||"本機自動存檔")} ›</button><button id="aboutHelp">遊戲介紹</button><button id="guideHelp">攻略</button></div>
       <div class="inkGrid">${coverTools()}</div>
       <a id="classicLink" href="./classic.html" style="display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;align-self:center;padding:0 18px;color:var(--brass);border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:26px;text-decoration:none;font:600 15px var(--serif);letter-spacing:.08em">
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M5 9q2-1 4 0m6 0q2-1 4 0"/></svg>前往《浮生錄》一代 <span aria-hidden="true">›</span></a>
@@ -7212,7 +7216,10 @@ const cl = it("#chlog");
 				cl && (cl.onclick = () => chlogOpen());
 				clAuto || ((clAuto = 1), clHidden() || setTimeout(() => xe === "start" && !vt.innerHTML.trim() && chlogOpen("new", 1), 350));
 			}
-			it("#reborn").onclick = () => { (a && !a.dead && nn(a), (gRoll = {}), (p = q.newLife({ gender: Xe === "r" ? void 0 : Xe, buffs: Ee().sel, carry: Ee().carry, cab: Object.keys(Ee().coll || {}), recent: Ee().evRecent, })), (gRoll[Xe] = p), Al()); };
+			it("#reborn").onclick = () => {
+ if(a&&!a.dead)return kt(q.dreamPlace(a)==="破廟"?"請續玩，前往城外破廟探看古鐘。":"請續玩，到自身頁聽鐘。");
+ if(a?.ending){p=a;re();return}
+ ( (gRoll = {}), (p = q.newLife({ gender: Xe === "r" ? void 0 : Xe, buffs: Ee().sel, carry: Ee().carry, cab: Object.keys(Ee().coll || {}), recent: Ee().evRecent, })), (gRoll[Xe] = p), Al()); };
 			const t = it("#cont");
 			(t &&
 				a &&
@@ -7246,7 +7253,7 @@ function checkStorage(){
 }
 storeBlocked=!checkStorage();
 function localWarning(){
- return storeBlocked||transient.size ? '<div class="localWarn" role="alert">本機儲存受限，進度可能只留在這個分頁。離開前請下載備份。</div>':'';
+ return storeBlocked||transient.size ? '<div class="localWarn" role="alert">本機儲存受限，進度可能只留在這個分頁。離開前請確認同步狀態。</div>':'';
 }
 function packLocal(k,value){
  const raw=k===me?Ue(value):JSON.stringify(value);
@@ -7255,7 +7262,7 @@ function packLocal(k,value){
  }
  return raw;
 }
-function commitLocal(entries){
+function commitLocal(entries){ if(window.lifeBridge&&lifeFrozen)return false;
  // Prepare all values before the first write. On quota failure undo written keys in reverse order.
  const before=[], changes=[];
  try{
@@ -7268,7 +7275,7 @@ function commitLocal(entries){
    if(raw===null)localStorage.removeItem(k);else localStorage.setItem(k,raw);
    before.push([k,old]);
   }
-  for(const [k] of entries){delete ue[k];transient.delete(k)}
+  for(const [k] of entries){delete ue[k];transient.delete(k)} if(changes.length)window.fslVault?.change();
   storeBlocked=false;
   return true;
  }catch{
@@ -7331,56 +7338,135 @@ function goodBundle(o){
  }catch{return false}
  return true;
 }
-function downloadSave(){
- try{
-  const data=snapshot();if(!hasData(data))return kt("還沒有可以下載的紀錄。");
-  const d=new Date(), two=n=>String(n).padStart(2,"0");
-  const a=document.createElement("a"),url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));
-  a.href=url;a.download="fusheng-"+d.getFullYear()+two(d.getMonth()+1)+two(d.getDate())+"-"+two(d.getHours())+two(d.getMinutes())+two(d.getSeconds())+".json";
-  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
-  bkMark();kt("已送出下載，請在下載資料夾確認 JSON 檔案。");
- }catch{kt("下載未成功，請確認瀏覽器允許下載檔案。")}
-}
-function previewImport(data,restore=false){
- if(!goodBundle(data))return kt("檔案格式不符或資料不完整，原進度未變更。");
- const now=snapshot();
- ee(`<div class="kicker">${restore?"復原進度":"匯入存檔"}</div><h3>確認要換成這份進度嗎？</h3>
- <div class="svCard"><small>目前</small><b>${brief(now)}</b><small>換成</small><b>${brief(data)}</b></div>
- <p class="small">目前的人生、輪迴與收藏將由這份檔案取代。換檔前會保留一份復原紀錄。已領過的禮包不會重發。</p>
- <div class="row2"><button id="imn" class="btn">取消</button><button id="imy" class="btn primary">確認${restore?"復原":"匯入"}</button></div>`);
- it("#imn").onclick=$n;
- it("#imy").onclick=()=>{
-  const latest=snapshot(),moon=latest.moon==="used"||data.moon==="used"||data.save?.flags?.moonJade?"used":latest.moon||data.moon||"";
-  const entries=[[me+".bak",null],[restoreKey,hasData(latest)?latest:null],[me,da(data.save)],[Qe,data.meta],[He,data.end],[pa,data.lin],[tt,data.ach??latest.ach],[giftKey,jadeMerge(data.gifts,latest.gifts)],[moonKey,moon||null]];
-  if(!commitLocal(entries))return kt("未能寫入本機，已取消換檔。請確認瀏覽器允許儲存且空間足夠。");
-  he();tn=-1;p=null;Je=null;gRoll={};ne();Ha();kt(restore?"已復原進度":"存檔已匯入");
- };
+let lifeFrozen=false
+window.lifeBridge={
+ keys:[me,Qe,He,pa,tt,giftKey,moonKey],
+ cover:()=>xe==="start",
+ freeze(){lifeFrozen=true;he()},
+ valid:goodBundle,
+ read(){
+  const o=snapshot()
+  delete o.t
+  if(transient.size||storeBlocked||this.keys.some(k=>aa(k)===undefined))throw Error("本機存檔讀取異常，請勿清除資料。")
+  if(!o.save&&!o.meta?.pts&&!Object.keys(o.meta||{}).some(k=>!["pts","achBk","sel","own"].includes(k))&&!o.meta?.own?.length&&![o.end,o.lin,o.ach,o.gifts].some(v=>v&&Object.keys(v).length)&&!o.moon)return null
+  if(!goodBundle(o))throw Error("本機存檔異常，未同步。")
+  return o
+ },
+ replace(o){
+  if(!this.cover()||!goodBundle(o)||lifeFrozen)return false
+  if(!commitLocal([[me+".bak",null],[restoreKey,null],[me,o.save],[Qe,o.meta],[He,o.end],[pa,o.lin],[tt,o.ach],[giftKey,o.gifts],[moonKey,o.moon||null]]))return false
+  he();tn=-1;p=null;Je=null;gRoll={};ne();Ha();return true
+ }
 }
 function $n(){
- const curr=snapshot(),old=aa(restoreKey);
- ee(`<div class="kicker">浮生錄 · 存檔</div><h3>本機存檔與搬家</h3>
- ${localWarning()}<div class="svCard"><small>目前進度</small><b>${brief(curr)}</b><span>${bkTxt()}</span></div>
- <p class="svNote">完成行動後自動存入這個瀏覽器。下次用同一裝置、同一瀏覽器開啟原網址，按「繼續此生」。</p>
- <div class="row2 svRow"><button class="btn primary" id="svdl" ${hasData(curr)?"":"disabled"}>下載存檔</button><label class="btn filepick" id="svfile">上傳存檔<input type="file" id="svin" accept=".json,application/json,text/plain"></label></div>
- <p class="svNote">換機、換網址或清除資料前先下載 JSON。上傳只在本機讀取，預覽確認後才換檔。支援舊版下載檔。</p>
- ${old?`<button id="svUndo" class="btn ghost">復原換檔前的進度<br><small>${brief(old)}</small></button>`:""}
- <details class="handbook"><summary>舊玩家怎麼搬家？</summary><p>到舊版封面選「存檔」，下載最近的進度。回到這裡選「上傳存檔」，核對姓名與年齡後確認。舊站資料不會自動轉入。若在結局中途離開，按「回看此生」可再選擇子女承家。</p><p>檔案包含人生、家譜、輪迴點數、收藏、結局、成就和領禮紀錄。舊檔沒有的成就資料會沿用本機紀錄。</p><p>無痕視窗關閉後可能清空紀錄。請避免同時開啟多個分頁遊玩。</p></details>
- <button class="btn ghost" id="cl" style="width:100%;margin-top:12px">關閉</button>`);
- it("#cl").onclick=ne;it("#svdl").onclick=downloadSave;
- if(old)it("#svUndo").onclick=()=>previewImport(old,true);
- it("#svin").onchange=async ev=>{
-  const input=ev.target,file=input.files[0];if(!file)return;
-  input.value="";
-  try{
-   const o=JSON.parse(await file.text(),(k,v)=>{
-    if(k==="__proto__"||k==="prototype"||k==="constructor")throw Error();
-    return v;
-   });
-   if(input.isConnected)previewImport(o);
-  }catch{kt("無法讀取此檔案，原進度未變更。請選擇遊戲下載的 JSON 檔。")}
- };
+ const curr=snapshot()
+ ee(`<h3>此生一卷</h3><div class="card">${brief(curr)} · 輪迴 ${Number(curr.meta?.pts||0)} 點<p data-life-status>${M(window.fslVault?.status()||"訪客 · 本機自動存檔")}</p></div>${localWarning()}<p>訪客進度只留在此瀏覽器。隨時可從封面登入 Google 接續。若兩邊不同，需選一份覆蓋另一份，包含成就、結局與輪迴點。共用裝置登出後仍留有本機進度。</p><button class="btn" id="cl">返回</button>`)
+ it("#cl").onclick=ne
+ window.fslVault?.flush()
 }
-
+function farewell(step=0){
+ if(!p||p.dead||p.pending.length)return
+ const site=q.dreamPlace(p)
+ const pages=[
+  site==="破廟"?"殘殿後有一口舊鐘。風穿過斷牆，鐘上浮起你的乳名。":site==="牢中"?"隔著鐵窗，遠寺的鐘聲落進牢中。你在牆上看見了故鄉。":site==="夢中"?"夢裡，一口古鐘懸在月下，水中映出你來時的路。":site+"夜深。宮牆那頭傳來一聲鐘響，燈影裡忽然現出舊時庭院。",
+  "第二聲鐘響。"+(p.kids?.length?"孩子的名字一一浮上紙面。":p.spouse?.name?"你想起了與"+p.spouse.name+"相遇的那天。":"年少時的光景，從眼前一頁頁翻過。")+"遠處有人問，這一卷，可要在此落筆？",
+  "最後一聲鐘響後，"+p.name+"的此生將以「大夢初醒」收卷，按現有經歷結算，無法返回這一年。"
+ ]
+ ee(`<div class="kicker">${M(site)} · 三聲鐘</div><h3>${["聽鐘","回望","落筆"][step]}</h3><p class="story">${M(pages[step])}</p><button class="btn" id="stay">留下來，繼續此生</button><button class="btn" id="peal">${["再聽一聲","走到鐘前","確認收卷，結束此生"][step]}</button>`)
+ it("#stay").onclick=ne
+ it("#peal").onclick=()=>{
+  if(step<2)return farewell(step+1)
+  if(q.finishDream(p,site)){re();Zt();window.fslVault?.flush()}
+ }
+}
+window.hallGame={
+ banner:i=>ribbon(["home","estate","ryYh","hdTh"][Math.floor(i/2)]),
+ past:()=>Object.values(fe(He)||{}).map(a=>({title:a.title,n:a.n,best:a.best})),
+ current:()=>{const a=fe(me);return a&&!a.dead?{name:a.name,age:a.age,job:q.jobTitle(a)}:null},
+ last:()=>{const a=fe(me);return a?.recorded&&a.ending?a:null}
+}
+window.hallGame.babies=()=>{
+ const s=fe(me)
+ if(!s||s.dead)return []
+ return (s.kids||[]).flatMap((c,i)=>{
+  if(!c||c.age>=3||!q.careOK(s,i))return []
+  const outfit=q.dress(s,"kid",i),id=outfit.outfit||""
+  const face=+ke(c.name,c.g,c.age,c.looks,{dress:outfit}).match(/data-paint="(\d+)"/)?.[1]
+  return [{name:c.nick||c.name,age:c.age,room:q.nursery(s)[0],row:/^b[1-4]$/.test(id)?1+Number(id[1]):face===1?1:0}]
+ })
+}
+function matchChildren(s){
+ if(!s||s.dead||s.jail>0||s.pending.length||s.flags.hb)return []
+ return s.kids.flatMap((k,i)=>{
+  if(!k?.alive||k.gone||k.away||k.married||k.dead||k.priv||k.royal||k.emperor||k.bet||k.age<18||k.age>120)return []
+  const person={name:k.name,g:k.g,age:k.age,job:k.job||"居家",nature:k.nature||k.personality||"隨和",looks:k.looks??k.six?.looks??50,art:k.art??k.six?.art??50,tal:k.tal??k.edu??50,origin:s.originName,surname:k.name.startsWith(s.surname)?s.surname:k.name[0],blood:k.destiny?.blood?.[0]||"",roots:s.familyRoots||[],memory:(s.log||[]).filter(r=>r.t?.includes(k.name)).at(-1)?.t?.slice(0,90)||""}
+  return [{person,i,willing:(k.aff??60)>=40}]
+ })
+}
+function bornFromLetter(t){
+ const [a,b]=[t.first,t.second].map(JSON.parse),[father,mother]=a.g==="m"?[a,b]:[b,a],kid=JSON.parse(t.child)
+ const origin=/醫|藥|郎中|大夫/.test(father.job+mother.job)?"doc":kid.wealth>=75?"trader":"farm"
+ const meta=Ee(),s=q.newLife({seed:kid.seed,gender:kid.g,letterOrigin:origin,carry:meta.carry,cab:Object.keys(meta.coll||{}),recent:meta.evRecent})
+ const par=c=>({name:c.name,age:c.age+1,job:c.job,looks:c.looks,alive:true,aff:80})
+ Object.assign(s,{surname:father.surname||father.name[0],name:kid.name,looks:kid.looks,tal:kid.tal,art:Math.min(10,Math.round(kid.art/12)),familyRoots:kid.roots,hallLife:crypto.randomUUID(),letterId:t.id})
+ Object.assign(s.fam,{father:par(father),mother:par(mother),wealth:kid.wealth,orphan:false,sibs:[],support:Math.ceil(kid.wealth/9)})
+ s.money=s.fam.support*2
+ s.log=[{y:s.year,a:0,k:"b",key:1,t:"你生於"+s.regionName+"，父親"+father.name+"，母親"+mother.name+"。兩家的婚書與你的投生帖，一同收進了樟木箱。"}]
+ if(kid.blood){
+  s.destiny.blood=[kid.blood]
+  const gene=q.fate.people.find(x=>x.gene===kid.blood)
+  if(gene){
+   const stat=gene.effect.startsWith("容貌")?"looks":"tal"
+   s[stat]=Math.min(100,gene.effect.includes("至少")?Math.max(s[stat],parseInt(gene.effect.slice(-2))||90):s[stat]+6)
+  }
+ }
+ s.destiny.born.push(Array.from({length:60},(_,i)=>(kid.seed+i)%60).find(i=>!s.destiny.born.includes(i)))
+ q.fate.start(s)
+ return s
+}
+window.familyGame={
+ status(){const s=fe(me);return {children:matchChildren(s),money:s?.money||0,departed:s?.departed||[],canBirth:(!s||s.dead&&s.recorded)&&['start','end'].includes(xe),items:(s?.items||[]).map(x=>x.n),alive:s&&!s.dead}},
+ async change(cmd){
+  return window.fslVault.cross(async data=>{
+   const s=data.save,act=cmd.act
+   if(act==="birth"){
+    if(!this.status().canBirth||!cmd.t||cmd.t.used)throw Error("此生尚未收卷。")
+    data.save=bornFromLetter(cmd.t)
+    data.meta??={};data.meta.carry=null
+    return {act,ticket:cmd.t.id}
+   }
+   if(!s||s.dead||s.pending.length)throw Error("請先處理當前事件。")
+   const digest=async str=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(str))),v=>v.toString(16).padStart(2,'0')).join('')
+   const life=s.hallLife||[s.name,s.era,s.year-s.age,s.fam.father?.name,s.fam.mother?.name].join('|')
+   if(act==="relic"){
+    const item=s.items?.[cmd.i]
+    if(!item?.n||s.sentRelic||s.age<1)throw Error("本世已傳寶或物品不在。")
+    s.sentRelic=item.n
+    return {act,key:await digest(life),item:item.n,author:s.name}
+   }
+   const row=matchChildren(s).find(x=>x.i===cmd.i)
+   if(!row?.willing||row.person.name!==cmd.name||s.money<cmd.home+cmd.gift)throw Error("條件有變，請再核對。")
+   const person={...row.person,home:cmd.home,gift:cmd.gift}
+   const key=await digest(JSON.stringify([life,person.name,person.g,s.year-person.age]))
+   s.money-=cmd.home+cmd.gift
+   const old=s.kids.splice(cmd.i,1)[0]
+   if(s.dw?.heir===old.name)s.dw.heir="均分"
+   ;(s.departed??=[]).push({name:old.name,age:old.age,key,year:s.year})
+   s.log.push({a:s.age,y:s.year,k:"f",key:1,t:"為"+old.name+"置宅、備妝聘共用"+(cmd.home+cmd.gift)+"兩。孩子離家自立，庚帖已送往月老祠。"})
+   return {act,key,person}
+  })
+ }
+}
+window.lifeBridge.applyCross=function(o,birth){
+ if(lifeFrozen||!commitLocal([[me+".bak",null],[me,o.save],[Qe,o.meta]]))return false
+ he();tn=-1
+ if(birth||xe==="play"){
+  p=da(o.save)
+  if(birth){Je=null;xe="play";we="now";ya="";ma=null;Ve=[];ha="";gRoll={};moonArrival()}
+  re()
+ }else{p=null;Ha()}
+ return true
+}
 const vl = (a, f) => `<div class="rollbar">${f || ""}<button class="btn primary" id="${a}">開始此生</button></div>`,
 			wl = (a, f, e) =>
 				`<div class="rolltop"><button class="btn ghost" id="${a}">‹ 返回</button>${e || '<span style="flex:1"></span>'}<button class="btn rollre" id="${f}">↻ 重抽</button></div>`,
@@ -7460,8 +7546,7 @@ const vl = (a, f) => `<div class="rollbar">${f || ""}<button class="btn primary"
 ((it("#go").onclick = () => {
  const old=fe(me);
  if(!old||old.dead&&!old.ending)return begin();
- ee(`<div class="kicker">重新投胎</div><h3>要取代${M(old.name)}的紀錄嗎？</h3><p class="svNote">開始新人生會取代原有進度。若想留下這一世，請先下載備份。</p><button class="btn" id="keepOld" style="width:100%;margin-bottom:12px">下載原進度</button><div class="row2"><button id="cl" class="btn">取消</button><button id="startNew" class="btn primary">確認重新投胎</button></div>`);
- it("#cl").onclick=ne;it("#keepOld").onclick=downloadSave;it("#startNew").onclick=()=>{ne();begin()};
+ kt("已有此生，請回封面續玩。");
 }), (it("#back").onclick = Ha), window.scrollTo(0, 0));
 		}
 		function El() {
@@ -7645,7 +7730,7 @@ const vl = (a, f) => `<div class="rollbar">${f || ""}<button class="btn primary"
 				const s = document.getElementById("homeb");
 				s &&
 					(s.onclick = () => {
-						(Vt(), ne(), (p = null), Ha(), kt(localWarning()?"儲存受限，請立即下載備份。":"進度已存，按「繼續此生」可回到這一生。"));
+						(Vt(), ne(), (p = null), Ha(), kt(localWarning()?"儲存受限，請立即確認同步狀態。":"進度已存，按「繼續此生」可回到這一生。"));
 					});
 			}
 			{
@@ -7809,6 +7894,10 @@ const vl = (a, f) => `<div class="rollbar">${f || ""}<button class="btn primary"
 						}),
 				));
 			const l = Kt.querySelector("#placeback");
+ if(!p.pending.length&&((we==="me"&&q.dreamPlace(p)!=="破廟")||(we==="place"&&ya==="ruin"&&q.dreamPlace(p)==="破廟"&&l))){
+  const bell=document.createElement("button");bell.id="lifeBell";bell.className="btn ghost";bell.textContent=q.dreamPlace(p)==="破廟"?"繞到殿後 · 探看古鐘":q.dreamPlace(p)+" · 夜半聞鐘";
+  bell.onclick=()=>farewell();if(we==="place")l.parentElement.after(bell);else Kt.querySelector(".leaf").append(bell)
+ } window.familyNav?.(we,ya,Kt,l,p);
 			(l &&
 				(l.onclick = () => {
 					if(placeFrom&&document.documentElement.classList.contains("dk"))we=placeFrom;placeFrom="";ln="";((ya = ""), Dt(), window.scrollTo(0, 0));
@@ -10477,13 +10566,13 @@ const Rn = new Map();
  if(!art.naturalWidth)return;
  if(previous!==mode){previous=mode;reaction=now}
  const tasting=spoon.style.display==="block",t=still||tasting?0:(now-start)/1000,active=mode&&mode!=="sleep"&&!tasting,u=still?0:(now-reaction)/1000;
- const col=infant?(mode==="sleep"?3:mode?2:Math.floor(t*2.6)%2):kit;
+ const col=infant?(mode==="sleep"?3:mode?2:0):kit;
  const {im,w,h,cx,eye,neck}=part(col),sleep=mode==="sleep";
  const breath=still?0:Math.sin(t*(sleep?2.2:2.7)),beat=active?Math.sin(Math.min(1,u/2.8)*Math.PI):0;
  const scale=sleep?1.07:infant?1.08:[0,1.28,1.38,1.57][g],shrink=sleep?.96:[.90,.84,.86,.78][g];
  const bottom=311,center=sleep||infant&&!mode?160:160+(w/2-cx)*scale;
  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,320,320);
- ctx.translate(center-w*scale/2,bottom-h*scale);ctx.scale(scale,scale);
+ if(infant&&!mode){window.fslCrawl(ctx,art,row,t);return} ctx.translate(center-w*scale/2,bottom-h*scale);ctx.scale(scale,scale);
  const nod=still?0:beat*(3-3*Math.cos(u*6))+(g>1&&!active?3*(1-Math.cos(t*1.45)):0);
  const sway=still?0:(Math.sin(t*1.7)*2+beat*Math.sin(u*5)*5);
  const blink=!still&&!sleep&&Math.abs((t+.1)%3.8-1.8)<.091;
@@ -10534,7 +10623,7 @@ const Rn = new Map();
  }
  function tick(now){
  if(!d.open)return;
- if(!document.hidden&&now-last>=42){frame(now);last=now}
+ if(!document.hidden&&now-last>=(infant&&!mode?30:42)){frame(now);last=now}
  raf=requestAnimationFrame(tick)
  }
  art.decode().then(()=>{if(!d.open)return;frame();if(!still)raf=requestAnimationFrame(tick)}).catch(()=>{get(".toddler").innerHTML=ke(c.name,c.g,c.age,c.looks,{dress:outfit})});
@@ -14180,7 +14269,7 @@ function gsLbl(p) {
 			return z;
 		};
 		const bbTiles = () => [
-			["檔", "存檔", "下載、上傳備份", () => $n()],
+			["檔", "存檔", "自動存檔", () => $n()],
 			["序", "序號兌換", "禮包、補償", () => u0()],
 			["冊", "成就", "一般與隱藏成就", () => se()],
 ["碑","留名碑","天下玩家的人生評分",()=>stoneOpen()],
@@ -14350,7 +14439,7 @@ function gsLbl(p) {
 			return null;
 		}
 		function u0() {
-			(ee(`<div class="kicker">存檔・序號</div><div class="sec"><h3>存檔 <small>備份與換機</small></h3><button class="btn" id="svmgr2" style="width:100%">下載・上傳存檔</button></div>
+			(ee(`<div class="kicker">存檔・序號</div><div class="sec"><h3>存檔 <small>同步與換機</small></h3><button class="btn" id="svmgr2" style="width:100%">查看同步狀態</button></div>
     <div class="sec"><h3>序號兌換 <small>每個序號每一世限用一次</small></h3><div class="row2"><input id="devkey" type="text" autocomplete="off" placeholder="輸入序號" style="min-width:0;padding:10px;border:1px solid var(--line,#ccc);border-radius:8px;background:transparent;color:inherit;font:inherit"><button class="btn" id="devgo">啟用</button></div></div>
     <button class="btn ghost" id="cl" style="width:100%;margin-top:14px">關閉</button>`),
 				(it("#cl").onclick = ne),
@@ -32421,7 +32510,7 @@ ${
 					}),
 				t.push({
 					t: "轉世",
-					h: `<div class="card" style="border:2px solid #c0392b !important;background:rgba(192,57,43,.10) !important"><h3 style="margin-bottom:4px;color:#e0604a">投胎之前，先備份存檔</h3><p class="small" style="margin:0 0 8px;line-height:1.7">這一世的結局、輪迴點數和傳世名冊，下載一份留著，萬一存檔不見了還能找回來。（${bkTxt()}）</p><button class="btn primary" id="endbk" style="width:100%">下載存檔檔案</button></div>
+					h: `<div class="card" data-life-status>${M(window.fslVault?.status()||"本機自動存檔")}</div>
     ${e && e.kids.length ? `<div class="card"><h3 style="margin-bottom:4px">子女承嗣</h3><p class="small muted" style="margin:0 0 8px">由你的一位子女接過家業，繼續走下去。選定的子女，其職業、婚姻、手足，連同分得的家產與住所，都會原樣帶進這段人生。</p>${e.kids.map((i) => `<div class="kv" style="gap:8px;align-items:center"><span style="display:inline-flex;align-items:center;gap:8px">${ke(i.name, i.g, i.age, i.looks, { cls: "sm", dress: q.dress(p, "kid", i.i) })}<span><b>${M(i.name)}</b> <small class="muted">${i.rel ? M(i.rel) + "・" : ""}${i.age} 歲・${q.regName(q.kidAt(p,i.i))}${q.kidJob(q.kidAt(p, i.i)) ? "・" + M(q.kidJob(q.kidAt(p, i.i))) : ""}</small><br><small class="muted">${i.cash} 兩${i.hnames ? "・" + M(i.hnames) : ""}</small></span></span><button class="btn" data-heir="${i.i}">承嗣</button></div>`).join("")}</div>` : '<p class="small muted" style="margin:0">膝下無人可承嗣，這一世的家業到此為止。</p>'}
     <div class="card"><h3 style="margin-bottom:4px">轉世投胎</h3><p class="small muted" style="margin:0 0 8px">投生到另一戶人家，從襁褓重新開始。這一世不留銀錢給來世，只帶得走輪迴點數，以及一件傳世寶物（如果有的話）。</p><button class="btn primary" id="again2">投胎轉世</button></div>
 <button class="btn" data-stone style="width:100%;margin-top:10px">留名碑 · 查看與留名</button>    <div class="row2"><button class="btn" id="book2">結局畫卷</button><button class="btn" id="achb2">傳世名冊</button></div><div class="row2"><button class="btn" id="collb2">金御寶閣</button><button class="btn" id="famb2">家族書</button></div><button class="btn ghost" id="tl" style="width:100%;margin-top:8px">完整年表</button>`,
@@ -32437,7 +32526,7 @@ if(p.lastScene&&!p.recorded){
  window.scrollTo(0,0);return;
 }
 			if ((nn(p), ne(), xe !== "end" && (ga = 0), (xe = "end"), typeof a == "number" && (ga = a), !p.recorded)) {
-				((p.recorded = !0), ka());
+				((p.recorded = !0), ka());window.fslRecordLife?.(p);
 				const c = q.calcPoints(p);
 				p.ptsGain = c;
 				const u = q.calcLegacy(p);
@@ -32473,16 +32562,7 @@ Kt.querySelectorAll("[data-stone]").forEach(btn=>btn.onclick=()=>stoneOpen(p));
 				}));
 const i = it("#again2");
 i && (i.onclick = () => ((gRoll = {}), Nn("rand")));
-{
-	const k = it("#endbk");
-	k &&
-		(k.onclick = () => {
-			$n();
-			const d = it("#svdl");
-			d && !d.disabled ? d.click() : kt("目前沒有可下載的存檔");
-		});
-}
-			const o = it("#book2");
+const o = it("#book2");
 			o && (o.onclick = ri);
 			const s = it("#achb2");
 			s && (s.onclick = se);
@@ -32869,3 +32949,28 @@ i && (i.onclick = () => ((gRoll = {}), Nn("rand")));
 		}
 		Ha();
 	})());
+
+;// Coordinates refer to the first, four-point kneeling pose of each outfit.
+window.fslCrawl=function(ctx,art,row,t){
+ const y=[0,258,514,769,1024,1279,1536],h=y[row+1]-y[row];
+ const phase=t%4.8,step=Math.min(1,phase/2.8),a=step*Math.PI*4;
+ const ease=x=>x*x*(3-2*x),reach=18*ease(step)-18*ease(Math.max(0,(phase-2.8)/2));
+ const rock=2.1*Math.sin(a),breath=1.15*Math.sin(t*Math.PI*2/2.4);
+ ctx.save();
+ ctx.translate(ctx.canvas.width/2-140+reach,ctx.canvas.height-h-4);
+ // Pivot each forearm and the opposite knee from inside the sleeve or trouser.
+ // Overlap the cloth at the pivot, keeping the face and embroidery intact.
+ const arms=[[145,183,112,186,190,1],[214,182,190,185,263,-1],[82,186,0,177,112,-1]];
+ function crop(x,top,right,bottom){
+  ctx.drawImage(art,x,y[row]+top,right-x,bottom-top,x,top,right-x,bottom-top)
+ }
+ const dy=breath+1.4*Math.sin(2*a);
+ for(const [x,p,l,b,r,side] of arms){
+  const swing=Math.sin(a)*side,lift=Math.max(0,swing)**2;
+  ctx.save();ctx.translate(x,p);ctx.rotate(-side*.049*(1-Math.cos(a)));
+  ctx.translate(-x,-p-lift*4);crop(Math.max(0,l-7),b-9,Math.min(263,r+7),h);ctx.restore()
+ }
+ ctx.translate(0,dy);ctx.translate(145,175);ctx.rotate(rock*.008);ctx.translate(-145,-175);
+ for(const [,,l,b,r] of arms)crop(l,0,r,b);
+ ctx.restore()
+};

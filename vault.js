@@ -1,0 +1,180 @@
+(()=>{
+ const game=window.lifeBridge
+ let frozen=false,user=null,rev=0,timer,writing=false,dirty=false,blocked=false,status="訪客 · 本機自動存檔"
+ const tell=s=>{
+  status=s
+  for(const el of document.querySelectorAll("#saveHelp,[data-life-status]"))el.textContent=s
+ }
+ async function pack(text){
+  const blob=await new Response(new Blob([text]).stream().pipeThrough(new CompressionStream("gzip"))).blob()
+  if(blob.size>1125000)throw Error("進度超出同步容量，請保留本機資料。")
+  return new Promise((resolve,reject)=>{
+   const f=new FileReader()
+   f.onload=()=>resolve(f.result.split(",")[1]);f.onerror=reject;f.readAsDataURL(blob)
+  })
+ }
+ async function unpack(body){
+  const bytes=Uint8Array.from(atob(body),x=>x.charCodeAt(0))
+  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))
+  const data=JSON.parse(await new Response(stream).text(),(k,v)=>{
+   if(["__proto__","prototype","constructor"].includes(k))throw Error()
+   return v
+  })
+  if(!game.valid(data))throw Error("雲端存檔異常，未覆蓋本機。")
+  return data
+ }
+ async function call(v,op,args={}){
+  const res=await fetch("https://fusheng-renjian.fusheng-iris.workers.dev/v1",{method:"POST",credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(15000),body:JSON.stringify({op,token:v.token,...args})})
+  if(!res.ok)throw Object.assign(Error(),{status:res.status})
+  const r=await res.json()
+  if(!Number.isSafeInteger(r.rev)||r.rev<0||(op==="loadLife"&&!!r.rev!==!!r.body)||(op==="saveLife"&&r.rev!==args.rev+1))throw Error()
+  return r
+ }
+ function modal(){
+  const d=document.createElement("dialog")
+  d.style.cssText="width:min(85vw,390px);box-sizing:border-box;background:#fbf3df;color:#453627;border:1px solid #ae9065;border-radius:13px;padding:22px;font:16px/1.7 serif"
+  document.body.append(d);d.oncancel=e=>e.preventDefault();d.showModal()
+  return d
+ }
+ function describe(o){
+  return !o?"尚無紀錄":(o.save?o.save.name+" · "+o.save.age+" 歲 · "+o.save.money+" 兩":"歷世收藏")+" · 輪迴 "+(o.meta?.pts||0)+" 點"
+ }
+ function choose(d,a,b){
+  return new Promise(resolve=>{
+   const button=(label,fn)=>{
+    const el=document.createElement("button")
+    el.textContent=label;el.style.cssText="display:block;width:100%;padding:12px;margin-top:10px;background:#345650;color:white;border:0;border-radius:8px;font:inherit"
+    el.onclick=fn;d.append(el)
+   }
+   function show(side){
+    d.innerHTML="<h3>留哪一卷？</h3><p></p><p></p><small>此處只留一份進度。角色、輪迴點、成就與結局一併替換，無法合併或復原。</small>"
+    const p=d.querySelectorAll("p")
+    p[0].textContent="本機　"+describe(a);p[1].textContent="雲端　"+describe(b)
+    if(side){
+     button(side==="up"?(b?"確認用本機覆蓋雲端":"確認轉入 Google"):(a?"確認用雲端覆蓋本機":"確認接續雲端"),()=>resolve(side))
+     button("返回比對",()=>show())
+    }else{
+     if(a)button(b?"本機覆蓋雲端":"將訪客進度轉入 Google",()=>show("up"))
+     if(b)button(a?"雲端覆蓋本機":"接續雲端進度",()=>show("down"))
+    }
+    button("取消登入",()=>resolve(null))
+    d.oncancel=e=>{e.preventDefault();resolve(null)}
+   }
+   show()
+  })
+ }
+ function stop(){
+  clearTimeout(timer);user=null;dirty=false;blocked=false;tell("訪客 · 本機自動存檔")
+ }
+ function error(e){
+  return e.status===409?"雲端已有新進度，請重新登入比對。":e.status===401?"登入逾期，請重新登入。":e.message?.includes("進度")||e.message?.includes("存檔")?e.message:"未能同步，請保留本機資料並重試。"
+ }
+ async function connect(v){
+  if(writing||!game.cover())throw Error("請回到封面再登入。")
+  const d=modal()
+  try{
+   d.textContent="正在核對兩地的進度…"
+   const a=game.read(),r=await call(v,"loadLife"),b=r.rev?await unpack(r.body):null
+   const local=JSON.stringify(a)
+   rev=r.rev
+   if(local!==JSON.stringify(b)){
+    const side=await choose(d,a,b)
+    if(!side)return false
+    d.textContent="正在接續此生…"
+    if(frozen||!game.cover()||local!==JSON.stringify(game.read()))throw Error("本機進度已變，請重新登入。")
+    if(side==="up"){
+     const body=await pack(local)
+     if(frozen||local!==JSON.stringify(game.read()))throw Error("本機進度已變，請重新登入。")
+     rev=(await call(v,"saveLife",{rev,body})).rev
+    }else{
+     if((await call(v,"loadLife")).rev!==rev)throw {status:409}
+     if(local!==JSON.stringify(game.read())||!game.replace(b))throw Error("本機存檔未替換，請確認可用空間。")
+    }
+   }
+   if(frozen)throw Error("本機進度已變，請重新登入。")
+   user=v;blocked=dirty=false;tell("Google · 已同步")
+   return true
+  }catch(e){alert(error(e));return false}finally{d.close();d.remove()}
+ }
+ async function flush(){
+  clearTimeout(timer);timer=null
+  if(!dirty||writing||!user||blocked)return
+  writing=true;dirty=false
+  try{
+   const data=game.read()
+   if(!data)throw Error("本機存檔為空，已停止同步。")
+   const body=await pack(JSON.stringify(data))
+   if(blocked)return
+   rev=(await call(user,"saveLife",{rev,body})).rev
+   if(!blocked&&dirty&&!timer)timer=setTimeout(flush,1000)
+  }catch(e){
+   dirty=true;blocked=!!e.status&&e.status<500
+   tell(error(e))
+  }finally{
+   writing=false
+   if(!dirty&&!blocked)tell("Google · 已同步")
+   if(dirty&&!blocked&&!timer)timer=setTimeout(flush,30000)
+  }
+ }
+ function change(){
+  if(!user||blocked)return
+  dirty=true;tell("Google · 待同步")
+  if(!timer)timer=setTimeout(flush,6000)
+ }
+ addEventListener("storage",e=>{
+  if(!frozen&&(e.key===null||game.keys.includes(e.key))){
+   frozen=true
+   blocked=true;clearTimeout(timer)
+   const d=modal()
+   d.textContent="另有分頁變更了進度，請重新載入。"
+   const b=document.createElement("button");b.textContent="重新載入";b.onclick=()=>location.reload();d.append(b)
+   game.freeze()
+  }
+ })
+ addEventListener("online",flush)
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)queueMicrotask(flush)})
+ async function collect(reward,due){
+  await flush()
+  if(!game.cover())throw Error("請回到封面開啟宗祠領點。")
+  if(dirty||writing||!user||blocked||!rev)throw Error("請先確認登入及存檔同步。")
+  writing=true
+  try{
+   const data=game.read()
+   if(!data)throw Error("請先開始一世人生。")
+   const before=JSON.stringify(data)
+   data.meta??={}
+   data.meta.pts=(data.meta.pts||0)+due
+   const body=await pack(JSON.stringify(data))
+   if(blocked)throw Error("請重新比對存檔。")
+   rev=(await call(user,"saveLife",{rev,body,reward,due})).rev
+   if(blocked||before!==JSON.stringify(game.read())||!game.replace(data)){
+    blocked=true
+    throw Error("點數已入雲端，請重新登入並接續雲端。")
+   }
+  }catch(e){
+   blocked=true;tell("請重新登入比對進度。")
+   throw Error("請重新登入並核對雲端點數後再試。")
+  }finally{writing=false}
+ }
+ async function cross(prepare){
+  const gate=modal();gate.textContent="正在核對兩地名冊…"
+  try{
+   await flush()
+   if(!user||blocked||dirty||writing)throw Error("請先登入並確認同步完成。")
+   const original=game.read()||{app:"fsl",v:1,save:null,meta:null}
+   const before=JSON.stringify(original),data=JSON.parse(before)
+   const payload=await prepare(data),body=await pack(JSON.stringify(data))
+   if(blocked||dirty||writing||before!==JSON.stringify(game.read()||original)||!game.valid(data))throw Error("進度有變，請再試一次。")
+   writing=true
+   try{
+    rev=(await call(user,"world",{...payload,rev,body})).rev
+    if(frozen||!game.applyCross(data,payload.act==="birth"))throw Error()
+    tell("Google · 已同步")
+   }catch(e){
+    blocked=true;tell("請重新登入比對。")
+    throw Error("請先重新登入核對雲端進度，勿重複操作。")
+   }finally{writing=false}
+  }finally{gate.close();gate.remove()}
+ }
+ window.fslVault={cross,collect,connect,stop,change,flush,status:()=>status,busy:()=>writing,pending:()=>dirty}
+})()
