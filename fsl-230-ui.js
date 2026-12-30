@@ -6249,44 +6249,33 @@ function refundAtHome(){
  const next={...old};
  if(retireShop(next)&&!commitLocal([[Qe,next]]))kt("退點尚未儲存，請保留原檔並騰出空間。");
 }
-function openEvents(back){
- const m=Ee(),r=m.shopReturn;
+function openEvents(back,focusPair=false){
+
  const week=Math.floor((Date.now()+28800000)/604800000);
  const names=['曲水流觴','百花雅集','風華會'],skills=['資質','才藝','容貌'];
- const icons={觴:"M4 5h16q0 10-8 10T4 5M12 15v5M7 20h10M5 9h14",花:"M12 10C1-5-1 16 10 12C-6 19 17 29 12 14C22 29 28 5 14 12C29 8 13-6 12 10Z",風:"M2 9h12a3 3 0 1 0-3-3M3 13h16a2 2 0 1 0-2-2M6 17h8a2 2 0 1 1-2 2",燕:"M12 10L2 4l5 10 5 1 5-1 5-10-10 6M12 15l-4 6 4-3 4 3-4-6"};
- const roll=(icon,name,note,body)=>`<div class="evRoll"><button class="rollBtn" aria-expanded="false"><span class="evSeal">${icons[icon]?'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="'+icons[icon]+'"/></svg>':icon}</span><span><b>${name}</b><small>${note}</small></span><span>⌄</span></button><div hidden>${body}</div></div>`;
+ const roll=(theme,name,note,body)=>`<details class="fslRibbon ${theme}"><summary>${name}</summary><div class="ribbonText"><p class="ribbonNote">${note}</p>${body}</div></details>`;
  function fair(w,current){
   const i=w%3;
   const date=d=>new Date(d*86400000).toISOString().slice(5,10).replace('-','／');
-  return roll(['觴','花','風'][i],names[i],date(w*7)+' — '+date(w*7+6)+'　比'+skills[i],current?'天下盛會每週四零時換場（臺灣時間）。本週'+['曲水接詩','花下獻藝','畫樓展姿'][i]+'，取'+skills[i]+'的八成加上臨場發揮 0 至 20 分，前二十名登榜。<p>登入 Google 並建立宗祠後，家主可親赴，也能派成年本人、在家成年未婚子女或月老祠未婚族人。每家每週免費一次，無須送婚帖。</p><button class="btn" data-event="fair">前往盛會</button>':'上週盛會已散席。');
+  return roll('fair','天下盛會 · '+names[i],date(w*7)+' — '+date(w*7+6)+'　比'+skills[i],current?'<p>'+['一盞酒杯順溪而下，停在誰面前，誰便要接上前一句詩。這一場比的是才思。','花開滿庭，赴會的人輪番登臺。琴棋書畫，選一門拿手的本事，與各家切磋。','燈火映著畫樓，來客依次登樓亮相。這一場由席上賓客品評風采。'][i]+'</p><p>登入 Google，建立線上宗祠後，點「前往盛會」。你可以讓家主親赴，也可以查看名單，比較家人各自的'+skills[i]+'，再選一位代表。每家每週可免費參加一次，確認後無法換人。</p><p>本週成績取'+skills[i]+'的八成，再加上臨場發揮的零至二十分。排名前二十的代表會登上榜單。每週四臺灣時間零時換場。</p><button class="btn" data-event="fair">前往盛會</button>':'上週盛會已散席。');
  }
- ee(`<style>
- .evRoll{margin:10px 0;border:1px solid #af915b70;border-radius:9px;overflow:hidden}
- .evRoll .rollBtn{width:100%;text-align:left;border:0;font:inherit;background:linear-gradient(105deg,#f9efd9,#e1ebdc);color:#30483e;display:flex;align-items:center;gap:13px;padding:15px;cursor:pointer;list-style:none}
- .evRoll .rollBtn span:nth-child(2){flex:1}.evRoll b{font-size:19px;letter-spacing:.14em}.evRoll small{display:block;line-height:1.6;margin-top:4px;font-size:14px}
- .evSeal{display:grid;place-items:center;height:42px;border:3px double #f6dfb4;background:#944638;color:#fff6d9;border-radius:9px;font:23px/42px serif;width:42px;text-align:center;transform:rotate(-4deg)}
- .evRoll>div{padding:14px;line-height:1.8}.evRoll img{width:100%;display:block}.evRoll .btn{margin-top:10px}
- </style><div class="kicker">浮生錄</div><h2>活動</h2>
- ${r?`<details class="card"><summary>輪迴商店已結束 · 已退 ${Number(r.amount)} 點</summary>${r.ids.map(id=>q.BUFFS.find(b=>b.id===id)).filter(Boolean).map(b=>M(b.n)+'　'+b.cost+' 點').join('<br>')}</details>`:''}
+ ee(`<div class="kicker">浮生錄</div><h2>活動</h2>
  <h3>當期</h3><div id="evLive"></div>${fair(week,true)}
  <h3>永久</h3>
- ${roll('燕','燕歸時，故人來','三生石 · 免費十連，每份存檔限領一次',jadeBanner())}
+ ${roll('jade','永久贈禮 · 燕歸時','三生石 · 免費十連，每份存檔限領一次',jadeBanner())}
  <h3>往期</h3><div id="evPast"></div>${fair(week-1,false)}
  <button class="btn" id="cl">返回</button>`);
  const live=it('#evLive'),past=it('#evPast');
  function pair(count){
   const ended=count>=10;
-  const html=roll('<img src="./swallow.png?v=272" alt="">','一線成雙',ended?'已額滿 · 得獎者仍可領券':count==null?'聯姻活動 · 名額待確認':'首十組聯姻 · 尚餘 '+(10-count)+' 組','<img src="./thread.png" alt="一線成雙"><figure style="margin:16px auto;max-width:420px;background:radial-gradient(ellipse at 50% 35%,#527566,#173e3a 75%);border:4px double #d1b37a;outline:1px solid #ab945d;outline-offset:-9px;padding:22px 14px;text-align:center;color:#fff4d7;line-height:1.8"><span style="letter-spacing:.2em;color:#f8dca2;font-size:14px">一線成雙 · 首組限定徽章</span><img src="./swallow.png?v=272" alt="雙燕同心徽章，一青一白的雙燕銜著紅寶石" style="display:block;width:min(48vw,184px);height:auto;max-width:100%;margin:12px auto;filter:drop-shadow(0 4px 5px #0e211e99)"><figcaption style="color:#fff4d7"><span style="font-size:22px;letter-spacing:.2em">雙燕同心</span><br>全服首組締約的兩家各得一枚<br><span style="font-size:14px;color:#efdbaf">宗祠・榮譽閣　永久收藏</span></figcaption></figure>首十組結親的兩家各得十連券一張。同兩家只計首次。回封面進線上宗祠領券。<button class="btn" data-event="">前往線上宗祠</button>');
-  const expanded=live.querySelector('[aria-expanded=true]');
+  const html=roll('pair','聯姻活動 · 一線成雙',ended?'已額滿 · 得獎者仍可領券':count==null?'聯姻活動 · 名額待確認':'首十組聯姻 · 尚餘 '+(10-count)+' 組','<img src="./thread.png" alt="一線成雙"><p>在「一線成雙」裡，你可以替親手養大的兒女尋一門親事。婚帖另一頭，也是正在遊玩《浮生錄》的家主。</p><h4>如何替孩子說親？</h4><p>登入 Google，進入「線上宗祠」建立家門。從「宗族往來」選擇「送子成家」，挑一位年滿十八歲、尚未議親、仍在家中且情分達四十的子女。為孩子選好新居，備妥嫁妝或聘禮，確認後再送往月老祠。</p><p>送出後，孩子會離家自立，不能再回到這一世承嗣。你可以在「天下婚帖」挑選合適的人家遞帖，再到「往來庚帖」查收回覆。婚帖七日內未成，可重新掛出。</p><h4>什麼時候算締約？</h4><p>收到庚帖的一方按下「同意婚約」並確認，兩家才算正式締約。現實時間過一天，雙方就能閱讀「夫妻合傳」。若有後人，可到「投生帖」查看。</p><h4>首十組結親有禮</h4><p>依全服締約先後，前十組的兩位家主各得一張三生石十連券。請回到封面，進「線上宗祠」的正堂領券。同樣兩家只計第一次締約。</p><figure style="margin:16px auto;max-width:420px;background:radial-gradient(ellipse at 50% 35%,#527566,#173e3a 75%);border:4px double #d1b37a;outline:1px solid #ab945d;outline-offset:-9px;padding:22px 14px;text-align:center;color:#fff4d7;line-height:1.8"><span style="letter-spacing:.2em;color:#f8dca2;font-size:14px">一線成雙 · 首組限定徽章</span><img src="./swallow.png?v=272" alt="雙燕同心徽章，一青一白的雙燕銜著紅寶石" style="display:block;width:min(48vw,184px);height:auto;max-width:100%;margin:12px auto;filter:drop-shadow(0 4px 5px #0e211e99)"><figcaption style="color:#fff4d7"><span style="font-size:22px;letter-spacing:.2em">雙燕同心</span><br>全服首組締約的兩家各得一枚<br><span style="font-size:14px;color:#efdbaf">宗祠・榮譽閣　永久收藏</span></figcaption></figure><p>第一組的兩位家主另得「雙燕同心」徽章，雅名也會寫入下一版茶樓傳說。徽章自動收入榮譽閣，可隨時佩戴或卸下。</p><button class="btn" data-event="">前往線上宗祠</button>');
+  const expanded=live.querySelector('details[open]');
   live.innerHTML=ended?'':html;past.innerHTML=ended?html:'';
-  if(expanded)(ended?past:live).querySelector('.rollBtn').click();
+  if(expanded)(ended?past:live).querySelector('details').open=true;
   (ended?past:live).querySelector('[data-event]').onclick=()=>{ne();window.eventGate(null)};
  }
- vt.querySelector('.panel').addEventListener('click',e=>{
-  const b=e.target.closest('.rollBtn');if(!b)return;
-  const body=b.nextElementSibling;body.hidden=!body.hidden;b.setAttribute('aria-expanded',String(!body.hidden));b.lastElementChild.textContent=body.hidden?'⌄':'⌃'
- });
  pair(null);
+ if(focusPair)live.querySelector('details').open=true;
  it('[data-event="fair"]').onclick=()=>{ne();window.eventGate('fair')};
  it('#pairClaim').onclick=jadeClaim;
  it('#cl').onclick=()=>{ne();if(back)back()};
@@ -6711,7 +6700,14 @@ window.rollUpdate={v:"v2.4.11",d:"百貨相通",t:"榮譽閣",s:[
  ["一線成雙 · 雙燕同心",["全服首組締約的兩位家主，各得一枚雙燕同心。自宗祠庭院或正堂進入榮譽閣，可讀徽章典故、查看取得日期，自由佩戴與卸下。"]],
  ["登門見禮",["佩戴的徽章會顯示在好友名冊與正堂。收藏跟隨家主，轉世與換季後仍然保留。"]]
 ]};
-const UPD = [window.rollUpdate,visitEdition,syncEdition,beforeSync,marketEdition,beforeMarket,previousEdition,
+const honorsEdition=window.rollUpdate;
+window.rollUpdate={v:"v2.4.12",d:"百貨相通",t:"雁字往來",s:[
+ ["此生一卷",["初來時，輕點「投胎入塵世」挑選出身與姓名。已有存檔時，同一處會換成「於人間浮沉」，下方列出姓名和年歲。若這一生已走完，點入便能重讀結局，再選擇轉世或由符合條件的子女承嗣。"]],
+ ["當期活動",["封面輕點「一線成雙」，即可查看如何送子成家、兩家如何締約，以及前十組的領獎方式。下方「活動」裡，也可查看每週盛會的比試項目、永久贈禮與往期活動。"]],
+ ["好友通信",["從好友頁的「來信」進入驛站，點「寫信」，依雅名找好友。可以親筆寫下近況，或選一句問候語再修改。寄出後，驛站會告訴你信已寄給誰。"]],
+ ["登門拜訪",["宗祠正堂只展示 S 級結局的人物畫像。其他人生仍在個人畫卷裡，歷世累積的門望也會保留。未取得的徽章在榮譽閣以灰色空卷表示。"]]
+]};
+const UPD = [window.rollUpdate,honorsEdition,visitEdition,syncEdition,beforeSync,marketEdition,beforeMarket,previousEdition,
 
 {v:"v2.2.9",d:"三生有幸",t:"金箔映月",s:[["畫中行",["外出以小圖標辨路，入內再見風景。到山裡，再選垂釣、打獵或採藥，眼前也隨之換景。茶樓合為一景，點畫中金點或展開選單便能互動。"]],["戶房新冊",["入青樓、南風館者登奴籍。贖身解契，盤下樓館方轉為樂籍。子女承襲雙親較低的身籍，可至戶房為一家復良。"]],["南風館",["入館即與原家斷親，停收家書，不再相邀。身契未解，媒人不再登門。"]],["展卷見喜",["上品映朱光，絕品落紫英，天品月滿畫中。人物與天賦改用同幅畫卷，十籤遇到珍品時也會多停片刻。"]],["花街舊契",["南風館的同僚、職銜與自立門戶依館別區分。身契未解不能直接辭職。新契贖身須付入手銀的兩倍，再加當前身價。舊契未記入手銀的，沿用原價。"]],["細處拾遺",["修正籤規的保底倒數、獻藝評語與晉升提示。"]]]},
 {v:"v2.2.3",d:"三生有幸",t:"弦上浮生",s:[["新曲三闋",["平日聽《江南初晴》，宮中聽《朱闕聞鐘》，病中、守喪與回首此生時聽《燈下故人》。可在封面或百寶書開啟音樂。"]],["十籤展卷",["畫卷自動逐幅展開，人物多停片刻。可暫停、繼續或直接看總覽。"]],["緣分與舊書",["不能議親時，緣分頁改為提示知己往來。聖上尋書時會核對駐顏原書是否仍在。"]]]},{v:"v2.2.2",d:"三生有幸",t:"雙燕銜春",s:[["結緣玉",["贈一枚結緣玉，可在三生石免費求十籤，與平常求籤共用保底。玉不能在輪迴商店使用。重複每籤加碼返還 3 點，可自由使用。"]],["畫卷題印",["天品、絕品、上品、良品各有印色。題詩與印記重新對齊。"]]]},{v:"v2.2.1",d:"三生有幸",t:"名冊擴充",s:[["交友名額",["一般交友開放六十位，三生石有緣人另計。舊存檔直接適用，新增相識不再擠走最早的朋友。"]]]},{v:"v2.2.0",d:"三生有幸",t:"三生石",s:[["求籤",["信匣旁的玉環可開啟三生石。輪迴點五點一籤，四十五點十籤，重複返還一半（舊制，現為每張 3 點）。"]],["天賦與血脈",["天生三項，後得皆可同時生效。當世籤緣不帶入來生，親生子女另承血脈。"]],["有緣人",["十位有緣人各有際遇。依指引赴約，來年再訪，從一紙聘書到婚後閒話，都由你選。"]]]},
@@ -7081,8 +7077,8 @@ const UPD = [window.rollUpdate,visitEdition,syncEdition,beforeSync,marketEdition
 			},
 		],
 		GUIDE = [
- ["開局三步",["一、按「投胎轉世」挑選出身與姓名，再按「開始此生」。初次遊玩可選「不挑戰」。","二、從「本年」看家境與精力。年幼時能做的事少，可先看看「名冊」裡的家人。長大後到「外出」選地點，讀書或做工。","三、辦完事情就按「度過此年」。遇到抉擇時先看清條件，選完再去看年表。"]],
- ["續玩與換機",["訪客自動存在本機。回封面登入 Google，可選本機或雲端進度。換機前請確認已同步。"]],
+ ["開局三步",["一、按「投胎入塵世」挑選出身與姓名，再按「開始此生」。初次遊玩可選「不挑戰」。","二、從「本年」看家境與精力。年幼時能做的事少，可先看看「名冊」裡的家人。長大後到「外出」選地點，讀書或做工。","三、辦完事情就按「度過此年」。遇到抉擇時先看清條件，選完再去看年表。"]],
+ ["續玩與換機",["訪客自動存在本機。回封面登入 Google，系統會自動接續進度。兩地進度有衝突時才需要核對。換機前請確認已同步。"]],
  ["北山異聞",["茶館裡有個缺了兩根手指的老頭。旁人提起北山，他總笑人家胡說。問他哪裡說錯了，他只瞧著空酒壺。"]],
  ["拜師與談心",["在「外出」尋找名門山門，查看拜師條件。入門後可找師父或同門相處。","談心時留意畫面中泛著金邊的物件，試著點點茶具、門窗。想找不在身邊的家人，可以在名冊裡請來相見。"]],
 			["先看這裡", ["這是一款「一輩子」的遊戲：從出生活到入土，一年一年過。", "每年可以做幾件事（外出、讀書、做活、找人），再處理這一年遇上的事。做完了就按「度過此年」，進入下一年。", "這一世不順也沒關係。走過的路、撞過的牆，下一世都用得上。結局的評價裡，常藏著下一世可以試試的方向。"]],
@@ -7120,7 +7116,7 @@ const UPD = [window.rollUpdate,visitEdition,syncEdition,beforeSync,marketEdition
  const search=(ph)=>`<input type="search" aria-label="${ph}" id="bookSearch" placeholder="${ph}"><p class="small" hidden id="emptyBook">找不到相符內容，換個詞試試。</p>`;
  let body;
  if(tab==="new")body=localWarning()+`
- <div class="jHeading"><h3>${M(u.v)} · ${M(u.t)}</h3><small>${M(u.d)}</small></div><figure style="margin:16px auto;max-width:420px;background:radial-gradient(ellipse at 50% 35%,#527566,#173e3a 75%);border:4px double #d1b37a;outline:1px solid #ab945d;outline-offset:-9px;padding:22px 14px;text-align:center;color:#fff4d7;line-height:1.8"><span style="letter-spacing:.2em;color:#f8dca2;font-size:14px">一線成雙 · 首組限定徽章</span><img src="./swallow.png?v=272" alt="雙燕同心徽章，一青一白的雙燕銜著紅寶石" style="display:block;width:min(48vw,184px);height:auto;max-width:100%;margin:12px auto;filter:drop-shadow(0 4px 5px #0e211e99)"><figcaption style="color:#fff4d7"><span style="font-size:22px;letter-spacing:.2em">雙燕同心</span><br>全服首組締約的兩家各得一枚<br><span style="font-size:14px;color:#efdbaf">宗祠・榮譽閣　永久收藏</span></figcaption></figure>${u.s.map(card).join('')}<details style="margin:12px 0"><summary style="cursor:pointer;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px 0 5px;border:1px solid #bba379;background:#fff5df;color:#713a2e;border-radius:24px;font-size:15px;line-height:1.4"><img src="./swallow.png?v=272" alt="" width="35" height="35" style="object-fit:contain">一線成雙 <span aria-hidden="true">▾</span></summary><p>與其他玩家結親，前十組兩家各贈十連券一張。首組另贈「雙燕同心」徽章，雅名入茶樓傳說。請到「活動」查看名額與領獎方式。</p></details><details class="handbook"><summary>往期贈禮 · 燕歸時</summary>${jadeBanner()}</details><details class="handbook"><summary>往期傳聞 · 北山有約</summary>
+ <div class="jHeading"><h3>${M(u.v)} · ${M(u.t)}</h3><small>${M(u.d)}</small></div>${u.s.map(card).join('')}<details class="fslRibbon pair"><summary>聯姻活動 · 一線成雙</summary><div class="ribbonText"><p>在「一線成雙」裡，你可以替親手養大的兒女尋一門親事。婚帖另一頭，也是正在遊玩《浮生錄》的家主。</p><h4>如何替孩子說親？</h4><p>登入 Google，進入「線上宗祠」建立家門。從「宗族往來」選擇「送子成家」，挑一位年滿十八歲、尚未議親、仍在家中且情分達四十的子女。為孩子選好新居，備妥嫁妝或聘禮，確認後再送往月老祠。</p><p>送出後，孩子會離家自立，不能再回到這一世承嗣。你可以在「天下婚帖」挑選合適的人家遞帖，再到「往來庚帖」查收回覆。婚帖七日內未成，可重新掛出。</p><h4>什麼時候算締約？</h4><p>收到庚帖的一方按下「同意婚約」並確認，兩家才算正式締約。現實時間過一天，雙方就能閱讀「夫妻合傳」。若有後人，可到「投生帖」查看。</p><h4>首十組結親有禮</h4><p>依全服締約先後，前十組的兩位家主各得一張三生石十連券。請回到封面，進「線上宗祠」的正堂領券。同樣兩家只計第一次締約。</p><figure style="margin:16px auto;max-width:420px;background:radial-gradient(ellipse at 50% 35%,#527566,#173e3a 75%);border:4px double #d1b37a;outline:1px solid #ab945d;outline-offset:-9px;padding:22px 14px;text-align:center;color:#fff4d7;line-height:1.8"><span style="letter-spacing:.2em;color:#f8dca2;font-size:14px">一線成雙 · 首組限定徽章</span><img src="./swallow.png?v=272" alt="雙燕同心徽章，一青一白的雙燕銜著紅寶石" style="display:block;width:min(48vw,184px);height:auto;max-width:100%;margin:12px auto;filter:drop-shadow(0 4px 5px #0e211e99)"><figcaption style="color:#fff4d7"><span style="font-size:22px;letter-spacing:.2em">雙燕同心</span><br>全服首組締約的兩家各得一枚<br><span style="font-size:14px;color:#efdbaf">宗祠・榮譽閣　永久收藏</span></figcaption></figure><p>第一組的兩位家主另得「雙燕同心」徽章，雅名也會寫入下一版茶樓傳說。徽章自動收入榮譽閣，可隨時佩戴或卸下。</p></div></details><details class="fslRibbon jade"><summary>永久贈禮 · 燕歸時</summary><div class="ribbonText">${jadeBanner()}</div></details><details class="handbook"><summary>往期傳聞 · 北山有約</summary>
  <section id="northHint" style="background:#1c3438;color:#f8ecd1;border:4px double #bc9c67;margin:8px 0 16px;position:relative;isolation:isolate;padding:16px 16px 19px;font-family:var(--serif);line-height:1.8;overflow:hidden">
 <svg aria-hidden="true" viewBox="0 0 360 112" preserveAspectRatio="none" style="position:absolute;inset:auto 0 0;width:100%;height:104px;z-index:-1">
 <path fill="#365359" d="M0 32L28 18 62 48 96 31 145 70 184 54 210 63 264 22 277 30 308 8 360 43V112H0Z"/>
@@ -7269,8 +7265,8 @@ function clDay() {
     <div class="hero"><div class="seal" aria-label="版本 2.0">2.0</div><div class="sub" aria-hidden="true">${C("歲歲年年人不同")}</div><h1 class="title" aria-label="浮生錄">${C("浮生錄")}</h1></div>
     <p class="intro">一聲啼哭，落進舊時人間。<br><span class="nw">朱門柴扉由不得你，</span><span class="nw">這一生如何落筆，卻全在你。</span></p>
     <div class="stack">
-      <div class="row2"><button class="btn ${a&&!a.dead?"fresh":"primary"}" id="reborn">${a&&!a.dead?"此生未了":a?.ending?"回看結局":"投胎轉世"}</button><button class="btn cont" id="cont" ${a&&(!a.dead||a.ending)?"":"disabled"}>${a?.dead&&a.ending?"回看此生":"繼續此生"}<small>${a&&(!a.dead||a.ending)?M(a.name)+" · "+a.age+"歲":a?"上一世已了":"尚無存檔"}</small></button></div>
-      ${localWarning()}<div class="coverLinks" style="flex-wrap:wrap"><button id="stoneCover">留名碑</button><button id="saveHelp">${M(window.fslVault?.status()||"本機自動存檔")} ›</button><button id="aboutHelp">遊戲介紹</button><button id="guideHelp">攻略</button></div>
+      <div class="row2" style="grid-template-columns:minmax(0,1fr)">${a&&(!a.dead||a.ending)?`<button class="btn primary" id="cont" style="width:100%;display:grid;gap:4px;justify-items:center">於人間浮沉<small style="font:14px/1.5 var(--serif);letter-spacing:.08em">${M(a.name)} · ${Number(a.age)} 歲 · ${a.dead?"回看此生":"接續此生"}</small></button>`:'<button class="btn primary" style="width:100%" id="reborn">投胎入塵世</button>'}</div>
+      ${localWarning()}<div class="coverLinks" style="flex-wrap:wrap"><button id="stoneCover">留名碑</button><button id="aboutHelp">遊戲介紹</button><button id="guideHelp">攻略</button></div>
       <div class="inkGrid">${coverTools()}</div>
       <a id="classicLink" href="./classic.html" style="display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;align-self:center;padding:0 18px;color:var(--brass);border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:26px;text-decoration:none;font:600 15px var(--serif);letter-spacing:.08em">
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M5 9q2-1 4 0m6 0q2-1 4 0"/></svg>前往《浮生錄》一代 <span aria-hidden="true">›</span></a>
@@ -7292,9 +7288,9 @@ const cl = it("#chlog");
 				cl && (cl.onclick = () => chlogOpen());
 				clAuto || ((clAuto = 1), clHidden() || setTimeout(() => xe === "start" && !vt.innerHTML.trim() && chlogOpen("new", 1), 350));
 			}
-			it("#reborn").onclick = () => {
- if(a&&!a.dead)return kt(q.dreamPlace(a)==="破廟"?"請續玩，前往城外破廟探看古鐘。":"請續玩，到自身頁聽鐘。");
- if(a?.ending){p=a;re();return}
+			if(it("#reborn"))it("#reborn").onclick = () => {
+ const current=fe(me);
+ if(current&&(!current.dead||current.ending))return Ha();
  ( (gRoll = {}), (p = q.newLife({ gender: Xe === "r" ? void 0 : Xe, buffs: [], carry: Ee().carry, cab: Object.keys(Ee().coll || {}), recent: Ee().evRecent, })), (gRoll[Xe] = p), Al()); };
 			const t = it("#cont");
 			(t &&
@@ -7465,6 +7461,7 @@ function farewell(step=0){
  }
 }
 window.hallGame={
+ events:()=>openEvents(null,true),
  banner:i=>ribbon(["home","estate","ryYh","hdTh"][Math.floor(i/2)]),
  past:()=>Object.values(fe(He)||{}).map(a=>({title:a.title,n:a.n,best:a.best})),
  current:()=>{const a=fe(me);return a&&!a.dead?{name:a.name,age:a.age,job:q.jobTitle(a)}:null},
@@ -7820,7 +7817,7 @@ const vl = (a, f) => `<div class="rollbar">${f || ""}<button class="btn primary"
 				const s = document.getElementById("homeb");
 				s &&
 					(s.onclick = () => {
-						(Vt(), ne(), (p = null), Ha(), kt(localWarning()?"儲存受限，請立即確認同步狀態。":"進度已存，按「繼續此生」可回到這一生。"));
+						(Vt(), ne(), (p = null), Ha(), kt(localWarning()?"儲存受限，請立即確認同步狀態。":"進度已存，按「於人間浮沉」可回到這一生。"));
 					});
 			}
 			{
@@ -14540,7 +14537,7 @@ function gsLbl(p) {
 				(it("#svmgr2").onclick = $n),
 				(it("#devgo").onclick = () => {
 					if (!gfLife()) {
-						kt("還沒有在世的人生可以領。先按「投胎轉世」開始一世，再回來兌換。");
+						kt("還沒有在世的人生可以領。先按「投胎入塵世」開始一世，再回來兌換。");
 						return;
 					}
 					const a = q.cheat(p, it("#devkey").value);
