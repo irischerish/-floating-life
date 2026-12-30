@@ -195,6 +195,24 @@
  #familyHall .owner>div:nth-child(2){flex:1;min-width:0}
  #familyHall button:disabled{opacity:.6}
  `
+ css.textContent+=`
+ #familyHall{background:linear-gradient(#faf3e4d9,#f9f2e4ea),url(./moon.png) center/cover fixed}
+ #familyHall:has(.courtyard){background:linear-gradient(#fff4dc45,#f8efd559 55%,#fbf0d73d),url(./moon.png) center 55%/cover fixed}
+ #familyHall .hallLintel{display:grid;grid-template-columns:44px 1fr 44px;padding:10px 6px;border:0;background:linear-gradient(#f9f0dfe8,#faf3e188);backdrop-filter:blur(8px)}
+ #familyHall:has(.courtyard) .hallLintel{background:none;backdrop-filter:none;position:relative;padding-block:clamp(12px,5vh,54px) 16px}
+ #familyHall .hallLintel b{display:flex;align-items:center;justify-content:center;color:#264c45;letter-spacing:.13em;font:500 clamp(19px,5.5vw,26px)/1.4 var(--serif);text-shadow:0 1px 5px #fff6dd}
+ #familyHall .hallLintel b:before,#familyHall .hallLintel b:after{content:"";width:clamp(16px,8vw,78px);height:5px;border-block:1px solid #b39258;transform:skew(-38deg);margin-inline:12px;mask-image:linear-gradient(90deg,transparent,#000)}
+ #familyHall .hallLintel b:after{transform:scaleX(-1) skew(-38deg)}
+ #familyHall .hallLintel #hClose{padding:0;width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:#254d42;box-shadow:none}
+ #familyHall .courtyard{margin:0 auto;width:min(100%,max(360px,74dvh),800px);padding:0 12px 10px}
+ #familyHall .courtyard .estateMap{box-shadow:0 0 0 3px #fff9ebad,0 0 0 4px #ae89567a,0 12px 29px #48351929;border-radius:4px}
+ #familyHall .courtyard p{font:15px/2 var(--serif);letter-spacing:.26em;color:#27493f;text-shadow:0 1px 3px #fff9ed;text-align:center;margin:18px auto 0}
+ #familyHall .estateMap [data-spot="5"]{width:24%;height:14%;place-items:center}
+ #familyHall .estateMap [data-spot="5"] span{background:#7c4232ed}
+ #familyHall .hallChips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+ #familyHall .hallChips button,#familyHall #mapBack{border:1px solid #b39b65;border-radius:24px;background:#fffaeed9;font:15px var(--serif);padding:7px 12px;min-height:38px}
+ #familyHall .hallChips button[aria-expanded=true]{background:#30534a;color:#fff6dc}
+ `
  document.head.append(css)
  const d=document.createElement("main")
  d.id="familyHall";d.hidden=true;d.setAttribute("aria-label","線上宗祠")
@@ -249,7 +267,7 @@
   }catch{}
  }
  function frame(html,house=state?.profile?.house){
-  d.innerHTML='<header>線上宗祠'+(house?' · '+esc(house):'')+'<button type="button" id="hClose">返回</button></header>'+html+'<section role="alert"></section>'
+  d.innerHTML='<header class="hallLintel"><button type="button" id="hClose" aria-label="返回遊戲" title="返回遊戲"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 12H3m8-8-8 8 8 8"/></svg></button><b>'+esc(house||'宗祠')+'</b></header>'+html+'<section role="alert"></section>'
   find("#hClose").onclick=()=>{if(!locking)d.close()}
   find("#hClose").focus({preventScroll:true})
   d.scrollTop=0
@@ -327,14 +345,15 @@
    frame(banner(null)+'<section><h2>為歷世留一處歸所</h2><p>取一個雅名，題下堂號。往後每一世都能累積門望。獲得 S 級結局的家人，會在正堂留下一幅畫像。</p><p><small>本尊跨世常在，不改動此生姓名、家世與親屬。</small></p><footer><button id="hCreate" class="main">建立本尊</button></footer>'+(canClaim?'<p>此裝置另有訪客宗祠</p>'+showOwner(guest().profile)+'<button id="hClaim">將訪客宗祠移入此帳號</button>':'')+'</section>')
    find("#hCreate").onclick=()=>edit()
   }else{
-   frame(banner(p)+'<section>'+showOwner(p,wearing())+honorEntry()+(p.motto?'<p class="poem">'+esc(p.motto)+'</p>':'')+
-    '<div class="hr"><small>立祠於 '+new Date(state.founded).toLocaleDateString('zh-TW')+'</small><button id="hEdit">修訂名籍 · 50 點</button></div>'+
+   frame('<section><button id=mapBack>‹ 回庭院</button>'+showOwner(p,wearing())+honorEntry()+(p.motto?'<p class="poem">'+esc(p.motto)+'</p>':'')+
+    '<div id="familyInfo" hidden><div class="hr"><small>立祠於 '+new Date(state.founded).toLocaleDateString('zh-TW')+'</small><button id="hEdit">修訂名籍 · 50 點</button></div>'+
     (canClaim&&localStorage.getItem("fsl.hall.claim")===owner?'<button id="hClaim">續傳訪客先祖</button>':'')+
-    festival(state.pairs)+standing()+'<footer><button id=mapBack>回庭院</button><button class="main" id="hRoom">童房</button></footer><h3>此生</h3>'+(now?esc(now.name)+' · '+now.age+' 歲 · '+esc(now.job):'尚待投生')+
+    standing()+'</div>'+festival(state.pairs)+'<h3>此生</h3>'+(now?esc(now.name)+' · '+now.age+' 歲 · '+esc(now.job):'尚待投生')+
     '<h3>畫像長廊</h3>'+gallery(state.entries)+
     (state.next?'<button id="moreHall">再翻一頁</button>':'')+
     '<p><small>'+(local()?'訪客宗祠僅存於此瀏覽器。':'完整結局仍保留在封面的「畫卷」。若想向其他玩家分享成績，可在結局頁自行選擇留名。')+'</small></p></section>')
-   find("#mapBack").onclick=()=>view();find("#hRoom").onclick=nurseryPage
+   find("#mapBack").onclick=()=>view();find('#kinInfo').onclick=e=>{const a=find('#familyInfo');a.hidden=!a.hidden;e.currentTarget.setAttribute('aria-expanded',String(!a.hidden))}
+   if(find('#kinRewards'))find('#kinRewards').onclick=()=>worldPage('home')
    for(const btn of d.querySelectorAll("[data-coupon]"))btn.onclick=async()=>{btn.disabled=true;try{await window.fslVault.collect("coupon",Number(btn.dataset.coupon));btn.textContent="十連券已領"}catch(e){warn(e);btn.disabled=false}}
    find('#honorOpen').onclick=()=>honorShelf(()=>view(true))
    find('#hEdit').onclick=()=>edit()
@@ -428,8 +447,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
  #familyHall .honorCase h3{font-size:23px;margin:10px 0 4px}
  `
  function honorEntry(){
-  const id=wearing()?.badge
-  return '<button id="honorOpen" class="honorStand">'+(id?jewel(id):'')+'<span>榮譽閣<small>'+(id?'佩戴中 · '+badgeInfo(id).name:'查看活動徽章與收藏')+'</small></span><strong>›</strong></button>'
+  return '<div class="hallChips"><button id="honorOpen">榮譽閣</button><button id="kinInfo" aria-expanded="false">名籍與門望</button>'+(local()?'':'<button id="kinRewards">領取回饋</button>')+'</div>'
  }
  function honorShelf(back){
   const owned=state.honors||[]
@@ -516,12 +534,8 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
   }
  }
  function estate(){
-  const p=state.profile
-  const spots=[['正堂',50,23,()=>view(true)],['童房',16,44,nurseryPage],['月老祠',83,42,()=>worldPage('match')],['藏書樓',22,76,()=>worldPage('treasure')],['會友亭',80,76,()=>friendsPage()],['榮譽閣',50,56,()=>honorShelf(estate)]]
-  frame('<section><h2>'+esc(p.surname)+'氏宗祠 · '+esc(p.house)+'</h2><div class="estateMap">'+spots.map(([name,x,y],i)=>'<button data-spot="'+i+'" style="left:'+x+'%;top:'+y+'%" '+(i===4&&local()?'disabled':'')+'><span>'+name+'</span></button>').join('')+'</div><p><small>輕點屋舍入內。正堂可閱家譜、領取聯姻獎勵。</small></p><footer><button id="kinHome" class="main">宗族往來</button><button id="kinMarket">全服市集</button><button id="kinInfo">名籍與門望</button></footer></section>')
-  find('#kinHome').onclick=()=>worldPage('home')
-  find("#kinMarket").onclick=()=>worldPage("market")
-  find('#kinInfo').onclick=()=>view(true)
+  const spots=[['正堂',50,23,()=>view(true)],['童房',16,44,nurseryPage],['月老祠',83,42,()=>worldPage('match')],['藏書樓',22,76,()=>worldPage('treasure')],['會友亭',80,76,()=>friendsPage()],['去市集',40,92,()=>worldPage('market')]]
+  frame('<section class="courtyard"><div class="estateMap">'+spots.map(([name,x,y],i)=>'<button data-spot="'+i+'" style="left:'+x+'%;top:'+y+'%" '+(i===4&&local()?'disabled':'')+'><span>'+name+'</span></button>').join('')+'</div><p>輕點屋舍入內</p></section>')
   for(const b of d.querySelectorAll('[data-spot]'))b.onclick=spots[b.dataset.spot][3]
  }
  css.textContent+=`
