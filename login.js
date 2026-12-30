@@ -1,4 +1,22 @@
 (()=>{
+ // Native confirmations can be suppressed by in-app browsers.
+ window.fslConfirm=message=>new Promise(resolve=>{
+  const panel=document.createElement('dialog')
+  panel.setAttribute('aria-label','確認辦理')
+  panel.style.cssText='width:min(86vw,360px);box-sizing:border-box;padding:22px;background:#fff8e7;color:#402f24;border:4px double #ac905c;border-radius:10px;line-height:1.8;box-shadow:0 8px 45px #18120d66'
+  const note=document.createElement('p')
+  note.textContent=message
+  panel.append(note)
+  for(const [label,value] of [['取消','no'],['確認辦理','yes']]){
+   const button=document.createElement('button')
+   button.type='button';button.textContent=label
+   button.style.cssText='width:46%;margin:2%;padding:12px 0;font:inherit;border:1px solid #a68a55;border-radius:6px;'+(value==='yes'?'color:white;background:#31574e':'color:#443425;background:#fffaf1')
+   button.onclick=()=>panel.close(value)
+   panel.append(button)
+  }
+  panel.onclose=()=>{panel.remove();resolve(panel.returnValue==='yes')}
+  document.body.append(panel);panel.showModal()
+ })
  const api="https://fusheng-renjian.fusheng-iris.workers.dev/v1",storage="fsl.auth.v1"
  let active=null,busy=false,loading,serial=0,ready=false
  const hex=a=>Array.from(new Uint8Array(a),v=>v.toString(16).padStart(2,'0')).join("")
@@ -71,7 +89,7 @@
    serial++
    if(active){
     if(window.fslVault?.busy()){note.textContent="同步中，請稍候。";return}
-    if(window.fslVault?.pending()&&!confirm("尚未同步。登出後本機仍保留進度，下次登入再比對。確定登出？"))return
+    if(window.fslVault?.pending()&&!await window.fslConfirm("尚未同步。登出後本機仍保留進度，下次登入再比對。確定登出？"))return
     busy=true
     const token=active.token;set(null)
     try{await apiCall({op:"logout",token})}catch{render();note.textContent="本機已登出，伺服器撤銷未確認，登入憑證最遲三十天失效。";return}finally{busy=false}
@@ -236,7 +254,7 @@
   find("#hClose").focus({preventScroll:true})
   d.scrollTop=0
  }
- function warn(e){find('[role=alert]').textContent=e.message||"請稍後再試。"}
+ function warn(e){const hint=find('[role=alert]');if(hint){hint.style.color='#922f20';hint.textContent=e.message||'請稍後再試。';hint.scrollIntoView({block:'nearest'})}}
  function banner(p){
   return '<div style="position:relative">'+game.banner(rank())+'<div class="insignia">'+(p?esc(p.surname)+'氏宗祠':'浮 生 錄')+'<b>'+esc(p?.house||"立家開卷")+'</b></div></div>'
  }
@@ -280,7 +298,7 @@
     if(Object.keys(profile).every(k=>profile[k]===state.profile[k]))throw Error("名籍沒有變動，未扣點。")
     pts=window.lifeBridge.read()?.meta?.pts??0
     if(pts<50)throw Error('現有 '+pts+' 輪迴點，還差 '+(50-pts)+' 點。')
-    if(!confirm('本次修訂名籍收取 50 輪迴點。確認後由 '+pts+' 點變為 '+(pts-50)+' 點，確定保存？')){d.querySelectorAll("button").forEach(b=>b.disabled=false);return}
+    if(!await window.fslConfirm('本次修訂名籍收取 50 輪迴點。確認後由 '+pts+' 點變為 '+(pts-50)+' 點，確定保存？')){d.querySelectorAll("button").forEach(b=>b.disabled=false);return}
    }
    if(local()){
     const old=guest()
@@ -330,8 +348,8 @@
     }catch(e){warn(e);ev.target.disabled=false}
    }
   }
-  if(find('#hClaim'))find('#hClaim').onclick=()=>{
-   if(confirm("移入後本機訪客將不再保有此宗祠。舊藏只計歷代功績，當季從寒門起步。確認由目前帳號接續？"))save(guest().profile,true)
+  if(find('#hClaim'))find('#hClaim').onclick=async()=>{
+   if(await window.fslConfirm("移入後本機訪客將不再保有此宗祠。舊藏只計歷代功績，當季從寒門起步。確認由目前帳號接續？"))save(guest().profile,true)
   }
  }
  async function openHall(){
@@ -416,23 +434,24 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
     if(locking)return
     locking=true
     try{await api(op,args);if(run===serial&&d.open)await friendsPage(next,query)}
-    catch(e){if(run===serial){warn(e);d.querySelectorAll('input,button').forEach(b=>b.disabled=false)}}
+    catch(e){if(run===serial){warn(e);}}
     finally{locking=false}
    }
    if(dir){
     find('#nameSearch').onsubmit=e=>{e.preventDefault();friendsPage('cards',e.target.querySelector('input').value.trim())}
     const pub=find('#publishCard'),quiet=find('#cardQuiet')
-    pub.onchange=quiet.onchange=()=>{pub.disabled=quiet.disabled=true;sendAction('nurseryCard',{publish:pub.checked,quiet:quiet.checked},'cards').then(()=>{if(pub.isConnected){pub.checked=!!dir.mine.published;quiet.checked=!!dir.mine.quiet}})}
+    pub.onchange=quiet.onchange=()=>{pub.disabled=quiet.disabled=true;sendAction('nurseryCard',{publish:pub.checked,quiet:quiet.checked},'cards').then(()=>{if(pub.isConnected){pub.disabled=quiet.disabled=false;pub.checked=!!dir.mine.published;quiet.checked=!!dir.mine.quiet}})}
    }
-   for(const b of d.querySelectorAll('[data-soc]'))b.onclick=()=>{
+   for(const b of d.querySelectorAll('[data-soc]'))b.onclick=async()=>{
     if(locking)return
     const {soc,num}=b.dataset,f=r.friends[num]
     if(soc==='shuffle')return friendsPage()
     if(soc==='visit')return seeBaby(b,f,run)
     if(soc==='write')return worldPage('friends')
-    if(soc==='remove'&&f.status==='friend'&&!confirm('解除與'+f.name+'的好友關係？'))return
+    if(soc==='remove'&&f.status==='friend'&&!await window.fslConfirm('解除與'+f.name+'的好友關係？'))return
     b.disabled=true
-    sendAction({invite:'nurseryInvite',accept:'nurseryAccept',remove:'nurseryRemove'}[soc],{target:soc==='invite'?dir.rows[num].player:f.id},soc==='invite'?'requests':page)
+    await sendAction({invite:'nurseryInvite',accept:'nurseryAccept',remove:'nurseryRemove'}[soc],{target:soc==='invite'?dir.rows[num].player:f.id},soc==='invite'?'requests':page)
+    if(b.isConnected)b.disabled=false
    }
   }catch(e){if(run===serial&&d.open)warn(e)}
  }
@@ -489,8 +508,8 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
    find("#hReturn").onclick=()=>view()
    async function act(fn){
     if(locking)return
-    locking=true;d.querySelectorAll('button').forEach(b=>b.disabled=true)
-    try{await fn();await nurseryPage()}catch(e){warn(e)}finally{locking=false;d.querySelectorAll('button:not(#collectPat)').forEach(b=>b.disabled=false)}
+    locking=true;const enabled=d.querySelectorAll('button:enabled');enabled.forEach(b=>b.disabled=true)
+    try{await fn();await nurseryPage()}catch(e){warn(e)}finally{locking=false;enabled.forEach(b=>b.disabled=false)}
    }
    const select=child=>act(()=>local()?localStorage.setItem('fsl.hall.cot',JSON.stringify(child)):api('nurserySet',{child}))
    for(const b of d.querySelectorAll('[data-baby]'))b.onclick=()=>select(kids[b.dataset.baby])
@@ -510,7 +529,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
      const react=animate(v.child)
      if(react)find('#hPat').onclick=async e=>{
       const t=e.target;t.disabled=true
-      try{await api('nurseryPat',{target});react();t.textContent='寶寶笑了！'}catch(err){if(t.isConnected)warn(err)}
+      try{await api('nurseryPat',{target});react();t.textContent='寶寶笑了！'}catch(err){if(t.isConnected){t.disabled=false;warn(err)}}
      }
     }catch(e){if(b.isConnected){b.disabled=false;warn(e)}}
    }
@@ -580,7 +599,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
    const select=(arr)=>'<select id="bazItem">'+arr.map((x,i)=>'<option value="'+i+'">'+esc(x.name)+(x.until?'（'+date(x.until)+' 可轉售）':'')+(x.value?' × '+x.qty+'　估值 '+x.value+' 兩／件':'')+'</option>').join('')+'</select>'
    const content=marketMode==='prices'?box('七日行情',empty('按實際成交總價除以總件數，未扣手續費。')+(m.stats.map(x=>'<p><b>'+esc(x.name)+'</b>　'+x.avg+' 兩／件 · '+x.n+' 筆</p>').join('')||'尚無成交。')):
     marketMode==='records'?box('兩家往來',(records.slice(0,20).map(x=>'<article><small>'+date(x.stamp)+' · '+(x.bought?'買入':'賣出')+'</small><p>'+esc(x.sellerAlias)+' → '+esc(x.buyerAlias)+'<br>'+esc(x.name)+' × '+x.qty+' · '+x.price+' 兩，賣方實收 '+(x.price-1)+' 兩</p>'+trace(x.serial)+'</article>').join('')||'尚無成交。')+'<footer>'+(marketOffset?control('prev','上一頁'):'')+(records.length>20?control('next','下一頁'):'')+'</footer>'):
-    form?(m.hold?'暫停交易核對中。':!m.ready?'本世尚未就緒。':occupied(posting?'sell':'buy')>=3?'三格已滿，請到「我的貨單」領回銀貨或撤單。':!choices.length?'貨箱、行囊中暫無可掛售的貨物。':'<div class="bazForm"><label>選擇貨物'+select(choices)+'</label><div class="fields"><label>件數<input type="number" min="1" value="1" id="bazQty"></label><label>整批總價（兩）<input type="number" min="2" placeholder="至少 2" id="bazPrice"></label></div><div id="bazInfo"></div><p id="bazResult" aria-live="polite"></p>'+control('post',posting?'寄存貨物並掛售':'寄存銀兩並求購')+'</div>'):
+    form?(m.hold?'暫停交易核對中。':!m.ready?'本世尚未就緒。':occupied(posting?'sell':'buy')>=3?'三格已滿，請到「我的貨單」領回銀貨或撤單。':!choices.length?'貨箱、行囊中暫無可掛售的貨物。':'<div class="bazForm"><label>選擇貨物'+select(choices)+'</label><div class="fields"><label>件數<input type="number" min="1" value="1" id="bazQty"></label><label>整批總價（兩）<input type="number" min="2" placeholder="至少 2" id="bazPrice"></label></div><div id="bazInfo"></div><p id="bazResult" aria-live="polite"></p>'+control('submitLot',posting?'寄存貨物並掛售':'寄存銀兩並求購')+'</div>'):
     (mine?'':'<div class="bazBar"><input id="bazQuery" aria-label="品名" placeholder="搜尋品名" maxlength="20" value="'+esc(marketQuery)+'">'+control('search','查找')+'</div>')+
     '<div class="bazGrid">'+(list.map(lot).join('')||empty(mine?'尚無貨單。':'暫無符合的貨單。'))+'</div>'+
     (!mine?'<footer>'+(marketOffset?control('prev','上一頁'):'')+(m.more?control('next','下一頁'):'')+'</footer>':'')
@@ -592,7 +611,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
    if(find('#bazItem')){
     const update=()=>{
      find('#bazInfo').innerHTML='<small>'+quote(choice().name)+'</small>'+trace(choice().serial)
-     find('[data-mkt=post]').disabled=!!choice().until
+     find('[data-mkt=submitLot]').disabled=!!choice().until
      find('#bazQty').max=choice().qty
      find('#bazResult').textContent=amount()>=2?'賣方實收 '+(amount()-1)+' 兩，買方支付 '+amount()+' 兩。':'請輸入整批總價。'
     }
@@ -600,6 +619,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
    }
    find('#baz').onclick=async e=>{
     const b=e.target.closest('[data-mkt]');if(!b||locking)return
+    find('#baz').dispatchEvent(new Event('input'))
     const k=b.dataset.mkt
     if(k.startsWith('trace')){
      try{
@@ -615,7 +635,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
     if(k==='refresh')return marketPage()
     if(k==='prev'||k==='next'){marketOffset+=k==='prev'?-20:20;return marketPage()}
     let payload,msg
-    if(k==='post'){
+    if(k==='submitLot'){
      const {name,index,qty:max}=choice(),price=amount(),qty=Number(find('#bazQty').value)
      if(!Number.isInteger(price)||price<2||price>99999999||!Number.isInteger(qty)||qty<1||qty>Math.min(max,9999))return find('#baz [role=status]').textContent='請核對件數與總價，總價至少 2 兩，僅收整數。'
      payload={opType:'post',name,index,price,qty,side:posting?'sell':'buy'}
@@ -632,16 +652,35 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
       msg+='交出每件估值 '+options[0].value+' 兩的貨物。'
      }
     }
-    if(!confirm(msg+'確定辦理？'))return
+    // Embedded browsers may suppress window.confirm. Keep confirmation in the hall.
+    const panel=document.createElement('div')
+    panel.className='bazForm'
+    panel.setAttribute('role','group')
+    panel.innerHTML='<p></p><button type="button" class="main">確認辦理</button> <button type="button">返回修改</button>'
+    panel.firstChild.textContent=msg
+    b.after(panel);b.hidden=true
+    const [yes,no]=panel.querySelectorAll('button')
+    const reset=()=>{panel.remove();b.hidden=false}
+    const clear=()=>{reset();find('#baz')?.removeEventListener('input',clear)}
+    find('#baz').addEventListener('input',clear)
+    no.onclick=()=>{clear();b.focus()}
+    yes.focus()
+    yes.onclick=async()=>{
+    if(locking||!panel.isConnected||requestNo!==request)return
+    clear()
     locking=true;b.disabled=true
     try{
      await window.fslVault.market(payload,m.rev)
      if(payload.opType==='post'){marketMode='mine';marketOffset=0}
-     await marketPage('已辦妥。')
+     await marketPage(payload.opType==='post'?'已刊登至全服市集。自己的掛單請在此查看，其他玩家可在'+(payload.side==='sell'?'「逛攤」':'「求購帖」')+'看見。':'已辦妥。')
     }catch(err){warn(err);find('[role=alert]').scrollIntoView({block:'nearest'})}
     finally{locking=false;b.disabled=false}
+    }
    }
-  }catch(e){if(d.open&&request===requestNo)warn(e)}
+  }catch(e){if(d.open&&request===requestNo){
+   frame('<section><p>貨簿未能更新，請先核對「我的貨單」，避免重複送單。</p>'+wbutton('重新整理','go','market')+wbutton('回宗祠','back')+'</section>')
+   warn(e)
+  }}
  }
  const shelf=rows=>'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr));gap:10px">'+rows+'</div>'
  const showTreasure=(name,foot)=>{const art=window.familyGame.exhibit(name);return art?'<div style="text-align:center;background:#f9edd3;color:#452e19;border:4px double #946b40;padding-bottom:10px">'+art+'<div>'+foot+'</div></div>':''}
@@ -728,11 +767,18 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
     const f=a.closest('article'),cost=+f.querySelector('[data-home]').value + +f.querySelector('[data-gift]').value
     f.querySelector('[data-total]').textContent='共 '+cost+' 兩'+(cost>window.familyGame.status().money?' · 銀兩不足':'')
    }
-  }catch(e){warn(e)}
+   return true
+  }catch(e){
+   if(d.open&&requestNo===n&&owner===auth.id()){
+    frame('<section><p>暫時無法更新，請先重看結果再操作。</p>'+wbutton('重新整理','go',page)+wbutton('回宗祠','back')+'</section>')
+    warn(e)
+   }
+   return false
+  }
  }
  d.addEventListener('click',async e=>{
   const b=e.target.closest('[data-cmd]')
-  if(!b||locking)return
+  if(!b||locking||b.disabled||!d.open||owner!==auth.id())return
   const {cmd,val}=b.dataset,[first,second]=val.split(':'),w=worldData
   if(cmd==='go')return worldPage(val)
   if(cmd==='back')return openHall()
@@ -748,37 +794,36 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
    if(cmd==='collect')await window.fslVault.collect(w.reward.earned,w.reward.due)
    else if(cmd==='contest'){
     const c=w.candidates.find(x=>x.key===val)
-    if(!c||!confirm('確定由'+c.name+'赴會？本週只可參加一次，姓名及成績可能公開登榜。'))return
+    if(!c||!await window.fslConfirm('確定由'+c.name+'赴會？本週只可參加一次，姓名及成績可能公開登榜。'))return
     await getWorld('contest',{own:val,week:w.week})
    }else if(cmd==='send'){
     const box=b.closest('article'),home=+box.querySelector('[data-home]').value,gift=+box.querySelector('[data-gift]').value,s=window.familyGame.status(),a=s.children[val]
     if(home+gift>s.money)throw Error("現銀不足，請調整妝聘。")
-    if(!confirm('為'+a.person.name+'支付 '+(home+gift)+' 兩？離家後不再參與本世說親、承嗣或年度事件。姓名、出身及能力將隨婚帖公開。'))return
+    if(!await window.fslConfirm('為'+a.person.name+'支付 '+(home+gift)+' 兩？離家後不再參與本世說親、承嗣或年度事件。姓名、出身及能力將隨婚帖公開。'))return
     await window.familyGame.change({act:cmd,home,gift,name:a.person.name,i:a.i})
     tab='match'
    }else if(cmd==='birth'){
-    if(!confirm('用掉唯一的投生帖，開始新人生？'))return
+    if(!await window.fslConfirm('用掉唯一的投生帖，開始新人生？'))return
     await window.familyGame.change({act:cmd,t:w.tickets.find(t=>t.id===val)})
     d.close();return
    }else if(cmd==='relic'){
     const name=window.familyGame.status().items[+val]
-    if(!name||!confirm('每世只可收錄一件，確定收錄「'+name+'」？'))return
+    if(!name||!await window.fslConfirm('每世只可收錄一件，確定收錄「'+name+'」？'))return
     await window.familyGame.change({act:cmd,i:+val,name})
    }else if(cmd==='letter'){
     const detail={赴宴:'今夜松風正好，攜一壺清茶前來。',書信:'庭前花發，忽念故人。近來起居可安？',世交:'願兩家長相往來，世世相知。',雅宴:'後園設小宴，盼君攜茶來聚。',賀禮:'送上一枝新梅，願滿庭春色。',回禮:'承蒙厚意，回贈一盞春茶。'}[second]
-    if(!confirm('送出'+second+'？'+detail))return
+    if(!await window.fslConfirm('送出'+second+'？'+detail))return
     await getWorld('visit',{target:first,kind:second,detail})
     tab='mail'
    }else{
-    if(cmd==='accept'&&!confirm("確認兩家結親？婚約不可撤銷，現實一天後可讀合傳。"))return
-    if(cmd==='claim'&&!confirm('同一段婚約只能迎回一人，確定認領？'))return
+    if(cmd==='accept'&&!await window.fslConfirm("確認兩家結親？婚約不可撤銷，現實一天後可讀合傳。"))return
+    if(cmd==='claim'&&!await window.fslConfirm('同一段婚約只能迎回一人，確定認領？'))return
     await getWorld(cmd,cmd==='study'?{target:first,own:second}:cmd==='accept'||cmd==='offer'?{own:first,target:second}:{target:val,own:val,index:+val})
     if(cmd==='accept')tab='book'
     if(cmd==='offer')tab='offers'
     if(cmd==='claim')tab='birth'
    }
-   await worldPage(tab)
-   if(d.open){const hint=find('[role=alert]');hint.textContent='已辦妥。';hint.style.color='#31574e'}
+   if(await worldPage(tab)&&d.open){const hint=find('[role=alert]');hint.textContent='已辦妥。';hint.style.color='#31574e'}
   }catch(err){warn(err);find('[role=alert]')?.scrollIntoView({block:'nearest'})}
   finally{locking=false;b.disabled=false}
  })

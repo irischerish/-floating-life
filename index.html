@@ -6827,7 +6827,7 @@ function fq(e) {
 		try {
 			const result=ck(e,Zr.length-1);
    if(result?.ok&&!e.dead){
-    n=e;fate.afterYear();mirrorAge(e);royalHouse(e,true);settleFormerCourt(e,true);
+    n=e;fate.afterYear();mirrorAge(e);recordAdultFaces(e);royalHouse(e,true);settleFormerCourt(e,true);
     e.yearReview={a:e.age,y:e.year,d:{...result.delta}};e.recent=[];}
    return result;
 		} finally {
@@ -74427,7 +74427,22 @@ ${i}只吐了幾口血，命卻保了下來，立刻察覺有人下手，一紙�
 			wuzuo: "wuzuo",
 		},
 		wv = () => $v(lu() * 0.65 + Qs() * 0.35);
-	function BP(e, t, r) {
+	// Freeze only the reference score. Live looks still drive facial rendering.
+function adultReference(o) {
+ if(!o || o.age<18 || !Number.isFinite(o.age) || Number.isInteger(o.starId))return;
+ if(!Number.isFinite(o.adultLooks) && Number.isFinite(o.looks))o.adultLooks=o.looks;
+ return o.adultLooks;
+}
+function recordAdultFaces(s) {
+ adultReference(s);
+ adultReference(s.spouse);
+ adultReference(s.fam?.father);
+ adultReference(s.fam?.mother);
+ for(const rows of [s.kids,s.concs,s.fam?.sibs,s.net]) {
+  if(Array.isArray(rows))rows.forEach(adultReference);
+ }
+}
+function BP(e, t, r) {
 		const I0 = BP0(e, t, r);
  if(I0.cat==="marquis")I0.w=5;
  const rank=I0.cat, wealth=I0.w;
@@ -74496,7 +74511,12 @@ if(e==="me" && n.job?.id==="sect" && n.flags?.wl?.sect==="youming" && I0.cat==="
  I0.cat="youming";
  if(!I0.outfit&&!I0.mourn) I0.robe=n.gender==="f"?14:13;
 }
-return I0;
+const subject=e==="me"?n:e==="spouse"?n.spouse:e==="kid"?C2(n,t):
+  e==="conc"?n.concs?.[t]:e==="sib"?n.fam?.sibs?.[t]:e==="net"?n.net?.[t]:
+  e==="father"||e==="mother"?n.fam?.[e]:null;
+ const ref=adultReference(subject);
+ if(ref!=null)I0.adultLooks=ref;
+ return I0;
  } 
  function BP0(e, t, r) {
 		const i = { cat: "", w: wv(), reg: n.region || "", mar: !1, mourn: !1, lv: 0 },
@@ -83269,7 +83289,7 @@ ${u.qs[u.i].q}`,
 			const t = e || $(qi().str);
 			return (
 				(n.flags.wkSpotId = t.id),
-				`${$(VL)}那張臉，和縣衙榜上貼的「${t.name}」一模一樣：${t.crime}，賞銀 ${t.bounty} 兩。他似乎還沒認出你。`
+				`${$(VL)}那張臉，和縣衙榜上貼的「${t.name}」一模一樣：${t.crime}，賞銀 ${t.bounty} 兩。對方似乎還沒認出你。`
 			);
 		},
 		choices: [
@@ -83285,12 +83305,9 @@ ${u.qs[u.i].q}`,
 								t: e.t,
 								bounty: e.bounty,
 								g: e.g,
-								w: 0,
-								l: 0,
-								rs: [],
 								go: 1,
 							}),
-							`你一步搶上，大喝一聲：「${e.name}，跟我去縣衙！」他臉色一變，扔下擔子，擺開了架勢。`)
+							`你一步搶上，大喝一聲：「${e.name}，跟我去縣衙！」對方臉色一變，扔下擔子，擺開了架勢。`)
 						: "再回頭，人已經沒了。";
 				},
 			},
@@ -83333,95 +83350,44 @@ ${u.qs[u.i].q}`,
 			{ label: "裝作沒看見", run: () => "你把頭低下去，快步走開了。身後的腳步聲漸漸遠了。" },
 		],
 	});
-	const $A = No.fist.mv;
-	function QL() {
-		const e = n.flags.chase;
-		return e
-			? {
-					name: e.name,
-					t: e.t,
-					tn: To[e.t].n,
-					known: !1,
-					obs: 0,
-					master: !1,
-					chal: !1,
-					sty: "fist",
-					mv: $A,
-					step: 0,
-					n: 5,
-					done: e.rs.length,
-				}
-			: null;
-	}
-	function JL() {
-		const e = n.flags.chase;
-		if (!e) return null;
-		const t = To[e.t].d;
-		let r = Of[0];
-		if (e.t === "trick") {
-			const i = Of.filter((s) => s !== e.prev);
-			r = $(i);
-		} else {
-			let i = ke(),
-				s = 0;
-			for (const l of Of)
-				if (((s += t[l]), i <= s)) {
-					r = l;
-					break;
-				}
-		}
-		return ((e.pend = r), { b: r });
-	}
-	function UL(e) {
-		const t = n.flags.chase;
-		if (!t || Of.indexOf(e) < 0) return null;
-		const r = t.pend || Of[0];
-		((t.prev = r), (t.pend = null));
-		let i = iw[e][r];
-		const s =
-			0.08 +
-			n.body / 450 +
-			Od() * 0.15 +
-			(n.job && ["soldier", "bandit", "guard", "escort"].includes(n.job.id) ? 0.06 : 0);
-		(i < 0 && ke() < s * 0.6 ? (i = 0) : i === 0 && ke() < s * 0.7 && (i = 1),
-			t.rs.push(i),
-			i > 0 ? t.w++ : i < 0 && t.l++);
-		const l = $A[e],
-			f = Y1[r],
-			u =
-				i > 0
-					? `你${l}，抓住他${f}時的破綻，得了一手。`
-					: i < 0
-						? `你剛出${l}，被他一記${f}搶了先。`
-						: `你${l}，他以${f}應對，各自退開。`;
-		return { o: i, b: r, end: t.rs.length >= 5, t: u };
-	}
-	function ZL() {
-		const e = n.flags.chase;
-		if (!e) return { text: "", delta: {} };
-		n.flags.chase = null;
-		const t = u2(e.id),
-			r = e.w,
-			i = e.l;
-		return r > i && t
-			? (a("health", -y(0, 5)),
-				(qi().str = qi().str.filter((s) => s.id !== t.id)),
-				(n.flags.wkCaught = (n.flags.wkCaught || 0) + 1),
-				(n.flags.wkHeld = { name: t.name, g: t.g, age: t.age, bounty: t.bounty, crime: t.crime, t: t.t }),
-				x(`你在街頭擒下了榜上的逃犯${t.name}。`, "c", 1),
-				O(B.wkDispose),
-				{
-					text: `你以 ${r}:${i} 勝了這一場，反剪了他的雙臂。旁人幫忙捆了，他跪在地上，一言不發。這個人，怎麼處置，現在由你定。`,
-					win: 1,
-				})
-			: r === i
-				? (a("health", -y(2, 6)),
-					{ text: `你們打了個旗鼓相當（${r}:${i}），他覷準空當，一頭扎進人群溜了。你喘著粗氣，只留下一道擦傷。` })
-				: (a("health", -y(7, 15)),
-					a("fame", -2),
-					{ text: `你們交手 ${r}:${i}，你落了下風，被他一腳踹開。等你爬起來，他已經跑遠了。` });
-	}
-	const Ec = () => n.flags.wkHeld,
+	
+ function QL(){
+  const e=n.flags.chase,t=e&&u2(e.id);
+  if(!t)return null;
+  const st=({rush:"blade",wall:"spear",trick:"fist",drift:"qing"})[t.t]||"fist";
+  const strength=.4+Math.min(1,Math.max(0,((t.bounty||100)-100)/220))*.65;
+  const spec=Ca(Ka(strength,{n:t.name,ai:t.t,st}),"街頭擒拿","懸賞 "+t.bounty+" 兩，擒下後可送官。");
+  spec.rival={g:t.g,age:t.age,looks:t.looks};
+  return spec;
+ }
+ function ZL(result){
+  const e=n.flags.chase,t=e&&u2(e.id);
+  if(!t||!result)return {text:"人已不在此處。",delta:{}};
+  n.flags.chase=null;
+  n.delta={};
+  const hurt=Math.max(0,Math.min(6,result.hurt||0));
+  let text;
+  if(result.quit){
+   a("health",-hurt);
+   text="你收招退開，"+t.name+"趁隙逃入人群。";
+  }else if(result.win){
+   a("health",-Math.min(5,hurt));
+   qi().str=qi().str.filter(s=>s.id!==t.id);
+   n.flags.wkCaught=(n.flags.wkCaught||0)+1;
+   n.flags.wkHeld={name:t.name,g:t.g,age:t.age,bounty:t.bounty,crime:t.crime,t:t.t};
+   x("你在街頭擒下了榜上的逃犯"+t.name+"。","c",1);
+   O(B.wkDispose);
+   text="你扣住"+t.name+"的手腕，旁人趕來幫忙捆了。接下來怎麼處置，由你定。";
+  }else if(result.draw){
+   a("health",-Math.max(2,hurt));
+   text="你們打得難分高下，"+t.name+"趁亂溜了。";
+  }else{
+   a("health",-y(7,15));a("fame",-2);
+   text="你落了下風，踉蹌幾步。待你站穩，"+t.name+"已跑遠了。";
+  }
+  return {text,win:!!result.win&&!result.quit,delta:{...n.delta}};
+ }
+ const Ec = () => n.flags.wkHeld,
 		I1 = () => {
 			n.flags.wkHeld = null;
 		};
@@ -245526,9 +245492,7 @@ return {talents,people,init,start,inherit,birth,child,draw,annual,work,train,dam
  fate,
  rosterCount,rosterMax,
 			chaseInfo: (e) => ((n = e), QL()),
-			chaseNext: (e) => ((n = e), JL()),
-			chaseDo: (e, t) => ((n = e), UL(t)),
-			chaseEnd: (e) => ((n = e), ZL()),
+			chaseEnd: (e,result) => ((n = e), ZL(result)),
 			trDbg: (e, t) => {
 				if (((n = e), t === "val")) return Qj();
 				if (t === "sell") {
@@ -245811,7 +245775,7 @@ if(kinBlocked(e,k))return peek?null:{ok:0,why:kinStop};
   }
  }
 nfSync(state);
-regLoad(state);finishTempleYear(true);
+regLoad(state);recordAdultFaces(state);finishTempleYear(true);
  if(stitchJob(state)){
   const j=state.job,k=Dp.artisan.boss.indexOf(j.boss);
   if(k>=0)j.boss=stitchShop.boss[k];
@@ -246448,7 +246412,7 @@ body:has(#ssDialog[open]){overflow:hidden}
 #cotRoom .cotMenu:has([data-do^=old-]){max-height:31dvh;overflow:auto;grid-template-columns:repeat(2,1fr)}
 #cotRoom .cotActions{position:sticky;bottom:0;background:#faf1dd}
 @media(prefers-reduced-motion:reduce){#cotRoom *{animation:none!important}}
-</style><link rel="stylesheet" href="./ink229.css"><style>html body .paper.lwstack p,html body .paper.lwstack p *{color:#3d291b!important;opacity:1!important;-webkit-text-fill-color:#3d291b!important}.letterRoute{margin:14px 0;padding:10px 12px;border-left:2px solid #bb9657;background:rgba(174,148,80,.11);line-height:1.8}</style><script src="./paint230.js?v=255"></script><script defer src="./vault.js?v=268"></script><script defer src="./login.js?v=268"></script><script defer src="./renjian.js?v=264"></script><script src="./fsl-230-ui.js?v=268"></script>
+</style><link rel="stylesheet" href="./ink229.css"><style>html body .paper.lwstack p,html body .paper.lwstack p *{color:#3d291b!important;opacity:1!important;-webkit-text-fill-color:#3d291b!important}.letterRoute{margin:14px 0;padding:10px 12px;border-left:2px solid #bb9657;background:rgba(174,148,80,.11);line-height:1.8}</style><script src="./paint230.js?v=255"></script><script defer src="./vault.js?v=268"></script><script defer src="./login.js?v=269"></script><script defer src="./renjian.js?v=264"></script><script src="./fsl-230-ui.js?v=269"></script>
 <script>
 /* 數字鍵：1 本年、2 外出、3 自身、4 名冊、5 年表、6 過年；面板開著時改選選項 */
 document.addEventListener("keydown", function (ev) {

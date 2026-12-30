@@ -6691,7 +6691,13 @@ window.rollUpdate={v:"v2.4.7",d:"百貨相通",t:"全服市集",s:[
  ["行情與流傳",["查閱近七日行情、兩家成交記錄與奇珍流傳史。成交雙方以家主雅名留名。新購得的貨物滿二十四小時才可轉售，每日成交不限筆數。短時間大量重複交易會留記核對。"]],
  ["存檔提醒",["!空白帳戶可轉入訪客存檔。已有 Google 進度時以雲端為準，登入前請核對兩份進度。參與市集後請用原帳戶接續。"]]
 ]};
-const UPD = [window.rollUpdate,beforeMarket,previousEdition,
+const marketEdition=window.rollUpdate;
+window.rollUpdate={v:"v2.4.8",d:"百貨相通",t:"全服市集",s:[
+ ["市集與線上往來",["擺攤與求購定價後，請點「確認辦理」。刊登成功會轉到「我的貨單」。聯姻、投生與赴會等操作也改在遊戲內確認。童房領點、探望失敗時可重試。"]],
+ ["街頭擒拿",["在路上認出通緝犯，選「上前拿人」就能用平日所學與對方交手。擒下後仍由你決定如何處置。"]],
+ ["人物容貌",["成年後保留原有長相，容貌起伏主要反映在五官與神采。三生石有緣人的專屬畫像維持原樣。"]]
+]};
+const UPD = [window.rollUpdate,marketEdition,beforeMarket,previousEdition,
 
 {v:"v2.2.9",d:"三生有幸",t:"金箔映月",s:[["畫中行",["外出以小圖標辨路，入內再見風景。到山裡，再選垂釣、打獵或採藥，眼前也隨之換景。茶樓合為一景，點畫中金點或展開選單便能互動。"]],["戶房新冊",["入青樓、南風館者登奴籍。贖身解契，盤下樓館方轉為樂籍。子女承襲雙親較低的身籍，可至戶房為一家復良。"]],["南風館",["入館即與原家斷親，停收家書，不再相邀。身契未解，媒人不再登門。"]],["展卷見喜",["上品映朱光，絕品落紫英，天品月滿畫中。人物與天賦改用同幅畫卷，十籤遇到珍品時也會多停片刻。"]],["花街舊契",["南風館的同僚、職銜與自立門戶依館別區分。身契未解不能直接辭職。新契贖身須付入手銀的兩倍，再加當前身價。舊契未記入手銀的，沿用原價。"]],["細處拾遺",["修正籤規的保底倒數、獻藝評語與晉升提示。"]]]},
 {v:"v2.2.3",d:"三生有幸",t:"弦上浮生",s:[["新曲三闋",["平日聽《江南初晴》，宮中聽《朱闕聞鐘》，病中、守喪與回首此生時聽《燈下故人》。可在封面或百寶書開啟音樂。"]],["十籤展卷",["畫卷自動逐幅展開，人物多停片刻。可暫停、繼續或直接看總覽。"]],["緣分與舊書",["不能議親時，緣分頁改為提示知己往來。聖上尋書時會核對駐顏原書是否仍在。"]]]},{v:"v2.2.2",d:"三生有幸",t:"雙燕銜春",s:[["結緣玉",["贈一枚結緣玉，可在三生石免費求十籤，與平常求籤共用保底。玉不能在輪迴商店使用。重複每籤加碼返還 3 點，可自由使用。"]],["畫卷題印",["天品、絕品、上品、良品各有印色。題詩與印記重新對齊。"]]]},{v:"v2.2.1",d:"三生有幸",t:"名冊擴充",s:[["交友名額",["一般交友開放六十位，三生石有緣人另計。舊存檔直接適用，新增相識不再擠走最早的朋友。"]]]},{v:"v2.2.0",d:"三生有幸",t:"三生石",s:[["求籤",["信匣旁的玉環可開啟三生石。輪迴點五點一籤，四十五點十籤，重複返還一半（舊制，現為每張 3 點）。"]],["天賦與血脈",["天生三項，後得皆可同時生效。當世籤緣不帶入來生，親生子女另承血脈。"]],["有緣人",["十位有緣人各有際遇。依指引赴約，來年再訪，從一紙聘書到婚後閒話，都由你選。"]]]},
@@ -10141,7 +10147,9 @@ const group=age<3?[0,1]:age<4?f?[2,4]:[3,7]:age<12?f?[4,5]:[6,7]:age<18?f?[8,9]:
   }
   if(age>=18&&age<40&&['','home','farmer','laborer','artisan','youming'].includes(r)&&w<4){
    const pools=f?[[120,122],[12,13,122],[121,123,13],[121,123]]:[[124,125],[14,15,125],[126,127,15],[126,127]];
-   b=pick(pools[level],'base');
+   const ref=Number.isFinite(d.adultLooks)?d.adultLooks:50;
+   const tier=ref>=88?3:ref<(f?48.2:41)?0:ref<(f?63.5:56.75)?1:2;
+   b=pick(pools[tier],'base');
   }
   if(age>=12&&age<18){
    const grades=f?[[152,153,154,9],[152,153,154,155,8,9,157],[154,155,156,157,158,159,8],[156,157,158,159]]:
@@ -14274,7 +14282,8 @@ function gsLbl(p) {
 				Cn();
 				return;
 			}
-			ne();
+			if(p.flags?.chase?.go)return m0("街頭擒拿","繼續追捕"+p.flags.chase.name+"。",{});
+   ne();
 			const f = p.pending[0];
 			(f || Dt(a),
 				f
@@ -14596,21 +14605,18 @@ function gsLbl(p) {
 				(it("#nextb").onclick = t),
 				b0(vt.querySelector(".panel")));
 		}
-		function m0(a, f, e) {
-			ea(a, f, e, () => {
-				const t = q.chaseInfo(p);
-				if (((p.flags.chase.go = 0), Vt(), !t)) {
-					re();
-					return;
-				}
-				(ne(),
-					ei(t, { next: () => q.chaseNext(p), do: (n) => q.chaseDo(p, n) }, () => {
-						const n = q.chaseEnd(p);
-						(Vt(), Dt(), ea("擒拿", n.text, n.delta || {}, () => re()));
-					}));
-			});
-		}
-		function y0(a) {
+		function m0(a,f,e){
+  ea(a,f,e,()=>{
+   const spec=q.chaseInfo(p);
+   if(!spec){p.flags.chase=null;Vt();re();return}
+   ne();
+   ti(spec,result=>{
+    const n=q.chaseEnd(p,result);
+    Vt();Dt();ea("擒拿",n.text,n.delta,()=>re());
+   });
+  });
+ }
+ function y0(a) {
 			return `<div class="cands">${a
 				.map((f) => {
 					const e = f.six || {};
@@ -28945,7 +28951,7 @@ mgIncense(t, 238, 330, 120, 1 - r.t / r.TL),
 			const m = (T) => {
 				h.ended || ((h.ended = !0), cancelAnimationFrame(c), e.ov.remove(), f(T));
 			};
-			e.quit(() => m({ win: !1, quit: 1, hurt: 2 }));
+			e.quit(() => m(h.done?res():{ win: !1, quit: 1, hurt: 2 }));
 			const gx = (T) => (T.side ? 262 : 100),
 				gy = (T) => (T.side ? 70 : 170),
 				fl = (T, txt, col, big) => ({ x: gx(T), y: gy(T), t: txt, col, big, a: 1.3 }),
@@ -29187,21 +29193,40 @@ mgIncense(t, 238, 330, 120, 1 - r.t / r.TL),
 				play();
 			};
 			// 畫面
-			const fig = (x0, y0, sx, pose, col, tt) => {
-					(t.save(), t.translate(x0, y0), t.scale(sx, Math.abs(sx)), (t.strokeStyle = col), (t.fillStyle = col), (t.lineWidth = 5), (t.lineCap = "round"));
-					const L = (a1, b1, a2, b2) => (t.beginPath(), t.moveTo(a1, b1), t.lineTo(a2, b2), t.stroke()),
-						O = Math.max(0, 1 - tt * 3),
-						nt = pose === "strike" ? 12 * O : pose === "dodge" ? -18 * O : pose === "hit" ? -10 * O : 0,
-						rt = -62;
-					(L(0, 0, nt, rt + 14), t.beginPath(), t.arc(nt + 2, rt, 9, 0, 7), t.fill(), L(0, 0, -12, 34), L(0, 0, 14, 34));
-					pose === "strike" && O > 0
-						? (L(nt, rt + 18, nt + 40, rt + 16), L(nt, rt + 20, nt - 8, rt + 40))
-						: pose === "guard"
-							? (L(nt, rt + 20, nt + 16, rt + 6), (t.lineWidth = 7), L(nt + 16, rt + 2, nt + 16, rt + 42))
-							: (L(nt, rt + 20, nt + 16, rt + 34), L(nt, rt + 20, nt + 4, rt + 40));
-					t.restore();
-				},
-				bar = (x0, y0, w0, h0, v, col) => {
+			
+ const faces=[new Image(),new Image()];
+ function loadFaces(){
+  if(h.ended)return;
+  const rival=a.rival||(Array.isArray(p.net)&&p.net.find(v=>v.name===r.n))||{};
+  for(const side of [0,1]){
+   if(side&&!a.rival&&/^(猛虎|野狼|野豬|黑熊|狼群|毒蛇)$/.test(r.n))continue;
+   const v=side?rival:p, node=document.createElement("template");
+   node.innerHTML=ke(side?r.n:p.name,v.gender||v.g||"m",v.age??30,v.looks??50,
+    side?{dress:{cat:"xia"}}:{dress:q.dress(p,"me"),gear:q.gearWorn(p)});
+   const image=node.content.querySelector("image,img");
+   const src=image?.getAttribute("href")||image?.getAttribute("src");
+   if(src)faces[side].src=src;
+  }
+ }
+ if(album.ready())loadFaces();else album.loaded.then(loadFaces);
+ function medallion(T){
+  const img=faces[T.side],k=Math.sin(Math.min(1,T.pt/.55)*Math.PI),dir=T.side?-1:1;
+  const shift=dir*k*({strike:19,hit:-9,dodge:-18}[T.pose]||0);
+  t.save();t.translate(gx(T)+shift,gy(T)-8-shift*.55);
+  t.beginPath();t.arc(0,0,51,0,7);t.fillStyle="#372e25";t.fill();
+  t.strokeStyle=T.pose==="guard"?"#a1ece4":"#f3d59e";t.lineWidth=2+k*4;t.stroke();
+  t.save();t.beginPath();t.arc(0,0,48,0,7);t.clip();
+  if(img.naturalWidth)t.drawImage(img,-48,-48,96,96);
+  else {t.fillStyle="#efdba5";t.textAlign="center";t.font="32px serif";t.fillText((T.side?r.n:"我").slice(0,1),0,10)}
+  if(T.pose==="hit"){t.fillStyle="rgba(184,48,26,"+k*.45+")";t.fillRect(-50,-50,100,100)}
+  t.restore();
+  if(T.pose==="strike"){
+   t.scale(dir,dir);t.globalAlpha=k;t.fillStyle="#ffeaaf";t.beginPath();
+   t.moveTo(8,-68);t.quadraticCurveTo(102,-24,34,55);t.quadraticCurveTo(87,-24,8,-68);t.fill();
+  }
+  t.restore();
+ }
+ const bar = (x0, y0, w0, h0, v, col) => {
 					((t.fillStyle = "#1a1612"), t.fillRect(x0, y0, w0, h0), (t.fillStyle = col), t.fillRect(x0, y0, w0 * Math.max(0, Math.min(1, v)), h0));
 				},
 				hpc = (v) => (v > 0.5 ? "#5fc46a" : v > 0.2 ? "#e0b030" : "#e05040"),
@@ -29229,13 +29254,9 @@ mgIncense(t, 238, 330, 120, 1 - r.t / r.TL),
 					T.vh += (T.dh - T.vh) * Math.min(1, dt * 6);
 					T.vq += (T.dq - T.vq) * Math.min(1, dt * 6);
 				});
-				const g0 = t.createLinearGradient(0, 0, 0, H);
-				(g0.addColorStop(0, "#2c3a2a"), g0.addColorStop(0.55, "#3c4a30"), g0.addColorStop(1, "#4a3c26"), (t.fillStyle = g0), t.fillRect(0, 0, W, H));
-				t.fillStyle = "rgba(0,0,0,.28)";
-				(t.beginPath(), t.ellipse(262, 106, 60, 12, 0, 0, 7), t.fill(), t.beginPath(), t.ellipse(100, 214, 74, 16, 0, 0, 7), t.fill());
-				fig(262, 98, -0.85, r.pose, r.hp > 0 ? "#e09070" : "#6a5040", r.pt);
-				fig(100, 206, 1.1, s.pose, s.hp > 0 ? "#efe0b0" : "#6a6050", s.pt);
-				// 對手資訊
+				mgPaper.scene(t,19,W,H,.35);
+    medallion(r);medallion(s);
+    // 對手資訊
 				(box(10, 10, 176, 50), (t.textAlign = "left"), (t.fillStyle = "#2a2014"), (t.font = "bold 14px serif"), t.fillText(String(r.n).slice(0, 8), 18, 28));
 				((t.font = "11px serif"), (t.fillStyle = TC[r.st0] ? "#6a4a20" : "#555"), (t.textAlign = "right"), t.fillText(TN[r.st0] || "", 178, 28), (t.textAlign = "left"));
 				bar(18, 36, 160, 7, r.vh / r.mhp, hpc(r.vh / r.mhp));
@@ -29260,272 +29281,6 @@ mgIncense(t, 238, 330, 120, 1 - r.t / r.TL),
 			c = requestAnimationFrame(R);
 			h.msg = `${r.n}擺開了架勢！`;
 			setTimeout(() => h.ended || cmds(), 700);
-		}
-		function ei(a, f, e) {
-			const t = Ye(360, 320, "#1c1814"),
-				n = t.c,
-				l = t.W,
-				i = t.H,
-				o = { strike: "直擊", sweep: "橫掃", guard: "格擋", dodge: "閃避" },
-				s = { rush: 0.95, wall: 1.2, trick: 1.1, drift: 0.9 }[a.t] || 1,
-				r = { rush: 0, wall: 0.1, trick: 0.4, drift: 0.15 }[a.t] || 0,
-				h =
-					s *
-					(1 + (a.qr || 0) * 0.3) *
-					(a.master ? 0.78 : 1) *
-					(a.chal ? 0.88 : 1) *
-					(1 + Math.min(0.2, (a.step || 0) / 500)) *
-					(0.85 + 0.05 * Math.min(3, a.obs || 0)),
-				d = {
-					ph: "idle",
-					t: 0,
-					r: 0,
-					b: null,
-					show: null,
-					sel: null,
-					w: 0,
-					l: 0,
-					hist: [],
-					over: !1,
-					o: 0,
-					fe: 0,
-					msg: "",
-					hp: [5, 5],
-					fin: !1,
-				};
-			let c;
-			const u = (w) => {
-				const j = { Digit1: "strike", Digit2: "sweep", Digit3: "guard", Digit4: "dodge" }[w.code];
-				j && g(j);
-			};
-			window.addEventListener("keydown", u);
-			const m = () => {
-					(cancelAnimationFrame(c), window.removeEventListener("keydown", u), t.ov.remove());
-				},
-				x = () => {
-					d.over || ((d.over = !0), m(), e());
-				},
-				g = (w) => {
-					(d.ph === "tell" || d.ph === "idle") &&
-						((d.sel = w), Ot(300 + ["strike", "sweep", "guard", "dodge"].indexOf(w) * 60, 0.05, 0.03), F());
-				},
-				S = {},
-				F = () =>
-					Object.keys(S).forEach((w) => {
-						((S[w].style.background = d.sel === w ? "#6a4a1a" : "#2a2230"),
-							(S[w].style.borderColor = d.sel === w ? "#da6" : "#888"));
-					});
-			(["strike", "sweep", "guard", "dodge"].forEach((w, j) => {
-				((S[w] = t.btn(`${a.mv[w]}`, "font-size:15px;padding:16px 2px;line-height:1.3", () => g(w))),
-					(S[w].innerHTML = `${a.mv[w]}<br><small style="opacity:.7">${o[w]}</small>`));
-			}),
-				(t.info.innerHTML = `${a.name}${a.known ? `，是${a.tn}一路` : ""}。看他起手的架勢，<b>在他出招前</b>點對應的招去克他。<br><small>${a.known ? "你認得這路：他愛虛晃，起手的架勢未必是真的。" : "看清楚再出招，他也可能虛晃一槍。"}（鍵盤 1–4 也行）</small>`));
-			{
-				const w = (j) => (j >= 60 ? "紮實" : j >= 30 ? "小成" : j >= 10 ? "入門" : "生疏");
-				t.info.innerHTML += `<br><small style="opacity:.75">功底：下盤${w(a.leg || 0)}・臂力${w(a.arm || 0)}・步法${w(a.step || 0)}</small>`;
-			}
-			const B = { strike: "格擋或閃避", sweep: "直擊", guard: "橫掃", dodge: "橫掃" },
-				k = () => {
-					const w = f.next();
-					if (!w) {
-						x();
-						return;
-					}
-					if (
-						((d.b = w.b),
-						(d.ph = "tell"),
-						(d.t = 0),
-						(d.T = Math.max(0.85, h * (0.85 + Math.random() * 0.35) * (1 - 0.04 * Math.min(5, d.r)))),
-						(d.sel = null),
-						F(),
-						(d.fe = Math.random() < r),
-						d.fe)
-					) {
-						const j = ["strike", "sweep", "guard", "dodge"].filter((R) => R !== w.b);
-						d.show = j[Math.floor(Math.random() * 3)];
-					} else d.show = w.b;
-					d.msg = "";
-				},
-				A = (w, j, R, T, y, L, W) => {
-					(n.save(),
-						n.translate(w + (L || 0), j),
-						n.scale(R, 1),
-						(n.strokeStyle = y),
-						(n.fillStyle = y),
-						(n.lineWidth = 5),
-						(n.lineCap = "round"));
-					const J = (O, nt, rt, K) => {
-						(n.beginPath(), n.moveTo(O, nt), n.lineTo(rt, K), n.stroke());
-					};
-					let z = 0,
-						H = -62;
-					(T === "strike" && (z = 10),
-						T === "dodge" && (z = -16),
-						T === "sweep" && ((H = -42), (z = 6)),
-						J(0, 0, z, H + 14),
-						n.beginPath(),
-						n.arc(z + 2, H, 9, 0, 7),
-						n.fill(),
-						T === "sweep"
-							? (J(0, 0, -16, 22), J(0, 0, 34, 24), J(z, H + 18, 10, -14), J(z, H + 18, -12, -14))
-							: (J(0, 0, -12 + (T === "dodge" ? -6 : 0), 34), J(0, 0, 14 + (T === "dodge" ? -2 : 0), 34)),
-						T === "strike"
-							? (J(z, H + 18, z + 38, H + 18),
-								J(z, H + 20, z - 8, H + 40),
-								W === "blade"
-									? ((n.lineWidth = 3), J(z + 38, H + 18, z + 62, H + 12))
-									: W === "spear" && ((n.lineWidth = 3), J(z - 4, H + 18, z + 70, H + 18)))
-							: T === "guard"
-								? (J(z, H + 20, z + 18, H + 8),
-									J(z, H + 24, z + 16, H + 40),
-									(n.lineWidth = 7),
-									J(z + 18, H + 4, z + 18, H + 44))
-								: T === "dodge"
-									? (J(z, H + 20, z - 8, H + 44), J(z, H + 20, z + 14, H + 40))
-									: T === "sweep" || (J(z, H + 20, z + 16, H + 34), J(z, H + 20, z + 6, H + 40)),
-						n.restore());
-				},
-				N = (w, j, R, T) => {
-					n.fillStyle = T;
-					for (let y = 0; y < R; y++) {
-						const L = (y / R) * 6.283 + d.t * 6;
-						n.fillRect(w + Math.cos(L) * 18 - 2, j + Math.sin(L) * 18 - 2, 4, 4);
-					}
-				};
-			let Q = performance.now();
-			const b = (w) => {
-				if (d.over) return;
-				const j = Math.max(0, Math.min(0.05, (w - Q) / 1e3));
-				((Q = w), (d.t += j), (n.fillStyle = "#1c1814"), n.fillRect(0, 0, l, i));
-				const R = n.createLinearGradient(0, 200, 0, i);
-				(R.addColorStop(0, "#5a4a30"),
-					R.addColorStop(1, "#2a2218"),
-					(n.fillStyle = R),
-					n.fillRect(0, 232, l, i - 232),
-					(n.fillStyle = "rgba(255,255,255,.07)"));
-				for (let nt = 0; nt < 8; nt++) n.fillRect(nt * 50 + 6, 232, 3, i);
-				((n.fillStyle = "#e8d8a8"),
-					(n.font = "bold 13px serif"),
-					(n.textAlign = "left"),
-					n.fillText("你", 16, 22),
-					(n.textAlign = "right"),
-					n.fillText(a.name, l - 16, 22));
-				for (let nt = 0; nt < 5; nt++)
-					((n.fillStyle = nt < d.hp[0] ? "#3a9a5a" : "#2a2a2a"),
-						n.fillRect(16 + nt * 22, 30, 18, 8),
-						(n.fillStyle = nt < d.hp[1] ? "#c8402a" : "#2a2a2a"),
-						n.fillRect(l - 16 - (nt + 1) * 22 + 4, 30, 18, 8));
-				((n.textAlign = "center"),
-					(n.fillStyle = "#b8a078"),
-					(n.font = "12px serif"),
-					n.fillText(`第 ${Math.min(5, d.r + 1)} / 5 合`, l / 2, 22));
-				let T = d.sel || "idle",
-					y = "idle",
-					L = 0,
-					W = 0,
-					J = 0,
-					z = 0;
-				if ((d.ph === "idle" && d.t > 0.7 && !d.fin && k(), d.ph === "tell")) {
-					const nt = d.t / d.T;
-					if (
-						((y = d.fe && nt < 0.72 ? d.show : d.b),
-						d.fe && nt >= 0.72 && !d.sw && ((d.sw = 1), Ot(220, 0.06, 0.04)),
-						(W = Math.sin(d.t * 30) * (1 + nt * 2)),
-						(n.fillStyle = "#3a2a1c"),
-						n.fillRect(100, 56, 160, 6),
-						(n.fillStyle = nt < 0.7 ? "#d8a848" : "#d84a28"),
-						n.fillRect(100, 56, 160 * (1 - Math.min(1, nt)), 6),
-						d.t >= d.T)
-					) {
-						const rt = d.sel || "guard",
-							K = f.do(rt);
-						if (!K) {
-							x();
-							return;
-						}
-						((d.o = K.o),
-							(d.ph = "clash"),
-							(d.t = 0),
-							(d.sw = 0),
-							(d.res = K),
-							(d.chose = rt),
-							(d.nosel = !d.sel),
-							K.o > 0
-								? (d.hp[1]--, d.w++, Ot(520, 0.12, 0.07))
-								: K.o < 0
-									? (d.hp[0]--, d.l++, Ot(150, 0.2, 0.07))
-									: Ot(340, 0.1, 0.05),
-							d.r++);
-					}
-				} else if (d.ph === "clash") {
-					((y = d.res.b), (T = d.chose));
-					const nt = Math.min(1, d.t / 0.25);
-					(d.o > 0
-						? (z = 26 * nt * (1 - Math.max(0, (d.t - 0.5) / 0.4)))
-						: d.o < 0
-							? (J = -26 * nt * (1 - Math.max(0, (d.t - 0.5) / 0.4)))
-							: ((J = -8 * nt), (z = 8 * nt)),
-						(d.msg = d.nosel ? "來不及出招！" : d.o > 0 ? "得手！" : d.o < 0 ? "吃了一下" : "各自退開"),
-						d.res.e && !d.nosel
-							? (d.sub = {
-									leg: ["下盤穩，硬是接住了", "下盤穩，反把他震開"],
-									arm: ["臂力足，拼了個平手", "臂力足，壓過了他"],
-									step: ["步法快，堪堪躲開", "步法快，閃身還了一手"],
-								}[d.res.e][d.o > 0 ? 1 : 0])
-							: (d.sub = ""),
-						d.t > 1.15 &&
-							(d.res.end
-								? ((d.ph = "over"),
-									(d.t = 0),
-									(t.row.innerHTML = ""),
-									(t.info.innerHTML = `${d.w} 勝 ${d.l} 負。`),
-									t.btn("收勢", "background:#6a4a1a;border-color:#da6;font-weight:700;padding:18px", () => x()),
-									(d.fin = !0))
-								: ((d.ph = "idle"), (d.t = 0))));
-				} else d.ph === "over" && ((y = "idle"), (T = "idle"));
-				const H = 110 + J,
-					O = 250 + z;
-				if (
-					((n.fillStyle = "rgba(0,0,0,.35)"),
-					n.beginPath(),
-					n.ellipse(H, 234, 28, 6, 0, 0, 7),
-					n.fill(),
-					n.beginPath(),
-					n.ellipse(O, 234, 28, 6, 0, 0, 7),
-					n.fill(),
-					A(H, 196, 1, T, "#8ac8d8", 0, a.sty === "blade" ? "blade" : a.sty === "spear" ? "spear" : ""),
-					A(O, 196, -1, y, d.ph === "tell" && d.fe && d.t / d.T < 0.72 ? "#d8a878" : "#d89a78", W, ""),
-					d.ph === "clash")
-				) {
-					const nt = (H + O) / 2;
-					(d.o > 0 ? N(O - 30, 150, 8, "#ffdf7a") : d.o < 0 ? N(H + 30, 150, 8, "#ff7a5a") : N(nt, 150, 6, "#cfd8e0"),
-						(n.font = "bold 26px serif"),
-						(n.fillStyle = d.o > 0 ? "#ffdf7a" : d.o < 0 ? "#ff9a7a" : "#d8d8d8"),
-						(n.textAlign = "center"),
-						n.fillText(d.msg, l / 2, 96),
-						(n.font = "12px serif"),
-						(n.fillStyle = "#b8a078"),
-						n.fillText(`你${o[T]}　他${o[d.res.b]}`, l / 2, 118));
-				}
-				(d.ph === "tell" &&
-					((n.font = "13px serif"),
-					(n.fillStyle = "#b8a078"),
-					(n.textAlign = "center"),
-					n.fillText(d.fe && d.t / d.T >= 0.72 ? "變招了！" : "他動了——", l / 2, 90)),
-					d.ph === "clash" &&
-						d.sub &&
-						((n.font = "13px serif"),
-						(n.fillStyle = "#9ad0a8"),
-						(n.textAlign = "center"),
-						n.fillText(d.sub, l / 2, 262)));
-				for (let nt = 0; nt < 5; nt++)
-					((n.fillStyle = nt < d.r ? "#d8a848" : "#3a3228"),
-						n.beginPath(),
-						n.arc(l / 2 - 40 + nt * 20, 296, 5, 0, 7),
-						n.fill());
-				c = requestAnimationFrame(b);
-			};
-			((c = requestAnimationFrame(b)), (window.__duel = { st: d, finish: x, T: h }));
 		}
 		const ai = [
 			["學而時□之，不亦說乎", "習", "復溫研"],
