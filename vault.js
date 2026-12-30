@@ -50,6 +50,7 @@
     d.innerHTML="<h3>留哪一卷？</h3><p></p><p></p><small>已有雲端進度時，僅可接續雲端或取消登入。角色、輪迴點、成就與結局一併替換，無法合併或復原。</small>"
     const p=d.querySelectorAll("p")
     p[0].textContent="本機　"+describe(a);p[1].textContent="雲端　"+describe(b)
+    if(!b)d.querySelector("small").textContent="這個 Google 帳號尚無進度，是否將目前的訪客存檔轉入？"
     if(!b&&a?.gifts?.tradeSeal)d.querySelector("small").textContent="這份存檔已參與市集，請用原 Google 帳號接續，或取消登入繼續訪客遊玩。"
     if(side){
      button(side==="up"?(b?"確認用本機覆蓋雲端":"確認轉入 Google"):(a?"確認用雲端覆蓋本機":"確認接續雲端"),()=>resolve(side))
@@ -65,38 +66,74 @@
   })
  }
  function stop(){
+  const base=baseline()
+  if(user&&base?.id===user.id&&base.pending)remember(user,base.revision,base.hash)
   clearTimeout(timer);user=null;dirty=false;blocked=false;tell("訪客 · 本機自動存檔")
  }
  function error(e){
   return e.status===409?"雲端已有新進度，請重新登入比對。":e.status===401?"登入逾期，請重新登入。":e.message?.includes("進度")||e.message?.includes("存檔")?e.message:"未能同步，請保留本機資料並重試。"
  }
+ // One local slot. Track only its account, acknowledged revision and progress digest.
+ const marker="fsl.sync.v1"
+ function baseline(){
+  try{return JSON.parse(localStorage.getItem(marker))}catch{return null}
+ }
+ function remember(v,revision,hash,pending=false){
+  if(!v?.id||frozen)return
+  try{localStorage.setItem(marker,JSON.stringify({id:v.id,revision,hash,pending}))}
+  catch{try{localStorage.removeItem(marker)}catch{}}
+ }
+ async function digest(data){
+  if(!data)return null
+  const {edition,t,...progress}=data
+  progress.save=game.canonicalLife(progress.save)
+  const text=JSON.stringify(progress,(_,x)=>x&&typeof x==="object"&&!Array.isArray(x)
+    ?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x)
+  const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(text))
+  return Array.from(new Uint8Array(bytes),v=>v.toString(16).padStart(2,"0")).join("")
+ }
+ async function acknowledge(data){
+  const hash=await digest(data)
+  remember(user,rev,hash,dirty)
+ }
  async function connect(v){
   if(writing||!game.cover())throw Error("請回到封面再登入。")
   const d=modal()
   try{
-   d.textContent="正在核對兩地的進度…"
-   const a=game.read(),r=await call(v,"loadLife"),b=r.rev?await unpack(r.body):null
-   const migrated=game.retireShop(b?.meta);let uploadMigration=migrated
-   const local=JSON.stringify(a)
-   rev=r.rev
-   if(local!==JSON.stringify(b)){
-    const side=await choose(d,a,b)
-    if(!side)return false
-    d.textContent="正在接續此生…"
+   d.textContent="正在接續 Google 進度…"
+   const a=game.read(),local=JSON.stringify(a),base=baseline()
+   const r=await call(v,"loadLife"),b=r.rev?await unpack(r.body):null
+   const migrated=game.retireShop(b?.meta)
+   const [here,there]=await Promise.all([digest(a),digest(b)])
+   const sameAccount=v.id&&base?.id===v.id
+   const check=()=>{
     if(frozen||!game.cover()||local!==JSON.stringify(game.read()))throw Error("本機進度已變，請重新登入。")
-    if(side==="up"&&!rev){
-     uploadMigration=false
-     const body=await pack(local)
-     if(frozen||local!==JSON.stringify(game.read()))throw Error("本機進度已變，請重新登入。")
-     rev=(await call(v,"saveLife",{rev,body,importGuest:true})).rev
-    }else{
-     if((await call(v,"loadLife")).rev!==rev)throw {status:409}
-     if(local!==JSON.stringify(game.read())||!game.replace(b))throw Error("本機存檔未替換，請確認可用空間。")
-    }
    }
-   if(frozen)throw Error("本機進度已變，請重新登入。")
-   if(uploadMigration){const body=await pack(JSON.stringify(b));rev=(await call(v,"saveLife",{rev,body})).rev}
-   user=v;blocked=dirty=false;tell("Google · 已同步")
+   check()
+   let side="same",revision=r.rev
+   if(here!==there){
+    if(!a)side="down"
+    else if(sameAccount&&here===base.hash&&b&&revision>=base.revision)side="down"
+    else if(sameAccount&&base.pending&&base.revision===revision&&base.hash===there&&
+            a.gifts?.tradeSeal===b?.gifts?.tradeSeal)side="up"
+    else side=await choose(d,a,b)
+    if(!side)return false
+    check()
+   }
+   if(side==="up"||migrated){
+    const body=await pack(side==="up"?local:JSON.stringify(b))
+    check()
+    revision=(await call(v,"saveLife",{rev:revision,body,importGuest:!revision&&side==="up"&&!sameAccount})).rev
+    check()
+   }
+   if(side==="down"){
+    if((await call(v,"loadLife")).rev!==revision)throw {status:409}
+    check()
+    if(!game.replace(b))throw Error("本機存檔未替換，請確認可用空間。")
+   }
+   rev=revision;user=v;blocked=dirty=false
+   remember(v,rev,side==="up"?here:there)
+   tell("Google · 已同步")
    return true
   }catch(e){alert(error(e));return false}finally{d.close();d.remove()}
  }
@@ -107,9 +144,10 @@
   try{
    const data=game.read()
    if(!data)throw Error("本機存檔為空，已停止同步。")
-   const body=await pack(JSON.stringify(data))
+   const text=JSON.stringify(data),body=await pack(text)
    if(blocked)return
    rev=(await call(user,"saveLife",{rev,body})).rev
+   await acknowledge(JSON.parse(text))
    if(!blocked&&dirty&&!timer)timer=setTimeout(flush,1000)
   }catch(e){
    dirty=true;blocked=!!e.status&&e.status<500
@@ -122,6 +160,10 @@
  }
  function change(){
   if(!user||blocked)return
+  if(!dirty){
+   const base=baseline()
+   if(base?.id===user.id&&base.revision===rev)remember(user,rev,base.hash,true)
+  }
   dirty=true;tell("Google · 待同步")
   if(!timer)timer=setTimeout(flush,6000)
  }
@@ -155,6 +197,7 @@
     blocked=true
     throw Error("點數已入雲端，請重新登入並接續雲端。")
    }
+   await acknowledge(data)
   }catch(e){
    blocked=true;tell("請重新登入比對進度。")
    throw Error("請重新登入並核對雲端點數後再試。")
@@ -173,6 +216,7 @@
    try{
     rev=(await call(user,"world",{...payload,rev,body})).rev
     if(frozen||!game.applyCross(data,payload.act==="birth"))throw Error()
+    await acknowledge(data)
     tell("Google · 已同步")
    }catch(e){
     blocked=true;tell("請重新登入比對。")
@@ -185,9 +229,11 @@
   if(!user||writing||dirty||blocked||frozen||game.read()?.meta?.pts!==pts)throw Error("請先同步進度再修訂。")
   writing=true
   try{
+   const paid=JSON.parse(JSON.stringify(game.read()))
+   paid.meta.pts=pts-50
    const r=await call(user,"hallWrite",{profile,rev:hallRev,lifeRev:rev,fee:50})
    if(r.lifeRev!==rev+1||r.pts!==pts-50||!game.payHall(pts))throw Error()
-   rev=r.lifeRev
+   rev=r.lifeRev;await acknowledge(paid)
   }catch(e){
    if(e.status===400)throw Error("名籍或點數不符，未扣點。")
    blocked=true;tell("請重新登入並接續雲端。")
@@ -203,7 +249,7 @@
    const r=await call(user,'world',{...payload,act:'market',rev})
    const next=await unpack(r.body)
    if(blocked||frozen||dirty||r.rev!==rev+1||before!==JSON.stringify(game.read())||!game.applyCross(next,false))throw Error()
-   rev=r.rev;tell("Google · 已同步")
+   rev=r.rev;await acknowledge(next);tell("Google · 已同步")
   }catch(e){
    if(e.status===400)throw e
    blocked=true;tell('請重新登入並接續雲端。')
