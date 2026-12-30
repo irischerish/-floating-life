@@ -214,21 +214,38 @@
   d.oncancel=e=>{e.preventDefault();finish('off')}
  }
  const enabled=()=>active?.token&&readPref(key('pact'))&&readPref(key('talk'))==='on'
+ const approved=new WeakSet()
  async function speak(m,prefix,save){
-  if(!enabled()||!m?.voice)return
-  const {reply,ask,note,echo}=m.voice,token=active.token
-  const box=document.getElementById('chlog'),el=box?.querySelector('.chm.she:last-child'),node=el?.lastChild
-  if(!node||node.nodeType!==3||node.data!==reply.t||!ask||[ask,echo,reply.t].some(t=>/@|https?:|\d{6}|電話|地址|密碼|裸照|自殺|自殘|性行為|色情/i.test(t)))return
+  if(!enabled())return
+  const box=document.getElementById('chlog'),el=box?.querySelector('.chm.she:last-child'),label=el?.querySelector('em')
+  if(!label)return
+  const mark=s=>{const hint=document.createElement('small');hint.textContent=' · '+s;label.append(hint)}
+  if(!m?.voice){mark('原有對白');return}
+  const {reply,ask,note,me}=m.voice,token=active.token
+  const sensitive=t=>/@|https?:|\d{6}|電話|地址|密碼|裸照|自殺|自殘|性行為|色情/i.test(t)
+  if(!ask||sensitive(ask)){mark('原有對白');return}
+  const history=[]
+  for(const x of m.voice.history||[]){
+   if(!approved.has(x)||sensitive(x.t)){history.length=0;continue}
+   history.push({who:x.who,t:x.t.slice(0,80)})
+  }
+  if(history[0]?.who==='she')history.shift()
   const fields=['say','go'].map(x=>document.getElementById(prefix+x)).filter(x=>x&&!x.disabled)
-  fields.forEach(x=>x.disabled=true);node.data='……'
+  fields.forEach(x=>x.disabled=true)
+  const node=document.createTextNode('……')
+  el.replaceChildren(label,node)
+  let reason='暫用原有對白'
   try{
-   const r=await apiCall({op:'whisper',token,agreed:1,note,ask,echo,draft:reply.t})
-   if(node.isConnected&&enabled()&&token===active.token&&typeof r.line==='string'&&r.line){
-    reply.t=r.line;reply.inspired=true;el.querySelector('em').append(' · AI');save()
-   }
-  }catch{}finally{
-   node.data=reply.t;fields.forEach(x=>x.disabled=false)
-   if(node.isConnected)box.scrollTop=box.scrollHeight
+   const r=await apiCall({op:'whisper',token,agreed:1,note,ask,history})
+   if(el.isConnected&&enabled()&&token===active.token&&typeof r.line==='string'&&r.line){
+    reply.t=r.line;reply.inspired=true;reason='AI'
+    if(me)approved.add(me);approved.add(reply);save()
+   }else if(r.reason==='limit')reason='今日額滿'
+   else if(r.reason==='busy')reason='稍候再試'
+   else if(r.reason==='service')reason='暫未連上'
+  }catch(e){reason=e.status===401?'請重新登入':'暫未連上'}finally{
+   node.data=reply.t;mark(reason);fields.forEach(x=>x.disabled=false)
+   if(el.isConnected)box.scrollTop=box.scrollHeight
   }
  }
  return {sign,accountSign,settings,enter,speak}
