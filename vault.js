@@ -25,7 +25,7 @@
  }
  async function call(v,op,args={}){
   const res=await fetch("https://fusheng-renjian.fusheng-iris.workers.dev/v1",{method:"POST",credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(15000),body:JSON.stringify({op,token:v.token,...args})})
-  if(!res.ok)throw Object.assign(Error(),{status:res.status})
+  if(!res.ok)throw Object.assign(Error((await res.json().catch(()=>({}))).error||"連線失敗"),{status:res.status})
   const r=await res.json()
   if(!Number.isSafeInteger(r.rev)||r.rev<0||(op==="loadLife"&&!!r.rev!==!!r.body)||(op==="saveLife"&&r.rev!==args.rev+1))throw Error()
   return r
@@ -47,14 +47,15 @@
     el.onclick=fn;d.append(el)
    }
    function show(side){
-    d.innerHTML="<h3>留哪一卷？</h3><p></p><p></p><small>此處只留一份進度。角色、輪迴點、成就與結局一併替換，無法合併或復原。</small>"
+    d.innerHTML="<h3>留哪一卷？</h3><p></p><p></p><small>已有雲端進度時，僅可接續雲端或取消登入。角色、輪迴點、成就與結局一併替換，無法合併或復原。</small>"
     const p=d.querySelectorAll("p")
     p[0].textContent="本機　"+describe(a);p[1].textContent="雲端　"+describe(b)
+    if(!b&&a?.gifts?.tradeSeal)d.querySelector("small").textContent="這份存檔已參與市集，請用原 Google 帳號接續，或取消登入繼續訪客遊玩。"
     if(side){
      button(side==="up"?(b?"確認用本機覆蓋雲端":"確認轉入 Google"):(a?"確認用雲端覆蓋本機":"確認接續雲端"),()=>resolve(side))
      button("返回比對",()=>show())
     }else{
-     if(a)button(b?"本機覆蓋雲端":"將訪客進度轉入 Google",()=>show("up"))
+     if(a&&!b&&!a.gifts?.tradeSeal)button("將訪客進度轉入 Google",()=>show("up"))
      if(b)button(a?"雲端覆蓋本機":"接續雲端進度",()=>show("down"))
     }
     button("取消登入",()=>resolve(null))
@@ -83,11 +84,11 @@
     if(!side)return false
     d.textContent="正在接續此生…"
     if(frozen||!game.cover()||local!==JSON.stringify(game.read()))throw Error("本機進度已變，請重新登入。")
-    if(side==="up"){
+    if(side==="up"&&!rev){
      uploadMigration=false
      const body=await pack(local)
      if(frozen||local!==JSON.stringify(game.read()))throw Error("本機進度已變，請重新登入。")
-     rev=(await call(v,"saveLife",{rev,body})).rev
+     rev=(await call(v,"saveLife",{rev,body,importGuest:true})).rev
     }else{
      if((await call(v,"loadLife")).rev!==rev)throw {status:409}
      if(local!==JSON.stringify(game.read())||!game.replace(b))throw Error("本機存檔未替換，請確認可用空間。")
@@ -193,5 +194,21 @@
    throw Error("請重新登入核對雲端名籍與點數，勿重複送出。")
   }finally{writing=false}
  }
- window.fslVault={revise,cross,collect,connect,stop,change,flush,status:()=>status,busy:()=>writing,pending:()=>dirty}
+ async function market(payload,expected){
+  await flush()
+  if(!user||dirty||writing||blocked||frozen||rev!==expected)throw Error('請刷新市集並確認雲端進度。')
+  const before=JSON.stringify(game.read())
+  writing=true
+  try{
+   const r=await call(user,'world',{...payload,act:'market',rev})
+   const next=await unpack(r.body)
+   if(blocked||frozen||dirty||r.rev!==rev+1||before!==JSON.stringify(game.read())||!game.applyCross(next,false))throw Error()
+   rev=r.rev;tell("Google · 已同步")
+  }catch(e){
+   if(e.status===400)throw e
+   blocked=true;tell('請重新登入並接續雲端。')
+   throw Error('進度需核對，請重新登入並接續雲端，勿重複送出。')
+  }finally{writing=false}
+ }
+ window.fslVault={market,revise,cross,collect,connect,stop,change,flush,status:()=>status,busy:()=>writing,pending:()=>dirty}
 })()

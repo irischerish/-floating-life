@@ -53,7 +53,7 @@
   #fslLogin .gis{display:flex;justify-content:center;min-width:0}
   </style><div class="moon"><h2>浮生錄</h2>一世一卷　故人可尋
   <svg viewBox="0 0 400 55" aria-hidden="true"><path fill="#819689" d="M0 9L54 21 86 14 209 46 339 8 400 29V55H0Z"/><path fill="#a8b099" d="M0 16L101 39 145 24 272 47 400 20V55H0Z"/><path fill="#faf3df" d="M0 35Q172 67 400 33V55H0Z"/></svg></div>
-  <div class="fslLoginPane"><strong></strong><label style="display:block;margin:10px 0;font-size:15px"><input type="checkbox" checked id="keepLogin" style="width:auto"> 記住此裝置 30 天（共用裝置請取消）</label><div class="gis"></div><p role="status"></p><button class="fslSignIn"></button><button class="guest"></button><small>登入後同步一份進度。若有差異，由你決定以哪一份覆蓋另一份。共用裝置的其他使用者仍可讀取本機存檔。</small></div>`
+  <div class="fslLoginPane"><strong></strong><label style="display:block;margin:10px 0;font-size:15px"><input type="checkbox" checked id="keepLogin" style="width:auto"> 記住此裝置 30 天（共用裝置請取消）</label><div class="gis"></div><p role="status"></p><button class="fslSignIn"></button><button class="guest"></button><small>登入後同步一份進度。首次可轉入訪客存檔，已有進度時以雲端為準。共用裝置的其他使用者仍可讀取本機存檔。</small></div>`
   const get=s=>d.querySelector(s),title=get("strong"),note=get("[role=status]"),main=get(".fslSignIn"),guest=get(".guest"),gis=get(".gis")
   function render(){
    get("#keepLogin").parentElement.style.display=active?"none":"block"
@@ -379,8 +379,9 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
  function estate(){
   const p=state.profile
   const spots=[['正堂',50,23,()=>view(true)],['童房',16,44,nurseryPage],['月老祠',83,42,()=>worldPage('match')],['藏書樓',22,76,()=>worldPage('treasure')],['會友亭',80,76,()=>friendsPage()]]
-  frame('<section><h2>'+esc(p.surname)+'氏宗祠 · '+esc(p.house)+'</h2><div class="estateMap">'+spots.map(([name,x,y],i)=>'<button data-spot="'+i+'" style="left:'+x+'%;top:'+y+'%" '+(i===4&&local()?'disabled':'')+'><span>'+name+'</span></button>').join('')+'</div><p><small>輕點屋舍入內。正堂可閱家譜、領取聯姻獎勵。</small></p><footer><button id="kinHome" class="main">宗族往來</button><button id="kinInfo">名籍與門望</button></footer></section>')
+  frame('<section><h2>'+esc(p.surname)+'氏宗祠 · '+esc(p.house)+'</h2><div class="estateMap">'+spots.map(([name,x,y],i)=>'<button data-spot="'+i+'" style="left:'+x+'%;top:'+y+'%" '+(i===4&&local()?'disabled':'')+'><span>'+name+'</span></button>').join('')+'</div><p><small>輕點屋舍入內。正堂可閱家譜、領取聯姻獎勵。</small></p><footer><button id="kinHome" class="main">宗族往來</button><button id="kinMarket">全服市集</button><button id="kinInfo">名籍與門望</button></footer></section>')
   find('#kinHome').onclick=()=>worldPage('home')
+  find("#kinMarket").onclick=()=>worldPage("market")
   find('#kinInfo').onclick=()=>view(true)
   for(const b of d.querySelectorAll('[data-spot]'))b.onclick=spots[b.dataset.spot][3]
  }
@@ -520,7 +521,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
  function announcement(b){
   const a=document.createElement('details')
   a.style.cssText='margin:12px auto;max-width:620px;line-height:1.8;text-align:left'
-  a.innerHTML=`<summary style="cursor:pointer"><img src="./thread.png" alt="一線成雙" style="display:block;width:100%;border-radius:8px">線上大改版 · 一線成雙　｜　首十組聯姻有禮 ▾</summary>
+  a.innerHTML=`<summary style="cursor:pointer;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px 0 5px;border:1px solid #bba379;background:#fff5df;color:#713a2e;border-radius:24px;font-size:15px;line-height:1.4"><img src="./swallow.png" alt="" width="35" height="35" style="border-radius:50%;object-fit:cover">一線成雙 <span aria-hidden="true">▾</span></summary>
   <p>從前，送兒女出門，故事就寫到了這裡。如今，紅線的另一端，也有一戶人家，正等著這封庚帖。</p>
   <p>以 Google 登入，在「線上宗祠」題下雅名。養大兒女，備好新居與妝聘，從紅娘館前往月老祠，與另一位玩家結親。一日之後，兩家便可共讀兒女一生的合傳。</p>
   <img src="./swallow.png" alt="雙燕同心限定徽章" width="88" style="float:right;margin:6px;border-radius:50%">
@@ -528,13 +529,124 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
   <p>全服最先締約的十組，兩家各贈三生石十連券一張。第一組另得「雙燕同心」限定徽章，兩位家主的雅名將寫進下一版茶樓傳說。</p>
   <p>依伺服器締約先後為準，同兩家只計首次。回封面進宗祠領券，再到三生石以券求十籤。重複每籤返三點。</p>
   <p>童房裡，寶寶也學會了慢慢往前爬。好友來訪時，別忘了摸摸他。</p>
-  <small>訪客仍可獨自遊玩。首次登入請看清兩份進度，再選擇要保留的一卷，覆蓋後無法合併。</small>`
+  <small>訪客仍可獨自遊玩。無雲端存檔時可轉入訪客進度。已有存檔時以雲端為準。</small>`
   b.before(a)
+ }
+ css.textContent+=`
+ #familyHall .bazTabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+ #familyHall .bazTabs button{flex:auto;min-height:44px}
+ #familyHall .bazGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px;margin-top:12px}
+ #familyHall .bazLot{padding:15px;background:linear-gradient(120deg,#fffaf0,#f5ecd8);border:1px solid #cdb78f;border-radius:6px;display:flex;align-items:center;gap:12px}
+ #familyHall .bazLot>div:last-child{flex:1;min-width:0}
+ #familyHall .bazLot h3{margin:0;font-size:17px}
+ #familyHall .bazLot button{width:100%;margin:7px 0 0}
+ #familyHall .bazLot strong{color:#914128;font-size:18px}
+ #familyHall .bazArt{width:86px;text-align:center;font-size:13px;color:#55422b}
+ #familyHall .bazArt strong{display:none!important}
+ #familyHall .bazArt svg{max-width:100%}
+ #familyHall .bazSeal{display:inline-grid;width:60px;height:60px;place-items:center;background:#e5eadf;color:#365b50;border:4px double #8b967a;border-radius:50%;font-size:26px}
+ #familyHall .bazBar{display:flex;gap:6px}#familyHall .bazBar button{white-space:nowrap}
+ #familyHall .bazForm{max-width:600px;margin:12px auto;padding:16px;background:#fffaf0;border-block:3px double #bda67a}
+ `
+ let marketMode='sell',marketOffset=0,marketQuery=''
+ async function marketPage(note=''){
+  const request=++requestNo
+  tab='market'
+  frame('<section><p>正在核對貨簿…</p></section>')
+  try{
+   await window.fslVault.flush()
+   if(!d.open||request!==requestNo)return
+   const m=await getWorld('market',{opType:'list',side:marketMode,offset:marketOffset,query:marketQuery})
+   if(!d.open||request!==requestNo)return
+   const occupied=side=>m.mine.filter(a=>a.side===side).length
+   const waiting=m.mine.filter(a=>a.filled).length
+   const modes={sell:'逛攤',buy:'求購帖',post:'擺攤',want:'求購',records:'成交簿',prices:'行情',mine:'我的貨單'+(waiting?' · '+waiting+' 待領':'')}
+   const control=(op,label,off=false)=>'<button type="button" data-mkt="'+op+'" '+(off?'disabled':'')+'>'+label+'</button>'
+   const art=name=>window.familyGame.exhibit(name)||'<span class="bazSeal">'+esc(name.replace(/^曬乾的/,'')[0])+'</span>'
+   const date=t=>new Date(t+28800000).toISOString().slice(0,16).replace('T',' ')
+   const trace=serial=>serial?control('trace'+serial,'流傳史'):''
+   const quote=name=>{const v=m.stats.find(x=>x.name===name);return v?'近七日 '+v.avg+' 兩／件 · '+v.n+' 筆':'近七日尚無成交'}
+   const records=marketMode==='records'?(await getWorld('market',{opType:'records',offset:marketOffset})).records:[]
+   if(!d.open||request!==requestNo)return
+   const sell=marketMode==='sell',posting=marketMode==='post',mine=marketMode==='mine'
+   const list=mine?m.mine:m.listings
+   const lot=(a,i)=>{
+    const sale=a.side==='sell',item=JSON.parse(a.goods)
+    const label=mine?(a.filled===-1?(sale?'領回商品':'領回 '+a.price+' 兩'):a.filled?sale?'領取 '+(a.price-1)+' 兩':'領貨':'撤單'):(sale?'買下整批':'供貨 · 實收 '+(a.price-1)+' 兩')
+    return '<article class="bazLot"><div class="bazArt">'+art(a.name)+'</div><div><small>'+esc(mine?(a.filled===-1?'到期退回':a.filled?'已成交':'寄存中'):a.seller)+' · '+(sale?'掛售':'求購')+'</small><h3>'+esc(a.name)+' × '+a.qty+'</h3><strong>'+a.price+' 兩</strong>／批'+(item?.perish?' · 鮮貨':'')+(item?.v?'<br><small>每件估值 '+item.v+' 兩</small>':'')+'<small style="display:block">'+quote(a.name)+(!a.filled?'<br>到期 '+date(a.posted+604800000):'')+'</small>'+trace(a.serial)+control('deal'+i,label,!m.ready||!mine&&!!m.hold)+'</div></article>'
+   }
+   const form=posting||marketMode==='want'
+   const choices=posting?m.lots:m.names.map(name=>({name,qty:window.familyGame.exhibit(name)?1:9999}))
+   const select=(arr)=>'<select id="bazItem">'+arr.map((x,i)=>'<option value="'+i+'">'+esc(x.name)+(x.until?'（'+date(x.until)+' 可轉售）':'')+(x.value?' × '+x.qty+'　估值 '+x.value+' 兩／件':'')+'</option>').join('')+'</select>'
+   const content=marketMode==='prices'?box('七日行情',empty('按實際成交總價除以總件數，未扣手續費。')+(m.stats.map(x=>'<p><b>'+esc(x.name)+'</b>　'+x.avg+' 兩／件 · '+x.n+' 筆</p>').join('')||'尚無成交。')):
+    marketMode==='records'?box('兩家往來',(records.slice(0,20).map(x=>'<article><small>'+date(x.stamp)+' · '+(x.bought?'買入':'賣出')+'</small><p>'+esc(x.sellerAlias)+' → '+esc(x.buyerAlias)+'<br>'+esc(x.name)+' × '+x.qty+' · '+x.price+' 兩，賣方實收 '+(x.price-1)+' 兩</p>'+trace(x.serial)+'</article>').join('')||'尚無成交。')+'<footer>'+(marketOffset?control('prev','上一頁'):'')+(records.length>20?control('next','下一頁'):'')+'</footer>'):
+    form?(m.hold?'暫停交易核對中。':!m.ready?'本世尚未就緒。':occupied(posting?'sell':'buy')>=3?'三格已滿，請到「我的貨單」領回銀貨或撤單。':!choices.length?'貨箱、行囊中暫無可掛售的貨物。':'<div class="bazForm"><label>選擇貨物'+select(choices)+'</label><div class="fields"><label>件數<input type="number" min="1" value="1" id="bazQty"></label><label>整批總價（兩）<input type="number" min="2" placeholder="至少 2" id="bazPrice"></label></div><div id="bazInfo"></div><p id="bazResult" aria-live="polite"></p>'+control('post',posting?'寄存貨物並掛售':'寄存銀兩並求購')+'</div>'):
+    (mine?'':'<div class="bazBar"><input id="bazQuery" aria-label="品名" placeholder="搜尋品名" maxlength="20" value="'+esc(marketQuery)+'">'+control('search','查找')+'</div>')+
+    '<div class="bazGrid">'+(list.map(lot).join('')||empty(mine?'尚無貨單。':'暫無符合的貨單。'))+'</div>'+
+    (!mine?'<footer>'+(marketOffset?control('prev','上一頁'):'')+(m.more?control('next','下一頁'):'')+'</footer>':'')
+   frame(banner(state.profile)+'<section id="baz"><footer>'+wbutton('回宗祠','back')+wbutton('合夥行商','go','trade')+control('refresh','刷新')+'</footer><h2>全服市集</h2><small>現銀 '+m.money+' 兩　掛售 '+occupied('sell')+'/3　求購 '+occupied('buy')+'/3　今日成交 '+m.today+' 筆</small>'+(m.hold?empty(esc(m.hold)+'，暫停交易核對一天。可撤單、領取及繼續遊戲。'):'')+'<p>整批成交，賣方只付 1 兩。撤單全退，成交後到「我的貨單」領取。</p><details><summary>交易須知</summary><p>貨箱採集品與未穿戴的傳世、絕世奇珍可交易。同品同方向只可掛一單。求購按品名收貨，估值不限，須以單批足量貨物供應。每日成交不限筆數。短時間大量重複成交會留記核對。未成交滿七日自動退回「我的貨單」，不收費。掛售與求購各三格，成交、到期後仍占格，領取才釋出。購得後 24 小時方可轉售。市集及流傳史僅展示成交時的家主雅名。掛單與待領銀貨歸家主，換世仍在，可由當世領取。</p></details>'+
+    (!m.ready?empty('目前僅可瀏覽，請先開局或完成當前事件。'):'')+
+    '<div class="bazTabs">'+Object.entries(modes).map(([k,l])=>'<button data-mkt="'+k+'" class="'+(k===marketMode?'main':'')+'">'+l+'</button>').join('')+'</div><p role="status">'+esc(note)+'</p>'+content+'</section>')
+   const amount=()=>Number(find('#bazPrice').value)
+   const choice=()=>choices[+find('#bazItem').value]
+   if(find('#bazItem')){
+    const update=()=>{
+     find('#bazInfo').innerHTML='<small>'+quote(choice().name)+'</small>'+trace(choice().serial)
+     find('[data-mkt=post]').disabled=!!choice().until
+     find('#bazQty').max=choice().qty
+     find('#bazResult').textContent=amount()>=2?'賣方實收 '+(amount()-1)+' 兩，買方支付 '+amount()+' 兩。':'請輸入整批總價。'
+    }
+    find('#bazItem').onchange=find('#bazPrice').oninput=update;update()
+   }
+   find('#baz').onclick=async e=>{
+    const b=e.target.closest('[data-mkt]');if(!b||locking)return
+    const k=b.dataset.mkt
+    if(k.startsWith('trace')){
+     try{
+      const serial=k.slice(5),r=await getWorld('market',{opType:'history',serial})
+      if(!d.open||requestNo!==request)return
+      frame(banner(state.profile)+'<section>'+control('return','返回市集')+box(esc(r.item.name)+' · 流傳史','<div class="bazArt">'+art(r.item.name)+'</div><small>藏品編號 '+esc(serial.slice(0,8))+'</small><p>'+date(r.item.registered)+' · '+esc(r.item.origin)+' 首次登錄於市集。</p>'+(r.history.map(h=>'<p>'+date(h.stamp)+'<br>'+esc(h.sellerAlias)+' 以 '+h.price+' 兩轉予 '+esc(h.buyerAlias)+'。</p>').join('')||'尚未易主。'))+'</section>')
+      find('[data-mkt=return]').onclick=()=>marketPage()
+     }catch(err){if(d.open)warn(err)}
+     return
+    }
+    if(Object.hasOwn(modes,k)){marketMode=k;marketOffset=0;marketQuery='';return marketPage()}
+    if(k==='search'){marketQuery=find('#bazQuery').value;marketOffset=0;return marketPage()}
+    if(k==='refresh')return marketPage()
+    if(k==='prev'||k==='next'){marketOffset+=k==='prev'?-20:20;return marketPage()}
+    let payload,msg
+    if(k==='post'){
+     const {name,index,qty:max}=choice(),price=amount(),qty=Number(find('#bazQty').value)
+     if(!Number.isInteger(price)||price<2||price>99999999||!Number.isInteger(qty)||qty<1||qty>Math.min(max,9999))return find('#baz [role=status]').textContent='請核對件數與總價，總價至少 2 兩，僅收整數。'
+     payload={opType:'post',name,index,price,qty,side:posting?'sell':'buy'}
+     msg=(posting?'掛售':'求購')+name+' × '+qty+'，整批 '+price+' 兩。'+(posting?'先寄存貨物，成交實收 '+(price-1)+' 兩。':'先寄存 '+price+' 兩，依品名收貨。')
+    }else{
+     const a=list[+k.slice(4)]
+     const opType=mine?a.filled>0?'claim':'cancel':'fill'
+     payload={opType,target:a.id}
+     msg=b.textContent+' · '+a.name+' × '+a.qty+'，整批 '+a.price+' 兩。'
+     if(!mine&&!sell){
+      const options=m.lots.filter(l=>!l.until&&l.name===a.name&&l.qty>=a.qty).sort((x,y)=>x.value-y.value)
+      if(!options.length)return find('#baz [role=status]').textContent='沒有單批足量的同名貨物。'
+      payload.index=options[0].index
+      msg+='交出每件估值 '+options[0].value+' 兩的貨物。'
+     }
+    }
+    if(!confirm(msg+'確定辦理？'))return
+    locking=true;b.disabled=true
+    try{
+     await window.fslVault.market(payload,m.rev)
+     if(payload.opType==='post'){marketMode='mine';marketOffset=0}
+     await marketPage('已辦妥。')
+    }catch(err){warn(err);find('[role=alert]').scrollIntoView({block:'nearest'})}
+    finally{locking=false;b.disabled=false}
+   }
+  }catch(e){if(d.open&&request===requestNo)warn(e)}
  }
  const shelf=rows=>'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr));gap:10px">'+rows+'</div>'
  const showTreasure=(name,foot)=>{const art=window.familyGame.exhibit(name);return art?'<div style="text-align:center;background:#f9edd3;color:#452e19;border:4px double #946b40;padding-bottom:10px">'+art+'<div>'+foot+'</div></div>':''}
- const pages={home:"宗族",send:"送子成家",match:"天下婚帖",offers:"往來庚帖",book:"夫妻合傳",birth:"投生帖",adopt:"慈幼堂",friends:"世交",mail:"驛站",treasure:"珍寶閣",fair:"天下盛會",trade:"商號",news:"天下風聞"}
- const route={hall:"match",home:"home",zdYard:"home",post:"mail",tea:"news",school:"friends",market:"trade",estate:"treasure",orphan:"adopt",temple:"adopt",dojo:"fair",lib:"friends",pawn:"treasure"}
+ const pages={home:"宗族",send:"送子成家",match:"天下婚帖",offers:"往來庚帖",book:"夫妻合傳",birth:"投生帖",adopt:"慈幼堂",friends:"世交",mail:"驛站",treasure:"珍寶閣",fair:"天下盛會",market:"全服市集",trade:"商號",news:"天下風聞"}
+ const route={hall:"match",home:"home",zdYard:"home",post:"mail",tea:"news",school:"friends",market:"market",estate:"treasure",orphan:"adopt",temple:"adopt",dojo:"fair",lib:"friends",pawn:"treasure"}
  const title={hall:"月老祠 · 千里姻緣",home:"拜訪線上宗祠",zdYard:"拜訪線上宗祠",post:"驛站 · 寄送家書",school:"世交 · 登門求學",temple:"慈幼堂 · 認養後人"}
  const wbutton=(label,op,v='',cls='')=>'<button type="button" class="'+cls+'" data-cmd="'+op+'" data-val="'+esc(v)+'">'+esc(label)+'</button>'
  const box=(name,body)=>'<article class="kinbox"><h3>'+esc(name)+'</h3>'+body+'</article>'
@@ -568,7 +680,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
     (t.owner===w.id?t.used?'已投生':(s.canBirth?wbutton("以此帖投生","birth",t.id,"main"):'已收入宗祠，待此生收卷再投生。'):t.owner?'已由別家迎回':had?'本家已迎回一人':wbutton(family?'迎入宗祠':'認養此人','claim',t.id,'main'))+'</p>')
   }
   const menu=group(['send','match','offers','book','birth','adopt'])
-  if(tab==='home')return '<p>月老祠 · 千里姻緣</p>'+menu+'<p>往來與傳承</p>'+group(['friends','mail','treasure','fair','trade','news'])+
+  if(tab==='home')return '<p>月老祠 · 千里姻緣</p>'+menu+'<p>往來與傳承</p>'+group(['friends','mail','treasure','fair','market','trade','news'])+
    box("宗祠來信",'<p>待回庚帖 '+w.offers.filter(x=>self(x.b)?.owner===w.id).length+' · 合傳 '+w.books.filter(x=>x.book).length+' · 可用投生帖 '+w.tickets.filter(x=>x.owner===w.id&&!x.used).length+'</p>'+
     (w.reward?.due?wbutton('領取 '+w.reward.due+' 輪迴點','collect')+'<small> 含童房、合傳與商號所得，於封面領取。</small>':'暫無待領點數。'))+
    box("畫像長廊",wbutton('閱歷代人物與傳家寶','visitHall',w.id))
@@ -589,10 +701,11 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
    }).join('')||empty('可從好友名帖結交新朋友。'))
   if(tab==='treasure')return wbutton("查看珍藏","visitHall",w.id)+empty("傳世、絕世奇珍方可入櫃。每世限留一件圖錄，實物仍在行囊。")+
    (s.sentRelic?empty('本世已收錄。'):s.items.some(Boolean)?shelf(s.items.map((a,i)=>a?showTreasure(a,wbutton('收錄','relic',i)):'').join('')):empty('行囊暫無傳世或絕世奇珍。'))
-  if(tab==='trade')return box("合夥行商",'<p>每日可發一帖。由另一家合夥，期滿一日各得兩點，七日內回來結算。</p>'+['香料','綢緞','茶葉'].map((a,i)=>wbutton(a,'trade',i)).join('')+w.trade.map(a=>'<p>'+esc(a.item)+' · '+(a.partner?'已合夥':a.owner===w.id?'待人合夥':wbutton('一同經營','join',a.id))+' '+left(a.closes-w.now)+'</p>').join(''))
+  if(tab==='trade')return wbutton('全服市集','go','market')+box("合夥行商",'<p>每日可發一帖。由另一家合夥，期滿一日各得兩點，七日內回來結算。</p>'+['香料','綢緞','茶葉'].map((a,i)=>wbutton(a,'trade',i)).join('')+w.trade.map(a=>'<p>'+esc(a.item)+' · '+(a.partner?'已合夥':a.owner===w.id?'待人合夥':wbutton('一同經營','join',a.id))+' '+left(a.closes-w.now)+'</p>').join(''))
   return box('茶樓風聞',w.news.map(x=>'<p>'+pair(x)+'　喜結連理。</p>').join('')||'近日風平浪靜。')+group(['fair','trade'])
  }
  async function worldPage(page='home'){
+  if(page==='market'&&!local())return marketPage()
   if(local()&&page==='fair'){
    frame('<section><h2>天下盛會</h2><p>每週輪比資質、才藝、容貌。每家可免費派一人，取本週能力的八成加上臨場 0 至 20 分，前二十名登榜。</p><p>請回封面登入 Google，建立線上宗祠，即可由家主親赴。無須先有子女。</p></section>')
    return

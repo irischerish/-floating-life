@@ -6683,9 +6683,15 @@ window.rollUpdate={v:"v2.4.6",d:"庭前有客",t:"一線成雙",s:[
  ["月老祠 · 兩家一紙婚書",["養育兒女至十八歲，情分滿四十，備好妝聘與新居。到紅娘館送出婚帖，與另一家互換庚帖，等對方應允。","締約滿現實一天，兩家便可翻閱夫妻合傳。若有兒女，兩家可申領投生帖，每名孩子只託付一家。"]],
  ["首十組聯姻有禮",["!全服前十組成功締約的家主，兩家各得三生石十連券一張。首組也在其內。","第一組兩位家主另得「雙燕同心」紀念徽章，下一版茶樓將以兩人的遊戲雅名傳講這段佳話。","依伺服器締約先後計算，同兩家只計首次。回封面進線上宗祠領券，於三生石免費求十籤，重複每籤返三點。"]],
  ["童房 · 故人來訪",["挑一位小寶寶在童房迎客，好友不必同時上線也能來摸摸他。童房與照料頁的爬行動作一併調整。"]],
- ["訪客與雲端存檔",["訪客仍可獨自遊玩，進度保存在原瀏覽器。登入後若有兩份進度，請先核對姓名、年歲和輪迴點，再選保留哪一卷。覆蓋後無法合併。"]]
+ ["訪客與雲端存檔",["訪客仍可獨自遊玩，進度保存在原瀏覽器。首次可將訪客進度轉入空白帳戶。已有雲端存檔時僅能接續雲端或取消登入，請先核對進度。"]]
 ]};
-const UPD = [window.rollUpdate,previousEdition,
+const beforeMarket=window.rollUpdate;
+window.rollUpdate={v:"v2.4.7",d:"百貨相通",t:"全服市集",s:[
+ ["全服市集",["從宗祠或集市商行入市。每家可掛售三種、求購三種，自訂整批總價。成交只收賣方一兩，七日未成交，商品或求購銀兩免費退回「我的貨單」。成交、到期待領均占原格，領取後才釋出。"]],
+ ["行情與流傳",["查閱近七日行情、兩家成交記錄與奇珍流傳史。成交雙方以家主雅名留名。新購得的貨物滿二十四小時才可轉售，每日成交不限筆數。短時間大量重複交易會留記核對。"]],
+ ["存檔提醒",["!空白帳戶可轉入訪客存檔。已有 Google 進度時以雲端為準，登入前請核對兩份進度。參與市集後請用原帳戶接續。"]]
+]};
+const UPD = [window.rollUpdate,beforeMarket,previousEdition,
 
 {v:"v2.2.9",d:"三生有幸",t:"金箔映月",s:[["畫中行",["外出以小圖標辨路，入內再見風景。到山裡，再選垂釣、打獵或採藥，眼前也隨之換景。茶樓合為一景，點畫中金點或展開選單便能互動。"]],["戶房新冊",["入青樓、南風館者登奴籍。贖身解契，盤下樓館方轉為樂籍。子女承襲雙親較低的身籍，可至戶房為一家復良。"]],["南風館",["入館即與原家斷親，停收家書，不再相邀。身契未解，媒人不再登門。"]],["展卷見喜",["上品映朱光，絕品落紫英，天品月滿畫中。人物與天賦改用同幅畫卷，十籤遇到珍品時也會多停片刻。"]],["花街舊契",["南風館的同僚、職銜與自立門戶依館別區分。身契未解不能直接辭職。新契贖身須付入手銀的兩倍，再加當前身價。舊契未記入手銀的，沿用原價。"]],["細處拾遺",["修正籤規的保底倒數、獻藝評語與晉升提示。"]]]},
 {v:"v2.2.3",d:"三生有幸",t:"弦上浮生",s:[["新曲三闋",["平日聽《江南初晴》，宮中聽《朱闕聞鐘》，病中、守喪與回首此生時聽《燈下故人》。可在封面或百寶書開啟音樂。"]],["十籤展卷",["畫卷自動逐幅展開，人物多停片刻。可暫停、繼續或直接看總覽。"]],["緣分與舊書",["不能議親時，緣分頁改為提示知己往來。聖上尋書時會核對駐顏原書是否仍在。"]]]},{v:"v2.2.2",d:"三生有幸",t:"雙燕銜春",s:[["結緣玉",["贈一枚結緣玉，可在三生石免費求十籤，與平常求籤共用保底。玉不能在輪迴商店使用。重複每籤加碼返還 3 點，可自由使用。"]],["畫卷題印",["天品、絕品、上品、良品各有印色。題詩與印記重新對齊。"]]]},{v:"v2.2.1",d:"三生有幸",t:"名冊擴充",s:[["交友名額",["一般交友開放六十位，三生石有緣人另計。舊存檔直接適用，新增相識不再擠走最早的朋友。"]]]},{v:"v2.2.0",d:"三生有幸",t:"三生石",s:[["求籤",["信匣旁的玉環可開啟三生石。輪迴點五點一籤，四十五點十籤，重複返還一半（舊制，現為每張 3 點）。"]],["天賦與血脈",["天生三項，後得皆可同時生效。當世籤緣不帶入來生，親生子女另承血脈。"]],["有緣人",["十位有緣人各有際遇。依指引赴約，來年再訪，從一紙聘書到婚後閒話，都由你選。"]]]},
@@ -7094,7 +7100,7 @@ const UPD = [window.rollUpdate,previousEdition,
  const search=(ph)=>`<input type="search" aria-label="${ph}" id="bookSearch" placeholder="${ph}"><p class="small" hidden id="emptyBook">找不到相符內容，換個詞試試。</p>`;
  let body;
  if(tab==="new")body=localWarning()+`
- <div class="jHeading"><h3>${M(u.v)} · ${M(u.t)}</h3><small>${M(u.d)}</small></div><img src="./thread.png" alt="一線成雙" style="width:100%;display:block;border-radius:8px"><div style="padding:14px;background:#f8efd9;color:#553421;border-bottom:1px solid #ba955e;line-height:1.7;display:flow-root"><img width="78" style="float:right;border-radius:50%;margin-left:8px" src="./swallow.png" alt="雙燕同心"><b>線上玩法開放</b><br>與玩家結親，前十組兩家各贈十連券。<br>首組另贈雙燕同心，雅名入茶樓傳說。</div>${u.s.map(card).join('')}<details class="handbook"><summary>往期贈禮 · 燕歸時</summary>${jadeBanner()}</details><details class="handbook"><summary>往期傳聞 · 北山有約</summary>
+ <div class="jHeading"><h3>${M(u.v)} · ${M(u.t)}</h3><small>${M(u.d)}</small></div>${u.s.map(card).join('')}<details style="margin:12px 0"><summary style="cursor:pointer;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px 0 5px;border:1px solid #bba379;background:#fff5df;color:#713a2e;border-radius:24px;font-size:15px;line-height:1.4"><img src="./swallow.png" alt="" width="35" height="35" style="border-radius:50%;object-fit:cover">一線成雙 <span aria-hidden="true">▾</span></summary><p>與其他玩家結親，前十組兩家各贈十連券一張。首組另贈「雙燕同心」徽章，雅名入茶樓傳說。請到「活動」查看名額與領獎方式。</p></details><details class="handbook"><summary>往期贈禮 · 燕歸時</summary>${jadeBanner()}</details><details class="handbook"><summary>往期傳聞 · 北山有約</summary>
  <section id="northHint" style="background:#1c3438;color:#f8ecd1;border:4px double #bc9c67;margin:8px 0 16px;position:relative;isolation:isolate;padding:16px 16px 19px;font-family:var(--serif);line-height:1.8;overflow:hidden">
 <svg aria-hidden="true" viewBox="0 0 360 112" preserveAspectRatio="none" style="position:absolute;inset:auto 0 0;width:100%;height:104px;z-index:-1">
 <path fill="#365359" d="M0 32L28 18 62 48 96 31 145 70 184 54 210 63 264 22 277 30 308 8 360 43V112H0Z"/>
@@ -7418,7 +7424,7 @@ window.lifeBridge={
 }
 function $n(){
  const curr=snapshot()
- ee(`<h3>此生一卷</h3><div class="card">${brief(curr)} · 輪迴 ${Number(curr.meta?.pts||0)} 點<p data-life-status>${M(window.fslVault?.status()||"訪客 · 本機自動存檔")}</p></div>${localWarning()}<p>訪客進度只留在此瀏覽器。隨時可從封面登入 Google 接續。若兩邊不同，需選一份覆蓋另一份，包含成就、結局與輪迴點。共用裝置登出後仍留有本機進度。</p><button class="btn" id="cl">返回</button>`)
+ ee(`<h3>此生一卷</h3><div class="card">${brief(curr)} · 輪迴 ${Number(curr.meta?.pts||0)} 點<p data-life-status>${M(window.fslVault?.status()||"訪客 · 本機自動存檔")}</p></div>${localWarning()}<p>訪客進度只留在此瀏覽器。隨時可從封面登入 Google 接續。首次可轉入訪客進度。已有雲端存檔時僅可接續雲端，包含成就、結局與輪迴點。共用裝置登出後仍留有本機進度。</p><button class="btn" id="cl">返回</button>`)
  it("#cl").onclick=ne
  window.fslVault?.flush()
 }
@@ -7521,7 +7527,7 @@ window.familyGame={
  }
 }
 window.lifeBridge.applyCross=function(o,birth){
- if(lifeFrozen||!commitLocal([[me+".bak",null],[me,o.save],[Qe,o.meta]]))return false
+ if(lifeFrozen||!commitLocal([[me+".bak",null],[me,o.save],[Qe,o.meta],[giftKey,o.gifts||{}]]))return false
  he();tn=-1
  if(birth||xe==="play"){
   p=da(o.save)
