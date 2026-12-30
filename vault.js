@@ -181,7 +181,7 @@
  document.addEventListener("visibilitychange",()=>{if(document.hidden)queueMicrotask(flush)})
  async function collect(reward,due){
   await flush()
-  if(!game.cover())throw Error("請回到封面開啟宗祠領點。")
+  if(!game.cover())throw Error("請回到封面開啟莊園領點。")
   if(dirty||writing||!user||blocked||!rev)throw Error("請先確認登入及存檔同步。")
   writing=true
   try{

@@ -6257,7 +6257,7 @@ function openEvents(back,focusPair=false){
  function fair(w,current){
   const i=w%3;
   const date=d=>new Date(d*86400000).toISOString().slice(5,10).replace('-','／');
-  return roll('fair','天下盛會 · '+names[i],date(w*7)+' — '+date(w*7+6)+'　比'+skills[i],current?'<p>'+['一盞酒杯順溪而下，停在誰面前，誰便要接上前一句詩。這一場比的是才思。','花開滿庭，赴會的人輪番登臺。琴棋書畫，選一門拿手的本事，與各家切磋。','燈火映著畫樓，來客依次登樓亮相。這一場由席上賓客品評風采。'][i]+'</p><p>登入 Google，建立線上宗祠後，點「前往盛會」。你可以讓家主親赴，也可以查看名單，比較家人各自的'+skills[i]+'，再選一位代表。每家每週可免費參加一次，確認後無法換人。</p><p>本週成績取'+skills[i]+'的八成，再加上臨場發揮的零至二十分。排名前二十的代表會登上榜單。每週四臺灣時間零時換場。</p><button class="btn" data-event="fair">前往盛會</button>':'上週盛會已散席。');
+  return roll('fair','天下盛會 · '+names[i],date(w*7)+' — '+date(w*7+6)+'　比'+skills[i],current?'<p>'+['一盞酒杯順溪而下，停在誰面前，誰便要接上前一句詩。這一場比的是才思。','花開滿庭，赴會的人輪番登臺。琴棋書畫，選一門拿手的本事，與各家切磋。','燈火映著畫樓，來客依次登樓亮相。這一場由席上賓客品評風采。'][i]+'</p><p>登入 Google，建立莊園後，點「前往盛會」。你可以讓家主親赴，也可以查看名單，比較家人各自的'+skills[i]+'，再選一位代表。每家每週可免費參加一次，確認後無法換人。</p><p>本週成績取'+skills[i]+'的八成，再加上臨場發揮的零至二十分。排名前二十的代表會登上榜單。每週四臺灣時間零時換場。</p><button class="btn" data-event="fair">前往盛會</button>':'上週盛會已散席。');
  }
  ee(`<section class="eventBook"><header>浮生錄</header><h2>活動</h2>
  <h3>當期</h3><div id="evLive"></div><div class="eventCut" aria-hidden="true"></div>${fair(week,true)}
@@ -6268,7 +6268,7 @@ function openEvents(back,focusPair=false){
  const live=it('#evLive'),past=it('#evPast');
  function pair(count){
   const ended=count>=10;
-  const html=roll('pair','聯姻活動 · 一線成雙',ended?'已額滿 · 得獎者仍可領券':count==null?'聯姻活動 · 名額待確認':'首十組聯姻 · 尚餘 '+(10-count)+' 組','<img src="./thread.png" alt="一線成雙"><p>在「一線成雙」裡，你可以替親手養大的兒女尋一門親事。婚帖另一頭，也是正在遊玩《浮生錄》的家主。</p><h4>如何替孩子說親？</h4><p>登入 Google，進入「線上宗祠」建立家門。點入庭院的「月老祠」，選擇「送子成家」，挑一位年滿十八歲、尚未議親、仍在家中且情分達四十的子女。為孩子選好新居，備妥嫁妝或聘禮，確認後再送往月老祠。</p><p>送出後，孩子會離家自立，不能再回到這一世承嗣。你可以在「天下婚帖」挑選合適的人家遞帖，再到「往來庚帖」查收回覆。婚帖七日內未成，可重新掛出。</p><h4>什麼時候算締約？</h4><p>收到庚帖的一方按下「同意婚約」並確認，兩家才算正式締約。現實時間過一天，雙方就能閱讀「夫妻合傳」。若有後人，可到「投生帖」查看。</p><h4>首十組結親有禮</h4><p>依全服締約先後，前十組的兩位家主各得一張三生石十連券。請回到封面，進「線上宗祠」的正堂領券。同樣兩家只計第一次締約。</p><figure class="swallowAward"><img src="./swallow.png?v=272" width="68" height="68" alt="雙燕銜珠"><figcaption><strong>雙燕同心</strong><br>全服第一組締約的兩位家主各得一枚限定徽章，自動收入宗祠的榮譽閣，隨時可以佩戴。兩人的雅名也會寫進下一版的茶樓傳說。</figcaption></figure><button class="btn" data-event="">前往線上宗祠</button>');
+  const html=roll('pair','聯姻活動 · 一線成雙',ended?'已額滿 · 得獎者仍可領券':count==null?'聯姻活動 · 名額待確認':'首十組聯姻 · 尚餘 '+(10-count)+' 組','<img src="./thread.png" alt="一線成雙"><p>在「一線成雙」裡，你可以替親手養大的兒女尋一門親事。婚帖另一頭，也是正在遊玩《浮生錄》的家主。</p><h4>如何替孩子說親？</h4><p>登入 Google，進入「莊園」建立家門。點入庭院的「月老祠」，選擇「送子成家」，挑一位年滿十八歲、尚未議親、仍在家中且情分達四十的子女。為孩子選好新居，備妥嫁妝或聘禮，確認後再送往月老祠。</p><p>送出後，孩子會離家自立，不能再回到這一世承嗣。你可以在「天下婚帖」挑選合適的人家遞帖，再到「往來庚帖」查收回覆。婚帖七日內未成，可重新掛出。</p><h4>什麼時候算締約？</h4><p>收到庚帖的一方按下「同意婚約」並確認，兩家才算正式締約。現實時間過一天，雙方就能閱讀「夫妻合傳」。若有後人，可到「投生帖」查看。</p><h4>首十組結親有禮</h4><p>依全服締約先後，前十組的兩位家主各得一張三生石十連券。請回到封面，進「莊園」的正堂領券。同樣兩家只計第一次締約。</p><figure class="swallowAward"><img src="./swallow.png?v=272" width="68" height="68" alt="雙燕銜珠"><figcaption><strong>雙燕同心</strong><br>全服第一組締約的兩位家主各得一枚限定徽章，自動收入莊園的榮譽閣，隨時可以佩戴。兩人的雅名也會寫進下一版的茶樓傳說。</figcaption></figure><button class="btn" data-event="">前往莊園</button>');
   const expanded=live.querySelector('details[open]');
   live.innerHTML=ended?'':html;past.innerHTML=ended?html:'';
   if(expanded)(ended?past:live).querySelector('details').open=true;
@@ -6588,7 +6588,7 @@ function stoneOpen(life){
  <p>以此生的姓名「${literal(life.name)}」刻碑</p>
  <small>姓名、結局、享年、分數和日期將公開。若名字含有不想公開的資訊，請勿留名。</small>
  <p><label><input id="sName" type="checkbox" style="width:18px;height:18px" ${window.fslAuth?.id()?'':'disabled'}> 附上宅邸，請讀碑人入內坐坐</label></p>
- <small>登入並立祠後可選。訪客能看家主名帖、家訓、徽章和珍寶閣。關閉名帖或開啟請勿打擾，即可暫停接待。</small>
+ <small>登入並建園後可選。訪客能看家主名帖、家訓、徽章和珍寶閣。關閉名帖或開啟請勿打擾，即可暫停接待。</small>
  <p><button id="sPost">公開留名</button></p><small>撤榜憑證只存於此瀏覽器，請在清除資料前撤下紀錄。</small></div>`:life?.cheated?"<p>本世使用過密令，僅供看榜。</p>":""}
  <p id="sNote" role="status"></p>
  <button id="sHigh">高分</button><button id="sNew">新刻</button><button id="sMine">本機留名</button>
@@ -7140,7 +7140,7 @@ const UPD = [window.rollUpdate,lettersEdition,honorsEdition,visitEdition,syncEdi
  const search=(ph)=>`<input type="search" aria-label="${ph}" id="bookSearch" placeholder="${ph}"><p class="small" hidden id="emptyBook">找不到相符內容，換個詞試試。</p>`;
  let body;
  if(tab==="new")body=localWarning()+`
- <div class="jHeading"><h3>${M(u.v)} · ${M(u.t)}</h3><small>${M(u.d)}</small></div>${u.s.map(card).join('')}<details class="fslRibbon pair"><summary>聯姻活動 · 一線成雙</summary><div class="ribbonText"><p>在「一線成雙」裡，你可以替親手養大的兒女尋一門親事。婚帖另一頭，也是正在遊玩《浮生錄》的家主。</p><h4>如何替孩子說親？</h4><p>登入 Google，進入「線上宗祠」建立家門。點入庭院的「月老祠」，選擇「送子成家」，挑一位年滿十八歲、尚未議親、仍在家中且情分達四十的子女。為孩子選好新居，備妥嫁妝或聘禮，確認後再送往月老祠。</p><p>送出後，孩子會離家自立，不能再回到這一世承嗣。你可以在「天下婚帖」挑選合適的人家遞帖，再到「往來庚帖」查收回覆。婚帖七日內未成，可重新掛出。</p><h4>什麼時候算締約？</h4><p>收到庚帖的一方按下「同意婚約」並確認，兩家才算正式締約。現實時間過一天，雙方就能閱讀「夫妻合傳」。若有後人，可到「投生帖」查看。</p><h4>首十組結親有禮</h4><p>依全服締約先後，前十組的兩位家主各得一張三生石十連券。請回到封面，進「線上宗祠」的正堂領券。同樣兩家只計第一次締約。</p><figure class="swallowAward"><img src="./swallow.png?v=272" width="68" height="68" alt="雙燕銜珠"><figcaption><strong>雙燕同心</strong><br>全服第一組締約的兩位家主各得一枚限定徽章，自動收入宗祠的榮譽閣，隨時可以佩戴。兩人的雅名也會寫進下一版的茶樓傳說。</figcaption></figure></div></details><details class="fslRibbon jade"><summary>永久贈禮 · 燕歸時</summary><div class="ribbonText">${jadeBanner()}</div></details><details class="handbook"><summary>往期傳聞 · 北山有約</summary>
+ <div class="jHeading"><h3>${M(u.v)} · ${M(u.t)}</h3><small>${M(u.d)}</small></div>${u.s.map(card).join('')}<details class="fslRibbon pair"><summary>聯姻活動 · 一線成雙</summary><div class="ribbonText"><p>在「一線成雙」裡，你可以替親手養大的兒女尋一門親事。婚帖另一頭，也是正在遊玩《浮生錄》的家主。</p><h4>如何替孩子說親？</h4><p>登入 Google，進入「莊園」建立家門。點入庭院的「月老祠」，選擇「送子成家」，挑一位年滿十八歲、尚未議親、仍在家中且情分達四十的子女。為孩子選好新居，備妥嫁妝或聘禮，確認後再送往月老祠。</p><p>送出後，孩子會離家自立，不能再回到這一世承嗣。你可以在「天下婚帖」挑選合適的人家遞帖，再到「往來庚帖」查收回覆。婚帖七日內未成，可重新掛出。</p><h4>什麼時候算締約？</h4><p>收到庚帖的一方按下「同意婚約」並確認，兩家才算正式締約。現實時間過一天，雙方就能閱讀「夫妻合傳」。若有後人，可到「投生帖」查看。</p><h4>首十組結親有禮</h4><p>依全服締約先後，前十組的兩位家主各得一張三生石十連券。請回到封面，進「莊園」的正堂領券。同樣兩家只計第一次締約。</p><figure class="swallowAward"><img src="./swallow.png?v=272" width="68" height="68" alt="雙燕銜珠"><figcaption><strong>雙燕同心</strong><br>全服第一組締約的兩位家主各得一枚限定徽章，自動收入莊園的榮譽閣，隨時可以佩戴。兩人的雅名也會寫進下一版的茶樓傳說。</figcaption></figure></div></details><details class="fslRibbon jade"><summary>永久贈禮 · 燕歸時</summary><div class="ribbonText">${jadeBanner()}</div></details><details class="handbook"><summary>往期傳聞 · 北山有約</summary>
  <section id="northHint" style="background:#1c3438;color:#f8ecd1;border:4px double #bc9c67;margin:8px 0 16px;position:relative;isolation:isolate;padding:16px 16px 19px;font-family:var(--serif);line-height:1.8;overflow:hidden">
 <svg aria-hidden="true" viewBox="0 0 360 112" preserveAspectRatio="none" style="position:absolute;inset:auto 0 0;width:100%;height:104px;z-index:-1">
 <path fill="#365359" d="M0 32L28 18 62 48 96 31 145 70 184 54 210 63 264 22 277 30 308 8 360 43V112H0Z"/>
