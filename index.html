@@ -47845,6 +47845,7 @@ function bT(e) {
 		kT = /二老|兩老|老兩口|爹娘|父母(?!官)|雙親|母親|父親|阿娘|阿爹|娘(?!子|家|們|娘)|爹|爸|媽(?!祖)/,
 		$T = /(繡|新|姑|老闆|乳|嬸|大|舅|姨|伯|師|漁|織|採|洗|店|女|岳|婆|蠶|賣花|賣魚|廚|船|媒|教|奶|歌|舞|酒|茶|賬房|紅|花|琴|醫|繡花|伴|喜|紡)娘/g;
 	function Nj(e, t) {
+ if(e==="kidHeart")return t;
 if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScribe|jlGuard|dc2Poison|tuAlumGrateful|tuAlumDead|mwGrown|mwNightLater|yoLostKid|yoKidBack|yoRain)$/.test(e))return t;
 		if (!t || typeof t != "string" || !n || !n.fam || !n.fam.mother || !n.fam.father) return t;
 		const r = n.fam.mother.alive,
@@ -51894,7 +51895,7 @@ return (
 		(E = !1),
 		(ge.midwife = { n: "接生穩婆", lv: ["學徒", "穩婆", "老穩婆", "名穩婆", "活菩薩"], base: [2, 6, 11, 18, 30] }),
 		(oi.midwife = "virtue"),
-		(xi.midwife = (e) => n.virtue >= 25 + e * 8 && Dn().births >= e * 4),
+		(xi.midwife = (e) => {const gate=midwifeGate(e);return n.virtue>=gate.virtue&&Dn().births>=gate.births}),
 		(Dp.midwife = {
 			w: "走街穩婆",
 			shop: "產堂",
@@ -52110,11 +52111,10 @@ return (
 					text: "孩子生下來了，是個瘦小的女娃，哭聲細得像貓。她母親沒有看她，只是望著房梁。你把孩子放進她懷裡。",
 					opts: [
 						{
-							label: "掏出幾兩銀子，放在炕邊（5 兩）",
-							need: P(5),
-							run: () => (
-								a("money", -5),
-								a("virtue", 3),
+							label: "掏銀子放在炕邊",
+                            cost: 5,
+                            run: () => (
+                                a("virtue", 3),
 								(Dn().rep += 3),
 								"你把銀子放在枕邊，說：「別嫌少。」產婦盯著那孩子看了很久，終於伸手，把她摟緊了。"
 							),
@@ -52451,7 +52451,7 @@ return (
 					r("en" + l, "之後", s.label, s.need ? s.need() : "", () => {
 						const f = s.run();
 						return ((e.stage = 4), f);
-					}),
+					}, {cost:s.cost||0}),
 				),
 				t
 			);
@@ -52575,7 +52575,7 @@ return (
 					$([
 						`東街的少奶奶坐月子落了腰疼的病根，你替她揉了半個月。她婆婆塞給你 ${t} 兩。`,
 						`一個成親五年沒懷上的媳婦偷偷來找你，哭得說不出話。你陪她坐了一下午，給她開了調經的方子。得 ${t} 兩。`,
-						"你給巷尾的寡婦看了看，她說這些年身上的苦，從來沒人問過。你沒收她的錢，她硬塞給你一籃雞蛋。",
+						`你給巷尾的寡婦看了看。她說，這些年身上的苦，從來沒人問過。你沒收診金，她追到巷口，硬塞給你一籃雞蛋。回程路過集市，你把雞蛋賣了，得 ${t} 兩。`,
 					])
 				);
 			},
@@ -86816,16 +86816,16 @@ ${r.name}輕輕嘆了口氣，像是被說中了心事。`
 				call: r.name,
 				title: r.g === "f" ? "女兒" : "兒子",
 			};
-			const f = $(HR[s]),
+			const f = $(HR[s]).replace(/他/g,l),
 				u =
 					i >= 65
-						? `${r.name}一見你就湊了過來，毫不設防：「爹娘問我，我就說。」`
+						? `${r.name}一見你就湊了過來，毫不設防：「${n.gender==="f"?"母親":"父親"}問我，我就說。」`
 						: i >= 38
 							? `${r.name}猶豫了一下，才小聲開口。`
 							: `${r.name}垂著眼，半晌才擠出一句：「……沒什麼。」${l}似乎有點怕你。`,
 				d = eh(r),
 				g =
-					d >= 30 ? "你一向待他寬和，他習慣了向你討個主意。" : d <= -30 ? "你一向管得嚴，他說話前總要先看你一眼。" : "";
+					d >= 30 ? `你一向待${l}寬和，${l}習慣了向你討個主意。` : d <= -30 ? `你一向管得嚴，${l}說話前總要先看你一眼。` : "";
 			return (
 				(t.hs = 1),
 				`你把${r.name}叫到身邊，輕聲問起近況。${u}
@@ -86837,7 +86837,7 @@ ${g}
 		},
 		choices: [
 			{
-				label: "蹲下來，溫言開導，先聽他說完",
+				label: () => `蹲下來，溫言開導，先聽${n.kids[n.flags.khi]?.g==="f"?"她":"他"}說完`,
 				run: (e, t) => {
 					const r = n.kids[n.flags.khi];
 					if (!r) return "";
@@ -86850,12 +86850,12 @@ ${g}
 						(r.khY = n.year),
 						{
 							好動: "你沒有責怪，只教他怎麼爬才不傷人。他眼睛一亮，用力點頭。",
-							文靜: "你耐心聽他把話說完，末了說：「想畫就畫，爹娘不笑你。」他悄悄笑了。",
+							文靜: "你耐心聽他把話說完，末了說：「想畫就畫，我不笑你。」他悄悄笑了。",
 							倔強: "你等他說完，才輕聲說「你覺得委屈，我知道」。他鼻頭一紅，嘴上卻還硬著。",
 							膽怯: "你牽著他的手說了好些話，臨走留了盞小燈。他沒再問，卻把你的手握了很久。",
 							早慧: "你認真回答了他每一個問題，答不上的就說「我們一起去查」。他看你的眼神，多了幾分敬重。",
-							敏感: "你蹲下來抱了抱他：「爹娘有時吵，不是你的錯。」他把臉埋進你肩上，肩頭濕了一小塊。",
-						}[s]
+							敏感: "你蹲下來抱了抱他：「大人有時吵，不是你的錯。」他把臉埋進你肩上，肩頭濕了一小塊。",
+						}[s].replace(/他/g,r.g==="f"?"她":"他")
 					);
 				},
 			},
@@ -86876,15 +86876,15 @@ ${g}
 							好動: "你把規矩一條條說清：不許上牆，不許下河。他縮了縮脖子，應了，眼裡卻有不甘。",
 							文靜: "你說他不該整日發呆，罰他把書抄兩遍。他低頭應了，一句話也沒說。",
 							倔強: "你當即訓了他一頓。他梗著脖子不認，卻在轉身時狠狠抹了把臉。",
-							膽怯: "你斥他「男兒怎能怕黑」。他嚇得連連點頭，夜裡卻睡得更不安穩。",
+							膽怯: "你斥他「這點黑也怕」。他嚇得連連點頭，夜裡卻睡得更不安穩。",
 							早慧: "你說「小孩子家少胡思亂想」。他閉了嘴，眼神卻暗了下去。",
 							敏感: "你說他「想太多」。他低下頭，再也沒有往下說。",
-						}[s]
+						}[s].replace(/他/g,r.g==="f"?"她":"他")
 					);
 				},
 			},
 			{
-				label: "拍拍肩膀，不置可否，讓他自己想",
+				label: () => `拍拍肩膀，不置可否，讓${n.kids[n.flags.khi]?.g==="f"?"她":"他"}自己想`,
 				run: (e, t) => {
 					const r = n.kids[n.flags.khi];
 					return r
@@ -103370,7 +103370,14 @@ function j7() {
  return buy+gate+(lv<4?"本業進境滿且達標後，每年歲末有機會晉升。":"");
 }
 
+function midwifeGate(lv){return {births:lv*4,virtue:25+lv*8}}
 function M7() {
+ if(N()==="midwife"){
+  const lv=n.job.lv+1,next=ge.midwife.lv[lv],gate=midwifeGate(lv)
+  let desc="你現在是「"+Te()+"」。"
+  if(next)desc+="升任「"+next+"」｜累計接生 "+(Dn().births||0)+"/"+gate.births+" 次，品德 "+Math.floor(n.virtue)+"/"+gate.virtue+"。"+(xi.midwife(lv)&&n.job.xp>=j6(n.job.lv)?"條件已齊，":"本業進境與兩項條件達標後，")+"歲末有機會晉升。"
+  return {name:"從業・接生穩婆",desc}
+ }
  if(N()==="matchmaker")return mmCareer();
  if(stitchJob(n))return {name:"從業・繡坊",desc:"你現在是「"+Te()+"」。"+(n.job.boss?"受僱於"+n.job.boss+"。":n.job.shop?"自營"+n.job.shop+"。":"")};
  if(nfCareer(n)){
@@ -246412,7 +246419,7 @@ body:has(#ssDialog[open]){overflow:hidden}
 #cotRoom .cotMenu:has([data-do^=old-]){max-height:31dvh;overflow:auto;grid-template-columns:repeat(2,1fr)}
 #cotRoom .cotActions{position:sticky;bottom:0;background:#faf1dd}
 @media(prefers-reduced-motion:reduce){#cotRoom *{animation:none!important}}
-</style><link rel="stylesheet" href="./ink229.css"><style>html body .paper.lwstack p,html body .paper.lwstack p *{color:#3d291b!important;opacity:1!important;-webkit-text-fill-color:#3d291b!important}.letterRoute{margin:14px 0;padding:10px 12px;border-left:2px solid #bb9657;background:rgba(174,148,80,.11);line-height:1.8}</style><script src="./paint230.js?v=255"></script><script defer src="./vault.js?v=282"></script><script defer src="./login.js?v=288"></script><script src="./fsl-230-ui.js?v=288"></script>
+</style><link rel="stylesheet" href="./ink229.css"><style>html body .paper.lwstack p,html body .paper.lwstack p *{color:#3d291b!important;opacity:1!important;-webkit-text-fill-color:#3d291b!important}.letterRoute{margin:14px 0;padding:10px 12px;border-left:2px solid #bb9657;background:rgba(174,148,80,.11);line-height:1.8}</style><script src="./paint230.js?v=255"></script><script defer src="./vault.js?v=282"></script><script defer src="./login.js?v=289"></script><script src="./fsl-230-ui.js?v=289"></script>
 <script>
 /* 數字鍵：1 本年、2 外出、3 自身、4 名冊、5 年表、6 過年；面板開著時改選選項 */
 document.addEventListener("keydown", function (ev) {

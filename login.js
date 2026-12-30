@@ -639,7 +639,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
      const i=+btn.dataset.spot,title=spots[i]
      if(i===1)return seeBaby(btn,{...f,name,house:profile.house},run,home)
      if(i===0)return room(title,showOwner(profile,cabinet.honor)+(cabinet.honor?'<details><summary>'+badgeInfo(cabinet.honor.badge).name+' · 佩戴中</summary><p>'+badgeInfo(cabinet.honor.badge).story+'</p><small>取得日期　'+honorDate(cabinet.honor.awarded)+'</small></details>':'')+(profile.motto?empty(esc(profile.motto)):'')+box('畫像長廊',gallery(cabinet.lives.map(x=>JSON.parse(x.entry)))))
-     if(i===2)return room(title,cabinet.relics.length?shelf(cabinet.relics.map(x=>{const a=JSON.parse(x.item);return showTreasure(a.name,'原主 · '+esc(a.author))}).join('')):empty('尚無藏品。'))
+     if(i===2)return room(title,displayCase(cabinet.relics,cabinet.medals))
      if(i===4){
       btn.disabled=true
       let ties
@@ -723,7 +723,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
   if(d.open&&state?.profile)friendsPage()
  })
  window.addEventListener('fslIdentity',()=>{const b=document.getElementById('playerFriends');if(b)b.disabled=!auth.id()})
- window.stoneVisit=({profile:p,badge,relics})=>{
+ window.stoneVisit=({profile:p,badge,relics,medals})=>{
   const layer=document.getElementById("layer");if(layer){layer.style.display="none";d.addEventListener("close",()=>layer.style.removeProperty("display"),{once:true})}
   enterHall()
   const back='<button id="returnStone">‹ 回塵世銘碑</button>'
@@ -734,7 +734,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
   function home(){
    showManor(['正堂',null,'珍寶閣'])
    find('[data-spot="0"]').onclick=()=>room('正堂',showOwner(p,badge?{badge}:null)+(p.motto?'<p class="poem">'+esc(p.motto)+'</p>':''))
-   find('[data-spot="2"]').onclick=()=>room('珍寶閣',relics.length?shelf(relics.map(r=>showTreasure(r.name,'')).join('')):'<p>閣中尚未陳列奇珍。</p>')
+   find('[data-spot="2"]').onclick=()=>room('珍寶閣',displayCase(relics,medals))
   }
   function room(title,body){
    paint('<h2>'+esc(p.house)+' · '+title+'</h2>'+body+'<button id="stoneCourt">回到庭院</button>')
@@ -1085,7 +1085,17 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
   if(tab==='trade')return wbutton('全服市集','go','market')+box("合夥行商",'<p>每日可發一帖。由另一家合夥，期滿一日各得兩點，七日內回來結算。</p>'+['香料','綢緞','茶葉'].map((a,i)=>wbutton(a,'trade',i)).join('')+w.trade.map(a=>'<p>'+esc(a.item)+' · '+(a.partner?'已合夥':a.owner===w.id?'待人合夥':wbutton('一同經營','join',a.id))+' '+left(a.closes-w.now)+'</p>').join(''))
   return box('茶樓風聞',w.news.map(x=>'<p>'+pair(x)+'　喜結連理。</p>').join('')||'近日風平浪靜。')+group(['fair','trade'])
  }
- window.fslHasManor=async()=>!!(await api('hallRead',{},auth.token())).profile
+ function displayCase(relics,medals=[],own=false){
+  const art=relics.map(x=>{
+   const r=x.item?JSON.parse(x.item):x
+   return showTreasure(r.name,r.author?'原主 · '+esc(r.author):'')
+  }).join('')
+  const pins=medals.map(m=>{
+   const b=badgeInfo(m.badge)
+   return b?'<details class="medalLine"><summary>'+jewel(b.id)+'<span>'+esc(b.name)+'<br><small>'+esc(b.event)+' · '+honorDate(m.awarded)+'</small></span></summary><p>'+esc(b.story)+'</p></details>':''
+  }).join('')
+  return box('歷代珍藏',(own?'<div class="curioTools"><button id="arrange" class="main">布置展櫃</button></div>':'')+(art?shelf(art):empty(own?'從已解鎖的奇珍圖鑑挑選藏品，為歷世珍藏留一席之地。':'閣中尚未陳列奇珍。')))+box('活動徽章',pins||empty(own?'參與活動獲得的徽章，會自動陳列於此。':'尚無活動徽章。'))
+ }
  async function treasureRoom(){
   const n=++requestNo
   tab='treasure'
@@ -1093,18 +1103,47 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
    frame('<section class="relicRoom"><button id="hReturn">回莊園</button>'+curioBanner+html+'</section>')
    find('#hReturn').onclick=()=>{if(!locking){requestNo++;view()}}
   }
-  if(local()){paint(empty('請回封面登入 Google，便可跨世保存珍藏。'));return}
+  if(local()){paint(empty('請登入 Google，便可在莊園布置歷代珍藏。'));return}
   paint(empty('正在翻閱藏品圖錄…'))
   const current=()=>d.open&&n===requestNo&&owner===auth.id()
+  function draw(data,message=''){
+   paint((message?'<p role="status">'+message+'</p>':'')+displayCase(data.relics,data.medals,true))
+   find('#arrange').onclick=()=>{
+    const picks=data.relics.map(x=>JSON.parse(x.item).id)
+    const cards=data.library.map(r=>showTreasure(r.name,'<button data-pick="'+esc(r.id)+'"></button>')).join('')
+    paint(box('布置展櫃',empty('依選取順序陳列，點擊藏品可鑑賞。撤下後仍保留圖鑑紀錄，隨時都能重新擺放。')+(cards?shelf(cards):empty('圖鑑還沒有藏品。取得奇珍並完成同步後再來看看。')))+
+     '<div class="curioTools edit"><button id="leaveCase">取消</button><button id="saveCase" class="main">保存陳列</button></div>')
+    const refresh=()=>{
+     for(const b of d.querySelectorAll('[data-pick]')){
+      const i=picks.indexOf(b.dataset.pick)
+      b.setAttribute('aria-pressed',String(i>=0))
+      b.textContent=i>=0?(i+1)+' · 撤下':'陳列'
+     }
+     find('#saveCase').disabled=!cards
+    }
+    refresh()
+    for(const b of d.querySelectorAll('[data-pick]'))b.onclick=()=>{
+     if(locking)return
+     const id=b.dataset.pick,i=picks.indexOf(id)
+     if(i<0)picks.push(id);else picks.splice(i,1)
+     refresh()
+    }
+    find('#leaveCase').onclick=()=>{if(!locking)draw(data)}
+    find('#saveCase').onclick=async ev=>{
+     if(locking||!current())return
+     locking=true;ev.currentTarget.disabled=true
+     try{
+      const next=await getWorld('exhibit',{ids:picks})
+      if(current())draw(next,'展櫃已更新，共陳列 '+next.relics.length+' 件。')
+     }catch(e){if(current()){refresh();warn(e)}}finally{locking=false}
+    }
+   }
+  }
   try{
-   const {relics}=await getWorld('cabinet',{target:owner})
+   await window.fslVault.flush()
    if(!current())return
-   const owned=relics.map(x=>{
-    const r=JSON.parse(x.item)
-    return showTreasure(r.name,'原主 · '+esc(r.author))
-   }).join('')
-   paint(box('歷代珍藏',owned?shelf(owned):empty('<svg aria-hidden="true" style="display:block;margin:0 auto 8px" viewBox="0 0 130 70" width="116" fill="none" stroke="#906f40" stroke-width="1.4"><circle cx="65" cy="32" r="30" fill="#fff8e5" stroke="#c2a973"/><path d="M29 28L65 16 101 28 65 41Z" fill="#8aa79a"/><path d="M29 28V45L65 59 101 45V28L65 41Z" fill="#43695e"/><path stroke="#e2c88d" d="M30 34L65 47 100 34M65 41V58M44 24L81 36V51M48 22L85 34V50"/><path d="M60 40h10v10h-10z" fill="#d2b371"/><path d="M9 62h112M22 66h86"/></svg>尚待第一件珍藏。<br>在遊戲中打開行囊，點選傳世或絕世奇珍，再選「收入珍寶閣」。每世限一件。')))
-   return true
+   const data=await getWorld('exhibit')
+   if(current())draw(data)
   }catch(e){if(current()){paint(wbutton('重新整理','go','treasure'));warn(e)}}
  }
  async function worldPage(page='home'){
@@ -1160,7 +1199,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
   try{
    if(cmd==='visitHall'){
     const a=await getWorld('cabinet',{target:val});if(val!==w.id)getWorld('visit',{target:val,kind:'拜訪'}).catch(()=>{})
-    frame(banner(JSON.parse(a.profile))+'<section>'+showOwner(JSON.parse(a.profile))+wbutton('返回','go',tab)+box('珍寶閣',a.relics.length?shelf(a.relics.map(x=>{const r=JSON.parse(x.item);return showTreasure(r.name,'原主 · '+esc(r.author))}).join('')):'尚無藏品。')+box('畫像長廊',gallery(a.lives.map(x=>JSON.parse(x.entry))))+'</section>')
+    frame(banner(JSON.parse(a.profile))+'<section>'+showOwner(JSON.parse(a.profile))+wbutton('返回','go',tab)+displayCase(a.relics,a.medals)+box('畫像長廊',gallery(a.lives.map(x=>JSON.parse(x.entry))))+'</section>')
     return
    }
    if(cmd==='collect')await window.fslVault.collect(w.reward.earned,w.reward.due)
@@ -1222,6 +1261,14 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
  #familyHall .relicRoom h3:after{transform:rotate(180deg)}
  #familyHall .relicRoom p{max-width:34em;margin:0 auto 16px;color:#5c5947;text-align:center;text-wrap:balance;line-height:1.9;font-size:15px}
  #familyHall .relicRoom .poem{border:1px solid #ba9a5d52;outline:1px solid #ba9a5d52;outline-offset:-5px;border-radius:5px;padding:20px;background:linear-gradient(120deg,#f2e7cf70,#fffdf49c,#e3ebe27d);font-style:normal}
+ #familyHall .curioTools{display:flex;justify-content:center;gap:12px;padding:10px 0 16px}
+ #familyHall .curioTools.edit{position:sticky;bottom:0;background:#faf6eaf2;border-top:1px solid #bcab83;z-index:2}
+ #familyHall .curioTools button{max-width:200px;min-height:44px;border-radius:25px;letter-spacing:.12em}
+ #familyHall .curioFoot [aria-pressed=true]{color:#704323;background:#faecd3;border-color:#bb9860;padding-inline:12px}
+ #familyHall .medalLine{max-width:460px;margin:auto;border-block:1px solid #bda77466;padding:8px}
+ #familyHall .medalLine summary{display:flex;align-items:center;gap:15px;cursor:pointer;color:#234c45;font-size:18px}
+ #familyHall .medalLine summary:after{content:"＋";margin-left:auto}
+ #familyHall .medalLine[open] summary:after{content:"−"}
  #familyHall .curioGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,154px),1fr));gap:16px}
  #familyHall .curioPiece{position:relative;text-align:center;border:1px solid #bfa67694;border-radius:80px 80px 5px 5px;background:linear-gradient(#fcf8e8,#f5ecda);box-shadow:inset 0 0 0 4px #fff9ec,inset 0 0 0 5px #c0a56857,0 4px 10px #65563712;overflow:visible}
  #familyHall .curioPiece [data-curio]{display:block;width:100%;background:none;border:0;padding:14px 4px 5px;color:#254c43;font-size:17px;letter-spacing:.06em}
