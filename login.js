@@ -197,16 +197,24 @@
  `
  css.textContent+=`
  #familyHall{background:linear-gradient(#faf3e4d9,#f9f2e4ea),url(./moon.png) center/cover fixed}
- #familyHall:has(.courtyard){background:linear-gradient(#fff4dc45,#f8efd559 55%,#fbf0d73d),url(./moon.png) center 55%/cover fixed}
+ #familyHall:has(>.courtyard){background:#eee6d4;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding-inline:0}
+ #familyHall:has(>.courtyard)>[role=alert]:empty{display:none}
  #familyHall .hallLintel{display:grid;grid-template-columns:44px 1fr 44px;padding:10px 6px;border:0;background:linear-gradient(#f9f0dfe8,#faf3e188);backdrop-filter:blur(8px)}
- #familyHall:has(.courtyard) .hallLintel{background:none;backdrop-filter:none;position:relative;padding-block:clamp(12px,5vh,54px) 16px}
+ #familyHall:has(>.courtyard) .hallLintel{background:none;backdrop-filter:none;position:relative;padding:4px 8px;width:min(100%,100dvh);margin:auto}
+ #familyHall:has(>.courtyard) .hallLintel b:before,#familyHall:has(>.courtyard) .hallLintel b:after{display:none}
  #familyHall .hallLintel b{display:flex;align-items:center;justify-content:center;color:#264c45;letter-spacing:.13em;font:500 clamp(19px,5.5vw,26px)/1.4 var(--serif);text-shadow:0 1px 5px #fff6dd}
  #familyHall .hallLintel b:before,#familyHall .hallLintel b:after{content:"";width:clamp(16px,8vw,78px);height:5px;border-block:1px solid #b39258;transform:skew(-38deg);margin-inline:12px;mask-image:linear-gradient(90deg,transparent,#000)}
  #familyHall .hallLintel b:after{transform:scaleX(-1) skew(-38deg)}
  #familyHall .hallLintel #hClose{padding:0;width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:#254d42;box-shadow:none}
- #familyHall .courtyard{margin:0 auto;width:min(100%,max(360px,74dvh),800px);padding:0 12px 10px}
- #familyHall .courtyard .estateMap{box-shadow:0 0 0 3px #fff9ebad,0 0 0 4px #ae89567a,0 12px 29px #48351929;border-radius:4px}
- #familyHall .courtyard p{font:15px/2 var(--serif);letter-spacing:.26em;color:#27493f;text-shadow:0 1px 3px #fff9ed;text-align:center;margin:18px auto 0}
+ #familyHall>.courtyard{width:100%;height:100%;padding:0;display:grid;grid-template:100% / 100%;place-items:center;container-type:size;overflow:hidden}
+ #familyHall>.courtyard .estateMap{width:min(100%,90dvh);width:min(100cqh,100cqw);border:0;border-radius:0;box-shadow:none}
+ @container (aspect-ratio < 1/1){
+  #familyHall>.courtyard .estateMap{width:min(100cqh,127cqw);justify-self:center}
+  #familyHall>.courtyard .estateMap button{width:22%;height:17%;place-items:center}
+  #familyHall>.courtyard [data-spot="1"]{left:21%!important}
+  #familyHall>.courtyard [data-spot="2"]{left:79%!important}
+  #familyHall>.courtyard .estateMap span{font-size:clamp(13px,3.8vw,17px)}
+ }
  #familyHall .estateMap [data-spot="5"]{width:24%;height:14%;place-items:center}
  #familyHall .estateMap [data-spot="5"] span{background:#7c4232ed}
  #familyHall .hallChips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
@@ -535,7 +543,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
  }
  function estate(){
   const spots=[['正堂',50,23,()=>view(true)],['童房',16,44,nurseryPage],['月老祠',83,42,()=>worldPage('match')],['藏書樓',22,76,()=>worldPage('treasure')],['會友亭',80,76,()=>friendsPage()],['去市集',40,92,()=>worldPage('market')]]
-  frame('<section class="courtyard"><div class="estateMap">'+spots.map(([name,x,y],i)=>'<button data-spot="'+i+'" style="left:'+x+'%;top:'+y+'%" '+(i===4&&local()?'disabled':'')+'><span>'+name+'</span></button>').join('')+'</div><p>輕點屋舍入內</p></section>')
+  frame('<section class="courtyard"><div class="estateMap">'+spots.map(([name,x,y],i)=>'<button data-spot="'+i+'" style="left:'+x+'%;top:'+y+'%" '+(i===4&&local()?'disabled':'')+'><span>'+name+'</span></button>').join('')+'</div></section>')
   for(const b of d.querySelectorAll('[data-spot]'))b.onclick=spots[b.dataset.spot][3]
  }
  css.textContent+=`
