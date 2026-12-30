@@ -1085,6 +1085,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
   if(tab==='trade')return wbutton('全服市集','go','market')+box("合夥行商",'<p>每日可發一帖。由另一家合夥，期滿一日各得兩點，七日內回來結算。</p>'+['香料','綢緞','茶葉'].map((a,i)=>wbutton(a,'trade',i)).join('')+w.trade.map(a=>'<p>'+esc(a.item)+' · '+(a.partner?'已合夥':a.owner===w.id?'待人合夥':wbutton('一同經營','join',a.id))+' '+left(a.closes-w.now)+'</p>').join(''))
   return box('茶樓風聞',w.news.map(x=>'<p>'+pair(x)+'　喜結連理。</p>').join('')||'近日風平浪靜。')+group(['fair','trade'])
  }
+ window.fslHasManor=async()=>!!(await api('hallRead',{},auth.token())).profile
  async function treasureRoom(){
   const n=++requestNo
   tab='treasure'
@@ -1098,15 +1099,11 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
   try{
    const {relics}=await getWorld('cabinet',{target:owner})
    if(!current())return
-   const s=window.familyGame.status()
    const owned=relics.map(x=>{
     const r=JSON.parse(x.item)
     return showTreasure(r.name,'原主 · '+esc(r.author))
    }).join('')
-   const choices=s.items.map((name,i)=>name?showTreasure(name,wbutton('收錄','relic',i)):'' ).join('')
-   const note=s.sentRelic?'本世已收錄「'+esc(s.sentRelic)+'」。':!s.alive?'請在角色在世時攜帶奇珍前來。':!choices?'行囊中尚無可收錄的奇珍。':''
-   paint(box('歷代珍藏',owned?shelf(owned):empty('<svg aria-hidden="true" style="display:block;margin:0 auto 8px" viewBox="0 0 130 70" width="116" fill="none" stroke="#906f40" stroke-width="1.4"><circle cx="65" cy="32" r="30" fill="#fff8e5" stroke="#c2a973"/><path d="M29 28L65 16 101 28 65 41Z" fill="#8aa79a"/><path d="M29 28V45L65 59 101 45V28L65 41Z" fill="#43695e"/><path stroke="#e2c88d" d="M30 34L65 47 100 34M65 41V58M44 24L81 36V51M48 22L85 34V50"/><path d="M60 40h10v10h-10z" fill="#d2b371"/><path d="M9 62h112M22 66h86"/></svg>尚待第一件珍藏。<br>在世時帶奇珍來此，為後人留下一頁圖錄。'))+
-    box('本世入藏','<p>每世可選一件傳世或絕世奇珍。閣中只留圖錄，實物仍在行囊。</p>'+(note?empty(note):shelf(choices))))
+   paint(box('歷代珍藏',owned?shelf(owned):empty('<svg aria-hidden="true" style="display:block;margin:0 auto 8px" viewBox="0 0 130 70" width="116" fill="none" stroke="#906f40" stroke-width="1.4"><circle cx="65" cy="32" r="30" fill="#fff8e5" stroke="#c2a973"/><path d="M29 28L65 16 101 28 65 41Z" fill="#8aa79a"/><path d="M29 28V45L65 59 101 45V28L65 41Z" fill="#43695e"/><path stroke="#e2c88d" d="M30 34L65 47 100 34M65 41V58M44 24L81 36V51M48 22L85 34V50"/><path d="M60 40h10v10h-10z" fill="#d2b371"/><path d="M9 62h112M22 66h86"/></svg>尚待第一件珍藏。<br>在遊戲中打開行囊，點選傳世或絕世奇珍，再選「收入珍寶閣」。每世限一件。')))
    return true
   }catch(e){if(current()){paint(wbutton('重新整理','go','treasure'));warn(e)}}
  }
@@ -1181,10 +1178,6 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
     if(!await window.fslConfirm('用掉唯一的投生帖，開始新人生？'))return
     await window.familyGame.change({act:cmd,t:w.tickets.find(t=>t.id===val)})
     d.close();return
-   }else if(cmd==='relic'){
-    const name=window.familyGame.status().items[+val]
-    if(!name||!await window.fslConfirm('每世只可收錄一件，確定收錄「'+name+'」？'))return
-    await window.familyGame.change({act:cmd,i:+val,name})
    }else if(cmd==='letter'){
     const detail={赴宴:'今夜松風正好，攜一壺清茶前來。',書信:'庭前花發，忽念故人。近來起居可安？',世交:'願兩家長相往來，世世相知。',雅宴:'後園設小宴，盼君攜茶來聚。',賀禮:'送上一枝新梅，願滿庭春色。',回禮:'承蒙厚意，回贈一盞春茶。'}[second]
     if(!await window.fslConfirm('送出'+second+'？'+detail))return
@@ -1204,7 +1197,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
    }
    if(await worldPage(tab)&&d.open){
     const hint=document.createElement('div');hint.className='posted';hint.setAttribute('role','status')
-    hint.textContent=cmd==='relic'?'奇珍已收入珍寶閣。':cmd==='letter'?(second==='赴宴'?'已回覆主人，應邀赴宴。':second+'已送達。'):'已辦妥。'
+    hint.textContent=cmd==='letter'?(second==='赴宴'?'已回覆主人，應邀赴宴。':second+'已送達。'):'已辦妥。'
     find('section').prepend(hint)
    }
   }catch(err){warn(err);find('[role=alert]')?.scrollIntoView({block:'nearest'})}
