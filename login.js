@@ -189,7 +189,7 @@
   if(signedHere&&!readPref(key('pact',id)))write(key('pact',id),signedHere)
   signedHere=null;await sign(id)
  }
- const desc='<p>在家中或雅間親自寫下一句話，對方有時會依脾性與交情即席作答。固定選項與故事照舊，情分和回合仍按原規則計算。</p><p>開啟後，本次輸入、少量相關對白與角色年齡、性情、關係等會交由 Cloudflare Workers AI 處理。請勿輸入私事或聯絡資料。對話可能隨遊戲存檔保存。</p><p>生成內容可能有誤。每帳號每日最多嘗試 30 次，與全服共用免費額度。忙碌或額滿時沿用原有對白，不收費。</p>'
+ const desc='<p>在家中或雅間親自寫下一句話，對方有時會依脾性與交情即席作答。年少角色也可聊日常。固定選項、確切年齡與專屬故事照舊，情分和回合仍按原規則計算。</p><p>開啟後，本次輸入、少量相關對白與角色年齡、性情、關係等會交由 Cloudflare Workers AI 處理。請勿輸入私事或聯絡資料。對話可能隨遊戲存檔保存。</p><p>生成內容可能有誤。每帳號每日最多嘗試 30 次，與全服共用免費額度。忙碌或額滿時沿用原有對白，不收費。</p>'
  let asking=false
  function settings(){
   const id=active?.id,k=key('talk',id),v=readPref(k)
@@ -217,13 +217,13 @@
  const approved=new WeakSet()
  async function speak(m,prefix,save){
   if(!enabled())return
-  const box=document.getElementById('chlog'),el=box?.querySelector('.chm.she:last-child'),label=el?.querySelector('em')
+  const box=document.getElementById('chlog'),el=Array.from(box?.querySelectorAll('.chm.she')||[]).pop(),label=el?.querySelector('em')
   if(!label)return
   const mark=s=>{const hint=document.createElement('small');hint.textContent=' · '+s;label.append(hint)}
-  if(!m?.voice){mark('原有對白');return}
+  if(!m?.voice||m.voice.local){mark(m?.voice?.local||'劇情對白');return}
   const {reply,ask,note,me}=m.voice,token=active.token
   const sensitive=t=>/@|https?:|\d{6}|電話|地址|密碼|裸照|自殺|自殘|性行為|色情/i.test(t)
-  if(!ask||sensitive(ask)){mark('原有對白');return}
+  if(!ask||sensitive(ask)){mark('私隱保護，未送出');return}
   const history=[]
   for(const x of m.voice.history||[]){
    if(!approved.has(x)||sensitive(x.t)){history.length=0;continue}
@@ -234,14 +234,15 @@
   fields.forEach(x=>x.disabled=true)
   const node=document.createTextNode('……')
   el.replaceChildren(label,node)
-  let reason='暫用原有對白'
+  let reason='回話未採用'
   try{
-   const r=await apiCall({op:'whisper',token,agreed:1,note,ask,history})
+   const r=await apiCall({op:'whisper',token,agreed:1,note,ask,history,youth:m.voice.youth,detail:m.voice.detail})
    if(el.isConnected&&enabled()&&token===active.token&&typeof r.line==='string'&&r.line){
     reply.t=r.line;reply.inspired=true;reason='AI'
     if(me)approved.add(me);approved.add(reply);save()
    }else if(r.reason==='limit')reason='今日額滿'
    else if(r.reason==='busy')reason='稍候再試'
+   else if(r.reason==='safe')reason='僅限日常談心'
    else if(r.reason==='service')reason='暫未連上'
   }catch(e){reason=e.status===401?'請重新登入':'暫未連上'}finally{
    node.data=reply.t;mark(reason);fields.forEach(x=>x.disabled=false)

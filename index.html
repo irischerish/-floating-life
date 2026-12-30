@@ -154939,12 +154939,18 @@ function evMg() {
 		};
 	}
 	function fslVoice(S,R,log,t,person){
-      if(/^(herday|past|bye|askname|askage|askhome|askgift|dish_.*|gift_.*|poor|sing)$/.test(S.prevI)||R.cost||R.lines.length!==2||R.lines[0].who!=='me'||R.lines[1].who!=='she')return
+      if(R.cost||R.lines.length!==2||R.lines[0].who!=='me'||R.lines[1].who!=='she')return
+      if(/^(dish_.*|gift_.*|past)$/.test(S.prevI))return {local:'劇情對白'}
       const [me,reply]=R.lines,prev=log.slice(-6,-2)
-      if(!reply.t||!(S.G.age>=18&&S.P.age>=18))return
+      if(!reply.t)return
+      const youth=!(S.G.age>=18&&S.P.age>=18)
+      if(youth&&/洞房|侍寢|同房|床笫|春宵|親熱|歡好|親吻|上床|脫衣|懷孕|生孩子|裸|性行為/.test(me.t))return {local:'僅限日常談心'}
+      const fact=/^(askname|askage|askhome|askgift|herday)$/.test(S.prevI)
+      if(fact&&/^(你|妳|您)?(今天|今日|今年)?(都)?(幾歲|多大|叫什麼名字|叫什麼|做了什麼|做了些什麼|做什麼|忙什麼|是哪裡人|是哪兒人)[？?。！!呀呢啊]*$/.test(me.t))return {local:'人物記事'}
+      const detail=fact?String(reply.t).split('\n').pop().slice(0,65):''
       const role=S.home?(S.rel?({conc:'側室',zxin:'贅婿',zxwife:'妻子',emp:'皇帝',fling:'相知之人',sxm:person.role,sxp:person.role,df:'對食',maid:'侍女'}[S.rel]||'相識之人'):(S.ta==='他'?'夫君':'妻子')):(S.nf?'南風館藝人':'青樓藝人')
       const note=[role,S.G.age+'歲',S.G.t,S.home?(S.kids?'有子女':'未有共同子女'):'',S.home?S.ta:S.nf?'他':'她',S.home?({night:'夜間',noon:'午間',dawn:'清晨'}[t.tod]||'家中'):'雅間',S.fear?'畏懼':S.aff>=70?'親近':S.aff<35?'疏淡':'熟識',S.mood<30?'意興闌珊':'平和','對方'+S.P.age+'歲'+(S.P.g==='f'?'女子':'男子')].join('，')
-      return {note,ask:me.t,reply,history:prev,me}
+      return {note,ask:me.t,reply,history:prev,me,youth,detail}
     }
     function chAct(e, op, arg) {
 		n = e;
@@ -155775,7 +155781,7 @@ function evMg() {
 		/^(open|react)$/.test(op) || hc.turn++;
 		hc.turn >= C0.T && !hc.endSaid && ((hc.endSaid = 1), hc.log.push({ who: "sys", t: { dawn: "日頭升高了，該忙的事都等著。", noon: "日影西斜，說了好一陣子話。" }[t.tod] || "燈芯短了，夜也深了。" }));
 		hc.log.length > 80 && hc.log.splice(0, hc.log.length - 80);
-		return {ok:true,delta:n.delta,voice:op==="text"&&!(sp.starId!=null&&hc.turn===2)&&fslVoice(S,R,hc.log,t,sp)};
+		return {ok:true,delta:n.delta,voice:op==="text"&&!(sp.starId!=null&&hc.turn===3)&&fslVoice(S,R,hc.log,t,sp)};
 	}
 	function hcView(e0) {
 		n = e0;
@@ -246427,7 +246433,7 @@ body:has(#ssDialog[open]){overflow:hidden}
 #cotRoom .cotMenu:has([data-do^=old-]){max-height:31dvh;overflow:auto;grid-template-columns:repeat(2,1fr)}
 #cotRoom .cotActions{position:sticky;bottom:0;background:#faf1dd}
 @media(prefers-reduced-motion:reduce){#cotRoom *{animation:none!important}}
-</style><link rel="stylesheet" href="./ink229.css"><style>html body .paper.lwstack p,html body .paper.lwstack p *{color:#3d291b!important;opacity:1!important;-webkit-text-fill-color:#3d291b!important}.letterRoute{margin:14px 0;padding:10px 12px;border-left:2px solid #bb9657;background:rgba(174,148,80,.11);line-height:1.8}</style><script src="./paint230.js?v=255"></script><script defer src="./vault.js?v=282"></script><script defer src="./login.js?v=291"></script><script src="./fsl-230-ui.js?v=291"></script>
+</style><link rel="stylesheet" href="./ink229.css"><style>html body .paper.lwstack p,html body .paper.lwstack p *{color:#3d291b!important;opacity:1!important;-webkit-text-fill-color:#3d291b!important}.letterRoute{margin:14px 0;padding:10px 12px;border-left:2px solid #bb9657;background:rgba(174,148,80,.11);line-height:1.8}</style><script src="./paint230.js?v=255"></script><script defer src="./vault.js?v=282"></script><script defer src="./login.js?v=292"></script><script src="./fsl-230-ui.js?v=292"></script>
 <script>
 /* 數字鍵：1 本年、2 外出、3 自身、4 名冊、5 年表、6 過年；面板開著時改選選項 */
 document.addEventListener("keydown", function (ev) {
