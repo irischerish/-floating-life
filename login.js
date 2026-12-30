@@ -115,7 +115,7 @@
       const remember=get("#keepLogin").checked
       const info=await apiCall({op:"login",proof,credential,remember});info.remember=remember
       if(!live())return
-      if(window.fslVault&&!await window.fslVault.connect(info)){
+      await whisperUI.accountSign(info.id);if(!live())return; if(window.fslVault&&!await window.fslVault.connect(info)){
        apiCall({op:"logout",token:info.token}).catch(()=>{});d.close();return
       }
       set(info);main.disabled=false;main.style.display="";render()
@@ -133,7 +133,110 @@
  }
  new MutationObserver(()=>{if(!ready){ready=true;requestAnimationFrame(()=>{ready=false;install()})}}).observe(document.body,{childList:true,subtree:true})
  install()
+ const whisperUI=(()=>{
+ const mem=new Map(),key=(type,id=active?.id||'guest')=>'fsl.'+type+'.v1.'+id
+ const readPref=k=>{try{return localStorage.getItem(k)||mem.get(k)}catch{return mem.get(k)}}
+ function write(k,v){mem.set(k,v);try{localStorage.setItem(k,v)}catch{}}
+ const style=document.createElement('style')
+ style.textContent=`
+ dialog.fslPact{box-sizing:border-box;margin:auto;width:min(92vw,460px);max-height:88vh;max-height:88dvh;overflow:auto;padding:clamp(16px,4vw,28px);background:radial-gradient(ellipse at top right,#dfe9da,transparent 45%),#fff9ed;color:#413225;border:4px double #b2996c;border-radius:14px;font:16px/1.72 "Noto Serif TC",serif;box-shadow:0 20px 70px #16191866}
+ .fslPact::backdrop{background:#0d201ed4}
+ .fslPact h2{margin:0 0 12px;font-size:21px;color:#244e49;letter-spacing:.08em}
+ .fslPact p{margin:10px 0;color:#473629;font-size:15px}
+ .fslPact small{color:#755633;font-size:14px}
+ .fslPact button{width:100%;min-height:44px;background:#24514b;color:#fff7df;border:1px solid #a79572;border-radius:8px;margin-top:10px;padding:8px;font:inherit;cursor:pointer}
+ .fslPact button.alt{background:transparent;color:#55402a}
+ .fslPact button:disabled{opacity:.55}
+ .fslPact label{display:flex;gap:9px;align-items:center;margin-top:15px}
+ .fslPact input[type=checkbox]{height:20px;width:20px;flex:none;accent-color:#27544a}
+ .fslPact input[type=text]{display:block;box-sizing:border-box;width:100%;background:#fffaf0;color:#3a3028;border:0;border-bottom:1px solid #aa9164;padding:8px;font:inherit}
+ `
+ document.head.append(style)
+ function dialog(title,body){
+  const d=document.createElement('dialog')
+  d.className='fslPact';d.setAttribute('aria-label',title)
+  d.innerHTML='<small>浮 生 錄　·　卷 前</small><h2>'+title+'</h2>'+body
+  document.body.append(d);d.showModal();d.onclose=()=>d.remove()
+  return d
+ }
+ const terms=`<p><b>一、入卷之約</b>　人物、門派與際遇皆為虛構。故事涉及生離死別、疾病及衝突，請量力遊玩，勿仿效情節或將對白當作醫療、法律等專業意見。未成年人請與監護人一同閱讀並取得同意。</p>
+ <p><b>二、與人相交</b>　請尊重其他玩家，不得騷擾、冒名、洩露私隱、作弊或利用漏洞牟利。公開展示的雅名與莊園資料可能被其他玩家看見，請勿填寫真實身分。</p>
+ <p><b>三、存檔與服務</b>　訪客存檔留在瀏覽器，清除資料可能遺失進度。Google 登入會在遊戲伺服器處理帳號識別、存檔與線上往來。服務可能因維護或網路問題中斷，無法保證永無錯誤。依法不得免除的責任仍由營運方承擔。</p>
+ <p><b>四、智慧對話</b>　預設關閉，另經確認才會由 Cloudflare 協助生成部分角色回話。內容可能有誤或不合情境。不開啟也能正常遊玩。</p>`
+ let signedHere
+ function sign(id,review=false){
+  const k=key('pact',id)
+  if(!review&&readPref(k))return Promise.resolve()
+  return new Promise(resolve=>{
+   const d=dialog('遊戲條款與免責聲明',terms+(review?'<button>闔卷</button>':`<small>第一版 · 落款與日期僅存於本瀏覽器。</small><label><input type="checkbox">我已閱讀並同意以上條款</label><input aria-label="以雅號簽署" type="text" maxlength="16" autocomplete="off" placeholder="請以雅號落款，無須真名"><button disabled>簽署入卷</button><button class="alt">暫不入卷</button>`))
+   const b=d.querySelector('button')
+   if(review){b.onclick=()=>{d.close();resolve()};return}
+   d.oncancel=e=>e.preventDefault()
+   const [check,name]=d.querySelectorAll('input')
+   d.oninput=()=>b.disabled=!check.checked||!name.value.trim()
+   b.onclick=()=>{if(b.disabled)return
+    const receipt=JSON.stringify({v:1,at:Date.now(),alias:name.value.trim()})
+    write(k,receipt);if(id==='guest')signedHere=receipt
+    d.close();resolve()
+   }
+   d.querySelector('.alt').onclick=()=>{
+    const wait=dialog('卷尚未啟','<p>尚未同意條款，遊戲暫不開啟。可直接關閉網頁，原有存檔會保留。</p><button>返回閱讀</button>')
+    wait.querySelector('button').onclick=()=>wait.close()
+   }
+  })
+ }
+ async function accountSign(id){
+  if(signedHere&&!readPref(key('pact',id)))write(key('pact',id),signedHere)
+  signedHere=null;await sign(id)
+ }
+ const desc='<p>在家中或雅間親自寫下一句話，對方有時會依脾性與交情即席作答。固定選項與故事照舊，情分和回合仍按原規則計算。</p><p>開啟後，本次輸入、少量相關對白與角色年齡、性情、關係等會交由 Cloudflare Workers AI 處理。請勿輸入私事或聯絡資料。對話可能隨遊戲存檔保存。</p><p>生成內容可能有誤。每帳號每日最多嘗試 30 次，與全服共用免費額度。忙碌或額滿時沿用原有對白，不收費。</p>'
+ let asking=false
+ function settings(){
+  const id=active?.id,k=key('talk',id),v=readPref(k)
+  const d=dialog('免費智慧對話',desc+(id?`<label><input type="checkbox" role="switch" ${v==='on'||v==='pending'?'checked':''}>開啟免費智慧對話</label><small></small>`:'<p>訪客使用原有對白。登入 Google 後可開啟，無須另申請服務。</p>')+'<button class="alt">重閱遊戲條款</button><button>知道了</button>')
+  const sw=d.querySelector('input')
+  if(sw){
+   const hint=()=>d.querySelector('label+small').textContent=readPref(k)==='on'?'已開啟，可隨時關閉。':sw.checked?'下次談心時仍會請你確認。':'目前沿用原有對白。'
+   sw.onchange=()=>{write(k,sw.checked?'pending':'off');hint()};hint()
+  }
+  d.querySelector('.alt').onclick=()=>sign(id,true)
+  d.lastElementChild.onclick=()=>d.close()
+ }
+ function enter(ip){
+  if(!ip||!active?.id||asking||!readPref(key('pact')))return
+  const k=key('talk')
+  if(['off','on'].includes(readPref(k)))return
+  asking=true
+  const d=dialog('此刻，願聽些新話嗎？',desc+'<button>確認開啟免費智慧對話</button><button class="alt">沿用原有對白</button><small>日後可在百寶書的設定中更改。</small>')
+  const finish=v=>{write(k,v);asking=false;d.close()}
+  d.querySelector('button').onclick=()=>finish('on')
+  d.querySelector('.alt').onclick=()=>finish('off')
+  d.oncancel=e=>{e.preventDefault();finish('off')}
+ }
+ const enabled=()=>active?.token&&readPref(key('pact'))&&readPref(key('talk'))==='on'
+ async function speak(m,prefix,save){
+  if(!enabled()||!m?.voice)return
+  const {reply,ask,note,echo}=m.voice,token=active.token
+  const box=document.getElementById('chlog'),el=box?.querySelector('.chm.she:last-child'),node=el?.lastChild
+  if(!node||node.nodeType!==3||node.data!==reply.t||!ask||[ask,echo,reply.t].some(t=>/@|https?:|\d{6}|電話|地址|密碼|裸照|自殺|自殘|性行為|色情/i.test(t)))return
+  const fields=['say','go'].map(x=>document.getElementById(prefix+x)).filter(x=>x&&!x.disabled)
+  fields.forEach(x=>x.disabled=true);node.data='……'
+  try{
+   const r=await apiCall({op:'whisper',token,agreed:1,note,ask,echo,draft:reply.t})
+   if(node.isConnected&&enabled()&&token===active.token&&typeof r.line==='string'&&r.line){
+    reply.t=r.line;reply.inspired=true;el.querySelector('em').append(' · AI');save()
+   }
+  }catch{}finally{
+   node.data=reply.t;fields.forEach(x=>x.disabled=false)
+   if(node.isConnected)box.scrollTop=box.scrollHeight
+  }
+ }
+ return {sign,accountSign,settings,enter,speak}
+ })()
+ window.FSLWhisper=whisperUI
+
  const token=read()
+ if(!token)whisperUI.sign("guest")
  if(token){
   const gate=document.createElement("dialog")
   gate.textContent="正在確認名籍…";gate.oncancel=e=>e.preventDefault()
@@ -141,9 +244,9 @@
   apiCall({op:"session",token}).then(async({id})=>{
    const info={id,token,remember:stored()===token}
    if(serial||read()!==token)return
-   const ok=!window.fslVault||await window.fslVault.connect(info)
+   await whisperUI.accountSign(id);if(serial||read()!==token)return;const ok=!window.fslVault||await window.fslVault.connect(info)
    if(read()===token)set(ok?info:null)
-  }).catch(e=>{if(e.status===401&&read()===token)set(null);alert(e.status===401?"登入逾期，請重新登入。":"暫時未能恢復登入，已保留名籍。請稍後重新整理。")}).finally(()=>gate.remove())
+  }).catch(e=>{if(e.status===401&&read()===token)set(null);alert(e.status===401?"登入逾期，請重新登入。":"暫時未能恢復登入，已保留名籍。請稍後重新整理。")}).finally(()=>{gate.remove();if(!active)whisperUI.sign("guest")})
  }
 })()
 

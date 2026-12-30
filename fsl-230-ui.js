@@ -14448,6 +14448,7 @@ function gsLbl(p) {
 <div class="bbgrid">${T.map((t, i) => `<button class="bbtile" data-bbt="${i}"><i>${t[0]}</i><b>${t[1]}</b><small>${M(t[2])}</small></button>`).join("")}</div>
 <div class="bbh">玩法</div>
 <div class="bbgrid two">
+  <button class="bbtile wide" id="bbtalk"><i>語</i><div><b>免費智慧對話</b><small>談心設定 · 遊戲條款與免責聲明</small></div></button>
   <button class="bbtile wide" id="bbgd"><i>策</i><div><b>浮生攻略</b><small>起步、謀生、人情、輪迴與線上往來</small></div></button>
 
 </div>
@@ -14478,6 +14479,7 @@ function gsLbl(p) {
 			((zr.oninput = () => zs(zr.value / 100)), vt.querySelectorAll("[data-zd]").forEach((b) => (b.onclick = () => zs(bbZm() + +b.dataset.zd))));
 			vt.querySelectorAll("[data-bbt]").forEach((b) => (b.onclick = () => T[+b.dataset.bbt][3]()));
 			it("#bbgd").onclick = () => bbOpen("guide");
+ it("#bbtalk").onclick=()=>window.FSLWhisper?.settings();
 			const IX = bbIdx(),
 				q0 = it("#bbq"),
 				rs = it("#bbres");
@@ -15618,7 +15620,7 @@ return `<div class="chroom svroom plsv">${svg}</div><div class="svpop" id="plpop
 <div class="chroom">${chScene(av, a.k === "nf")}</div>
 <div class="chinfo">${ke(u.name,u.g,u.age,u.looks,{dress:dr0,cls:"talkface",talkHead:true})}<div class="chwho"><b>${M(u.name)}</b><small>${M(u.rank)}・${u.age}歲・擅${M(u.skill)}・${M(q.traitLabel(u.trait,u.g))}</small></div><div class="chbars"><span>情分<b>${u.aff}</b></span>${bar(u.aff, "#B3322A")}<span>興致<b>${u.mood}</b></span>${bar(u.mood, "#C5707A")}</div></div>
 ${cv.hint ? `<div class="chhint" role="dialog" aria-label="怎麼玩"><p>桌上、牆上和裡間的東西<b>都能點</b>（有淡淡金邊的就是，手指按到、滑鼠移上去會亮起來），點了就做那件事。</p><p>點${a.k === "nf" ? "他" : "她"}可以說話，點左邊的門就結賬離開。</p><button class="btn primary" id="chhok">知道了</button></div>` : ""}${pop}
-<div class="chlog" id="chlog" aria-live="polite">${cv.log.map((L) => (L.who === "me" ? `<div class="chm me">${M(L.t)}</div>` : L.who === "sys" ? `<div class="chm sys">${M(L.t)}</div>` : `<div class="chm she"><em>${M(u.name)}${tag(L.dA, "情分")}${tag(L.dM, "興致")}</em>${M(L.t)}</div>`)).join("")}</div>
+<div class="chlog" id="chlog" aria-live="polite">${cv.log.map((L) => (L.who === "me" ? `<div class="chm me">${M(L.t)}</div>` : L.who === "sys" ? `<div class="chm sys">${M(L.t)}</div>` : `<div class="chm she"><em>${M(u.name)}${tag(L.dA, "情分")}${tag(L.dM, "興致")}${L.inspired?" · AI":""}</em>${M(L.t)}</div>`)).join("")}</div>
 ${
 	cv.left > 0
 		? `<div class="chchips" id="chchips">${Cm === "main" ? "" : '<button class="chc bk" data-ch="@main">← 返回</button>'}${menu.map(([id, lb]) => `<button class="chc${Cm === "main" ? "" : " sub"}" data-ch="${M(id)}">${M(lb)}</button>`).join("")}</div><div class="chinp"><input id="chsay" maxlength="80" placeholder="也可以直接打字跟${a.k === "nf" ? "他" : "她"}說話……" autocomplete="off" aria-label="跟${a.k === "nf" ? "他" : "她"}說話"><button class="btn primary" id="chgo">說</button></div><div class="small muted" style="text-align:center">今夜還剩 ${cv.left} 回合</div>`
@@ -15640,6 +15642,7 @@ ${
 				(Dt(), cl());
 				const ip = it("#chsay");
 				op === "text" && ip && ip.focus();
+ if(op==="text")window.FSLWhisper?.speak(m,"ch",Vt);
 			};
 			vt.querySelectorAll("[data-hs]").forEach((g) => {
 				const f = () => {
@@ -15674,7 +15677,7 @@ ${
 				};
 			sb && (sb.onclick = send);
 			ip && ip.addEventListener("keydown", (e) => e.key === "Enter" && !e.isComposing && send());
-			const lg = it("#chlog");
+			window.FSLWhisper?.enter(ip);const lg = it("#chlog");
 			lg && (lg.scrollTop = lg.scrollHeight);
 		}
 		function cl() {
@@ -31571,7 +31574,7 @@ ${hs("abacus", "算盤：家務", 'x="298" y="110" width="36" height="26"', '<re
 <div class="chroom">${((x) => x.slice(0, x.lastIndexOf("</svg>")) + an + "</svg>")(hcScene(av, v.ta, v.tod, off, v.pc, v.kh,roomFor(v,dr0)))}</div>
 <div class="chinfo">${ke(v.sp.name,v.sp.g,v.sp.age,v.sp.looks,{dress:dr0,cls:"talkface",talkHead:true})}<div class="chwho"><b>${M(v.sp.name)}</b><small>${M(v.role)}・${v.sp.age}歲</small></div><div class="chbars"><span>情意<b>${v.sp.aff}</b></span>${bar(v.sp.aff, "#B3322A")}<span>氣氛<b>${v.joy}</b></span>${bar(v.joy, "#C8A24B")}</div></div>
 ${v.hint ? `<div class="chhint" role="dialog" aria-label="怎麼玩"><p>屋裡的東西<b>都能點</b>（有淡淡金邊的就是，手指按到、滑鼠移上去會亮起來），點了就一起做那件事；${v.pc ? "裡間的帳幔是留宿。" : "裡間的帳幔是求子的事。"}</p><p>點${v.ta}可以說話，點左邊的門就出去。</p><button class="btn primary" id="hcok">知道了</button></div>` : ""}${pop}
-<div class="chlog" id="chlog" aria-live="polite">${v.log.map((L) => (L.who === "me" ? `<div class="chm me">${M(L.t)}</div>` : L.who === "sys" ? `<div class="chm sys">${M(L.t)}</div>` : `<div class="chm she"><em>${M(v.sp.name)}${tag(L.dA, "情意")}${tag(L.dM, "氣氛")}</em>${M(L.t)}</div>`)).join("")}</div>
+<div class="chlog" id="chlog" aria-live="polite">${v.log.map((L) => (L.who === "me" ? `<div class="chm me">${M(L.t)}</div>` : L.who === "sys" ? `<div class="chm sys">${M(L.t)}</div>` : `<div class="chm she"><em>${M(v.sp.name)}${tag(L.dA, "情意")}${tag(L.dM, "氣氛")}${L.inspired?" · AI":""}</em>${M(L.t)}</div>`)).join("")}</div>
 ${
 	v.left > 0
 		? `<div class="chchips">${Hm === "main" ? "" : '<button class="chc bk" data-hc="@main">← 返回</button>'}${menu.map(([id, lb]) => `<button class="chc${Hm === "main" ? "" : " sub"}" data-hc="${M(id)}">${M(lb)}</button>`).join("")}</div><div class="chinp"><input id="hcsay" maxlength="80" placeholder="也可以直接打字跟${v.ta}說話……" autocomplete="off" aria-label="跟${v.ta}說話"><button class="btn primary" id="hcgo">說</button></div><div class="small muted" style="text-align:center">還能說 ${v.left} 回話</div>`
@@ -31602,6 +31605,7 @@ ${
 				(Dt(), Oe());
 				const ip = it("#hcsay");
 				op === "text" && ip && ip.focus();
+ if(op==="text")window.FSLWhisper?.speak(m,"hc",Vt);
 			};
 			vt.querySelectorAll("[data-hh]").forEach((g) => {
 				const f = () => {
@@ -31637,7 +31641,7 @@ ${
 				};
 			sb && (sb.onclick = send);
 			ip && ip.addEventListener("keydown", (e) => e.key === "Enter" && !e.isComposing && send());
-			const lg = it("#chlog");
+			window.FSLWhisper?.enter(ip);const lg = it("#chlog");
 			lg && (lg.scrollTop = lg.scrollHeight);
 		}
 		let Ma = null;
