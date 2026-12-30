@@ -207,15 +207,10 @@
  #familyHall .hallLintel b:after{transform:scaleX(-1) skew(-38deg)}
  #familyHall .hallLintel #hClose{padding:0;width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:#254d42;box-shadow:none}
  #familyHall>.courtyard{width:100%;height:100%;padding:0;display:grid;grid-template:100% / 100%;place-items:center;container-type:size;overflow:hidden}
- #familyHall>.courtyard .estateMap{width:min(100%,90dvh);width:min(100cqh,100cqw);border:0;border-radius:0;box-shadow:none}
- @container (aspect-ratio < 1/1){
-  #familyHall>.courtyard .estateMap{width:min(100cqh,127cqw);justify-self:center}
-  #familyHall>.courtyard .estateMap button{width:22%;height:17%;place-items:center}
-  #familyHall>.courtyard [data-spot="1"]{left:21%!important}
-  #familyHall>.courtyard [data-spot="2"]{left:79%!important}
-  #familyHall>.courtyard .estateMap span{font-size:clamp(13px,3.8vw,17px)}
- }
- #familyHall .estateMap [data-spot="5"]{width:24%;height:14%;place-items:center}
+ #familyHall>.courtyard .estateMap{background-image:url(./courtyard.png);width:min(100%,62dvh);width:min(66.66cqh,115cqw);aspect-ratio:2/3;border:0;border-radius:0;box-shadow:none}
+ #familyHall>.courtyard .estateMap button{width:25%;height:15%;place-items:end center}
+ #familyHall>.courtyard .estateMap span{font-size:clamp(13px,3.8vw,17px);white-space:nowrap}
+ #familyHall>.courtyard .estateMap [data-spot="5"]{width:54%;height:17%}
  #familyHall .estateMap [data-spot="5"] span{background:#7c4232ed}
  #familyHall .hallChips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
  #familyHall .hallChips button,#familyHall #mapBack{border:1px solid #b39b65;border-radius:24px;background:#fffaeed9;font:15px var(--serif);padding:7px 12px;min-height:38px}
@@ -542,7 +537,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
   }
  }
  function estate(){
-  const spots=[['正堂',50,23,()=>view(true)],['童房',16,44,nurseryPage],['月老祠',83,42,()=>worldPage('match')],['藏書樓',22,76,()=>worldPage('treasure')],['會友亭',80,76,()=>friendsPage()],['去市集',40,92,()=>worldPage('market')]]
+  const spots=[['正堂',50,19,()=>view(true)],['童房',20,31,nurseryPage],['月老祠',80,31,()=>worldPage('match')],['藏書樓',21,57,()=>worldPage('treasure')],['會友亭',79,54,()=>friendsPage()],['去市集',41,89,()=>worldPage('market')]]
   frame('<section class="courtyard"><div class="estateMap">'+spots.map(([name,x,y],i)=>'<button data-spot="'+i+'" style="left:'+x+'%;top:'+y+'%" '+(i===4&&local()?'disabled':'')+'><span>'+name+'</span></button>').join('')+'</div></section>')
   for(const b of d.querySelectorAll('[data-spot]'))b.onclick=spots[b.dataset.spot][3]
  }
@@ -782,14 +777,26 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
  .festivalGate img{filter:drop-shadow(0 2px 3px #200c18a6)}
  `
  css.textContent+=`
- #familyHall .bazTabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
- #familyHall .bazTabs button{flex:auto;min-height:44px}
- #familyHall .bazGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px;margin-top:12px}
- #familyHall .bazLot{padding:15px;background:linear-gradient(120deg,#fffaf0,#f5ecd8);border:1px solid #cdb78f;border-radius:6px;display:flex;align-items:center;gap:12px}
- #familyHall .bazLot>div:last-child{flex:1;min-width:0}
- #familyHall .bazLot h3{margin:0;font-size:17px}
- #familyHall .bazLot button{width:100%;margin:7px 0 0}
- #familyHall .bazLot strong{color:#914128;font-size:18px}
+ #familyHall:has(#baz){background:#efe4ce;isolation:isolate}
+ #familyHall #baz{padding-top:14px;min-height:80dvh}
+ #familyHall #baz .bazScene{position:fixed;inset:0;height:100dvh;z-index:-1;pointer-events:none;background-position:0 33.333%;background-size:400% 400%;opacity:.15;filter:saturate(.6)}
+ #familyHall #baz .bazTop,#familyHall #baz .bazTabs{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+ #familyHall #baz .bazTop h2{margin:0;letter-spacing:.2em}
+ #familyHall #baz button{background:#fffaeecc;min-height:40px;padding:6px 10px;font-size:15px}
+ #familyHall #baz button.main,#familyHall #baz [data-mkt^="deal"]{background:#31554c;color:#fff8e6;flex:none}
+ #familyHall #baz .bazTabs{margin:14px 0}
+ #familyHall #baz .bazTabs button{flex:1;white-space:nowrap}
+ #familyHall #baz table{background:#fffbf1d9;border-collapse:collapse;width:100%;table-layout:fixed;font:16px/1.6 var(--serif);border-block:3px double #a48a58}
+ #familyHall #baz th,#familyHall #baz td{padding:11px 4px;text-align:center;overflow-wrap:anywhere;border-bottom:1px solid #b6955d55}
+ #familyHall #baz th{background:#baa77730;font-weight:500;color:#75502f}
+ #familyHall #baz td:first-child{text-align:left;padding-left:9px}
+ #familyHall #baz td:nth-child(4){color:#873f27;font-weight:600}
+ #familyHall #baz [role=status]:empty{display:none}
+ #familyHall #baz details{margin:14px 0;padding:8px 6px;background:#fffaf09c}
+ #familyHall #baz summary{cursor:pointer;color:#38574d}
+ #familyHall #baz .bazMore{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+ #familyHall #baz td button{font-size:14px;padding:4px 6px;max-width:100%}
+ @media(max-width:520px){#familyHall #baz{padding-inline:9px}#familyHall #baz table{font-size:14px}#familyHall #baz th,#familyHall #baz td{padding-inline:2px}#familyHall #baz .bazTabs button{padding:5px 7px;font-size:14px}}
  #familyHall .bazArt{width:86px;text-align:center;font-size:13px;color:#55422b}
  #familyHall .bazArt strong{display:none!important}
  #familyHall .bazArt svg{max-width:100%}
@@ -809,7 +816,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
    if(!d.open||request!==requestNo)return
    const occupied=side=>m.mine.filter(a=>a.side===side).length
    const waiting=m.mine.filter(a=>a.filled).length
-   const modes={sell:'逛攤',buy:'求購帖',post:'擺攤',want:'求購',records:'成交簿',prices:'行情',mine:'我的貨單'+(waiting?' · '+waiting+' 待領':'')}
+   const modes={sell:'逛攤',buy:'求購帖',post:'上架',want:'求購',records:'成交簿',prices:'行情',mine:'下架／我的貨單'+(waiting?' · '+waiting+' 待領':'')}
    const control=(op,label,off=false)=>'<button type="button" data-mkt="'+op+'" '+(off?'disabled':'')+'>'+label+'</button>'
    const art=name=>window.familyGame.exhibit(name)||'<span class="bazSeal">'+esc(name.replace(/^曬乾的/,'')[0])+'</span>'
    const date=t=>new Date(t+28800000).toISOString().slice(0,16).replace('T',' ')
@@ -821,21 +828,27 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
    const list=mine?m.mine:m.listings
    const lot=(a,i)=>{
     const sale=a.side==='sell',item=JSON.parse(a.goods)
-    const label=mine?(a.filled===-1?(sale?'領回商品':'領回 '+a.price+' 兩'):a.filled?sale?'領取 '+(a.price-1)+' 兩':'領貨':'撤單'):(sale?'買下整批':'供貨 · 實收 '+(a.price-1)+' 兩')
-    return '<article class="bazLot"><div class="bazArt">'+art(a.name)+'</div><div><small>'+esc(mine?(a.filled===-1?'到期退回':a.filled?'已成交':'寄存中'):a.seller)+' · '+(sale?'掛售':'求購')+'</small><h3>'+esc(a.name)+' × '+a.qty+'</h3><strong>'+a.price+' 兩</strong>／批'+(item?.perish?' · 鮮貨':'')+(item?.v?'<br><small>每件估值 '+item.v+' 兩</small>':'')+'<small style="display:block">'+quote(a.name)+(!a.filled?'<br>到期 '+date(a.posted+604800000):'')+'</small>'+trace(a.serial)+control('deal'+i,label,!m.ready||!mine&&!!m.hold)+'</div></article>'
+    const label=mine?(a.filled===-1?'領回':a.filled?sale?'領銀':'領貨':sale?'下架':'撤單'):sale?'購買':'供貨'
+    const person=mine?(sale?'掛售':'求購')+'<br><small>'+(a.filled===-1?'已到期':a.filled?'已成交':'待成交')+'</small>':esc(a.seller)
+    return '<tr><td>'+esc(a.name)+(item?.perish?' · 鮮':'')+trace(a.serial)+'</td><td>'+person+'</td><td>'+a.qty+'</td><td>'+a.price+'</td><td>'+control('deal'+i,label,!m.ready||!mine&&!!m.hold)+'</td></tr>'
    }
+   const ledger=()=>'<table aria-label="市集貨單"><colgroup><col style="width:27%"><col style="width:21%"><col style="width:12%"><col style="width:21%"><col style="width:19%"></colgroup><thead><tr><th>貨品</th><th>'+(mine?'狀態':sell?'攤主':'求購人')+'</th><th>件數</th><th>一口價<br><small>兩</small></th><th>交易</th></tr></thead><tbody>'+(list.map(lot).join('')||'<tr><td colspan="5">'+(mine?'尚無貨單。':marketQuery?'沒有符合的貨品。':sell?'目前無人擺攤。':'目前沒有求購帖。')+'</td></tr>')+'</tbody></table>'
    const form=posting||marketMode==='want'
    const choices=posting?m.lots:m.names.map(name=>({name,qty:window.familyGame.exhibit(name)?1:9999}))
    const select=(arr)=>'<select id="bazItem">'+arr.map((x,i)=>'<option value="'+i+'">'+esc(x.name)+(x.until?'（'+date(x.until)+' 可轉售）':'')+(x.value?' × '+x.qty+'　估值 '+x.value+' 兩／件':'')+'</option>').join('')+'</select>'
    const content=marketMode==='prices'?box('七日行情',empty('按實際成交總價除以總件數，未扣手續費。')+(m.stats.map(x=>'<p><b>'+esc(x.name)+'</b>　'+x.avg+' 兩／件 · '+x.n+' 筆</p>').join('')||'尚無成交。')):
     marketMode==='records'?box('兩家往來',(records.slice(0,20).map(x=>'<article><small>'+date(x.stamp)+' · '+(x.bought?'買入':'賣出')+'</small><p>'+esc(x.sellerAlias)+' → '+esc(x.buyerAlias)+'<br>'+esc(x.name)+' × '+x.qty+' · '+x.price+' 兩，賣方實收 '+(x.price-1)+' 兩</p>'+trace(x.serial)+'</article>').join('')||'尚無成交。')+'<footer>'+(marketOffset?control('prev','上一頁'):'')+(records.length>20?control('next','下一頁'):'')+'</footer>'):
-    form?(m.hold?'暫停交易核對中。':!m.ready?'本世尚未就緒。':occupied(posting?'sell':'buy')>=3?'三格已滿，請到「我的貨單」領回銀貨或撤單。':!choices.length?'貨箱、行囊中暫無可掛售的貨物。':'<div class="bazForm"><label>選擇貨物'+select(choices)+'</label><div class="fields"><label>件數<input type="number" min="1" value="1" id="bazQty"></label><label>整批總價（兩）<input type="number" min="2" placeholder="至少 2" id="bazPrice"></label></div><div id="bazInfo"></div><p id="bazResult" aria-live="polite"></p>'+control('submitLot',posting?'寄存貨物並掛售':'寄存銀兩並求購')+'</div>'):
-    (mine?'':'<div class="bazBar"><input id="bazQuery" aria-label="品名" placeholder="搜尋品名" maxlength="20" value="'+esc(marketQuery)+'">'+control('search','查找')+'</div>')+
-    '<div class="bazGrid">'+(list.map(lot).join('')||empty(mine?'尚無貨單。':'暫無符合的貨單。'))+'</div>'+
-    (!mine?'<footer>'+(marketOffset?control('prev','上一頁'):'')+(m.more?control('next','下一頁'):'')+'</footer>':'')
-   frame(banner(state.profile)+'<section id="baz"><footer>'+wbutton('回宗祠','back')+wbutton('合夥行商','go','trade')+control('refresh','刷新')+'</footer><h2>全服市集</h2><small>現銀 '+m.money+' 兩　掛售 '+occupied('sell')+'/3　求購 '+occupied('buy')+'/3　今日成交 '+m.today+' 筆</small>'+(m.hold?empty(esc(m.hold)+'，暫停交易核對一天。可撤單、領取及繼續遊戲。'):'')+'<details><summary>交易須知</summary><p>貨箱採集品與未穿戴的傳世、絕世奇珍可交易。同品同方向只可掛一單。求購按品名收貨，估值不限，須以單批足量貨物供應。每日成交不限筆數。短時間大量重複成交會留記核對。未成交滿七日自動退回「我的貨單」，不收費。掛售與求購各三格，成交、到期後仍占格，領取才釋出。購得後 24 小時方可轉售。市集及流傳史僅展示成交時的家主雅名。掛單與待領銀貨歸家主，換世仍在，可由當世領取。</p></details>'+
+    form?(m.hold?'暫停交易核對中。':!m.ready?'本世尚未就緒。':occupied(posting?'sell':'buy')>=3?'三格已滿，請到「我的貨單」領回銀貨或撤單。':!choices.length?'貨箱、行囊中暫無可掛售的貨物。':'<div class="bazForm"><label>選擇貨物'+select(choices)+'</label><div class="fields"><label>件數<input type="number" min="1" value="1" id="bazQty"></label><label>一口價（兩）<input type="number" min="2" placeholder="至少 2" id="bazPrice"></label></div><div id="bazInfo"></div><p id="bazResult" aria-live="polite"></p>'+control('submitLot',posting?'寄存貨物並掛售':'寄存銀兩並求購')+'</div>'):
+    ledger()+(!mine&&(marketOffset||m.more)?'<footer>'+(marketOffset?control('prev','上一頁'):'')+(m.more?control('next','下一頁'):'')+'</footer>':'')
+   const nav=k=>'<button data-mkt="'+k+'" class="'+(marketMode===k?'main':'')+'">'+modes[k]+'</button>'
+   frame('<section id="baz"><div class="inkArt i0 bazScene" aria-hidden="true"></div><div class="bazTop">'+wbutton('‹ 庭院','back')+'<h2>全服市集</h2><span>現銀 '+m.money+' 兩</span></div>'+
+    '<div class="bazTabs">'+(sell?nav('buy'):nav('sell'))+nav('post')+nav('mine')+'</div>'+
+    (m.hold?empty(esc(m.hold)+'，暫停交易核對一天。可撤單、領取及繼續遊戲。'):'')+
     (!m.ready?empty('目前僅可瀏覽，請先開局或完成當前事件。'):'')+
-    '<div class="bazTabs">'+Object.entries(modes).map(([k,l])=>'<button data-mkt="'+k+'" class="'+(k===marketMode?'main':'')+'">'+l+'</button>').join('')+'</div><p role="status">'+esc(note)+'</p>'+content+'<aside style="margin-top:24px;padding:14px 2px;border-top:1px solid #b69d66;line-height:1.85"><b>交易與領取</b><p>每筆交易成交後，賣方須支付一兩手續費，從貨款中扣除。撤單不收手續費。</p><p>若是自己掛單，成交後請到「我的貨單」領取。求購者領貨，掛售者領取扣除手續費後的銀兩。</p><p>若直接向他人買入或供貨，成交時便會收到貨物或銀兩，無須另行領取。</p></aside></section>')
+    '<p role="status">'+esc(note)+'</p>'+(marketMode==='buy'?nav('want'):'')+content+
+    '<details><summary>查找與帳簿</summary><div class="bazMore">'+control('refresh','刷新')+nav('want')+nav('prices')+nav('records')+wbutton('合夥行商','go','trade')+'</div>'+
+    (sell||marketMode==='buy'?'<div class="bazBar"><input id="bazQuery" aria-label="品名" placeholder="搜尋品名" maxlength="20" value="'+esc(marketQuery)+'">'+control('search','查找')+'</div>':'')+'</details>'+
+    '<details><summary>交易須知</summary><p>每筆交易成交後，賣方須支付一兩手續費，從貨款中扣除。撤單不收手續費。</p><p>若是自己掛單，成交後請到「我的貨單」領取。求購者領貨，掛售者領取扣除手續費後的銀兩。</p><p>若直接向他人買入或供貨，成交時便會收到貨物或銀兩，無須另行領取。</p><p>貨箱採集品與未穿戴的傳世、絕世奇珍可交易。同品同方向只可掛一單。求購按品名收貨，估值不限，須以單批足量貨物供應。每日成交不限筆數。短時間大量重複成交會留記核對。未成交滿七日自動退回「我的貨單」，不收費。掛售與求購各三格，成交、到期後仍占格，領取才釋出。購得後 24 小時方可轉售。市集及流傳史僅展示成交時的家主雅名。掛單與待領銀貨歸家主，換世仍在，可由當世領取。</p></details></section>')
    const amount=()=>Number(find('#bazPrice').value)
    const choice=()=>choices[+find('#bazItem').value]
    if(find('#bazItem')){
@@ -843,7 +856,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
      find('#bazInfo').innerHTML='<small>'+quote(choice().name)+'</small>'+trace(choice().serial)
      find('[data-mkt=submitLot]').disabled=!!choice().until
      find('#bazQty').max=choice().qty
-     find('#bazResult').textContent=amount()>=2?'賣方實收 '+(amount()-1)+' 兩，買方支付 '+amount()+' 兩。':'請輸入整批總價。'
+     find('#bazResult').textContent=amount()>=2?'賣方實收 '+(amount()-1)+' 兩，買方支付 '+amount()+' 兩。':'請輸入一口價。'
     }
     find('#bazItem').onchange=find('#bazPrice').oninput=update;update()
    }
@@ -869,12 +882,13 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
      const {name,index,qty:max}=choice(),price=amount(),qty=Number(find('#bazQty').value)
      if(!Number.isInteger(price)||price<2||price>99999999||!Number.isInteger(qty)||qty<1||qty>Math.min(max,9999))return find('#baz [role=status]').textContent='請核對件數與總價，總價至少 2 兩，僅收整數。'
      payload={opType:'post',name,index,price,qty,side:posting?'sell':'buy'}
-     msg=(posting?'掛售':'求購')+name+' × '+qty+'，整批 '+price+' 兩。'+(posting?'先寄存貨物，成交實收 '+(price-1)+' 兩。':'先寄存 '+price+' 兩，依品名收貨。')
+     msg=(posting?'掛售':'求購')+name+' × '+qty+'，一口價 '+price+' 兩。'+(posting?'先寄存貨物，成交實收 '+(price-1)+' 兩。':'先寄存 '+price+' 兩，依品名收貨。')
     }else{
      const a=list[+k.slice(4)]
      const opType=mine?a.filled>0?'claim':'cancel':'fill'
      payload={opType,target:a.id}
-     msg=b.textContent+' · '+a.name+' × '+a.qty+'，整批 '+a.price+' 兩。'
+     msg=b.textContent+' · '+a.name+' × '+a.qty+'，一口價 '+a.price+' 兩。'
+     if(!mine&&!sell||mine&&a.filled>0&&a.side==='sell')msg+='扣除手續費後實收 '+(a.price-1)+' 兩。'
      if(!mine&&!sell){
       const options=m.lots.filter(l=>!l.until&&l.name===a.name&&l.qty>=a.qty).sort((x,y)=>x.value-y.value)
       if(!options.length)return find('#baz [role=status]').textContent='沒有單批足量的同名貨物。'
@@ -888,9 +902,9 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
     panel.setAttribute('role','group')
     panel.innerHTML='<p></p><button type="button" class="main">確認辦理</button> <button type="button">返回修改</button>'
     panel.firstChild.textContent=msg
-    b.after(panel);b.hidden=true
+    const row=b.closest('tr');if(row){const r=document.createElement('tr');const cell=r.insertCell();cell.colSpan=5;cell.append(panel);row.after(r)}else b.after(panel);b.hidden=true
     const [yes,no]=panel.querySelectorAll('button')
-    const reset=()=>{panel.remove();b.hidden=false}
+    const reset=()=>{(panel.closest("tr")||panel).remove();b.hidden=false}
     const clear=()=>{reset();find('#baz')?.removeEventListener('input',clear)}
     find('#baz').addEventListener('input',clear)
     no.onclick=()=>{clear();b.focus()}
@@ -970,7 +984,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
  }
  async function worldPage(page='home'){
   if(page==='friends'&&!local())return friendsPage('list')
-  if(page==='market'&&!local())return marketPage()
+  if(page==='market'&&!local()){marketMode='sell';marketOffset=0;marketQuery='';return marketPage()}
   if(local()&&page==='fair'){
    frame('<section><h2>天下盛會</h2><p>每週輪比資質、才藝、容貌。每家可免費派一人，取本週能力的八成加上臨場 0 至 20 分，前二十名登榜。</p><p>請回封面登入 Google，建立線上宗祠，即可由家主親赴。每週僅可參加一次。</p></section>')
    return
