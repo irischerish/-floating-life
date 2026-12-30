@@ -478,24 +478,24 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
  }
  function composeLetter(friends,selected=''){
   const options=friends.map(f=>({id:f.player,name:penName(f),house:JSON.parse(f.profile).house}))
-  const samples=['庭前花發，忽念故人。近來起居可安？','上回承蒙款待，家中小兒還記得你說的故事。','得了空，來我家坐坐吧。我新沏了一壺茶。']
+  const samples=['庭前花發，忽念故人。近來起居可安？','一別經時，想來庭中花木，又添了幾分新綠。','新茶初到，若得閒，盼君來坐。']
   frame('<section><h2>寫信</h2>'+wbutton('回到驛站','go','mail')+
    (!options.length?'<p>還沒有可以通信的好友。先互遞名帖，對方接受後便能通信。</p>'+wbutton('前往名帖','cot'):
-   '<form class="mailDraft"><label>依雅名找好友<input type="search" placeholder="輸入姓氏或雅名" maxlength="16"></label><label>收信人<select required name="recipient"></select></label><label>選用問候語<select name="sample"><option value="">自己寫，或選一句放進信中</option>'+samples.map((x,i)=>'<option value="'+i+'">'+x+'</option>').join('')+'</select></label><label>正文<textarea required rows="5" placeholder="見字如晤……"></textarea></label><small>最多 300 字。信末會署上你的家主雅名。</small><footer><button type="submit" class="main">寄出書信</button></footer></form>')+'</section>')
+   '<form class="mailDraft"><label>收信人<select required name="recipient"></select></label><label>起筆<select name="sample"><option value="">展箋寄語……</option>'+samples.map((x,i)=>'<option value="'+i+'">'+x+'</option>').join('')+'</select></label><label>正文<textarea required rows="5" placeholder="見字如晤……"></textarea></label><small>最多 300 字。信末會署上你的家主雅名。</small><footer><button type="submit" class="main">寄出書信</button></footer></form>')+'</section>')
   const form=find('.mailDraft')
   if(!form)return
-  const select=form.elements.recipient,body=form.querySelector('textarea'),filter=form.querySelector('input')
-  function fill(id){
-   const rows=options.filter(f=>f.name.includes(filter.value.trim()))
-   select.replaceChildren(new Option(rows.length?'請選擇好友':'找不到這位好友',''))
-   for(const f of rows)select.add(new Option(f.name+' · '+f.house,f.id))
-   select.value=id||(rows.length===1?rows[0].id:'')
-  }
-  fill(selected)
-  filter.oninput=()=>fill('')
+  const select=form.elements.recipient,body=form.querySelector('textarea')
+  select.add(new Option('此信寄予誰？',''))
+  for(const f of options)select.add(new Option(f.name+' · '+f.house,f.id))
+  select.value=selected||(options.length===1?options[0].id:'')
+  let opening=''
   form.elements.sample.onchange=e=>{
    if(e.target.value==='')return
-   body.value+=(body.value?'\n':'')+samples[+e.target.value];e.target.value='';body.focus()
+   const next=samples[+e.target.value]
+   const rest=opening&&body.value.startsWith(opening)?body.value.slice(opening.length).replace(/^\n/,''):body.value
+   const draft=next+(rest?'\n'+rest:'')
+   if([...draft].length>300){e.target.value='';return warn(Error('添上這句問候後，信已超過三百字。請略作刪減。'))}
+   opening=next;body.value=draft;e.target.value='';body.focus()
   }
   let previous='',nonce
   form.onsubmit=async e=>{

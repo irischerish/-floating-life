@@ -6726,7 +6726,7 @@ const honorsEdition=window.rollUpdate;
 window.rollUpdate={v:"v2.4.12",d:"百貨相通",t:"雁字往來",s:[
  ["此生一卷",["初來時，輕點「投胎入塵世」挑選出身與姓名。已有存檔時，同一處會換成「於人間浮沉」，下方列出姓名和年歲。若這一生已走完，點入便能重讀結局，再選擇轉世或由符合條件的子女承嗣。"]],
  ["當期活動",["封面輕點「一線成雙」，即可查看如何送子成家、兩家如何締約，以及前十組的領獎方式。下方「活動」裡，也可查看每週盛會的比試項目、永久贈禮與往期活動。"]],
- ["好友通信",["從好友頁的「來信」進入驛站，點「寫信」，依雅名找好友。可以親筆寫下近況，或選一句問候語再修改。寄出後，驛站會告訴你信已寄給誰。"]],
+ ["好友通信",["從好友頁的「來信」進入驛站，點「寫信」，從收信人名單中選一位好友。可以親筆寫下近況，或選一句問候語再修改。寄出後，驛站會告訴你信已寄給誰。"]],
  ["登門拜訪",["宗祠正堂只展示 S 級結局的人物畫像。其他人生仍在個人畫卷裡，歷世累積的門望也會保留。未取得的徽章在榮譽閣以灰色空卷表示。"]]
 ]};
 const lettersEdition=window.rollUpdate;
@@ -7134,7 +7134,7 @@ const UPD = [window.rollUpdate,lettersEdition,honorsEdition,visitEdition,syncEdi
  const u=UPD[0];
  if(tab==="new")try{localStorage.setItem("fsl.clv",u.v);it("#chlog")?.classList.remove("unread")}catch{}
  const card=([h,ls])=>`<section class="inkSection"><h3>${M(h)}</h3>${ls.map(y=>`<p class="point${y[0]==="!"?" emph":""}">${M(y.replace(/^!/,""))}</p>`).join("")}</section>`;
- const tabs=[["new","大改版公告"],["guide","浮生攻略"]];
+ const tabs=[["new","更新公告"],["guide","浮生攻略"]];
  const faq=([h,ls],i)=>`<details class="handbook" ${i===0?"open":""}><summary>${M(h)}</summary>${ls.map(x=>"<p>"+M(x)+"</p>").join("")}</details>`;
  const help=`<div class="inkBackup"><h3>此生一卷</h3><button id="toSaves">自動存檔與換機 ›</button></div>`;
  const search=(ph)=>`<input type="search" aria-label="${ph}" id="bookSearch" placeholder="${ph}"><p class="small" hidden id="emptyBook">找不到相符內容，換個詞試試。</p>`;
