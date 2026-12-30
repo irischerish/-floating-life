@@ -7534,6 +7534,10 @@ function bornFromLetter(t){
 }
 const rareItem=x=>x&&q.HEIR.find(h=>h.t>=3&&h.id===x.cid&&h.n===x.n)
 window.familyGame={
+ curio(name){
+  const h=q.HEIR.find(x=>x.n===name&&x.t>=3)
+  return h&&{art:q.heirSvg(h.id,144),rank:q.HEIR_T[h.t],lore:h.st||'此物的來歷尚待考證。'}
+ },
  exhibit(name){
   const h=q.HEIR.find(x=>x.n===name&&x.t>=3)
   return h?'<div style="background:radial-gradient(ellipse at top,#675039,#29211e);padding:14px 0;border-bottom:6px ridge #966944">'+q.heirSvg(h.id,92)+'</div><strong style="display:block;padding:6px">'+h.n+'</strong><small>'+q.HEIR_T[h.t]+'</small>':''

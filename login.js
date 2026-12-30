@@ -994,8 +994,45 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
    warn(e)
   }}
  }
- const shelf=rows=>'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr));gap:10px">'+rows+'</div>'
- const showTreasure=(name,foot)=>{const art=window.familyGame.exhibit(name);return art?'<div style="text-align:center;background:#f9edd3;color:#452e19;border:4px double #946b40;padding-bottom:10px">'+art+'<div>'+foot+'</div></div>':''}
+ const shelf=rows=>'<div class="curioGrid">'+rows+'</div>'
+ const showTreasure=(name,foot)=>{
+  const h=window.familyGame.curio?.(name)
+  if(!h)return window.familyGame.exhibit(name)?'<div>'+window.familyGame.exhibit(name)+foot+'</div>':''
+  return '<div class="curioPiece"><button type="button" data-curio="'+esc(name)+'" aria-label="鑑賞'+esc(name)+'"><span class="curioMoon">'+h.art+'</span><small class="curioRank">'+esc(h.rank)+'</small><b>'+esc(name)+'</b></button><div class="curioFoot">'+foot+'</div></div>'
+ }
+ const curioBanner=`<div class="curioView">
+ <svg viewBox="0 0 900 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <defs>
+ <linearGradient id="cvMist" x2="0" y2="1"><stop stop-color="#c3d6cb"/><stop offset=".69" stop-color="#f9ecd2"/><stop offset="1" stop-color="#afc9bd"/></linearGradient>
+ <linearGradient id="cvHill" x2="0" y2="1"><stop stop-color="#598579"/><stop offset="1" stop-color="#b0c9b7" stop-opacity=".1"/></linearGradient>
+ <g id="cvPine" fill="#254f47"><path d="M0 0q6-38 0-70L-4 0M0-18l-17-14 17 10 18-21-17 26M0-42l-12-8 14 5"/><path d="M-23-51q4-6 11-5 5-9 13-4 13-8 18 3l8 3q-22 5-50 3M-38-31q6-10 13-7 6-9 16 1l9 5q-20 5-38 1M7-42q10-10 17-6 3-2 11 4l4 3q-22 4-32-1M-13-67q7-7 15-8 7 0 13 7l-13 2Z"/></g>
+ <g id="cvBird"><path d="M0 0Q2-10 15 0Q21-7 29-4Q19-4 15 3Q7-5 0 0" fill="#3a625b"/></g>
+ </defs>
+ <path fill="url(#cvMist)" d="M0 0h900v220H0z"/>
+ <circle cx="450" cy="101" r="84" fill="#fff7df" opacity=".85"/><circle cx="450" cy="101" r="78" fill="none" stroke="#ba985e" opacity=".54"/>
+ <path fill="url(#cvHill)" opacity=".5" d="M0 36L79 5 146 62 181 51 248 109 277 90 344 137 405 152 544 140 604 89 634 98 699 36 725 44 775 9 900 71V181H0Z"/>
+ <path fill="url(#cvHill)" d="M0 88Q90 24 168 99L190 88Q254 145 383 167H0M495 174Q583 160 643 128L671 136 781 57 844 96 900 33V180Z"/>
+ <g fill="#fff6db" opacity=".85"><path d="M58 137l235-4-69 3 123 5-144-2zM530 147l227-7-74 5 118 1zM328 189l266-3-90 4zM490 204l248-7-103 5zM80 179l198-1-44 4z"/></g>
+ <g fill="#305c54"><path d="M575 184q66-7 95-21t86 0l144-37v58M0 108q78 17 160 60 48 0 149 27H0"/>
+ <use href="#cvPine" transform="translate(165 179) scale(1.23)"/><use href="#cvPine" transform="translate(227 188) scale(.65)"/><use href="#cvPine" transform="translate(784 165) scale(1.3)"/><use href="#cvPine" transform="translate(738 170) scale(.72)"/>
+ <path d="M651 124q24 6 44-21 20 27 44 21l-12 9h-64zM693 105l2-12 2 12M666 132h58v4h-58zM668 135h4v31h-4zm14 0h3v31h-3zm23 0h3v31h-3zm13 0h4v31h-4zM662 160h64v6h-64z"/>
+ <use href="#cvBird" transform="translate(555 64) scale(.85)"/><use href="#cvBird" transform="translate(586 46) scale(.54)"/><use href="#cvBird" transform="translate(602 68) scale(.43)"/></g>
+ <path fill="#193f3d" d="M0 122l48 6 74 38 62 19 141 19-37 5-288 13M900 89l-52 63-59 25-75 12 78 4-128 18 236 10"/>
+ </svg><h2>珍寶閣</h2><span>器 以 藏 禮　物 以 寄 情</span></div>`
+ d.addEventListener('click',e=>{
+  const btn=e.target.closest('[data-curio]')
+  if(!btn)return
+  const name=btn.dataset.curio,h=window.familyGame.curio(name)
+  if(!h)return
+  const panel=document.createElement('dialog')
+  panel.className='curioDetail';panel.setAttribute('aria-label',name)
+  panel.innerHTML='<small>珍寶閣　·　'+esc(h.rank)+'</small><span class="curioMoon">'+h.art+'</span><h2>'+esc(name)+'</h2><p>'+esc(h.lore)+'</p><button type="button" autofocus>合卷</button>'
+  d.append(panel)
+  panel.onclose=()=>{panel.remove();btn.focus({preventScroll:true})}
+  panel.querySelector('button').onclick=()=>panel.close()
+  panel.onclick=ev=>{if(ev.target===panel){const r=panel.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)panel.close()}}
+  panel.showModal()
+ })
  const pages={home:"宗族",send:"送子成家",match:"天下婚帖",offers:"往來庚帖",book:"夫妻合傳",birth:"投生帖",adopt:"慈幼堂",friends:"世交",mail:"驛站",treasure:"珍寶閣",fair:"天下盛會",market:"全服市集",trade:"商號",news:"天下風聞"}
  const route={hall:"match",post:"mail",tea:"news",school:"friends",market:"market",orphan:"adopt",temple:"adopt",dojo:"fair",lib:"friends",pawn:"treasure"}
  const title={hall:"月老祠 · 千里姻緣",post:"驛站 · 寄送家書",school:"世交 · 登門求學",temple:"慈幼堂 · 認養後人"}
@@ -1052,7 +1089,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
   const n=++requestNo
   tab='treasure'
   const paint=html=>{
-   frame('<section class="relicRoom"><button id="hReturn">回莊園</button><h2>珍寶閣</h2>'+html+'</section>')
+   frame('<section class="relicRoom"><button id="hReturn">回莊園</button>'+curioBanner+html+'</section>')
    find('#hReturn').onclick=()=>{if(!locking){requestNo++;view()}}
   }
   if(local()){paint(empty('請回封面登入 Google，便可跨世保存珍藏。'));return}
@@ -1068,7 +1105,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
    }).join('')
    const choices=s.items.map((name,i)=>name?showTreasure(name,wbutton('收錄','relic',i)):'' ).join('')
    const note=s.sentRelic?'本世已收錄「'+esc(s.sentRelic)+'」。':!s.alive?'請在角色在世時攜帶奇珍前來。':!choices?'行囊中尚無可收錄的奇珍。':''
-   paint(box('歷代珍藏',owned?shelf(owned):empty('閣中尚無藏品。收錄第一件奇珍後，便可在此欣賞。'))+
+   paint(box('歷代珍藏',owned?shelf(owned):empty('<svg aria-hidden="true" style="display:block;margin:0 auto 8px" viewBox="0 0 130 70" width="116" fill="none" stroke="#906f40" stroke-width="1.4"><circle cx="65" cy="32" r="30" fill="#fff8e5" stroke="#c2a973"/><path d="M29 28L65 16 101 28 65 41Z" fill="#8aa79a"/><path d="M29 28V45L65 59 101 45V28L65 41Z" fill="#43695e"/><path stroke="#e2c88d" d="M30 34L65 47 100 34M65 41V58M44 24L81 36V51M48 22L85 34V50"/><path d="M60 40h10v10h-10z" fill="#d2b371"/><path d="M9 62h112M22 66h86"/></svg>尚待第一件珍藏。<br>在世時帶奇珍來此，為後人留下一頁圖錄。'))+
     box('本世入藏','<p>每世可選一件傳世或絕世奇珍。閣中只留圖錄，實物仍在行囊。</p>'+(note?empty(note):shelf(choices))))
    return true
   }catch(e){if(current()){paint(wbutton('重新整理','go','treasure'));warn(e)}}
@@ -1180,9 +1217,32 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
   if(d.open&&page&&(state?.profile||local()&&page==='fair'))await worldPage(page)
  }
  css.textContent+=`
- #familyHall .relicRoom>h2{text-align:center;letter-spacing:.24em;margin:12px 0 20px}
- #familyHall .relicRoom h3{border-left:3px solid #bc9656;padding-left:10px;margin:6px 0 14px}
- #familyHall .relicRoom .kinbox{padding:14px 0;line-height:1.75}
+ #familyHall:has(.relicRoom){background:radial-gradient(ellipse at 50% 25%,#fffdf3 15%,transparent 75%),linear-gradient(130deg,#e2ebe1,#f4eddb 60%,#e5eadd)}
+ #familyHall .relicRoom{padding-bottom:52px}
+ #familyHall .curioView{position:relative;isolation:isolate;overflow:hidden;border-radius:6px 6px 42% 42%/6px 6px 9% 9%;margin:8px auto 24px;height:clamp(138px,24vw,224px);display:grid;place-content:center;text-align:center;box-shadow:0 4px 12px #35554120}
+ #familyHall .curioView svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+ #familyHall .curioView h2{margin:0 0 5px;font:500 clamp(31px,5vw,50px)/1.45 var(--serif);letter-spacing:.26em;text-indent:.26em;color:#203e38}
+ #familyHall .curioView span{font-size:clamp(12px,1.6vw,15px);color:#5e4d33;text-shadow:0 1px 4px #fff}
+ #familyHall .relicRoom .kinbox{border:none;padding:0;margin:0 0 32px}
+ #familyHall .relicRoom h3{display:flex;align-items:center;justify-content:center;gap:14px;letter-spacing:.22em;font-size:20px;margin:0 0 12px;border:none;padding:0}
+ #familyHall .relicRoom h3:before,#familyHall .relicRoom h3:after{content:"";height:7px;flex:1;background:linear-gradient(90deg,transparent,#b79555) center/100% 1px no-repeat;border-right:4px double #ad8a4d}
+ #familyHall .relicRoom h3:after{transform:rotate(180deg)}
+ #familyHall .relicRoom p{max-width:34em;margin:0 auto 16px;color:#5c5947;text-align:center;text-wrap:balance;line-height:1.9;font-size:15px}
+ #familyHall .relicRoom .poem{border:1px solid #ba9a5d52;outline:1px solid #ba9a5d52;outline-offset:-5px;border-radius:5px;padding:20px;background:linear-gradient(120deg,#f2e7cf70,#fffdf49c,#e3ebe27d);font-style:normal}
+ #familyHall .curioGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,154px),1fr));gap:16px}
+ #familyHall .curioPiece{position:relative;text-align:center;border:1px solid #bfa67694;border-radius:80px 80px 5px 5px;background:linear-gradient(#fcf8e8,#f5ecda);box-shadow:inset 0 0 0 4px #fff9ec,inset 0 0 0 5px #c0a56857,0 4px 10px #65563712;overflow:visible}
+ #familyHall .curioPiece [data-curio]{display:block;width:100%;background:none;border:0;padding:14px 4px 5px;color:#254c43;font-size:17px;letter-spacing:.06em}
+ #familyHall .curioMoon{width:min(85%,138px);aspect-ratio:1;display:grid;place-items:center;margin:0 auto 10px;border:4px double #dbbf82;border-radius:50%;background:radial-gradient(ellipse at 50% 33%,#68978a,#214e49 68%,#173432);box-shadow:inset 0 0 14px #142f2da6}
+ #familyHall .curioMoon svg{width:68%;height:auto;filter:drop-shadow(0 5px 3px #14272280);transition:transform .35s}
+ #familyHall [data-curio]:hover svg{transform:translateY(-4px) scale(1.06)}
+ #familyHall .curioPiece .curioRank{position:absolute;top:12px;right:4px;writing-mode:vertical-rl;font-size:13px;letter-spacing:.15em;color:#fff4d8;background:#984635;border:3px double #f9e5ba;padding:5px 3px;border-radius:4px}
+ #familyHall .curioFoot{margin:0 10px 12px;font-size:14px;color:#726044;overflow-wrap:anywhere}
+ #familyHall .curioFoot button,#familyHall .curioDetail button{min-height:42px;padding:4px 24px;border-radius:30px;background:#28544a;border:3px double #cfb476;letter-spacing:.16em;color:#fff4da}
+ #familyHall .curioDetail{width:min(88vw,390px);max-height:88dvh;text-align:center;background:linear-gradient(#e3ecdf,#fff9eb 69%);color:#433d31;border:5px double #b59c65;padding:24px;border-radius:10px;box-shadow:0 18px 60px #081e1a66}
+ #familyHall .curioDetail::backdrop{background:#102923a8;backdrop-filter:blur(4px)}
+ #familyHall .curioDetail .curioMoon{width:min(55%,190px);margin:18px auto}
+ #familyHall .curioDetail p{text-align:left;line-height:2;margin:15px auto}
+ @media(max-width:530px){#familyHall .curioGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#familyHall .curioView svg{width:100%}#familyHall .curioPiece [data-curio]{font-size:16px}}
  #familyHall .kinrow{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
  #familyHall .kinbox{padding:10px 0;overflow-wrap:anywhere}
  #familyHall .kinbox button{margin:4px}
