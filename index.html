@@ -10829,8 +10829,8 @@ ${l.name}聽說後冷了臉，幾日都不與你說話。`))),
 							g: u,
 							age: 0,
 							alive: !0,
-							looks: v(Math.round(((n.looks + l.looks) / 2) * 0.55 + (50 + Ze() * 14) * 0.45)),
-							tal: v(Math.round(((n.tal + l.mind) / 2) * 0.7 + (50 + Ze() * 18) * 0.3)),
+							looks: concBirthScore(n,l,"looks",Ze()),
+							tal: concBirthScore(n,l,"tal",Ze()),
 							edu: 0,
 							merit: null,
 							married: !1,
@@ -31305,7 +31305,7 @@ ${d.name}起身行了一禮，垂著眼退到一旁，替兩位各斟了一杯�
 					(a("money", -T),
 						_.splice(i.hi, 1),
 						(n.flags.sideMan = {
-							name: u.name,
+							name: u.name, looks: u.looks, mind: u.mind,
 							aff: v(Math.round(u.aff * 0.9 + 6)),
 							trait: u.trait,
 							age: u.age,
@@ -59881,7 +59881,7 @@ ${z()}聽說之後，沉默了好幾日。`)));
 							health: y(60, 90),
 						}),
 						tf("conc", l))
-					: ((n.flags.sideMan = { name: l, aff: v(s.aff), trait: s.tr || "沉穩", age: Xn(s), y: n.year, hidden: 0 }),
+					: ((n.flags.sideMan = { name: l, looks: s.looks, mind: s.mind, aff: v(s.aff), trait: s.tr || "沉穩", age: Xn(s), y: n.year, hidden: 0 }),
 						tf("side", l)),
 					(d = `你備了聘禮，把${l}迎進了門。`),
 					Y() &&
@@ -242241,7 +242241,39 @@ function childReg(s,k,old=false){
  const b=old&&entry!=null&&y<entry?0:book(s);
  return k.regCode=Math.max(b,book(other))
 }
+// A legacy side husband may only have a name and relationship fields.
+function sideStats(person, source) {
+ for (const key of ["looks","mind"]) {
+  if (Number.isFinite(person[key])) continue;
+  person[key] = [person.six?.[key],source?.[key],source?.six?.[key]].find(Number.isFinite) ?? 50;
+ }
+}
+function concBirthScore(s, partner, key, noise) {
+ const beauty = key === "looks", other = partner?.[beauty ? "looks" : "mind"];
+ const avg = ((Number.isFinite(s[key]) ? s[key] : 50) + (Number.isFinite(other) ? other : 50)) / 2;
+ return v(Math.round(beauty ? avg * 0.55 + (50 + noise * 14) * 0.45
+                            : avg * 0.7 + (50 + noise * 18) * 0.3));
+}
+function restoreSideFamily(s) {
+ const side = s.flags?.sideMan;
+ if(side) {
+  const mate = s.concs?.find(o=>o?.side && o.name===side.name);
+  sideStats(side,mate || s.net?.find(o=>o?.name===side.name && o.g==="m"));
+  if(mate) sideStats(mate,side);
+ }
+ for (const k of s.kids || []) {
+  if (!k?.conc || !k.dad) continue;
+  const dad = s.concs?.find(o=>o?.name===k.dad && (o.side || o.g==="m"))
+    || (side?.name===k.dad ? side : s.net?.find(o=>o?.name===k.dad && o.g==="m"));
+  for (const key of ["looks","tal"]) {
+   if (Number.isFinite(k[key])) continue;
+   // The original random draw is lost. Use the expected value without rerolling.
+   k[key] = concBirthScore(s,dad,key,0);
+  }
+ }
+}
 function regLoad(s){
+ restoreSideFamily(s);
  s.regCode=book(s);
  if(s.job?.id==="madam"&&!musicHouse(s)&&s.flags.managerContract==null)s.flags.managerContract=!s.flags.freed;
  for(const k of s.kids||[])childReg(s,k,true);
@@ -244835,155 +244867,11 @@ function recordPlay(s,action,mg){
 const rows=rotatePlay(e[0],(Qm._f || QB).apply(this,e));
 for(const row of rows){const why=entryBan(e[0],row.id);if(why){row.ok=false;row.why=why;delete row.bribeW}}return rows;
 	}
-	const FX = {
-			"FSL-DEV-2026": (e) => (
-				(n = e),
-				(n.delta = {}),
-				(n.cheated = !0),
-				a("money", 1e6),
-				x("【作者密令】憑空多了一百萬兩銀子。", "a"),
-				{ ok: !0, text: "密令生效：銀錢 +1,000,000 兩", delta: n.delta }
-			),
-		},
-		JB = {
-			"FSL-BUCHANG-1212": {
-				n: "補償禮包",
-				once: 1,
-				f: () => {
-					a("money", 400);
-					[["玉容丹", "looks"], ["慧心丹", "tal"], ["固元丹", "vit"], ["納福丹", "luck"]].forEach(([m, k]) => Xe(m, "gdan", 50, "補償禮包", k));
-					return "近日更新頻繁，打擾了你的遊玩。送上銀錢 400 兩，另有玉容丹、慧心丹、固元丹、納福丹各一顆，已收進行囊。";
-				},
-			},
-			"FSL-GENGXIN-1220": {
-				n: "更新禮包",
-				once: 1,
-				f: () => (a("money", 300), "多謝你一路陪著浮生錄改版。送上銀錢 300 兩，已收進錢囊。"),
-			},
-			"FSL-ZHAOCAI-8888": {
-				n: "招財進寶",
-				f: () => {
-					const m = 500 + Math.round(((n.fam && n.fam.status) || 30) * 5);
-					a("money", m);
-					const C = (n.flags.cd = n.flags.cd || {});
-					C.zc = { y: n.year, left: 5 };
-					return `一位不知名的遠親託人送來一大袋銀錢，共 ${m} 兩，還捎話說：往後五年，年年都有。`;
-				},
-			},
-			"FSL-SHUXIANG-0101": {
-				n: "書香門第",
-				f: () => {
-					(Xe("《聖賢集注》", "book", 120, "序號贈書", "mind"), a("mind", 8), a("art", 3));
-					let t = "";
-					try {
-						const g = "m",
-							nm = ne(g),
-							o = an(nm, g, "賜書的老夫子", "ord", 30);
-						(o && ((o.aff = 75), (o.need = 0)),
-							(t = `贈書的是一位姓${nm[0]}的老夫子，說往後讀書有不懂的，儘管去找他。`));
-					} catch (e) {}
-					return `你得了一部批註精細的舊書，翻上幾頁便有所悟。${t}`;
-				},
-			},
-			"FSL-YANSHOU-0099": {
-				n: "延年益壽",
-				f: () => {
-					(a("health", 20), Xe("百年老參", "med", 150, "序號贈藥"));
-					(n.flags.cd = n.flags.cd || {}).ys = 1;
-					return "藥鋪掌櫃硬塞給你一支百年老參，又傳了你一套養生的吐納法子。你只覺得渾身暖洋洋的，往後身子骨都比旁人硬朗些。";
-				},
-			},
-			"FSL-QIFU-0001": {
-				n: "祈福平安",
-				f: () => {
-					(a("luck", 15), Xe("平安符", "token", 30, "序號贈物"));
-					(n.flags.cd = n.flags.cd || {}).qf = 1;
-					return "你在廟裡添了香油，主持給了你一道平安符，說你「此生必有一劫，此符可擋」。";
-				},
-			},
-			"FSL-TAOHUA-0214": {
-				n: "桃花得意",
-				f: () => {
-					(Xe("同心結", "token", 60, "序號贈物"), a("luck", 6), a("looks", 6), a("virtue", 2));
-					(n.flags.cd = n.flags.cd || {}).th = 1;
-					const sp = n.spouse;
-					return sp && sp.alive !== !1
-						? ((sp.aff = v((sp.aff || 50) + 25)),
-							se(2),
-							`${sp.name}悄悄在你枕邊放了一枚同心結。你們相視一笑，像是又回到了剛成親的時候。往後的日子，再怎麼吵，也總能和好。`)
-						: "有人悄悄在你門前掛了一枚同心結，不知是誰的心意。這幾日你照鏡子，自己都覺得氣色好了許多。將來與你結髮的人，必定與你情深。";
-				},
-			},
-			"FSL-JIANGHU-0505": {
-				n: "江湖行",
-				f: () => {
-					(Xe("百煉精鋼劍", "tool", 150, "序號贈物"), a("body", 8), a("wit", 4));
-					let t = "";
-					try {
-						const nm = ne("m"),
-							o = an(nm, "m", "教你劍法的老兵", "mil", 30);
-						(o && (o.aff = 75), (t = `那老兵自稱${nm}，說你是塊料子，往後到武館找他，他再教你幾手。`));
-					} catch (e) {}
-					return `一位路過的老兵送你一柄好劍，順手指點了你幾個招式。${t}`;
-				},
-			},
-			"FSL-MINGSHI-1212": {
-				n: "名士風流",
-				f: () => {
-					(a("fame", 15), a("art", 6));
-					let t = "";
-					try {
-						const g = c(0.3) ? "f" : "m",
-							nm = ne(g),
-							o = an(nm, g, "引你為知音的名士", "ord", 30);
-						(o && (o.aff = 75), (t = `名士${nm}特地找上門來，引你為知音，說往後有什麼場面，都替你引薦。`));
-					} catch (e) {}
-					return `你的一首小詩被人抄了去，在茶樓裡傳開了，一時滿城傳誦。${t}`;
-				},
-			},
-			"FSL-QINGYUN-0610": {
-				n: "青雲直上",
-				f: () => {
-					(a("mind", 6), a("wit", 6), a("luck", 4));
-					const J = n.job;
-					if (J && J.id && ge[J.id] && J.lv < ge[J.id].lv.length - 1) {
-						(J.lv++, (J.xp = 0));
-						return `一夜無夢，醒來只覺思路格外清明。沒過幾天，上頭便把你提了上去——如今你是${nfCareer(n)?Te():ge[J.id].lv[J.lv]}了。`;
-					}
-					a("money", 200);
-					return "一夜無夢，醒來只覺思路格外清明。又有貴人塞給你一筆盤纏，說是給你鋪路用的。";
-				},
-			},
-			"FSL-XIANGMA-6666": {
-				n: "千里良駒",
-				f: () => (
-					Xe("千里良駒", "goods", 400, "序號贈物"),
-					Xe("良馬鞍轡", "goods", 200, "序號贈物"),
-					a("money", 200),
-					a("health", 4),
-					a("body", 3),
-					"馬販牽來一匹通身雪白的好馬，連鞍轡一併送你，又退了你二百兩，說是「寶馬配英雄，圖個吉利」。往後出遠門，騎著牠去就是了，不花車資，又快又穩。"
-				),
-			},
-			"FSL-CHUNJIE-0101": {
-				n: "新春賀歲",
-				f: () => {
-					(a("money", 300), a("luck", 8), a("health", 6), se(3), Xe("紅封利是", "keep", 30, "序號贈物"));
-					(n.flags.cd = n.flags.cd || {}).cj = { left: 5 };
-					const F = n.fam || {};
-					let k = 0;
-					(["father", "mother"].forEach((r) => {
-						F[r] && F[r].alive && ((F[r].aff = v((F[r].aff || 50) + 10)), k++);
-					}),
-						(F.sibs || []).forEach((r) => {
-							r.alive && ((r.aff = v((r.aff || 50) + 10)), k++);
-						}));
-					return k
-						? "除夕夜一家人圍爐守歲，長輩塞給你一封厚厚的紅包。這一年的嫌隙，都在笑聲裡淡了；往後幾年過年，一家子也格外和睦。"
-						: "鄰里來賀歲，塞給你一封厚厚的紅包，說是沾沾喜氣。";
-				},
-			},
-		};
+	// Only current promotions belong here. Never inherit object prototype keys.
+	const FX = Object.create(null);
+	const JB = {
+		__proto__: null,
+	};
 	qt(function () {
 		try {
 			const C = n.flags && n.flags.cd;
@@ -246188,6 +246076,9 @@ regLoad(state);finishTempleYear(true);
 							S = F.sideMan;
 						if (S && S.name) {
 							const c0 = C.find((z) => z && z.side && z.name === S.name);
+       if(!Number.isFinite(S.looks)||!Number.isFinite(S.mind))
+        sideStats(S,c0 || e.net?.find(o=>o?.name===S.name && o.g==="m"));
+       if(c0) sideStats(c0,S);
 							if (S.hidden) {
 								c0 && C.splice(C.indexOf(c0), 1);
 								F.sideMan = c0 ? Object.assign(c0, { hidden: 1, _in: 0 }) : S;
