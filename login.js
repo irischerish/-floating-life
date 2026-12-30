@@ -651,6 +651,25 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
   if(d.open&&state?.profile)friendsPage()
  })
  window.addEventListener('fslIdentity',()=>{const b=document.getElementById('playerFriends');if(b)b.disabled=!auth.id()})
+ window.stoneVisit=({profile:p,badge,relics})=>{
+  const layer=document.getElementById("layer");if(layer){layer.style.display="none";d.addEventListener("close",()=>layer.style.removeProperty("display"),{once:true})}
+  enterHall()
+  const back='<button id="returnStone">‹ 回塵世銘碑</button>'
+  function paint(content){
+   frame('<section>'+back+content+'</section>')
+   find('#returnStone').onclick=()=>d.close()
+  }
+  function home(){
+   paint('<h2>'+esc(p.house)+' · '+esc(p.surname)+'氏宗祠</h2><p>家主　'+esc(p.surname+p.name)+'</p><div class="estateMap guestMap"><button id="stoneHall" style="left:50%;top:23%"><span>正堂</span></button><button id="stoneRelics" style="left:83%;top:42%"><span>珍寶閣</span></button></div>')
+   find('#stoneHall').onclick=()=>room('正堂',showOwner(p,badge?{badge}:null)+(p.motto?'<p class="poem">'+esc(p.motto)+'</p>':''))
+   find('#stoneRelics').onclick=()=>room('珍寶閣',relics.length?shelf(relics.map(r=>showTreasure(r.name,'')).join('')):'<p>閣中尚未陳列奇珍。</p>')
+  }
+  function room(title,body){
+   paint('<h2>'+esc(p.house)+' · '+title+'</h2>'+body+'<button id="stoneCourt">回到庭院</button>')
+   find('#stoneCourt').onclick=home
+  }
+  home()
+ }
  function babyArt(a,visit=false){
   if(!a)return visit?'<p>好友宅中此刻沒有稚兒在童房，改日再來探望吧。</p>':'<p>尚未選定迎客的孩子。若家中有未滿三歲的稚兒，可在下方挑選一位。</p>'
   return '<div class="hRoom" style="display:grid;align-items:end;justify-items:center;aspect-ratio:1.6;border:4px double #b69c63;overflow:hidden;border-radius:7px"><canvas width="300" height="265" style="width:50%;pointer-events:none"></canvas></div><p style="text-align:center">'+esc(a.name)+' · '+(a.age?a.age+' 歲':'襁褓')+'</p>'

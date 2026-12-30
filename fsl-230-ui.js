@@ -6259,16 +6259,16 @@ function openEvents(back,focusPair=false){
   const date=d=>new Date(d*86400000).toISOString().slice(5,10).replace('-','／');
   return roll('fair','天下盛會 · '+names[i],date(w*7)+' — '+date(w*7+6)+'　比'+skills[i],current?'<p>'+['一盞酒杯順溪而下，停在誰面前，誰便要接上前一句詩。這一場比的是才思。','花開滿庭，赴會的人輪番登臺。琴棋書畫，選一門拿手的本事，與各家切磋。','燈火映著畫樓，來客依次登樓亮相。這一場由席上賓客品評風采。'][i]+'</p><p>登入 Google，建立線上宗祠後，點「前往盛會」。你可以讓家主親赴，也可以查看名單，比較家人各自的'+skills[i]+'，再選一位代表。每家每週可免費參加一次，確認後無法換人。</p><p>本週成績取'+skills[i]+'的八成，再加上臨場發揮的零至二十分。排名前二十的代表會登上榜單。每週四臺灣時間零時換場。</p><button class="btn" data-event="fair">前往盛會</button>':'上週盛會已散席。');
  }
- ee(`<div class="kicker">浮生錄</div><h2>活動</h2>
- <h3>當期</h3><div id="evLive"></div>${fair(week,true)}
+ ee(`<section class="eventBook"><header>浮生錄</header><h2>活動</h2>
+ <h3>當期</h3><div id="evLive"></div><div class="eventCut" aria-hidden="true"></div>${fair(week,true)}
  <h3>永久</h3>
  ${roll('jade','永久贈禮 · 燕歸時','三生石 · 免費十連，每份存檔限領一次',jadeBanner())}
- <h3>往期</h3><div id="evPast"></div>${fair(week-1,false)}
- <button class="btn" id="cl">返回</button>`);
+ <h3>往期</h3><div id="evPast"></div><div class="eventCut" aria-hidden="true"></div>${fair(week-1,false)}
+ <button class="btn" id="cl">返回</button></section>`);
  const live=it('#evLive'),past=it('#evPast');
  function pair(count){
   const ended=count>=10;
-  const html=roll('pair','聯姻活動 · 一線成雙',ended?'已額滿 · 得獎者仍可領券':count==null?'聯姻活動 · 名額待確認':'首十組聯姻 · 尚餘 '+(10-count)+' 組','<img src="./thread.png" alt="一線成雙"><p>在「一線成雙」裡，你可以替親手養大的兒女尋一門親事。婚帖另一頭，也是正在遊玩《浮生錄》的家主。</p><h4>如何替孩子說親？</h4><p>登入 Google，進入「線上宗祠」建立家門。從「宗族往來」選擇「送子成家」，挑一位年滿十八歲、尚未議親、仍在家中且情分達四十的子女。為孩子選好新居，備妥嫁妝或聘禮，確認後再送往月老祠。</p><p>送出後，孩子會離家自立，不能再回到這一世承嗣。你可以在「天下婚帖」挑選合適的人家遞帖，再到「往來庚帖」查收回覆。婚帖七日內未成，可重新掛出。</p><h4>什麼時候算締約？</h4><p>收到庚帖的一方按下「同意婚約」並確認，兩家才算正式締約。現實時間過一天，雙方就能閱讀「夫妻合傳」。若有後人，可到「投生帖」查看。</p><h4>首十組結親有禮</h4><p>依全服締約先後，前十組的兩位家主各得一張三生石十連券。請回到封面，進「線上宗祠」的正堂領券。同樣兩家只計第一次締約。</p><figure style="margin:16px auto;max-width:420px;background:radial-gradient(ellipse at 50% 35%,#527566,#173e3a 75%);border:4px double #d1b37a;outline:1px solid #ab945d;outline-offset:-9px;padding:22px 14px;text-align:center;color:#fff4d7;line-height:1.8"><span style="letter-spacing:.2em;color:#f8dca2;font-size:14px">一線成雙 · 首組限定徽章</span><img src="./swallow.png?v=272" alt="雙燕同心徽章，一青一白的雙燕銜著紅寶石" style="display:block;width:min(48vw,184px);height:auto;max-width:100%;margin:12px auto;filter:drop-shadow(0 4px 5px #0e211e99)"><figcaption style="color:#fff4d7"><span style="font-size:22px;letter-spacing:.2em">雙燕同心</span><br>全服首組締約的兩家各得一枚<br><span style="font-size:14px;color:#efdbaf">宗祠・榮譽閣　永久收藏</span></figcaption></figure><p>第一組的兩位家主另得「雙燕同心」徽章，雅名也會寫入下一版茶樓傳說。徽章自動收入榮譽閣，可隨時佩戴或卸下。</p><button class="btn" data-event="">前往線上宗祠</button>');
+  const html=roll('pair','聯姻活動 · 一線成雙',ended?'已額滿 · 得獎者仍可領券':count==null?'聯姻活動 · 名額待確認':'首十組聯姻 · 尚餘 '+(10-count)+' 組','<img src="./thread.png" alt="一線成雙"><p>在「一線成雙」裡，你可以替親手養大的兒女尋一門親事。婚帖另一頭，也是正在遊玩《浮生錄》的家主。</p><h4>如何替孩子說親？</h4><p>登入 Google，進入「線上宗祠」建立家門。從「宗族往來」選擇「送子成家」，挑一位年滿十八歲、尚未議親、仍在家中且情分達四十的子女。為孩子選好新居，備妥嫁妝或聘禮，確認後再送往月老祠。</p><p>送出後，孩子會離家自立，不能再回到這一世承嗣。你可以在「天下婚帖」挑選合適的人家遞帖，再到「往來庚帖」查收回覆。婚帖七日內未成，可重新掛出。</p><h4>什麼時候算締約？</h4><p>收到庚帖的一方按下「同意婚約」並確認，兩家才算正式締約。現實時間過一天，雙方就能閱讀「夫妻合傳」。若有後人，可到「投生帖」查看。</p><h4>首十組結親有禮</h4><p>依全服締約先後，前十組的兩位家主各得一張三生石十連券。請回到封面，進「線上宗祠」的正堂領券。同樣兩家只計第一次締約。</p><figure class="swallowAward"><img src="./swallow.png?v=272" width="68" height="68" alt="雙燕銜珠"><figcaption><strong>雙燕同心</strong><br>全服第一組締約的兩位家主各得一枚限定徽章，自動收入宗祠的榮譽閣，隨時可以佩戴。兩人的雅名也會寫進下一版的茶樓傳說。</figcaption></figure><button class="btn" data-event="">前往線上宗祠</button>');
   const expanded=live.querySelector('details[open]');
   live.innerHTML=ended?'':html;past.innerHTML=ended?html:'';
   if(expanded)(ended?past:live).querySelector('details').open=true;
@@ -6560,7 +6560,15 @@ document.addEventListener('click',e=>{
  dlg.innerHTML=ssFace(+z.dataset.portraitId)+'<button>返回</button>';document.body.append(dlg);dlg.onclose=()=>dlg.remove();dlg.onclick=()=>dlg.close();dlg.showModal()
 },true)
 
+async function stele(data){
+ const res=await fetch('https://fusheng-renjian.fusheng-iris.workers.dev/v1',{method:'POST',credentials:'omit',body:JSON.stringify({op:'memorial',...data}),signal:AbortSignal.timeout(12000)})
+ const value=await res.json()
+ if(!res.ok)throw Error(value.error||'稍後再試。')
+ return value
+}
+
 function stoneOpen(life){
+ const literal=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
  const upload=life?.dead&&life.ending&&!life.cheated, end=life?.ending;
  const local="fsl.stone.v1",records=()=>JSON.parse(localStorage.getItem(local)||"{}");
  const fingerprint=upload?String(Array.from(JSON.stringify([life.name,life.age,life.year,life.origin,end.id,end.score,life.cause,life.region])).reduce((v,c)=>Math.imul(v^c.codePointAt(0),16777619)>>>0,2166136261)) : "";
@@ -6575,10 +6583,13 @@ function stoneOpen(life){
  #stone article b{float:right;color:#f6d592}
  #stone .mine{border-left:3px solid #dc8058;padding-left:10px}
  #stone p{margin:8px 0}
- </style><div id="stone"><h3>留名碑</h3><small>浮生錄 · 玩家自報成績</small>
+ </style><div id="stone"><h3>塵世銘碑</h3><small>浮生錄 · 玩家自報成績</small>
  ${upload? `<div style="padding:10px 0;border-bottom:1px solid #ad946766"><b>${M(end.title)} · ${life.age?life.age+" 歲":"未滿周歲"} · ${M(end.grade)} 等 · ${Number(end.score)} 分</b>
- <p><select id="sName" aria-label="上榜雅號">${stoneNames.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join("")}</select><button id="sPost">公開留名</button></p>
- <small>只公開雅號、識別碼、結局、享年、成績與留名日期，其他玩家都能看到。不傳姓名、帳號或存檔。請在本機清除資料前撤榜。</small></div>`:life?.cheated?"<p>本世使用過密令，僅供看榜。</p>":""}
+ <p>以此生的姓名「${literal(life.name)}」刻碑</p>
+ <small>姓名、結局、享年、分數和日期將公開。若名字含有不想公開的資訊，請勿留名。</small>
+ <p><label><input id="sName" type="checkbox" style="width:18px;height:18px" ${window.fslAuth?.id()?'':'disabled'}> 附上宅邸，請讀碑人入內坐坐</label></p>
+ <small>登入並立祠後可選。訪客能看家主名帖、家訓、徽章和珍寶閣。關閉名帖或開啟請勿打擾，即可暫停接待。</small>
+ <p><button id="sPost">公開留名</button></p><small>撤榜憑證只存於此瀏覽器，請在清除資料前撤下紀錄。</small></div>`:life?.cheated?"<p>本世使用過密令，僅供看榜。</p>":""}
  <p id="sNote" role="status"></p>
  <button id="sHigh">高分</button><button id="sNew">新刻</button><button id="sMine">本機留名</button>
  <div id="sList" aria-live="polite"></div><small>高分、新刻各列五十筆，同分並列。<br>本機可撤下自己提交的紀錄。</small></div>
@@ -6591,8 +6602,9 @@ function stoneOpen(life){
  function sync(){
   if(!post)return;
   try{
-   const saved=records()[fingerprint];select.value=String(saved?.alias??Math.abs(+fingerprint)%stoneNames.length);
-   select.disabled=post.disabled=!!saved?.ref;
+   const saved=records()[fingerprint];
+   if(saved?.ref)select.checked=!!saved.share;
+   select.disabled=!!saved?.ref||!window.fslAuth?.id();post.disabled=!!saved?.ref;
    post.textContent=saved?.ref?"本世已留名":"公開留名";
    if(location.origin!=="https://irischerish.github.io"){post.disabled=true;note.textContent="請在 GitHub Pages 正式版留名。"}
   }catch{post.disabled=true;note.textContent="請開啟本機儲存，才能保留撤榜憑證。"}
@@ -6603,23 +6615,32 @@ function stoneOpen(life){
   let saved={};try{saved=records()}catch{}
   if(mode===2){
     list.innerHTML=Object.keys(saved).reverse().map(k=>{
-     const r=saved[k];return `<article>${M(stoneNames[r.alias]||"匿名")} · ${Number(r.score)} 分 <small>${caption(r)} · ${M(r.ref?.slice(0,4)||"待確認")}</small><button data-remove="${M(k)}">撤下紀錄</button></article>`
+     const r=saved[k];return `<article>${r.name?literal(r.name):"舊碑 · "+M(stoneNames[r.alias]||"匿名")} · ${Number(r.score)} 分 <small>${caption(r)} · ${M(r.ref?.slice(0,4)||"待確認")}</small><button data-remove="${M(k)}">撤下紀錄</button></article>`
     }).join("")||"<p>本機尚無留名紀錄。</p>";
     list.querySelectorAll("[data-remove]").forEach(btn=>btn.onclick=async()=>{
      if(btn.textContent!=="確認撤下"){btn.textContent="確認撤下";return}
      btn.disabled=true;
-     try{const k=btn.dataset.remove;await stoneRequest({action:"remove",key:saved[k].key});const ls=records();delete ls[k];localStorage.setItem(local,JSON.stringify(ls));note.textContent="已撤下。";sync();show(2)}
+     try{const k=btn.dataset.remove;await (saved[k].name?stele:stoneRequest)({action:"remove",key:saved[k].key});const ls=records();delete ls[k];localStorage.setItem(local,JSON.stringify(ls));note.textContent="已撤下。";sync();show(2)}
      catch{btn.disabled=false;note.textContent="撤下未確認，請稍後再試。"}
     });return
   }
   try{
-   const {rows,total}=await stoneRequest(null,mode===1);if(turn!==seq)return;
+   const [current,old]=await Promise.all([stele({action:"list",fresh:mode===1}).catch(()=>null),stoneRequest(null,mode===1).catch(()=>null)]);
+   if(turn!==seq)return;
+   if(!current&&!old)throw Error();
+   const total=(current?.total||0)+(old?.total||0);
+   const rows=[...(current?.rows||[]),...(old?.rows||[]).map(r=>({...r,legacy:true,visit:false}))].sort((a,b)=>mode===1?b.created-a.created:b.score-a.score||a.created-b.created).slice(0,50);
    let rank=0;
-   list.innerHTML=rows.length?`<small>共 ${Number(total)} 世</small>`+rows.map((r,i)=>{
+   list.innerHTML=rows.length?`<small>${current&&old?"共":"部分碑文暫未載入，已讀取 "}${Number(total)} 世</small>`+rows.map((r,i)=>{
     if(!i||r.score!==rows[i-1].score)rank=i+1;
     const mine=Object.values(saved).some(v=>v.ref===r.ref);
-    return `<article class="${mine?"mine":""}"><b>${Number(r.score)} 分</b>${mode===0?rank+"　":""}${M(r.alias)} · ${M(r.ref.slice(0,4))}${mine?"〔我〕":""}<small>${caption(r)} · ${new Date(r.created).toISOString().slice(0,10)}</small></article>`
+    return `<article class="${mine?"mine":""}"><b>${Number(r.score)} 分</b>${mode===0?rank+"　":""}${r.legacy?"舊碑 · "+M(r.alias):literal(r.name)}${mine?"〔我〕":""}<small>${caption(r)} · ${new Date(r.created).toISOString().slice(0,10)}</small>${r.visit?'<button data-estate="'+i+'">拜訪宅邸 ›</button>':''}</article>`
    }).join(""):"<p>碑上尚無刻名。完成一世後，可在結局頁留名。</p>";
+   for(const b of list.querySelectorAll('[data-estate]'))b.onclick=async()=>{
+    b.disabled=true
+    try{const r=await stele({action:'visit',ref:rows[b.dataset.estate].ref});if(b.isConnected)window.stoneVisit(r)}
+    catch(e){note.textContent=e.message||'暫時無法登門。'}finally{b.disabled=false}
+   }
   }catch{if(turn===seq)list.textContent="暫時無法讀取，請點高分或新刻重試。遊戲與存檔不受影響。"}
  }
  tabs.forEach((t,i)=>t.onclick=()=>show(i));
@@ -6628,13 +6649,14 @@ function stoneOpen(life){
   post.disabled=select.disabled=true;note.textContent="刻寫中…";
   try{
    const ls=records(),prev=ls[fingerprint];
-   const key=prev?.key||Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,"0")).join("");
-   const data={key,alias:prev?.alias??Number(select.value),title:end.title,age:life.age,score:end.score};
+   const key=prev?.name&&prev.key||Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,"0")).join("");
+   const data={key,name:life.name,title:end.title,age:life.age,score:end.score,share:select.checked};
+   if(data.share)await window.fslVault?.flush();
    ls[fingerprint]=data;localStorage.setItem(local,JSON.stringify(ls));
-   const {mine}=await stoneRequest({...data,action:"post"});
-   const next=records();next[fingerprint]={...data,ref:mine.ref};localStorage.setItem(local,JSON.stringify(next));
-   note.textContent=mine.alias+" · "+mine.ref.slice(0,4)+" 已留名，並列同分計算後為第 "+mine.place+" 名。";sync();show(1)
-  }catch(e){note.textContent=e.message==="429"?"本時段提交次數已滿，請稍後再試。":e.message==="400"?"此筆結局資料無法上榜。":"尚未確認，請再試一次或到本機留名撤下。";sync()}
+   const {mine}=await stele({...data,action:'post',token:data.share?window.fslAuth?.token():undefined});
+   const next=records();next[fingerprint]={...data,ref:mine.ref,share:!!mine.shared};localStorage.setItem(local,JSON.stringify(next));
+   note.textContent=mine.name+" 已留名。"+(mine.shared?"讀碑人可拜訪你的宅邸。":"");sync();show(1)
+  }catch(e){note.textContent=/^[一-龥]/.test(e.message)?e.message:"尚未確認，請再試一次或到本機留名撤下。";sync()}
  }
 }
 
@@ -6707,7 +6729,9 @@ window.rollUpdate={v:"v2.4.12",d:"百貨相通",t:"雁字往來",s:[
  ["好友通信",["從好友頁的「來信」進入驛站，點「寫信」，依雅名找好友。可以親筆寫下近況，或選一句問候語再修改。寄出後，驛站會告訴你信已寄給誰。"]],
  ["登門拜訪",["宗祠正堂只展示 S 級結局的人物畫像。其他人生仍在個人畫卷裡，歷世累積的門望也會保留。未取得的徽章在榮譽閣以灰色空卷表示。"]]
 ]};
-const UPD = [window.rollUpdate,honorsEdition,visitEdition,syncEdition,beforeSync,marketEdition,beforeMarket,previousEdition,
+const lettersEdition=window.rollUpdate;
+window.rollUpdate={v:"v2.4.13",d:"百貨相通",t:"塵世銘碑",s:[["碑上留名",["走完一生後，可用當世角色的姓名刻碑。從前以雅號留下的成績仍在，旁邊會標明「舊碑」。"]],["循碑訪友",["想邀讀碑人登門，可在留名時勾選「附上宅邸」。客人可入正堂看家主小像與家訓，也可到珍寶閣賞玩。若想清靜，在好友名帖開啟請勿打擾即可暫閉宅門。"]],["浮生攻略",["封面上的遊戲介紹與攻略已合為一冊。初次遊玩可先看開局三步，遇到疑問也能輸入關鍵字查找。"]]]};
+const UPD = [window.rollUpdate,lettersEdition,honorsEdition,visitEdition,syncEdition,beforeSync,marketEdition,beforeMarket,previousEdition,
 
 {v:"v2.2.9",d:"三生有幸",t:"金箔映月",s:[["畫中行",["外出以小圖標辨路，入內再見風景。到山裡，再選垂釣、打獵或採藥，眼前也隨之換景。茶樓合為一景，點畫中金點或展開選單便能互動。"]],["戶房新冊",["入青樓、南風館者登奴籍。贖身解契，盤下樓館方轉為樂籍。子女承襲雙親較低的身籍，可至戶房為一家復良。"]],["南風館",["入館即與原家斷親，停收家書，不再相邀。身契未解，媒人不再登門。"]],["展卷見喜",["上品映朱光，絕品落紫英，天品月滿畫中。人物與天賦改用同幅畫卷，十籤遇到珍品時也會多停片刻。"]],["花街舊契",["南風館的同僚、職銜與自立門戶依館別區分。身契未解不能直接辭職。新契贖身須付入手銀的兩倍，再加當前身價。舊契未記入手銀的，沿用原價。"]],["細處拾遺",["修正籤規的保底倒數、獻藝評語與晉升提示。"]]]},
 {v:"v2.2.3",d:"三生有幸",t:"弦上浮生",s:[["新曲三闋",["平日聽《江南初晴》，宮中聽《朱闕聞鐘》，病中、守喪與回首此生時聽《燈下故人》。可在封面或百寶書開啟音樂。"]],["十籤展卷",["畫卷自動逐幅展開，人物多停片刻。可暫停、繼續或直接看總覽。"]],["緣分與舊書",["不能議親時，緣分頁改為提示知己往來。聖上尋書時會核對駐顏原書是否仍在。"]]]},{v:"v2.2.2",d:"三生有幸",t:"雙燕銜春",s:[["結緣玉",["贈一枚結緣玉，可在三生石免費求十籤，與平常求籤共用保底。玉不能在輪迴商店使用。重複每籤加碼返還 3 點，可自由使用。"]],["畫卷題印",["天品、絕品、上品、良品各有印色。題詩與印記重新對齊。"]]]},{v:"v2.2.1",d:"三生有幸",t:"名冊擴充",s:[["交友名額",["一般交友開放六十位，三生石有緣人另計。舊存檔直接適用，新增相識不再擠走最早的朋友。"]]]},{v:"v2.2.0",d:"三生有幸",t:"三生石",s:[["求籤",["信匣旁的玉環可開啟三生石。輪迴點五點一籤，四十五點十籤，重複返還一半（舊制，現為每張 3 點）。"]],["天賦與血脈",["天生三項，後得皆可同時生效。當世籤緣不帶入來生，親生子女另承血脈。"]],["有緣人",["十位有緣人各有際遇。依指引赴約，來年再訪，從一紙聘書到婚後閒話，都由你選。"]]]},
@@ -7110,13 +7134,13 @@ const UPD = [window.rollUpdate,honorsEdition,visitEdition,syncEdition,beforeSync
  const u=UPD[0];
  if(tab==="new")try{localStorage.setItem("fsl.clv",u.v);it("#chlog")?.classList.remove("unread")}catch{}
  const card=([h,ls])=>`<section class="inkSection"><h3>${M(h)}</h3>${ls.map(y=>`<p class="point${y[0]==="!"?" emph":""}">${M(y.replace(/^!/,""))}</p>`).join("")}</section>`;
- const tabs=[["new","大改版公告"],["about","遊戲介紹"],["guide","浮生攻略"]];
+ const tabs=[["new","大改版公告"],["guide","浮生攻略"]];
  const faq=([h,ls],i)=>`<details class="handbook" ${i===0?"open":""}><summary>${M(h)}</summary>${ls.map(x=>"<p>"+M(x)+"</p>").join("")}</details>`;
  const help=`<div class="inkBackup"><h3>此生一卷</h3><button id="toSaves">自動存檔與換機 ›</button></div>`;
  const search=(ph)=>`<input type="search" aria-label="${ph}" id="bookSearch" placeholder="${ph}"><p class="small" hidden id="emptyBook">找不到相符內容，換個詞試試。</p>`;
  let body;
  if(tab==="new")body=localWarning()+`
- <div class="jHeading"><h3>${M(u.v)} · ${M(u.t)}</h3><small>${M(u.d)}</small></div>${u.s.map(card).join('')}<details class="fslRibbon pair"><summary>聯姻活動 · 一線成雙</summary><div class="ribbonText"><p>在「一線成雙」裡，你可以替親手養大的兒女尋一門親事。婚帖另一頭，也是正在遊玩《浮生錄》的家主。</p><h4>如何替孩子說親？</h4><p>登入 Google，進入「線上宗祠」建立家門。從「宗族往來」選擇「送子成家」，挑一位年滿十八歲、尚未議親、仍在家中且情分達四十的子女。為孩子選好新居，備妥嫁妝或聘禮，確認後再送往月老祠。</p><p>送出後，孩子會離家自立，不能再回到這一世承嗣。你可以在「天下婚帖」挑選合適的人家遞帖，再到「往來庚帖」查收回覆。婚帖七日內未成，可重新掛出。</p><h4>什麼時候算締約？</h4><p>收到庚帖的一方按下「同意婚約」並確認，兩家才算正式締約。現實時間過一天，雙方就能閱讀「夫妻合傳」。若有後人，可到「投生帖」查看。</p><h4>首十組結親有禮</h4><p>依全服締約先後，前十組的兩位家主各得一張三生石十連券。請回到封面，進「線上宗祠」的正堂領券。同樣兩家只計第一次締約。</p><figure style="margin:16px auto;max-width:420px;background:radial-gradient(ellipse at 50% 35%,#527566,#173e3a 75%);border:4px double #d1b37a;outline:1px solid #ab945d;outline-offset:-9px;padding:22px 14px;text-align:center;color:#fff4d7;line-height:1.8"><span style="letter-spacing:.2em;color:#f8dca2;font-size:14px">一線成雙 · 首組限定徽章</span><img src="./swallow.png?v=272" alt="雙燕同心徽章，一青一白的雙燕銜著紅寶石" style="display:block;width:min(48vw,184px);height:auto;max-width:100%;margin:12px auto;filter:drop-shadow(0 4px 5px #0e211e99)"><figcaption style="color:#fff4d7"><span style="font-size:22px;letter-spacing:.2em">雙燕同心</span><br>全服首組締約的兩家各得一枚<br><span style="font-size:14px;color:#efdbaf">宗祠・榮譽閣　永久收藏</span></figcaption></figure><p>第一組的兩位家主另得「雙燕同心」徽章，雅名也會寫入下一版茶樓傳說。徽章自動收入榮譽閣，可隨時佩戴或卸下。</p></div></details><details class="fslRibbon jade"><summary>永久贈禮 · 燕歸時</summary><div class="ribbonText">${jadeBanner()}</div></details><details class="handbook"><summary>往期傳聞 · 北山有約</summary>
+ <div class="jHeading"><h3>${M(u.v)} · ${M(u.t)}</h3><small>${M(u.d)}</small></div>${u.s.map(card).join('')}<details class="fslRibbon pair"><summary>聯姻活動 · 一線成雙</summary><div class="ribbonText"><p>在「一線成雙」裡，你可以替親手養大的兒女尋一門親事。婚帖另一頭，也是正在遊玩《浮生錄》的家主。</p><h4>如何替孩子說親？</h4><p>登入 Google，進入「線上宗祠」建立家門。從「宗族往來」選擇「送子成家」，挑一位年滿十八歲、尚未議親、仍在家中且情分達四十的子女。為孩子選好新居，備妥嫁妝或聘禮，確認後再送往月老祠。</p><p>送出後，孩子會離家自立，不能再回到這一世承嗣。你可以在「天下婚帖」挑選合適的人家遞帖，再到「往來庚帖」查收回覆。婚帖七日內未成，可重新掛出。</p><h4>什麼時候算締約？</h4><p>收到庚帖的一方按下「同意婚約」並確認，兩家才算正式締約。現實時間過一天，雙方就能閱讀「夫妻合傳」。若有後人，可到「投生帖」查看。</p><h4>首十組結親有禮</h4><p>依全服締約先後，前十組的兩位家主各得一張三生石十連券。請回到封面，進「線上宗祠」的正堂領券。同樣兩家只計第一次締約。</p><figure class="swallowAward"><img src="./swallow.png?v=272" width="68" height="68" alt="雙燕銜珠"><figcaption><strong>雙燕同心</strong><br>全服第一組締約的兩位家主各得一枚限定徽章，自動收入宗祠的榮譽閣，隨時可以佩戴。兩人的雅名也會寫進下一版的茶樓傳說。</figcaption></figure></div></details><details class="fslRibbon jade"><summary>永久贈禮 · 燕歸時</summary><div class="ribbonText">${jadeBanner()}</div></details><details class="handbook"><summary>往期傳聞 · 北山有約</summary>
  <section id="northHint" style="background:#1c3438;color:#f8ecd1;border:4px double #bc9c67;margin:8px 0 16px;position:relative;isolation:isolate;padding:16px 16px 19px;font-family:var(--serif);line-height:1.8;overflow:hidden">
 <svg aria-hidden="true" viewBox="0 0 360 112" preserveAspectRatio="none" style="position:absolute;inset:auto 0 0;width:100%;height:104px;z-index:-1">
 <path fill="#365359" d="M0 32L28 18 62 48 96 31 145 70 184 54 210 63 264 22 277 30 308 8 360 43V112H0Z"/>
@@ -7132,13 +7156,9 @@ const UPD = [window.rollUpdate,honorsEdition,visitEdition,syncEdition,beforeSync
  <div class="jHeading"><h3>歷代紀要</h3><small>共 ${UPD.length-1} 版</small></div>
  ${search("找舊版本或關鍵字，例如「師門」")}
  ${UPD.slice(1).map(v=>`<details class="handbook oldEdition"><summary>${M(v.v)}　${M(v.d)}</summary>${v.s.map(card).join("")}</details>`).join("")}`;
- else if(tab==="about")body=`<div class="jQuote">「歲歲年年人不同」</div>
- <p class="svNote">生在朱門，還是柴扉？從一聲啼哭開始，你會結識誰、走哪條路，又想把什麼留給下一代？</p>
- <button id="firstSteps" class="btn primary">第一次遊玩 · 看開局三步</button>
- ${ABOUT.map(faq).join("")}${help}`;
- else body=search("查攻略，例如「拜師」「選秀」「存檔」")+GUIDE.map(faq).join("");
+ else body=search("搜尋介紹與攻略，例如「拜師」「選秀」")+[...GUIDE.slice(0,1),...ABOUT,...GUIDE.slice(1)].map(faq).join("")+help;
  ee(`<div class="inkJournal"><header><h2 id="inkTitle">浮生手冊</h2><span>三生有幸 · ${M(u.v)}</span></header>
- <nav aria-label="手冊分類">${tabs.map(([id,title])=>`<button data-cl="${id}" aria-pressed="${id===tab}">${title}</button>`).join("")}</nav>
+ <nav aria-label="手冊分類" style="grid-template-columns:1fr 1fr">${tabs.map(([id,title])=>`<button data-cl="${id}" aria-pressed="${id===tab}">${title}</button>`).join("")}</nav>
  <div class="inkRead" tabindex="0">${body}</div>
  <footer>${au?`<label><input type="checkbox" id="clhide" ${hid?"checked":""}>今日不再顯示</label>`:""}<button class="btn primary" id="chlogx">知道了</button></footer></div>`);
  const panel=vt.querySelector(".panel");
@@ -7266,7 +7286,7 @@ function clDay() {
     <p class="intro">一聲啼哭，落進舊時人間。<br><span class="nw">朱門柴扉由不得你，</span><span class="nw">這一生如何落筆，卻全在你。</span></p>
     <div class="stack">
       <div class="row2" style="grid-template-columns:minmax(0,1fr)">${a&&(!a.dead||a.ending)?`<button class="btn primary" id="cont" style="width:100%;display:grid;gap:4px;justify-items:center">於人間浮沉<small style="font:14px/1.5 var(--serif);letter-spacing:.08em">${M(a.name)} · ${Number(a.age)} 歲 · ${a.dead?"回看此生":"接續此生"}</small></button>`:'<button class="btn primary" style="width:100%" id="reborn">投胎入塵世</button>'}</div>
-      ${localWarning()}<div class="coverLinks" style="flex-wrap:wrap"><button id="stoneCover">留名碑</button><button id="aboutHelp">遊戲介紹</button><button id="guideHelp">攻略</button></div>
+      ${localWarning()}<div class="coverLinks" style="flex-wrap:wrap"><button id="stoneCover">塵世銘碑</button><button id="guideHelp">浮生攻略</button></div>
       <div class="inkGrid">${coverTools()}</div>
       <a id="classicLink" href="./classic.html" style="display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;align-self:center;padding:0 18px;color:var(--brass);border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:26px;text-decoration:none;font:600 15px var(--serif);letter-spacing:.08em">
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M5 9q2-1 4 0m6 0q2-1 4 0"/></svg>前往《浮生錄》一代 <span aria-hidden="true">›</span></a>
@@ -14363,7 +14383,7 @@ function gsLbl(p) {
 			["檔", "存檔", "自動存檔", () => $n()],
 			["序", "序號兌換", "禮包、補償", () => u0()],
 			["冊", "成就", "一般與隱藏成就", () => se()],
-["碑","留名碑","天下玩家的人生評分",()=>stoneOpen()],
+["碑","塵世銘碑","天下玩家的人生評分",()=>stoneOpen()],
 			["卷", "結局畫卷", "走過的每一種結局", () => ri()],
 			["節", "活動", "當期與往期活動", () => openEvents()],
 			["寶", "金御寶閣", "收藏的珍寶", () => si()],
@@ -14374,7 +14394,7 @@ function gsLbl(p) {
 			const L = [];
 			bbTiles().forEach((t, i) => L.push({ k: "tile", i, t: t[1], s: t[2] }));
 			GUIDE.forEach((g, i) => (L.push({ k: "guide", i, t: g[0], s: "浮生攻略" }), g[1].forEach((x) => L.push({ k: "guide", i, t: g[0], s: x }))));
-			ABOUT.forEach((g, i) => (L.push({ k: "about", i, t: g[0], s: "遊戲介紹" }), g[1].forEach((x) => L.push({ k: "about", i, t: g[0], s: x }))));
+			ABOUT.forEach((g, i) => (L.push({ k: "guide", i:i+GUIDE.length, t:g[0], s:"浮生攻略" }), g[1].forEach((x) => L.push({ k: "guide", i:i+GUIDE.length, t:g[0], s:x }))));
 			UPD.forEach((u) => u.s.forEach((s0) => s0[1].forEach((x) => L.push({ k: "upd", t: `${u.v} ${s0[0]}`, s: x.replace(/^!/, "") }))));
 			return L;
 		};
@@ -14384,9 +14404,9 @@ function gsLbl(p) {
 				zm = bbZm(),
 				back = `<button class="btn ghost bbback" id="bbback">‹ 百寶書</button>`;
 			if (view === "guide" || view === "about") {
-				const D = view === "guide" ? GUIDE : ABOUT;
+				const D = [...GUIDE,...ABOUT];
 				ee(
-					`<div class="kicker">百寶書・${view === "guide" ? "浮生攻略" : "遊戲介紹"}</div>${back}<div class="bbacc">${D.map(
+					`<div class="kicker">百寶書・浮生攻略</div>${back}<div class="bbacc">${D.map(
 						(g, i) =>
 							`<div class="bbsec${sec === i ? " on" : ""}"><button class="bbsh" data-bbs="${i}"><b>${M(g[0])}</b><i>${sec === i ? "－" : "＋"}</i></button><div class="bbsb">${g[1].map((x) => `<p>${M(x)}</p>`).join("")}</div></div>`,
 					).join("")}</div><button class="btn primary" id="cl" style="width:100%;margin-top:14px">合上百寶書</button>`,
@@ -14423,8 +14443,8 @@ function gsLbl(p) {
 <div class="bbgrid">${T.map((t, i) => `<button class="bbtile" data-bbt="${i}"><i>${t[0]}</i><b>${t[1]}</b><small>${M(t[2])}</small></button>`).join("")}</div>
 <div class="bbh">玩法</div>
 <div class="bbgrid two">
-  <button class="bbtile wide" id="bbgd"><i>策</i><div><b>浮生攻略</b><small>${GUIDE.length} 章：數值、謀生、人情、宮廷、飲食……</small></div></button>
-  <button class="bbtile wide" id="bbab"><i>介</i><div><b>遊戲介紹</b><small>這是一款什麼樣的遊戲</small></div></button>
+  <button class="bbtile wide" id="bbgd"><i>策</i><div><b>浮生攻略</b><small>${GUIDE.length+ABOUT.length} 章：數值、謀生、人情、宮廷、飲食……</small></div></button>
+
 </div>
 <button class="btn primary" id="cl" style="width:100%;margin-top:16px">合上百寶書</button>`,
 			);
@@ -14452,7 +14472,7 @@ function gsLbl(p) {
 				zs = (z) => ((z = bbSetZm(z)), (zr.value = Math.round(z * 100)), (it("#bbzv").textContent = Math.round(z * 100) + "%"));
 			((zr.oninput = () => zs(zr.value / 100)), vt.querySelectorAll("[data-zd]").forEach((b) => (b.onclick = () => zs(bbZm() + +b.dataset.zd))));
 			vt.querySelectorAll("[data-bbt]").forEach((b) => (b.onclick = () => T[+b.dataset.bbt][3]()));
-			((it("#bbgd").onclick = () => bbOpen("guide")), (it("#bbab").onclick = () => bbOpen("about")));
+			it("#bbgd").onclick = () => bbOpen("guide");
 			const IX = bbIdx(),
 				q0 = it("#bbq"),
 				rs = it("#bbres");
@@ -32321,7 +32341,7 @@ ${
 					}),
 				t.push({
 					t: "人生一覽",
-					h: `<div class="col">${a.facts.map(([i, o]) => `<div class="it"><small>${M(i)}</small>${M(o)}</div>`).join("")}<div class="it"><small>人生評分</small>${a.score}</div></div><button class="btn" data-stone style="width:100%;margin-top:10px">留名碑 · 查看與留名</button>`,
+					h: `<div class="col">${a.facts.map(([i, o]) => `<div class="it"><small>${M(i)}</small>${M(o)}</div>`).join("")}<div class="it"><small>人生評分</small>${a.score}</div></div><button class="btn" data-stone style="width:100%;margin-top:10px">塵世銘碑 · 查看與留名</button>`,
 				}));
 			const timelineRow=o=>`<li><span class="small muted">${_(o.a)}　</span>${logText(o)}</li>`;
    t.push({t:"一生要事",h:`<div class="card"><ul class="loglist">${(f.length?f:p.log.slice(0,1)).map(timelineRow).join("")}</ul></div>
@@ -32350,7 +32370,7 @@ ${
 					h: `<div class="card" data-life-status>${M(window.fslVault?.status()||"本機自動存檔")}</div>
     ${e && e.kids.length ? `<div class="card"><h3 style="margin-bottom:4px">子女承嗣</h3><p class="small muted" style="margin:0 0 8px">由你的一位子女接過家業，繼續走下去。選定的子女，其職業、婚姻、手足，連同分得的家產與住所，都會原樣帶進這段人生。</p>${e.kids.map((i) => `<div class="kv" style="gap:8px;align-items:center"><span style="display:inline-flex;align-items:center;gap:8px">${ke(i.name, i.g, i.age, i.looks, { cls: "sm", dress: q.dress(p, "kid", i.i) })}<span><b>${M(i.name)}</b> <small class="muted">${i.rel ? M(i.rel) + "・" : ""}${i.age} 歲・${q.regName(q.kidAt(p,i.i))}${q.kidJob(q.kidAt(p, i.i)) ? "・" + M(q.kidJob(q.kidAt(p, i.i))) : ""}</small><br><small class="muted">${i.cash} 兩${i.hnames ? "・" + M(i.hnames) : ""}</small></span></span><button class="btn" data-heir="${i.i}">承嗣</button></div>`).join("")}</div>` : '<p class="small muted" style="margin:0">膝下無人可承嗣，這一世的家業到此為止。</p>'}
     <div class="card"><h3 style="margin-bottom:4px">轉世投胎</h3><p class="small muted" style="margin:0 0 8px">投生到另一戶人家，從襁褓重新開始。這一世不留銀錢給來世，只帶得走輪迴點數，以及一件傳世寶物（如果有的話）。</p><button class="btn primary" id="again2">投胎轉世</button></div>
-<button class="btn" data-stone style="width:100%;margin-top:10px">留名碑 · 查看與留名</button>    <div class="row2"><button class="btn" id="book2">結局畫卷</button><button class="btn" id="achb2">傳世名冊</button></div><div class="row2"><button class="btn" id="collb2">金御寶閣</button><button class="btn" id="famb2">家族書</button></div><button class="btn ghost" id="tl" style="width:100%;margin-top:8px">完整年表</button>`,
+<button class="btn" data-stone style="width:100%;margin-top:10px">塵世銘碑 · 查看與留名</button>    <div class="row2"><button class="btn" id="book2">結局畫卷</button><button class="btn" id="achb2">傳世名冊</button></div><div class="row2"><button class="btn" id="collb2">金御寶閣</button><button class="btn" id="famb2">家族書</button></div><button class="btn ghost" id="tl" style="width:100%;margin-top:8px">完整年表</button>`,
 				}),
 				t
 			);
