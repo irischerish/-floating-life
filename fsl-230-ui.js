@@ -7100,36 +7100,42 @@ const UPD = [window.rollUpdate,lettersEdition,honorsEdition,visitEdition,syncEdi
 				],
 			},
 		],
-		GUIDE = [
- ["開局三步",["一、按「投胎入塵世」挑選出身與姓名，再按「開始此生」。初次遊玩可選「不挑戰」。","二、從「本年」看家境與精力。年幼時能做的事少，可先看看「名冊」裡的家人。長大後到「外出」選地點，讀書或做工。","三、辦完事情就按「度過此年」。遇到抉擇時先看清條件，選完再去看年表。"]],
- ["續玩與換機",["訪客自動存在本機。回封面登入 Google，系統會自動接續進度。兩地進度有衝突時才需要核對。換機前請確認已同步。"]],
- ["北山異聞",["茶館裡有個缺了兩根手指的老頭。旁人提起北山，他總笑人家胡說。問他哪裡說錯了，他只瞧著空酒壺。"]],
- ["拜師與談心",["在「外出」尋找名門山門，查看拜師條件。入門後可找師父或同門相處。","談心時留意畫面中泛著金邊的物件，試著點點茶具、門窗。想找不在身邊的家人，可以在名冊裡請來相見。"]],
-			["先看這裡", ["這是一款「一輩子」的遊戲：從出生活到入土，一年一年過。", "每年可以做幾件事（外出、讀書、做活、找人），再處理這一年遇上的事。做完了就按「度過此年」，進入下一年。", "這一世不順也沒關係。走過的路、撞過的牆，下一世都用得上。結局的評價裡，常藏著下一世可以試試的方向。"]],
-			["看懂自己的數值", ["健康：太低會生病、早死，別一直透支。", "學識、才藝、謀略、體魄、容貌：決定你適合走哪條路，也影響很多事成不成。", "品德、名聲：別人怎麼看你。名聲高，機會多，閒話也多。", "福緣：運氣，看不見，卻處處在作用。", "心情：日子過得舒不舒心。長期低落，身子也會跟著垮。"]],
-			["投胎與傳家", ["投胎時可以挑「隨機」「才子」「佳人」，不滿意就重抽，名字也能自己取。", "可能生在佃農、匠戶、書香門第、商賈之家，也可能生在宮裡、王府，或長城以外。", "一世結束後，可以讓子女接著活（家業、名聲會傳下去），也可以轉世投胎，從另一戶人家重新開始。"]],
-			["立下志向", ["十四歲起，可以立下一個志向，例如金榜題名、富甲天下、行醫濟世、名動江湖。", "立了志向，會有一步一步的指引，告訴你下一步大概往哪走。", "走不通可以換。三十歲、五十歲時也還有機會回頭看看。"]],
-			["謀生的路", ["讀書：童生、秀才、舉人，一路考上去，中了進士就能做官。詩文寫出名氣，還會有慕名者找上門。", "做官：升遷要政績、要人脈。得罪了人可能被貶，被貶是真的要搬家的；升官進京也一樣。", "當了地方官，可以到衙門營建地方：用府庫蓋賑濟堂、義倉、社學、商街……治安與繁榮好了，會有聖旨嘉獎。", "經商、種田、學手藝：從小做起，慢慢攢錢、攢名聲。", "行醫：拜師習醫後，要到藥鋪醫館考取行醫證（從醫書抽問五題，答對四題），才能替人看病、坐堂營生。在醫館請教醫理，只學得會辨認藥草。", "看病：先聽病人說，再望聞問切，看出病因後抓藥。親手配藥最累，也長進最多。", "江湖：走鏢、做俠客、拜入門派，或乾脆落草為寇。", "還有青樓、教坊、錢莊這些不太體面的營生，一樣有它們的門道。"]],
-			["人情與家事", ["到了年紀會有人來說親。成了家，夫妻感情要經營，冷落久了會出事。", "孩子要教，才會有出息。孩子長大，你老了，也靠他們。", "庶出的孩子有嫡母、也有生母，常去請安，日子會好過些。", "人脈最多記二十四個人，久不往來會漸漸淡掉。想找誰，就到他會去的地方，或跟人打聽。", "朋友之間也會自己交好、結親、結仇。替朋友牽紅線時，挑性子合得來的比較容易成。", "做過的事，街坊都看在眼裡。想知道別人怎麼說你，就去聽聽風聞。"]],
-			["宅邸", ["有了自己的房子，就能在「打理宅邸」裡蓋園子、廚房、書房、祠堂……每蓋一樣，院子裡就多一樣。", "放著不管會荒廢，要記得修。", "不同身分有不同的宅子：寺院、山寨、王府、宮室、草原的營地，各有各的設施；各地的房舍也長得不一樣。"]],
-			["想入宮的話", ["女子十八到二十一歲、尚未成親，家世或容貌夠好，三年一次的選秀才會點到你。前一年會先傳出風聲。", "殿選看容貌、家世，以及你答話時的表現。德行好或才藝好都有用。", "進了宮，位分要一級一級往上爬。東西六宮可以串門、結交，宮裡的人各有性子，對付的方法都不一樣。", "宮裡會記帳。你怎麼待人，將來別人就怎麼待你。", "皇上不會長生不老。想讓兒子繼位，家世、聖寵、位分和兒子的教養，都要早早經營。", "男子也能入宮當差，只是那條路的代價很大。"]],
-			["生在宮裡、草原上", ["皇子、公主、宗室子弟，從小就有宮裡的人陪著長大，也有自己的爭與不爭。坐上龍椅後，還有秋審、家宴、賞衣等著你。", "生在長城以外的汗帳之子，要學騎射、闖那達慕，長大後在草原與中原之間找自己的位置。"]],
-			["飲食與材料", ["集市「逛攤買貨」能買食材、藥材、布料；先討價還價、轉一把錢輪，整趟都能便宜些。用不完的可以到「找行商賣貨」賣掉，只是收價比買價低得多。", "在家做菜要用食材：切菜、炒菜、下廚裝食盒都要用掉一份。用的料越好，菜越值錢。在飯館後廚練手藝不用食材，只是做好的菜帶不走。", "飯館能買熟食帶走，也能把自己做的菜寄賣。一年裡第一頓好飯能回復一次精力，有的菜還加體魄、學識、福緣等，只到年底。", "熟食和食材過了年就餿；藥材、布料放得住。布料到繡坊裁衣能抵料錢。", "給藥：親友病了，在名冊裡點開他，按「給藥」把手邊的藥給他。對症的成藥最管用；藥鋪買的補丸治不了病，只能補些元氣；不對症的峻藥還可能吃壞。", "藥材：藥鋪、集市都能買，也能進山自己採。買來的、採來的、曬乾的，都能在家煎藥調理；醫者閒時備藥，手邊的藥材能抵藥錢。賣給藥鋪的話，曬乾的出價最好。"]],
-			["小人物的託付", ["街上、茶樓、集市裡常有小人物託你辦事。有的要買東西，有的要你去某處找，找東西得常去那裡走動、在那裡做事時留心，說不定哪天就找著了。", "有的想見一位懂醫的、讀書的、做買賣的或會武的人：從你認識的人裡挑一位，到那人常在的地方，在「互動」裡替他引薦，交情不夠還開不了口。", "有的只是想吃一口東西：到飯館買，或自己做好帶去，別放餿了。在外地討生活的人，最想家鄉的小吃，得到那個地方去買。", "有的託你代買字畫、對聯、新詞：到書畫齋洽詢，貨色好壞、價錢差得遠，也不一定有貨；若你拜的先生精於此道，到先生那裡在「互動」裡請他動筆，比買來的強。墊付的錢交貨時對方會還你。", "宮裡府裡的人託你找人，光打聽不夠：線索多半是平日走動時聽來的，聽準了在哪兒，還得親自去那裡碰。"]],
-			["閒暇", ["可以養貓、狗、鳥、龜、兔、金魚，親手取名，點進去能餵、能逗、能摸。", "衣裳分粗布、常服、體面、華服幾等，越好的穿上容貌越高，體面以上還添名聲；宮裝更能讓皇上多看你幾眼。在宮裡穿逾了位分會出事。", "在繡坊裁衣要親手縫：粗布、常服好做；體面的要自備一匹綢緞、才藝 40；華服要兩匹綢緞、才藝 65，金線一針錯不得，縫壞了料子就白費了。", "一年節令都有事做；賭坊後堂可以打麻將。"]],
-			["天下大勢", ["天災、兵亂、新君登基、改朝換代，都可能落在你這一世。", "大勢來了躲不掉，但你可以選擇怎麼應對。"]],
-			["小遊戲", ["童年遊戲、討價還價、配藥、化妝、節令遊戲、賭坊牌局……很多事可以親手玩一把。", "玩得好，結果就好；玩得不好，也只是差一點。"]],
-			["幾個小訣竅", ["健康是本錢，錢是底氣，兩樣都別見底。", "不用一世做完所有事。這一世當個好大夫，下一世再去闖江湖。", "看到有意思的人，就多往來幾次，很多故事是從人開始的。", "記得到首頁「存檔」確認同步狀態。"]],
-		],
-		ABOUT = [
-			["這是一款什麼樣的遊戲", ["投胎到舊時人間，從襁褓活到入土。這一生如何落筆，全在你。", "一年一年過下去，做些事、遇些事。數值、人脈、家業與名聲，都會留在這一世的紀錄裡。", "一世走完，可以由子女接著活，也可以轉世投胎，從另一戶人家重新開始。"]],
-			["三十餘種人生", ["百姓、讀書人、商賈、軍戶、匠人、醫者、僧道、俠客、綠林……各有各的路。", "也可能生在宮裡、王府，或長城以外。每種出身都有自己的地方、人物與結局。"]],
-			["活的江湖", ["外出時，每個地方有能做的事，也有這裡的人。人會出現在他該在的地方。", "想找誰，可以跟人打聽。要和誰往來，可以到那人所在的地方去找，也可以在名冊裡點開那人，請來相見（每人每年一次，耗一分精力）。", "江南、中原、北地、巴蜀、嶺南、京畿，各地風土與房舍都不一樣。"]],
-			["人情與家事", ["說親、成家、生兒育女、納妾、結義、結仇。人心難測，家事更難說。", "也能養寵物、裁衣裳、蓋宅子，把日子過成自己的樣子。"]],
-			["小遊戲", ["童年、節令、市集、賭坊，處處有可以動手玩一把的小遊戲，玩得好壞會影響結果。"]],
-			["天下大勢", ["天災、兵亂、新君登基、改朝換代，都可能落在你這一世裡。"]],
-		];
-		function chlogOpen(tab="new",auto=false){
+		GUIDE = [["第一年，先做什麼？", ["從封面點「投胎入塵世」，選好出身與姓名，便能開始這一生。若已有進度，點同一處的「於人間浮沉」便可接續。", "先讀「本年」，看看你生在誰家、身體如何。還在襁褓時，按「靜待成長」就好。待能出門，再去「外出」挑一處想去的地方。", "第一回出門，不妨在街坊走走，認識一個人。回來翻開「名冊」，看看這段交情從哪一天開始。"], "起步"], ["怎麼安排一年？精力和時辰有何不同？", ["把「本年」當成年記來讀。年初先看去歲收支，再看今年可做的事。若有約在身，先赴約，再把餘下的精力留給讀書、做活或探親。", "精力用來安排這一年的行動。進了診室、後廚等場景，另看畫面裡的剩餘時辰。想離開時，留意亮起金邊的門或離開按鈕。", "按「度過此年」便會往下一歲走。若還想試別的事，先別急著按。"], "起步"], ["想做的事找不到，該查哪裡？", ["先看「自身」的年齡、身分和職業，再到「外出」切回「全部」。同一個人，年幼時、成家後、入宮後，能去的地方都可能不同。", "點進地點後，看看橫幅下的人物和各個分區。若按鈕變灰，先讀旁邊的條件，看看缺的是銀兩、精力，還是尚未到時候。", "童年的玩耍項目每年會換。碰到喜歡的，可以選「明年保留」，留一種到下一年。"], "起步"], ["怎麼存檔？換手機還能繼續嗎？", ["遊戲會自動存檔。訪客的進度留在目前的瀏覽器。若用無痕模式、清除網站資料，或改從另一個瀏覽器開啟，可能找不到原來的進度。", "要換機，先在原本能開啟進度的裝置登入 Google，確認顯示已同步，再到新裝置登入同一帳號。", "若出現兩份不同的進度，請先核對姓名、年齡和最近做過的事。確認保留哪一份後，另一份會被覆蓋。"], "起步"], ["立了志向，怎麼踏出第一步？", ["十四歲起留意「志向」。挑一件這一世想做到的事，點開當前目標，跟著指引找到去處。立志和正式入行可能相隔幾年。", "想靠手藝吃飯，先到「從業」查看入行條件。想讀書應試，先去書院看看。還沒到年紀時，照樣可以先攢束脩、練本領。"], "謀生"], ["進境已滿，為何還沒升職？", ["先在「從業」看清現在的職銜，再讀下一階的條件。本業進境只記下其中一項，有的行當還要看辦成幾樁差事、學會多少本領，或是否有自己的鋪子。", "例如做媒時，替人說過幾回親，和真正撮合了幾對，是兩回事。若還差一樁，先翻回該行的日常差事，看看哪件事能補上。", "已達門檻也可能要等下一次評定。若只想換個東家，先分清離開雇主與辭去職業。"], "謀生"], ["科舉、行醫、拜師，分別往哪裡去？", ["科舉｜在書院用功，到貢院查自己能應哪一試。若入口未開，先核對功名與開科年份，再看盤纏是否足夠。", "行醫｜拜師後，循志向查看行醫證要求。找醫書可先去集市商行。看診時先聽病家說明，再決定如何診治，留意藥錢由誰負擔。", "習武｜想試身手可去武館。想正式拜師，去山門看各派要求。已有師承時，先查清門派身分，再決定去留。"], "謀生"], ["想入宮，報了名字就算入選嗎？", ["報名只是將名字呈上。想走選秀這條路，先看當年的消息與報名條件，留意年齡、身分和婚配狀態。", "報名後記得讀年記與後續通知。等待期間可以照常安排生活，別把報名當作已經入宮。"], "謀生"], ["銀兩總是不夠，怎麼看收支？", ["想知道一筆錢花在哪裡，先翻「本年」的瑣事，對照買料、看診與置業前後的現銀。接活時，工錢還得扣掉自己出的材料費，才是這一趟留下的錢。", "到集市買食材、藥材或布料前，先看行囊與貨箱。若只缺一味材料，照食譜補齊即可。做完菜想帶回家，先看清這回用的是自家材料還是借後廚練手。", "留一些銀兩應付日常開銷。付不出錢時，家當可能被拍賣抵債，連家產也不足清償才會破產。"], "謀生"], ["遇見一個人，怎麼再去找他？", ["外出時，點地點橫幅下的人像即可交談。進了互動頁，再點大頭像便能細看容貌。", "結識後，從「名冊」找人。想知道對方近年有何變化，可翻「經年」。談心時，也別漏看屋裡泛著金光的物件。", "替人跑差事時，分清誰託你辦事、要去哪裡找、最後交給誰。若信上寫了地名，先按地名找，未必要回到接差事的地方。"], "人情"], ["如何議親、成家和照料孩子？", ["想替自己議親，先到名冊看對方的情分、婚配狀態，再看自己是否能自由婚配。即使彼此投契，也可能受職業或身分所限。", "成家後，從家人的互動頁探望伴侶和孩子。年幼的孩子可進房照料，長大後再陪讀、教才藝。想餵自家做的菜，先確認行囊裡還有、孩子也吃得了。", "想把孩子留在這一世生活，先看家中的婚事與承嗣安排。莊園的「送子成家」會讓孩子離開當世，兩條路請先想清楚。"], "人情"], ["宅邸和莊園有什麼不同？", ["想添廚房、修書房、料理家中事，找這一世住的宅邸。家中祠堂也在宅邸裡。", "想找其他玩家、替兒女結兩家之好，從封面進「莊園」。這裡用的是跨越多世的家主身分。想看自己這世的職業與家人，回遊戲看「自身」和「名冊」。"], "人情"], ["三生石怎麼結緣？抽到的人在哪裡？", ["進入這一生後，點信箱旁垂著流蘇的玉環。求一籤花 5 輪迴點，十籤花 45 點。重複的籤每張返還 3 點。想查機率與保底，點「結緣說明」。", "抽到天賦，先讀生效時機。有些會在某次行動時才派上用場。抽到有緣人，打開「此生所得」，照相遇提示親自去走一趟。", "這一世抽到的天賦與緣分只在今生有效。結緣給你相識的機會，往後的交情還得自己經營。"], "輪迴"], ["承嗣、投胎、投生帖怎麼分？", ["想沿著家族繼續玩，先看當世有哪些孩子符合承嗣條件。若想換一段身世，可在一生結束後重新投胎。", "立遺囑時，留給來世的銀兩會折成輪迴點。想把某件東西傳下去，另看物品的傳家選項。", "投生帖來自線上聯姻或認養。想從這位後人的身分開始下一世，先去莊園查看可用的帖。想重讀走過的人生，回封面翻「畫卷」。"], "輪迴"], ["如何讓朋友找到我？怎麼寄信和拜訪？", ["登入 Google 後，進莊園取雅名、定堂號。與人相約時，告訴對方家主雅名，免得換了一世，朋友仍拿前一世的名字找你。", "在遊戲右上角開啟好友，尋找對方或查看推薦。收到名帖後先回覆，成為好友便可點對方的橫幅登門。", "進了好友莊園，可到正堂看家主、去童房探望孩子，或在會友亭寫信。選好收信人，寫完按寄出，看到寄出提示再離開。"], "線上"], ["想替孩子聯姻，從哪裡開始？", ["進「莊園」的月老祠，先看「送子成家」。孩子須年滿十八歲、仍在家、尚未議親，與你的情分達四十。另備安家住宅和妝聘，家中原有的住處會保留。", "送出後，孩子便離開這一世，不能再接回原來的人生。確認後才送出。接著到「天下婚帖」看對方的性情與經歷，挑好人選再遞帖。", "在「往來庚帖」查看回覆。婚約成立後，等現實時間過一天，兩家就能翻閱同一卷「夫妻合傳」。婚帖七日未成，可重新掛帖。"], "線上"], ["全服市集如何掛售、求購和領款？", ["從莊園門口去市集。想賣自己的東西，選掛售。想請人供貨，選求購。兩者合計可同時掛三單。送出前看清件數與這一批的總價。", "可交易貨箱裡的採集品，以及已卸下的傳世、絕世奇珍。買到奇珍會記入圖鑑。若剛買來還不能轉賣，先看交易須知的期限。", "每筆成交由賣方付 1 兩，撤單免費。例如掛售一批藥材共 20 兩，成交後可領 19 兩。自己掛的單到「我的貨單」領錢、領貨或取回逾期物品。直接買入或供貨則當場結清。"], "線上"]];
+ function guideBar(){
+  return '<div role="group" aria-label="攻略分類" style="display:flex;gap:4px;flex-wrap:wrap;margin:12px 0">'+[...new Set(GUIDE.map(g=>g[2]))].map((c,i)=>'<button type="button" data-shelf="'+c+'" aria-pressed="'+(i===0)+'" style="flex:1 1 3em;min-height:40px;padding:3px;border:1px solid #ab905b91;border-radius:18px;letter-spacing:.04em;color:inherit;font:inherit">'+c+'</button>').join('')+'</div>'
+ }
+ function bindGuide(root,input,selector,empty,initial=0){
+  const buttons=[...root.querySelectorAll('[data-shelf]')],rows=[...root.querySelectorAll(selector)]
+  let group=GUIDE[initial]?.[2]||GUIDE[0][2]
+  function show(first){
+   const q=input.value.trim().toLowerCase()
+   for(const b of buttons){
+    const on=!q&&b.dataset.shelf===group
+    b.setAttribute('aria-pressed',String(on))
+    b.style.background=on?'#455d51':'transparent'
+    b.style.color=on?'#fff6d9':'inherit'
+   }
+   let count=0
+   rows.forEach((el,i)=>{
+    const [title,lines,c]=GUIDE[i]
+    const visible=q?[title,c,...lines].join(' ').toLowerCase().includes(q):c===group
+    const open=visible&&(first==null?count===0:first===i)
+    el.hidden=!visible
+    el.style.display=visible?'':'none'
+    if(visible)count++
+    if(el.tagName==='DETAILS')el.open=open
+    else{
+     el.classList.toggle('on',open)
+     el.querySelector('i').textContent=open?'－':'＋'
+    }
+   })
+   empty.hidden=count!==0
+  }
+  for(const b of buttons)b.onclick=()=>{group=b.dataset.shelf;input.value='';show()}
+  input.oninput=()=>show()
+  show(initial)
+ }
+ function chlogOpen(tab="new",auto=false){
  const prev=it("#clhide"),au=auto||!!prev,hid=prev?prev.checked:clHidden();
  const u=UPD[0];
  if(tab==="new")try{localStorage.setItem("fsl.clv",u.v);it("#chlog")?.classList.remove("unread")}catch{}
@@ -7156,7 +7162,7 @@ const UPD = [window.rollUpdate,lettersEdition,honorsEdition,visitEdition,syncEdi
  <div class="jHeading"><h3>歷代紀要</h3><small>共 ${UPD.length-1} 版</small></div>
  ${search("找舊版本或關鍵字，例如「師門」")}
  ${UPD.slice(1).map(v=>`<details class="handbook oldEdition"><summary>${M(v.v)}　${M(v.d)}</summary>${v.s.map(card).join("")}</details>`).join("")}`;
- else body=search("搜尋介紹與攻略，例如「拜師」「選秀」")+[...GUIDE.slice(0,1),...ABOUT,...GUIDE.slice(1)].map(faq).join("")+help;
+ else body=search("搜尋全部章節，試試「升職」「聯姻」")+guideBar()+GUIDE.map(faq).join("")+help;
  ee(`<div class="inkJournal"><header><h2 id="inkTitle">浮生手冊</h2><span>三生有幸 · ${M(u.v)}</span></header>
  <nav aria-label="手冊分類" style="grid-template-columns:1fr 1fr">${tabs.map(([id,title])=>`<button data-cl="${id}" aria-pressed="${id===tab}">${title}</button>`).join("")}</nav>
  <div class="inkRead" tabindex="0">${body}</div>
@@ -7168,7 +7174,7 @@ const UPD = [window.rollUpdate,lettersEdition,honorsEdition,visitEdition,syncEdi
  panel.querySelectorAll("[data-cl]").forEach(b=>b.onclick=()=>chlogOpen(b.dataset.cl));
  if(it("#pairClaim"))it("#pairClaim").onclick=jadeClaim;
  const searchBox=it("#bookSearch");
- if(searchBox)searchBox.oninput=()=>{
+ if(tab==="guide")bindGuide(panel,searchBox,".handbook",it("#emptyBook"));else if(searchBox)searchBox.oninput=()=>{
   const q=searchBox.value.trim().toLowerCase();let n=0;
   panel.querySelectorAll(".handbook").forEach((d,i)=>{
    d.hidden=!!q&&!d.textContent.toLowerCase().includes(q);
@@ -14393,9 +14399,8 @@ function gsLbl(p) {
 		const bbIdx = () => {
 			const L = [];
 			bbTiles().forEach((t, i) => L.push({ k: "tile", i, t: t[1], s: t[2] }));
-			GUIDE.forEach((g, i) => (L.push({ k: "guide", i, t: g[0], s: "浮生攻略" }), g[1].forEach((x) => L.push({ k: "guide", i, t: g[0], s: x }))));
-			ABOUT.forEach((g, i) => (L.push({ k: "guide", i:i+GUIDE.length, t:g[0], s:"浮生攻略" }), g[1].forEach((x) => L.push({ k: "guide", i:i+GUIDE.length, t:g[0], s:x }))));
-			UPD.forEach((u) => u.s.forEach((s0) => s0[1].forEach((x) => L.push({ k: "upd", t: `${u.v} ${s0[0]}`, s: x.replace(/^!/, "") }))));
+			GUIDE.forEach(([t,lines,c],i)=>L.push({k:"guide",i,t,s:c+" · "+lines[0],lines}));
+            UPD.forEach((u) => u.s.forEach((s0) => s0[1].forEach((x) => L.push({ k: "upd", t: `${u.v} ${s0[0]}`, s: x.replace(/^!/, "") }))));
 			return L;
 		};
 		function bbOpen(view, sec) {
@@ -14404,9 +14409,9 @@ function gsLbl(p) {
 				zm = bbZm(),
 				back = `<button class="btn ghost bbback" id="bbback">‹ 百寶書</button>`;
 			if (view === "guide" || view === "about") {
-				const D = [...GUIDE,...ABOUT];
+				const D = GUIDE;
 				ee(
-					`<div class="kicker">百寶書・浮生攻略</div>${back}<div class="bbacc">${D.map(
+					`<div class="kicker">百寶書・浮生攻略</div>${back}<div class="bbsrch"><input id="quickGuide" type="search" aria-label="搜尋全部攻略" placeholder="搜尋全部章節，試試「看診」「市集」"></div>${guideBar()}<p id="guideEmpty" hidden>找不到相符內容，換個詞試試。</p><div class="bbacc">${D.map(
 						(g, i) =>
 							`<div class="bbsec${sec === i ? " on" : ""}"><button class="bbsh" data-bbs="${i}"><b>${M(g[0])}</b><i>${sec === i ? "－" : "＋"}</i></button><div class="bbsb">${g[1].map((x) => `<p>${M(x)}</p>`).join("")}</div></div>`,
 					).join("")}</div><button class="btn primary" id="cl" style="width:100%;margin-top:14px">合上百寶書</button>`,
@@ -14421,7 +14426,8 @@ function gsLbl(p) {
 								(vt.querySelectorAll(".bbsec").forEach((x) => (x.classList.remove("on"), (x.querySelector("i").textContent = "＋"))), on && (box.classList.add("on"), (b.querySelector("i").textContent = "－"), box.scrollIntoView({ block: "nearest", behavior: "smooth" })));
 							}),
 					);
-				sec != null && setTimeout(() => { const x = vt.querySelector(".bbsec.on"); x && x.scrollIntoView({ block: "start" }); }, 30);
+				bindGuide(vt,it("#quickGuide"),".bbacc .bbsec",it("#guideEmpty"),sec??0);
+                sec != null && setTimeout(() => { const x = vt.querySelector(".bbsec.on"); x && x.scrollIntoView({ block: "start" }); }, 30);
 				return;
 			}
 			const T = bbTiles();
@@ -14443,7 +14449,7 @@ function gsLbl(p) {
 <div class="bbgrid">${T.map((t, i) => `<button class="bbtile" data-bbt="${i}"><i>${t[0]}</i><b>${t[1]}</b><small>${M(t[2])}</small></button>`).join("")}</div>
 <div class="bbh">玩法</div>
 <div class="bbgrid two">
-  <button class="bbtile wide" id="bbgd"><i>策</i><div><b>浮生攻略</b><small>${GUIDE.length+ABOUT.length} 章：數值、謀生、人情、宮廷、飲食……</small></div></button>
+  <button class="bbtile wide" id="bbgd"><i>策</i><div><b>浮生攻略</b><small>起步、謀生、人情、輪迴與線上往來</small></div></button>
 
 </div>
 <button class="btn primary" id="cl" style="width:100%;margin-top:16px">合上百寶書</button>`,
@@ -14479,7 +14485,12 @@ function gsLbl(p) {
 			q0.oninput = () => {
 				const w = q0.value.trim();
 				if (!w) return void (rs.innerHTML = "");
-				const H = IX.filter((x) => (x.t + x.s).includes(w)).slice(0, 12);
+				const query=w.toLowerCase()
+                const H=IX.flatMap(x=>{
+                 const line=x.lines?.find(l=>l.toLowerCase().includes(query))
+                 if(line)return [{...x,s:line}]
+                 return (x.t+x.s).toLowerCase().includes(query)?[x]:[]
+                }).slice(0,12);
 				rs.innerHTML = H.length
 					? H.map((x, j) => `<button class="bbhit" data-bbh="${j}"><em>${x.k === "tile" ? "功能" : x.k === "guide" ? "攻略" : x.k === "about" ? "介紹" : "更新"}・${M(x.t)}</em><span>${M(x.s).replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"), (m) => `<mark>${m}</mark>`)}</span></button>`).join("")
 					: `<p class="small muted" style="margin:8px 2px">找不到「${M(w)}」。換個說法試試。</p>`;
