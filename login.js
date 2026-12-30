@@ -261,8 +261,8 @@
  function portrait(p){
   return window.__avatar("宗祠"+p.face,p.gender,24,89,{dress:{w:4,outfit:p.robe>5&&p.robe<=5+rank()?"p"+(p.robe-5):p.gender+Math.min(5,p.robe)}})
  }
- function showOwner(p){
-  return '<div class="hr owner"><div class="portrait">'+portrait(p)+'</div><div><small>家主</small><h2>'+esc(p.surname+p.name)+'</h2>'+esc(p.style?'號 '+p.style:'')+'</div><span class="sealMark" style="color:'+colours[rank()]+';border-color:currentColor">'+esc(p.surname)+'氏</span></div>'
+ function showOwner(p,honor){
+  return '<div class="hr owner"><div class="portrait">'+portrait(p)+'</div><div><small>家主</small><h2>'+esc(p.surname+p.name)+'</h2>'+jewel(honor?.badge)+''+esc(p.style?'號 '+p.style:'')+'</div><span class="sealMark" style="color:'+colours[rank()]+';border-color:currentColor">'+esc(p.surname)+'氏</span></div>'
  }
  function edit(base=state.profile||{gender:'f',face:0,robe:1}){
   const fields=[["surname","姓氏",2],["name","雅名（不含姓）",6],["style","別號",8],["house","堂名",8],["motto","家訓",32]]
@@ -327,7 +327,7 @@
    frame(banner(null)+'<section><h2>為歷世留一處歸所</h2><p>取一個雅名，題下堂號。往後每一世收卷，便在此留下一頁小傳。</p><p><small>本尊跨世常在，不改動此生姓名、家世與親屬。</small></p><footer><button id="hCreate" class="main">建立本尊</button></footer>'+(canClaim?'<p>此裝置另有訪客宗祠</p>'+showOwner(guest().profile)+'<button id="hClaim">將訪客宗祠移入此帳號</button>':'')+'</section>')
    find("#hCreate").onclick=()=>edit()
   }else{
-   frame(banner(p)+'<section>'+showOwner(p)+(p.motto?'<p class="poem">'+esc(p.motto)+'</p>':'')+
+   frame(banner(p)+'<section>'+showOwner(p,wearing())+honorEntry()+(p.motto?'<p class="poem">'+esc(p.motto)+'</p>':'')+
     '<div class="hr"><small>立祠於 '+new Date(state.founded).toLocaleDateString('zh-TW')+'</small><button id="hEdit">修訂名籍 · 50 點</button></div>'+
     (canClaim&&localStorage.getItem("fsl.hall.claim")===owner?'<button id="hClaim">續傳訪客先祖</button>':'')+
     festival(state.pairs)+standing()+'<footer><button id=mapBack>回庭院</button><button class="main" id="hRoom">童房</button></footer><h3>此生</h3>'+(now?esc(now.name)+' · '+now.age+' 歲 · '+esc(now.job):'尚待投生')+
@@ -337,6 +337,7 @@
     '<p><small>'+(local()?'訪客宗祠僅存於此瀏覽器。':'名籍隨帳號保存。此生與結局畫卷依目前存檔顯示。')+'</small></p></section>')
    find("#mapBack").onclick=()=>view();find("#hRoom").onclick=nurseryPage
    for(const btn of d.querySelectorAll("[data-coupon]"))btn.onclick=async()=>{btn.disabled=true;try{await window.fslVault.collect("coupon",Number(btn.dataset.coupon));btn.textContent="十連券已領"}catch(e){warn(e);btn.disabled=false}}
+   find('#honorOpen').onclick=()=>honorShelf(()=>view(true))
    find('#hEdit').onclick=()=>edit()
    if(find('#moreHall'))find('#moreHall').onclick=async ev=>{
     ev.target.disabled=true
@@ -394,9 +395,62 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
    marks.map((m,k)=>'<div class="hr" style="color:'+(k<=rank()?colours[k]:'#766f64')+'"><span>'+(k===i?'◆ ':'')+levels[k]+'</span><small>'+m+' 點 · '+(k===0?'素衣朱印':('新衣第'+k+'式'+([2,4,6].includes(k)?'、新庭院':'')))+'</small></div>').join('')+
    '</details><div style="height:4px;margin:0 0 15px;background:#ddcfb5"><div style="height:100%;width:'+pct+'%;background:'+colours[i]+'"></div></div>'
  }
+ const badges=[{id:'swallow',name:'雙燕同心',event:'一線成雙',image:'./swallow.png?v=272',
+  story:'那一日，兩封庚帖隔江相逢。新燕一青一白，各銜半枝梅，落在兩家的簷下。自此，兩姓的家書裡，便多了一行相同的日子。',
+  rule:'全服第一組締結婚約的兩位家主各得一枚，締約當日自動佩戴。'}]
+ const badgeInfo=id=>badges.find(x=>x.id===id)
+ const wearing=()=>state.honors?.find(x=>x.worn)
+ function jewel(id){
+  const b=badgeInfo(id)
+  return b?'<span class="jewel"><img src="'+b.image+'" alt="'+b.name+'"></span>':''
+ }
+ function honorDate(t){
+  return new Date(t+28800000).toISOString().slice(0,10).replaceAll('-','／')
+ }
+ css.textContent+=`
+ #familyHall .jewel{display:inline-grid;position:relative;width:52px;flex:none;vertical-align:middle;aspect-ratio:1;filter:drop-shadow(0 2px 2px #51290440);pointer-events:none}
+ #familyHall .jewel img{width:100%;height:100%;object-fit:contain}
+ #familyHall .jewel:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 41%,#fffddbda 49%,transparent 57%) 120% 0/450% 100% no-repeat;mask:url(./swallow.png?v=272) center/contain no-repeat;animation:honorShine 7s infinite}
+ @keyframes honorShine{0%,80%{background-position:120% 0}100%{background-position:-20% 0}}
+ @media(prefers-reduced-motion:reduce){#familyHall .jewel:after{animation:none}}
+ #familyHall .friendRow .jewel{width:38px;margin-left:8px}
+ #familyHall .honorStand{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:10px 16px;background:linear-gradient(110deg,#183c37,#31594d);color:#fff2cb;border:3px double #be9c59;letter-spacing:.1em}
+ #familyHall .honorStand small{display:block;color:#e1ce9f;margin-top:4px}
+ #familyHall .honorStand strong{margin-left:auto;font-size:22px}
+ #familyHall .honorCase{margin:16px auto 0;max-width:480px;text-align:center;background:#fffaf0;border:4px double #b69b66;padding:16px;color:#453423}
+ #familyHall .honorCase .jewel{width:min(55vw,220px);margin:18px 0;filter:drop-shadow(0 6px 6px #120c0766)}
+ #familyHall .honorVelvet{background:radial-gradient(ellipse,#497263,#123731);border:1px solid #bd9759;outline:1px solid #c7ad72;outline-offset:-6px}
+ #familyHall .honorCase p{text-align:left;line-height:1.9}
+ #familyHall .honorCase button{min-height:44px;width:100%}
+ #familyHall .honorCase summary{list-style:none;font-size:16px}
+ #familyHall .honorCase h3{font-size:23px;margin:10px 0 4px}
+ `
+ function honorEntry(){
+  const id=wearing()?.badge
+  return '<button id="honorOpen" class="honorStand">'+jewel(id||'swallow')+'<span>榮譽閣<small>'+(id?'佩戴中 · '+badgeInfo(id).name:'查看活動徽章與收藏')+'</small></span><strong>›</strong></button>'
+ }
+ function honorShelf(back){
+  const owned=state.honors||[]
+  frame('<section><button id="honorBack">‹ 返回</button><h2>榮譽閣</h2><small>已收藏 '+owned.length+' ／ '+badges.length+'　·　歷世留存，換季不消失</small>'+badges.map(b=>{
+   const row=owned.find(x=>x.badge===b.id)
+   return '<article class="honorCase"><details open><summary><div class="honorVelvet">'+jewel(b.id)+'</div><h3>'+b.name+'</h3>'+b.event+' · '+(row?row.worn?'佩戴中':'已收藏':'尚未取得')+'<br><small>典故與取得條件 ﹀</small></summary><p>'+b.story+'</p><p>'+b.rule+'</p>'+(row?'<p>取得日期　'+honorDate(row.awarded)+'</p>':'')+'</details>'+(row?'<button class="main" data-wear="'+(row.worn?'':b.id)+'">'+(row.worn?'卸下徽章':'佩戴徽章')+'</button>':'')+'</article>'
+  }).join('')+'<p><small>佩戴的徽章會顯示在好友名冊與宗祠正堂。卸下後仍保留在閣中。</small></p></section>')
+  find('#honorBack').onclick=()=>{if(!locking)back()}
+  for(const b of d.querySelectorAll('[data-wear]'))b.onclick=async()=>{
+   if(locking||local()||owner!==auth.id())return
+   locking=true;b.disabled=true
+   try{
+    const result=await api('hallBadge',{badge:b.dataset.wear||null})
+    if(!b.isConnected)return
+    for(const row of owned)row.worn=row.badge===result.badge
+    honorShelf(back)
+   }catch(e){if(b.isConnected){b.disabled=false;warn(e)}}
+   finally{locking=false}
+  }
+ }
  function estate(){
   const p=state.profile
-  const spots=[['正堂',50,23,()=>view(true)],['童房',16,44,nurseryPage],['月老祠',83,42,()=>worldPage('match')],['藏書樓',22,76,()=>worldPage('treasure')],['會友亭',80,76,()=>friendsPage()]]
+  const spots=[['正堂',50,23,()=>view(true)],['童房',16,44,nurseryPage],['月老祠',83,42,()=>worldPage('match')],['藏書樓',22,76,()=>worldPage('treasure')],['會友亭',80,76,()=>friendsPage()],['榮譽閣',50,56,()=>honorShelf(estate)]]
   frame('<section><h2>'+esc(p.surname)+'氏宗祠 · '+esc(p.house)+'</h2><div class="estateMap">'+spots.map(([name,x,y],i)=>'<button data-spot="'+i+'" style="left:'+x+'%;top:'+y+'%" '+(i===4&&local()?'disabled':'')+'><span>'+name+'</span></button>').join('')+'</div><p><small>輕點屋舍入內。正堂可閱家譜、領取聯姻獎勵。</small></p><footer><button id="kinHome" class="main">宗族往來</button><button id="kinMarket">全服市集</button><button id="kinInfo">名籍與門望</button></footer></section>')
   find('#kinHome').onclick=()=>worldPage('home')
   find("#kinMarket").onclick=()=>worldPage("market")
@@ -417,7 +471,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
  #familyHall .guestLinks button{flex:auto;min-height:44px}
  `
  function friendRow(f,i,number){
-  return '<button type="button" class="friendRow" data-soc="visit" data-num="'+i+'">'+game.banner((number-1)%4*2)+'<em>'+String(number).padStart(2,'0')+'</em><span><b>'+esc(f.name)+'</b><small>拜訪宗祠</small></span><i aria-hidden="true">›</i></button>'
+  return '<button type="button" class="friendRow" data-soc="visit" data-num="'+i+'">'+game.banner((number-1)%4*2)+'<em>'+String(number).padStart(2,'0')+'</em><span><b>'+esc(f.name)+jewel(f.badge)+'</b><small>拜訪宗祠</small></span><i aria-hidden="true">›</i></button>'
  }
  async function visitFriend(b,f,run){
   b.disabled=true
@@ -445,7 +499,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
     for(const btn of d.querySelectorAll('[data-room]'))btn.onclick=async()=>{
      const i=+btn.dataset.room,title=spots[i][0]
      if(i===1)return seeBaby(btn,{...f,name},run,home)
-     if(i===0)return room(title,showOwner(profile)+(profile.motto?empty(esc(profile.motto)):'')+box('歷世先祖',cabinet.lives.map(x=>{
+     if(i===0)return room(title,showOwner(profile,cabinet.honor)+(cabinet.honor?'<details><summary>'+badgeInfo(cabinet.honor.badge).name+' · 佩戴中</summary><p>'+badgeInfo(cabinet.honor.badge).story+'</p><small>取得日期　'+honorDate(cabinet.honor.awarded)+'</small></details>':'')+(profile.motto?empty(esc(profile.motto)):'')+box('歷世先祖',cabinet.lives.map(x=>{
       const a=JSON.parse(x.entry)
       return '<details><summary>'+esc(a.name)+' · '+esc(a.title)+'</summary><div class="portrait">'+window.__avatar(a.name,a.gender,a.age,60,{dress:{w:3}})+'</div><p>'+esc(a.line)+'</p></details>'
      }).join('')||'尚無紀錄。'))
@@ -607,15 +661,15 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
    }
  function festival(pairs){
   if(!pairs?.length)return ''
-  return '<section>'+(pairs.some(x=>x.pos===1)?'<img src="./swallow.png" width="90" alt="雙燕同心"><h3>雙燕同心 · 首締良緣</h3><p>兩家雅名將載入下版茶樓傳說。</p>':'')+pairs.map(x=>'<p>一線成雙 · 第 '+x.pos+' 組　'+(x.paid?'十連券已領':('<button data-coupon="'+x.pos+'">收下十連券</button>'))+'</p>').join('')+'</section>'
+  return '<section>'+pairs.map(x=>'<p>一線成雙 · 第 '+x.pos+' 組　'+(x.paid?'十連券已領':('<button data-coupon="'+x.pos+'">收下十連券</button>'))+'</p>').join('')+'</section>'
  }
  function announcement(b){
   const a=document.createElement('details')
   a.style.cssText='margin:12px auto;max-width:620px;line-height:1.8;text-align:left'
-  a.innerHTML=`<summary style="cursor:pointer;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px 0 5px;border:1px solid #bba379;background:#fff5df;color:#713a2e;border-radius:24px;font-size:15px;line-height:1.4"><img src="./swallow.png" alt="" width="35" height="35" style="border-radius:50%;object-fit:cover">一線成雙 <span aria-hidden="true">▾</span></summary>
+  a.innerHTML=`<summary style="cursor:pointer;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px 0 5px;border:1px solid #bba379;background:#fff5df;color:#713a2e;border-radius:24px;font-size:15px;line-height:1.4"><img src="./swallow.png?v=272" alt="" width="35" height="35" style="object-fit:contain">一線成雙 <span aria-hidden="true">▾</span></summary>
   <p>從前，送兒女出門，故事就寫到了這裡。如今，紅線的另一端，也有一戶人家，正等著這封庚帖。</p>
   <p>以 Google 登入，在「線上宗祠」題下雅名。養大兒女，備好新居與妝聘，從紅娘館前往月老祠，與另一位玩家結親。一日之後，兩家便可共讀兒女一生的合傳。</p>
-  <img src="./swallow.png" alt="雙燕同心限定徽章" width="88" style="float:right;margin:6px;border-radius:50%">
+  <figure style="margin:16px auto;max-width:420px;background:radial-gradient(ellipse at 50% 35%,#527566,#173e3a 75%);border:4px double #d1b37a;outline:1px solid #ab945d;outline-offset:-9px;padding:22px 14px;text-align:center;color:#fff4d7;line-height:1.8"><span style="letter-spacing:.2em;color:#f8dca2;font-size:14px">一線成雙 · 首組限定徽章</span><img src="./swallow.png?v=272" alt="雙燕同心徽章，一青一白的雙燕銜著紅寶石" style="display:block;width:min(48vw,184px);height:auto;max-width:100%;margin:12px auto;filter:drop-shadow(0 4px 5px #0e211e99)"><figcaption style="color:#fff4d7"><span style="font-size:22px;letter-spacing:.2em">雙燕同心</span><br>全服首組締約的兩家各得一枚<br><span style="font-size:14px;color:#efdbaf">宗祠・榮譽閣　永久收藏</span></figcaption></figure>
   <b>開卷之禮 · 一線成雙</b>
   <p>全服最先締約的十組，兩家各贈三生石十連券一張。第一組另得「雙燕同心」限定徽章，兩位家主的雅名將寫進下一版茶樓傳說。</p>
   <p>依伺服器締約先後為準，同兩家只計首次。回封面進宗祠領券，再到三生石以券求十籤。重複每籤返三點。</p>

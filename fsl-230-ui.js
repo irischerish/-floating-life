@@ -6276,7 +6276,7 @@ function openEvents(back){
  const live=it('#evLive'),past=it('#evPast');
  function pair(count){
   const ended=count>=10;
-  const html=roll('<img src="./swallow.png" alt="">','一線成雙',ended?'已額滿 · 得獎者仍可領券':count==null?'聯姻活動 · 名額待確認':'首十組聯姻 · 尚餘 '+(10-count)+' 組','<img src="./thread.png" alt="一線成雙">首十組結親的兩家各得十連券一張，首組另得雙燕同心徽章。同兩家只計首次。回封面進線上宗祠領券。<button class="btn" data-event="">前往線上宗祠</button>');
+  const html=roll('<img src="./swallow.png?v=272" alt="">','一線成雙',ended?'已額滿 · 得獎者仍可領券':count==null?'聯姻活動 · 名額待確認':'首十組聯姻 · 尚餘 '+(10-count)+' 組','<img src="./thread.png" alt="一線成雙"><figure style="margin:16px auto;max-width:420px;background:radial-gradient(ellipse at 50% 35%,#527566,#173e3a 75%);border:4px double #d1b37a;outline:1px solid #ab945d;outline-offset:-9px;padding:22px 14px;text-align:center;color:#fff4d7;line-height:1.8"><span style="letter-spacing:.2em;color:#f8dca2;font-size:14px">一線成雙 · 首組限定徽章</span><img src="./swallow.png?v=272" alt="雙燕同心徽章，一青一白的雙燕銜著紅寶石" style="display:block;width:min(48vw,184px);height:auto;max-width:100%;margin:12px auto;filter:drop-shadow(0 4px 5px #0e211e99)"><figcaption style="color:#fff4d7"><span style="font-size:22px;letter-spacing:.2em">雙燕同心</span><br>全服首組締約的兩家各得一枚<br><span style="font-size:14px;color:#efdbaf">宗祠・榮譽閣　永久收藏</span></figcaption></figure>首十組結親的兩家各得十連券一張。同兩家只計首次。回封面進線上宗祠領券。<button class="btn" data-event="">前往線上宗祠</button>');
   const expanded=live.querySelector('[aria-expanded=true]');
   live.innerHTML=ended?'':html;past.innerHTML=ended?html:'';
   if(expanded)(ended?past:live).querySelector('.rollBtn').click();
@@ -6706,7 +6706,12 @@ const syncEdition=window.rollUpdate;
 window.rollUpdate={v:"v2.4.10",d:"百貨相通",t:"全服市集",s:[
  ["登門訪友",["點右上角好友，輕觸家主的橫幅即可登門。到正堂讀家譜、童房看寶寶、珍寶閣賞珍藏，也可往書齋求學，或到會友亭寫信邀宴。"]]
 ]};
-const UPD = [window.rollUpdate,syncEdition,beforeSync,marketEdition,beforeMarket,previousEdition,
+const visitEdition=window.rollUpdate;
+window.rollUpdate={v:"v2.4.11",d:"百貨相通",t:"榮譽閣",s:[
+ ["一線成雙 · 雙燕同心",["全服首組締約的兩位家主，各得一枚雙燕同心。自宗祠庭院或正堂進入榮譽閣，可讀徽章典故、查看取得日期，自由佩戴與卸下。"]],
+ ["登門見禮",["佩戴的徽章會顯示在好友名冊與正堂。收藏跟隨家主，轉世與換季後仍然保留。"]]
+]};
+const UPD = [window.rollUpdate,visitEdition,syncEdition,beforeSync,marketEdition,beforeMarket,previousEdition,
 
 {v:"v2.2.9",d:"三生有幸",t:"金箔映月",s:[["畫中行",["外出以小圖標辨路，入內再見風景。到山裡，再選垂釣、打獵或採藥，眼前也隨之換景。茶樓合為一景，點畫中金點或展開選單便能互動。"]],["戶房新冊",["入青樓、南風館者登奴籍。贖身解契，盤下樓館方轉為樂籍。子女承襲雙親較低的身籍，可至戶房為一家復良。"]],["南風館",["入館即與原家斷親，停收家書，不再相邀。身契未解，媒人不再登門。"]],["展卷見喜",["上品映朱光，絕品落紫英，天品月滿畫中。人物與天賦改用同幅畫卷，十籤遇到珍品時也會多停片刻。"]],["花街舊契",["南風館的同僚、職銜與自立門戶依館別區分。身契未解不能直接辭職。新契贖身須付入手銀的兩倍，再加當前身價。舊契未記入手銀的，沿用原價。"]],["細處拾遺",["修正籤規的保底倒數、獻藝評語與晉升提示。"]]]},
 {v:"v2.2.3",d:"三生有幸",t:"弦上浮生",s:[["新曲三闋",["平日聽《江南初晴》，宮中聽《朱闕聞鐘》，病中、守喪與回首此生時聽《燈下故人》。可在封面或百寶書開啟音樂。"]],["十籤展卷",["畫卷自動逐幅展開，人物多停片刻。可暫停、繼續或直接看總覽。"]],["緣分與舊書",["不能議親時，緣分頁改為提示知己往來。聖上尋書時會核對駐顏原書是否仍在。"]]]},{v:"v2.2.2",d:"三生有幸",t:"雙燕銜春",s:[["結緣玉",["贈一枚結緣玉，可在三生石免費求十籤，與平常求籤共用保底。玉不能在輪迴商店使用。重複每籤加碼返還 3 點，可自由使用。"]],["畫卷題印",["天品、絕品、上品、良品各有印色。題詩與印記重新對齊。"]]]},{v:"v2.2.1",d:"三生有幸",t:"名冊擴充",s:[["交友名額",["一般交友開放六十位，三生石有緣人另計。舊存檔直接適用，新增相識不再擠走最早的朋友。"]]]},{v:"v2.2.0",d:"三生有幸",t:"三生石",s:[["求籤",["信匣旁的玉環可開啟三生石。輪迴點五點一籤，四十五點十籤，重複返還一半（舊制，現為每張 3 點）。"]],["天賦與血脈",["天生三項，後得皆可同時生效。當世籤緣不帶入來生，親生子女另承血脈。"]],["有緣人",["十位有緣人各有際遇。依指引赴約，來年再訪，從一紙聘書到婚後閒話，都由你選。"]]]},
@@ -7115,7 +7120,7 @@ const UPD = [window.rollUpdate,syncEdition,beforeSync,marketEdition,beforeMarket
  const search=(ph)=>`<input type="search" aria-label="${ph}" id="bookSearch" placeholder="${ph}"><p class="small" hidden id="emptyBook">找不到相符內容，換個詞試試。</p>`;
  let body;
  if(tab==="new")body=localWarning()+`
- <div class="jHeading"><h3>${M(u.v)} · ${M(u.t)}</h3><small>${M(u.d)}</small></div>${u.s.map(card).join('')}<details style="margin:12px 0"><summary style="cursor:pointer;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px 0 5px;border:1px solid #bba379;background:#fff5df;color:#713a2e;border-radius:24px;font-size:15px;line-height:1.4"><img src="./swallow.png" alt="" width="35" height="35" style="border-radius:50%;object-fit:cover">一線成雙 <span aria-hidden="true">▾</span></summary><p>與其他玩家結親，前十組兩家各贈十連券一張。首組另贈「雙燕同心」徽章，雅名入茶樓傳說。請到「活動」查看名額與領獎方式。</p></details><details class="handbook"><summary>往期贈禮 · 燕歸時</summary>${jadeBanner()}</details><details class="handbook"><summary>往期傳聞 · 北山有約</summary>
+ <div class="jHeading"><h3>${M(u.v)} · ${M(u.t)}</h3><small>${M(u.d)}</small></div><figure style="margin:16px auto;max-width:420px;background:radial-gradient(ellipse at 50% 35%,#527566,#173e3a 75%);border:4px double #d1b37a;outline:1px solid #ab945d;outline-offset:-9px;padding:22px 14px;text-align:center;color:#fff4d7;line-height:1.8"><span style="letter-spacing:.2em;color:#f8dca2;font-size:14px">一線成雙 · 首組限定徽章</span><img src="./swallow.png?v=272" alt="雙燕同心徽章，一青一白的雙燕銜著紅寶石" style="display:block;width:min(48vw,184px);height:auto;max-width:100%;margin:12px auto;filter:drop-shadow(0 4px 5px #0e211e99)"><figcaption style="color:#fff4d7"><span style="font-size:22px;letter-spacing:.2em">雙燕同心</span><br>全服首組締約的兩家各得一枚<br><span style="font-size:14px;color:#efdbaf">宗祠・榮譽閣　永久收藏</span></figcaption></figure>${u.s.map(card).join('')}<details style="margin:12px 0"><summary style="cursor:pointer;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px 0 5px;border:1px solid #bba379;background:#fff5df;color:#713a2e;border-radius:24px;font-size:15px;line-height:1.4"><img src="./swallow.png?v=272" alt="" width="35" height="35" style="object-fit:contain">一線成雙 <span aria-hidden="true">▾</span></summary><p>與其他玩家結親，前十組兩家各贈十連券一張。首組另贈「雙燕同心」徽章，雅名入茶樓傳說。請到「活動」查看名額與領獎方式。</p></details><details class="handbook"><summary>往期贈禮 · 燕歸時</summary>${jadeBanner()}</details><details class="handbook"><summary>往期傳聞 · 北山有約</summary>
  <section id="northHint" style="background:#1c3438;color:#f8ecd1;border:4px double #bc9c67;margin:8px 0 16px;position:relative;isolation:isolate;padding:16px 16px 19px;font-family:var(--serif);line-height:1.8;overflow:hidden">
 <svg aria-hidden="true" viewBox="0 0 360 112" preserveAspectRatio="none" style="position:absolute;inset:auto 0 0;width:100%;height:104px;z-index:-1">
 <path fill="#365359" d="M0 32L28 18 62 48 96 31 145 70 184 54 210 63 264 22 277 30 308 8 360 43V112H0Z"/>
