@@ -247,7 +247,7 @@
  }
  document.addEventListener('keydown',e=>{
   if(!d.open||document.querySelector('dialog[open]'))return
-  if(e.key==='Escape'){e.preventDefault();if(!locking)d.close()}
+  if(e.key==='Escape'){e.preventDefault();if(!locking)find('#hClose')?.click()}
   e.stopPropagation()
  })
  const find=s=>d.querySelector(s)
@@ -284,7 +284,16 @@
  function frame(html,house=state?.profile?.house){
   const closeButton='<button type="button" id="hClose" aria-label="返回遊戲">返回</button>'
   d.innerHTML=(html.startsWith('<section class="courtyard">')?closeButton:'<header class="hallLintel">'+closeButton+'<b>'+esc(house||'莊園')+'</b></header>')+html+'<section role="alert"></section>'
-  find("#hClose").onclick=()=>{if(!locking)d.close()}
+  const up=find('#stoneCourt,#mapBack,#guestBack,#honorBack,#hReturn,#hBack,[data-cmd="back"],[data-mkt="return"]')||
+   [...d.querySelectorAll('button[data-cmd="go"]')].find(b=>/^回到驛站|^返回$/.test(b.textContent))
+  const exit=find('#hClose')
+  if(up){
+   up.hidden=true
+   up.style.display='none'
+   exit.setAttribute('aria-label',up.textContent.replace('‹','').trim())
+   if(up.id==='stoneCourt')find('#returnStone').style.display='none'
+  }
+  exit.onclick=()=>{if(!locking){if(up)up.click();else d.close()}}
   find("#hClose").focus({preventScroll:true})
   d.scrollTop=0
  }
@@ -764,11 +773,13 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
   }
  }
  async function nurseryPage(){
-  frame('<section><p>推開童房的門…</p></section>')
+  frame('<section><button id="hReturn">回莊園</button><p>推開童房的門…</p></section>')
+  const pending=find('#hReturn')
+  pending.onclick=()=>view()
   const run=serial
   try{
    const kids=game.babies(),r=local()?{child:JSON.parse(localStorage.getItem('fsl.hall.cot')||'null')}:await api("nurseryRead")
-   if(run!==serial||!d.open)return
+   if(run!==serial||!d.open||!pending.isConnected)return
    const choices=kids.map((a,i)=>'<button data-baby="'+i+'">'+esc(a.name)+' · '+a.age+'歲</button>').join(" ")
    frame('<section><h2>童房</h2>'+babyArt(r.child)+'<h3>今日由誰迎客</h3><p><small>選定後保留此刻小像，直到你更換或撤下。只有雙方同意的好友能看見乳名或姓名、年歲和房景。</small></p>'+
     (choices||'<p>當世沒有可照料的未滿三歲孩子。</p>')+
