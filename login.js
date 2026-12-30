@@ -586,7 +586,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
   loadManor()
  }
  function estate(){
-  showManor(['正堂','童房','月老祠','藏書樓','會友亭','去市集'])
+  showManor(['正堂','童房','月老祠','珍寶閣','會友亭','去市集'])
   const go=[()=>view(true),nurseryPage,()=>worldPage('match'),()=>worldPage('treasure'),()=>friendsPage(),()=>worldPage('market')]
   for(const b of d.querySelectorAll('[data-spot]')){
    b.disabled=+b.dataset.spot===4&&local()
@@ -997,8 +997,8 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
  const shelf=rows=>'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr));gap:10px">'+rows+'</div>'
  const showTreasure=(name,foot)=>{const art=window.familyGame.exhibit(name);return art?'<div style="text-align:center;background:#f9edd3;color:#452e19;border:4px double #946b40;padding-bottom:10px">'+art+'<div>'+foot+'</div></div>':''}
  const pages={home:"宗族",send:"送子成家",match:"天下婚帖",offers:"往來庚帖",book:"夫妻合傳",birth:"投生帖",adopt:"慈幼堂",friends:"世交",mail:"驛站",treasure:"珍寶閣",fair:"天下盛會",market:"全服市集",trade:"商號",news:"天下風聞"}
- const route={hall:"match",home:"home",zdYard:"home",post:"mail",tea:"news",school:"friends",market:"market",estate:"treasure",orphan:"adopt",temple:"adopt",dojo:"fair",lib:"friends",pawn:"treasure"}
- const title={hall:"月老祠 · 千里姻緣",home:"拜訪莊園",zdYard:"拜訪莊園",post:"驛站 · 寄送家書",school:"世交 · 登門求學",temple:"慈幼堂 · 認養後人"}
+ const route={hall:"match",post:"mail",tea:"news",school:"friends",market:"market",orphan:"adopt",temple:"adopt",dojo:"fair",lib:"friends",pawn:"treasure"}
+ const title={hall:"月老祠 · 千里姻緣",post:"驛站 · 寄送家書",school:"世交 · 登門求學",temple:"慈幼堂 · 認養後人"}
  const wbutton=(label,op,v='',cls='')=>'<button type="button" class="'+cls+'" data-cmd="'+op+'" data-val="'+esc(v)+'">'+esc(label)+'</button>'
  const box=(name,body)=>'<article class="kinbox"><h3>'+esc(name)+'</h3>'+body+'</article>'
  const empty=text=>'<p class="poem">'+text+'</p>'
@@ -1045,12 +1045,36 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
   if(tab==='birth'||tab==='adopt')return menu+empty(tab==='birth'?'每家每段婚約只迎一人。獨生子女先到先得，兩日後未領者開放認養。':'收錄合傳送達兩日後仍未認領的孩子。每週可認養一人。')+
    (w.tickets.filter(t=>tab==='birth'?t.owner===w.id||[t.leftId,t.rightId].includes(w.id):!t.owner&&![t.leftId,t.rightId].includes(w.id)).map(baby).join('')||'<p>尚無可閱的投生帖。</p>')
   if(tab==='mail')return lettersPage(w)
-  if(tab==='treasure')return wbutton("查看珍藏","visitHall",w.id)+empty("傳世、絕世奇珍方可入櫃。每世限留一件圖錄，實物仍在行囊。")+
-   (s.sentRelic?empty('本世已收錄。'):s.items.some(Boolean)?shelf(s.items.map((a,i)=>a?showTreasure(a,wbutton('收錄','relic',i)):'').join('')):empty('行囊暫無傳世或絕世奇珍。'))
   if(tab==='trade')return wbutton('全服市集','go','market')+box("合夥行商",'<p>每日可發一帖。由另一家合夥，期滿一日各得兩點，七日內回來結算。</p>'+['香料','綢緞','茶葉'].map((a,i)=>wbutton(a,'trade',i)).join('')+w.trade.map(a=>'<p>'+esc(a.item)+' · '+(a.partner?'已合夥':a.owner===w.id?'待人合夥':wbutton('一同經營','join',a.id))+' '+left(a.closes-w.now)+'</p>').join(''))
   return box('茶樓風聞',w.news.map(x=>'<p>'+pair(x)+'　喜結連理。</p>').join('')||'近日風平浪靜。')+group(['fair','trade'])
  }
+ async function treasureRoom(){
+  const n=++requestNo
+  tab='treasure'
+  const paint=html=>{
+   frame('<section class="relicRoom"><button id="hReturn">回莊園</button><h2>珍寶閣</h2>'+html+'</section>')
+   find('#hReturn').onclick=()=>{if(!locking){requestNo++;view()}}
+  }
+  if(local()){paint(empty('請回封面登入 Google，便可跨世保存珍藏。'));return}
+  paint(empty('正在翻閱藏品圖錄…'))
+  const current=()=>d.open&&n===requestNo&&owner===auth.id()
+  try{
+   const {relics}=await getWorld('cabinet',{target:owner})
+   if(!current())return
+   const s=window.familyGame.status()
+   const owned=relics.map(x=>{
+    const r=JSON.parse(x.item)
+    return showTreasure(r.name,'原主 · '+esc(r.author))
+   }).join('')
+   const choices=s.items.map((name,i)=>name?showTreasure(name,wbutton('收錄','relic',i)):'' ).join('')
+   const note=s.sentRelic?'本世已收錄「'+esc(s.sentRelic)+'」。':!s.alive?'請在角色在世時攜帶奇珍前來。':!choices?'行囊中尚無可收錄的奇珍。':''
+   paint(box('歷代珍藏',owned?shelf(owned):empty('閣中尚無藏品。收錄第一件奇珍後，便可在此欣賞。'))+
+    box('本世入藏','<p>每世可選一件傳世或絕世奇珍。閣中只留圖錄，實物仍在行囊。</p>'+(note?empty(note):shelf(choices))))
+   return true
+  }catch(e){if(current()){paint(wbutton('重新整理','go','treasure'));warn(e)}}
+ }
  async function worldPage(page='home'){
+  if(page==='treasure')return treasureRoom()
   if(page==='friends'&&!local())return friendsPage('list')
   if(page==='market'&&!local()){marketMode='sell';marketOffset=0;marketQuery='';return marketPage()}
   if(local()&&page==='fair'){
@@ -1143,7 +1167,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
    }
    if(await worldPage(tab)&&d.open){
     const hint=document.createElement('div');hint.className='posted';hint.setAttribute('role','status')
-    hint.textContent=cmd==='letter'?(second==='赴宴'?'已回覆主人，應邀赴宴。':second+'已送達。'):'已辦妥。'
+    hint.textContent=cmd==='relic'?'奇珍已收入珍寶閣。':cmd==='letter'?(second==='赴宴'?'已回覆主人，應邀赴宴。':second+'已送達。'):'已辦妥。'
     find('section').prepend(hint)
    }
   }catch(err){warn(err);find('[role=alert]')?.scrollIntoView({block:'nearest'})}
@@ -1156,6 +1180,9 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
   if(d.open&&page&&(state?.profile||local()&&page==='fair'))await worldPage(page)
  }
  css.textContent+=`
+ #familyHall .relicRoom>h2{text-align:center;letter-spacing:.24em;margin:12px 0 20px}
+ #familyHall .relicRoom h3{border-left:3px solid #bc9656;padding-left:10px;margin:6px 0 14px}
+ #familyHall .relicRoom .kinbox{padding:14px 0;line-height:1.75}
  #familyHall .kinrow{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
  #familyHall .kinbox{padding:10px 0;overflow-wrap:anywhere}
  #familyHall .kinbox button{margin:4px}
