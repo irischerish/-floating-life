@@ -248,8 +248,8 @@
    record(s,id,auth.token()).catch(()=>{})
   }catch{}
  }
- function frame(html){
-  d.innerHTML='<header>線上宗祠 · '+(local()?"訪客":"我的家門")+'<button type="button" id="hClose">返回</button></header>'+html+'<section role="alert"></section>'
+ function frame(html,house=state?.profile?.house){
+  d.innerHTML='<header>線上宗祠'+(house?' · '+esc(house):'')+'<button type="button" id="hClose">返回</button></header>'+html+'<section role="alert"></section>'
   find("#hClose").onclick=()=>{if(!locking)d.close()}
   find("#hClose").focus({preventScroll:true})
   d.scrollTop=0
@@ -549,13 +549,13 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
    const back=()=>friendsPage('list')
    const current=()=>d.open&&serial===run&&owner===auth.id()
    function room(title,html){
-    frame('<section><button id="guestBack">‹ 回到宗祠</button><h2>'+esc(name)+' · '+title+'</h2>'+html+'</section>')
+    frame('<section><button id="guestBack">‹ 回到宗祠</button><h2>'+esc(name)+' · '+title+'</h2>'+html+'</section>',profile.house)
     find('#guestBack').onclick=home
    }
    function home(){
     if(!current())return
     const spots=[['正堂',50,23],['童房',16,44],['珍寶閣',83,42],['書齋',22,76],['會友亭',80,76]]
-    frame('<section><button id="guestList">‹ 好友名冊</button><h2>'+esc(profile.house)+' · '+esc(profile.surname)+'氏宗祠</h2><p>家主　'+esc(name)+'</p><div class="estateMap guestMap">'+spots.map(([label,x,y],i)=>'<button data-room="'+i+'" style="left:'+x+'%;top:'+y+'%"><span>'+label+'</span></button>').join('')+'</div><small>輕點屋舍拜訪。寫信、邀宴請往會友亭。</small><details><summary>好友管理</summary><button id="unlinkFriend">解除好友關係</button></details></section>')
+    frame('<section><button id="guestList">‹ 好友名冊</button><h2>'+esc(profile.house)+' · '+esc(profile.surname)+'氏宗祠</h2><p>家主　'+esc(name)+'</p><div class="estateMap guestMap">'+spots.map(([label,x,y],i)=>'<button data-room="'+i+'" style="left:'+x+'%;top:'+y+'%"><span>'+label+'</span></button>').join('')+'</div><small>輕點屋舍拜訪。寫信、邀宴請往會友亭。</small><details><summary>好友管理</summary><button id="unlinkFriend">解除好友關係</button></details></section>',profile.house)
     find('#guestList').onclick=back
     find('#unlinkFriend').onclick=async ev=>{
      const btn=ev.currentTarget
@@ -565,7 +565,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
     }
     for(const btn of d.querySelectorAll('[data-room]'))btn.onclick=async()=>{
      const i=+btn.dataset.room,title=spots[i][0]
-     if(i===1)return seeBaby(btn,{...f,name},run,home)
+     if(i===1)return seeBaby(btn,{...f,name,house:profile.house},run,home)
      if(i===0)return room(title,showOwner(profile,cabinet.honor)+(cabinet.honor?'<details><summary>'+badgeInfo(cabinet.honor.badge).name+' · 佩戴中</summary><p>'+badgeInfo(cabinet.honor.badge).story+'</p><small>取得日期　'+honorDate(cabinet.honor.awarded)+'</small></details>':'')+(profile.motto?empty(esc(profile.motto)):'')+box('畫像長廊',gallery(cabinet.lives.map(x=>JSON.parse(x.entry)))))
      if(i===2)return room(title,cabinet.relics.length?shelf(cabinet.relics.map(x=>{const a=JSON.parse(x.item);return showTreasure(a.name,'原主 · '+esc(a.author))}).join('')):empty('尚無藏品。'))
      if(i===4){
@@ -656,7 +656,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
   enterHall()
   const back='<button id="returnStone">‹ 回塵世銘碑</button>'
   function paint(content){
-   frame('<section>'+back+content+'</section>')
+   frame('<section>'+back+content+'</section>',p.house)
    find('#returnStone').onclick=()=>d.close()
   }
   function home(){
@@ -733,7 +733,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
      b.disabled=true
      const v=await api("nurseryVisit",{target})
      if(!b.isConnected||run!==serial)return
-     frame('<section><h2>'+esc(f.name)+'的童房</h2>'+babyArt(v.child,true)+'<footer><button id="hReturn">回到宗祠</button>'+(v.child?'<button class="main" id="hPat" '+(v.done?'disabled':'')+'>'+(v.done?'今日已摸過':'摸摸頭')+'</button>':'')+'</footer></section>')
+     frame('<section><h2>'+esc(f.name)+'的童房</h2>'+babyArt(v.child,true)+'<footer><button id="hReturn">回到宗祠</button>'+(v.child?'<button class="main" id="hPat" '+(v.done?'disabled':'')+'>'+(v.done?'今日已摸過':'摸摸頭')+'</button>':'')+'</footer></section>',f.house)
      find("#hReturn").onclick=back
      const react=animate(v.child)
      if(react)find('#hPat').onclick=async e=>{
@@ -811,9 +811,9 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
     (mine?'':'<div class="bazBar"><input id="bazQuery" aria-label="品名" placeholder="搜尋品名" maxlength="20" value="'+esc(marketQuery)+'">'+control('search','查找')+'</div>')+
     '<div class="bazGrid">'+(list.map(lot).join('')||empty(mine?'尚無貨單。':'暫無符合的貨單。'))+'</div>'+
     (!mine?'<footer>'+(marketOffset?control('prev','上一頁'):'')+(m.more?control('next','下一頁'):'')+'</footer>':'')
-   frame(banner(state.profile)+'<section id="baz"><footer>'+wbutton('回宗祠','back')+wbutton('合夥行商','go','trade')+control('refresh','刷新')+'</footer><h2>全服市集</h2><small>現銀 '+m.money+' 兩　掛售 '+occupied('sell')+'/3　求購 '+occupied('buy')+'/3　今日成交 '+m.today+' 筆</small>'+(m.hold?empty(esc(m.hold)+'，暫停交易核對一天。可撤單、領取及繼續遊戲。'):'')+'<p>整批成交，賣方只付 1 兩。撤單全退，成交後到「我的貨單」領取。</p><details><summary>交易須知</summary><p>貨箱採集品與未穿戴的傳世、絕世奇珍可交易。同品同方向只可掛一單。求購按品名收貨，估值不限，須以單批足量貨物供應。每日成交不限筆數。短時間大量重複成交會留記核對。未成交滿七日自動退回「我的貨單」，不收費。掛售與求購各三格，成交、到期後仍占格，領取才釋出。購得後 24 小時方可轉售。市集及流傳史僅展示成交時的家主雅名。掛單與待領銀貨歸家主，換世仍在，可由當世領取。</p></details>'+
+   frame(banner(state.profile)+'<section id="baz"><footer>'+wbutton('回宗祠','back')+wbutton('合夥行商','go','trade')+control('refresh','刷新')+'</footer><h2>全服市集</h2><small>現銀 '+m.money+' 兩　掛售 '+occupied('sell')+'/3　求購 '+occupied('buy')+'/3　今日成交 '+m.today+' 筆</small>'+(m.hold?empty(esc(m.hold)+'，暫停交易核對一天。可撤單、領取及繼續遊戲。'):'')+'<details><summary>交易須知</summary><p>貨箱採集品與未穿戴的傳世、絕世奇珍可交易。同品同方向只可掛一單。求購按品名收貨，估值不限，須以單批足量貨物供應。每日成交不限筆數。短時間大量重複成交會留記核對。未成交滿七日自動退回「我的貨單」，不收費。掛售與求購各三格，成交、到期後仍占格，領取才釋出。購得後 24 小時方可轉售。市集及流傳史僅展示成交時的家主雅名。掛單與待領銀貨歸家主，換世仍在，可由當世領取。</p></details>'+
     (!m.ready?empty('目前僅可瀏覽，請先開局或完成當前事件。'):'')+
-    '<div class="bazTabs">'+Object.entries(modes).map(([k,l])=>'<button data-mkt="'+k+'" class="'+(k===marketMode?'main':'')+'">'+l+'</button>').join('')+'</div><p role="status">'+esc(note)+'</p>'+content+'</section>')
+    '<div class="bazTabs">'+Object.entries(modes).map(([k,l])=>'<button data-mkt="'+k+'" class="'+(k===marketMode?'main':'')+'">'+l+'</button>').join('')+'</div><p role="status">'+esc(note)+'</p>'+content+'<aside style="margin-top:24px;padding:14px 2px;border-top:1px solid #b69d66;line-height:1.85"><b>交易與領取</b><p>每筆交易成交後，賣方須支付一兩手續費，從貨款中扣除。撤單不收手續費。</p><p>若是自己掛單，成交後請到「我的貨單」領取。求購者領貨，掛售者領取扣除手續費後的銀兩。</p><p>若直接向他人買入或供貨，成交時便會收到貨物或銀兩，無須另行領取。</p></aside></section>')
    const amount=()=>Number(find('#bazPrice').value)
    const choice=()=>choices[+find('#bazItem').value]
    if(find('#bazItem')){
