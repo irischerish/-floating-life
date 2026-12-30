@@ -197,21 +197,30 @@
  `
  css.textContent+=`
  #familyHall{background:linear-gradient(#faf3e4d9,#f9f2e4ea),url(./moon.png) center/cover fixed}
- #familyHall:has(>.courtyard){background:#eee6d4;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding-inline:0}
+ #familyHall:has(>.courtyard){position:relative;padding:0;overflow:hidden;background:#eee6d4}
  #familyHall:has(>.courtyard)>[role=alert]:empty{display:none}
- #familyHall .hallLintel{display:grid;grid-template-columns:44px 1fr 44px;padding:10px 6px;border:0;background:linear-gradient(#f9f0dfe8,#faf3e188);backdrop-filter:blur(8px)}
- #familyHall:has(>.courtyard) .hallLintel{background:none;backdrop-filter:none;position:relative;padding:4px 8px;width:min(100%,100dvh);margin:auto}
- #familyHall:has(>.courtyard) .hallLintel b:before,#familyHall:has(>.courtyard) .hallLintel b:after{display:none}
- #familyHall .hallLintel b{display:flex;align-items:center;justify-content:center;color:#264c45;letter-spacing:.13em;font:500 clamp(19px,5.5vw,26px)/1.4 var(--serif);text-shadow:0 1px 5px #fff6dd}
- #familyHall .hallLintel b:before,#familyHall .hallLintel b:after{content:"";width:clamp(16px,8vw,78px);height:5px;border-block:1px solid #b39258;transform:skew(-38deg);margin-inline:12px;mask-image:linear-gradient(90deg,transparent,#000)}
- #familyHall .hallLintel b:after{transform:scaleX(-1) skew(-38deg)}
- #familyHall .hallLintel #hClose{padding:0;width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:#254d42;box-shadow:none}
+ #familyHall .hallLintel{position:sticky;top:0;display:grid;grid-template-columns:76px 1fr 76px;background:#faf3e1cc;backdrop-filter:blur(8px);border:0;padding:8px}
+ #familyHall .hallLintel b{text-align:center;color:#264c45;font:500 21px/1.4 var(--serif)}
+ #familyHall #hClose{min-height:44px;min-width:72px;letter-spacing:.14em;padding:0 14px;border:1px solid #86653899;border-radius:24px;color:#213d36;background:rgba(255,249,227,.8);box-shadow:0 2px 9px #34280c26;backdrop-filter:blur(6px);font:600 16px var(--serif)}
+ #familyHall #hClose:hover{background:#fff9e3}
+ #familyHall>#hClose{position:absolute;left:calc(16px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));z-index:4}
  #familyHall>.courtyard{width:100%;height:100%;padding:0;display:grid;grid-template:100% / 100%;place-items:center;container-type:size;overflow:hidden}
- #familyHall>.courtyard .estateMap{background-image:url(./courtyard.png);width:min(100%,62dvh);width:min(66.66cqh,115cqw);aspect-ratio:2/3;border:0;border-radius:0;box-shadow:none}
+ #familyHall>.courtyard .estateMap{background:url(./courtyard.png) center/100% 100% no-repeat;width:clamp(100cqw,66.67cqh,132cqw);height:100cqh;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none}
  #familyHall>.courtyard .estateMap button{width:25%;height:15%;place-items:end center}
  #familyHall>.courtyard .estateMap span{font-size:clamp(13px,3.8vw,17px);white-space:nowrap}
  #familyHall>.courtyard .estateMap [data-spot="5"]{width:54%;height:17%}
  #familyHall .estateMap [data-spot="5"] span{background:#7c4232ed}
+ @media (orientation:landscape){
+  #familyHall>.courtyard .estateMap{background-image:url(./courtyard-wide.png);width:clamp(100cqw,200cqh,145cqw)}
+  #familyHall>.courtyard .estateMap [data-spot]{width:14%;height:20%;left:var(--x)!important;top:var(--y)!important;min-height:38px}
+  #familyHall>.courtyard .estateMap [data-spot="0"]{--x:50%;--y:23%}
+  #familyHall>.courtyard .estateMap [data-spot="1"]{--x:27%;--y:34%}
+  #familyHall>.courtyard .estateMap [data-spot="2"]{--x:76%;--y:34%}
+  #familyHall>.courtyard .estateMap [data-spot="3"]{--x:24%;--y:60%}
+  #familyHall>.courtyard .estateMap [data-spot="4"]{--x:77%;--y:57%}
+  #familyHall>.courtyard .estateMap [data-spot="5"]{--x:64%;--y:86%;width:22%;height:21%}
+  #familyHall>.courtyard .estateMap span{font-size:clamp(13px,1.35vw,21px);padding-inline:.8em}
+ }
  #familyHall .hallChips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
  #familyHall .hallChips button,#familyHall #mapBack{border:1px solid #b39b65;border-radius:24px;background:#fffaeed9;font:15px var(--serif);padding:7px 12px;min-height:38px}
  #familyHall .hallChips button[aria-expanded=true]{background:#30534a;color:#fff6dc}
@@ -270,7 +279,8 @@
   }catch{}
  }
  function frame(html,house=state?.profile?.house){
-  d.innerHTML='<header class="hallLintel"><button type="button" id="hClose" aria-label="返回遊戲" title="返回遊戲"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 12H3m8-8-8 8 8 8"/></svg></button><b>'+esc(house||'宗祠')+'</b></header>'+html+'<section role="alert"></section>'
+  const closeButton='<button type="button" id="hClose" aria-label="返回遊戲">返回</button>'
+  d.innerHTML=(html.startsWith('<section class="courtyard">')?closeButton:'<header class="hallLintel">'+closeButton+'<b>'+esc(house||'宗祠')+'</b></header>')+html+'<section role="alert"></section>'
   find("#hClose").onclick=()=>{if(!locking)d.close()}
   find("#hClose").focus({preventScroll:true})
   d.scrollTop=0
