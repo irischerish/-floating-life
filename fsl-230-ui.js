@@ -7501,7 +7501,7 @@ function matchChildren(s){
  if(!s||s.dead||s.jail>0||s.pending.length||s.flags.hb)return []
  return s.kids.flatMap((k,i)=>{
   if(!k?.alive||k.gone||k.away||k.married||k.dead||k.priv||k.royal||k.emperor||k.bet||k.age<18||k.age>120)return []
-  const person={name:k.name,g:k.g,age:k.age,job:k.job||"居家",nature:k.nature||k.personality||"隨和",looks:k.looks??k.six?.looks??50,art:k.art??k.six?.art??50,tal:k.tal??k.edu??50,origin:s.originName,surname:k.name.startsWith(s.surname)?s.surname:k.name[0],blood:k.destiny?.blood?.[0]||"",roots:s.familyRoots||[],memory:(s.log||[]).filter(r=>r.t?.includes(k.name)).at(-1)?.t?.slice(0,90)||""}
+  const person={name:k.name,g:k.g,age:k.age,job:k.job||"居家",nature:k.trait||k.nature||k.personality||k.bnt||k.nat||k.bent||"隨和",looks:k.looks??k.six?.looks??50,art:k.art??k.six?.art??50,tal:k.tal??k.edu??50,origin:s.originName,surname:k.name.startsWith(s.surname)?s.surname:k.name[0],blood:k.destiny?.blood?.[0]||"",roots:s.familyRoots||[],memory:(s.log||[]).filter(r=>r.t?.includes(k.name)).at(-1)?.t?.slice(0,90)||""}
   return [{person,i,willing:(k.aff??60)>=40}]
  })
 }
