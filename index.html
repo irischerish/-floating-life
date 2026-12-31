@@ -47642,7 +47642,13 @@ return (e.items.splice(t, 1), a("health", 6), { ok: !0, text: `你服下了${i.n
 			};
 		return (f[e] && f[e](), t);
 	}
-	function hT(e, t, r) {
+	const heirPlate=["jadeFish", "oldSword", "poemScroll", "brassCompass", "redLacquer", "ricePaper", "bambooFlute", "tigerFur", "bronzeMirror", "celadonVase", "sealStone", "hairpinPhoenix", "heartLock", "warFlag", "ginseng", "stoneInkslab", "tokenBack", "spShop", "spArt", "spMed", "spTeach", "spFaith", "kidToy", "ancestorTablet", "dragonJade", "sevenStringZither", "starMap", "emperorSeal"]
+ function hT(e, t, r) {
+  const at=heirPlate.indexOf(e)
+  if(at>=0){
+   const x=at%4*237+2,y=Math.floor(at/4)*237+2
+   return `<svg width="${t}" height="${t}" viewBox="${x} ${y} 233 233" style="overflow:hidden;border-radius:10%;${r?'filter:grayscale(1);opacity:.32':''}"><image x="0" y="0" width="948" height="1659" href="./heir311.webp"/></svg>`
+  }
 		const i = dT(e);
 		let s = "";
 		return (
