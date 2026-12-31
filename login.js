@@ -560,8 +560,8 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
   const [year,half]=state.term.split('-')
   const pct=next?100*(n-marks[i])/(next-marks[i]):100
   return '<small>'+year+' 年'+(half==='1'?'上半年 · 7 月 1 日':'下半年 · 明年 1 月 1 日')+' 換季</small><p>家主赴會 · 資質、才藝、容貌各 ' +houseValue(n)+'　<small>每階加 5，隨賽季重算</small></p><details><summary>門望　<b>'+levels[i]+'</b>　'+n+' 點'+(next?' · 尚差 '+(next-n)+' 點':' · 已至最高階')+'</summary>'+
-   '<p>歷代功績　'+score()+' 點</p><p>每半年換季，臺灣時間元旦與七月初一零時起，門望回到寒門。衣飾、印章與庭院按歷代功績永久解鎖。</p><p>建園後，每世按結局評級入冊一次。大夢初醒只記傳，不加門望。輪迴點另計。</p><p>S ＋15　A ＋10　B ＋6　C ＋3　D ＋1</p>'+
-   marks.map((m,k)=>'<div class="hr" style="color:'+(k<=rank()?colours[k]:'#766f64')+'"><span>'+(k===i?'◆ ':'')+levels[k]+'</span><small>'+m+' 點 · '+(k===0?'素衣朱印':('新衣第'+k+'式'+([2,4,6].includes(k)?'、新庭院':'')))+'</small></div>').join('')+
+   '<p>歷代功績　'+score()+' 點</p><p>每半年換季，臺灣時間元旦與七月初一零時起，門望回到寒門。莊園全景隨當季門第而變。寒門住茅舍，殷實人家起瓦房，書香世家築竹園，百年望族以上坐擁桃源。衣飾、印章與正堂橫幅按歷代功績永久解鎖。</p><p>建園後，每世按結局評級入冊一次。大夢初醒只記傳，不加門望。輪迴點另計。</p><p>S ＋15　A ＋10　B ＋6　C ＋3　D ＋1</p>'+
+   marks.map((m,k)=>'<div class="hr" style="color:'+(k<=rank()?colours[k]:'#766f64')+'"><span>'+(k===i?'◆ ':'')+levels[k]+'</span><small>'+m+' 點 · '+(k===0?'素衣朱印':('新衣第'+k+'式'+([2,4,6].includes(k)?'、新正堂橫幅':'')))+'</small></div>').join('')+
    '</details><div style="height:4px;margin:0 0 15px;background:#ddcfb5"><div style="height:100%;width:'+pct+'%;background:'+colours[i]+'"></div></div>'
  }
  const badges=[{id:'swallow',name:'雙燕同心',event:'一線成雙',image:'./swallow.png?v=272',
@@ -688,11 +688,21 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
  }
  const manorView=matchMedia('(orientation:landscape)')
  const roomPositions=[[50,19],[20,31],[80,31],[21,57],[79,54],[41,89]]
- const warmArt=new Image()
+ const yardType=tier=>tier===0?0:tier<3?1:tier<6?2:3
+ const yardPoints=[
+  [[50,35],[21,20],[79,20],[21,58],[79,60],[46,76]],
+  [[50,39],[20,33],[80,33],[20,72],[80,67],[49,83]]
+ ]
  function loadManor(){
   const map=find('.courtyard .estateMap')
-  const url=manorView.matches?'./courtyard-wide.webp':'./courtyard.webp'
-  if(!map){warmArt.src=url;return}
+  if(!map)return
+  const tier=+map.dataset.tier, style=yardType(tier),wide=manorView.matches
+  const url='./'+(style===3?'courtyard':'yard'+style)+(wide?'-wide':'')+'.webp'
+  if(style!==3)for(const button of map.querySelectorAll('[data-spot]')){
+   const [x,y]=yardPoints[+wide][button.dataset.spot]
+   button.style.setProperty('left',x+'%','important')
+   button.style.setProperty('top',y+'%','important')
+  }
   const image=map.querySelector('img'),retry=find('#retryArt')
   map.style.visibility='hidden';retry.hidden=true
   image.onload=async()=>{
@@ -719,8 +729,9 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
   const path=manorGlyphs[name]
   return '<span class="manorPlaque">'+(path?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+path+'"/></svg>':'')+esc(name)+'</span>'
  }
- function showManor(labels,back){
-  frame('<section class="courtyard"><div class="estateMap" style="visibility:hidden"><img alt="" fetchpriority="high">'+labels.map((name,i)=>{
+ function showManor(labels,back,tier=marks.filter(m=>m<=(state?.current||0)).length-1){
+  if(!Number.isInteger(tier)||!levels[tier])tier=0
+  frame('<section class="courtyard"><div class="estateMap" data-tier="'+tier+'" style="visibility:hidden;--wood:'+kinDyes[tier]+'"><img alt="" fetchpriority="high">'+labels.map((name,i)=>{
    const [x,y]=roomPositions[i]
    return name?'<button data-spot="'+i+'" style="left:'+x+'%;top:'+y+'%">'+plaque(name)+'</button>':''
   }).join('')+'</div><button hidden id="retryArt">重新載入莊園</button></section>')
@@ -752,6 +763,11 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
  @container (max-width:225px){#familyHall .friendRow .lineage{display:none}#familyHall .friendRow i{margin-left:auto}}
  #familyHall .guestLinks{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
  #familyHall .guestLinks button{flex:auto;min-height:44px}
+ `
+ css.textContent+=`
+ #familyHall>.courtyard .estateMap[data-tier] [data-spot]:not([data-spot="5"]) .manorPlaque{background:linear-gradient(130deg,#fff1,transparent),var(--wood);box-shadow:0 2px 6px #39241266,inset 0 0 0 2px var(--wood),inset 0 0 0 3px #ffe5a64d}
+ #familyHall>.courtyard .estateMap[data-tier="0"] .manorPlaque{border-color:#d9bf94;border-radius:3px}
+ @media(orientation:landscape){#familyHall>.courtyard .estateMap:is([data-tier="0"],[data-tier="1"],[data-tier="2"],[data-tier="3"],[data-tier="4"],[data-tier="5"]){width:100cqw}}
  `
  const kinDyes=['#424f4d','#675039','#355749','#254961','#443959','#732f35','#51294b','#192844']
  function kinArt(k){
@@ -801,7 +817,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
    function home(){
     if(!current())return
     const spots=['正堂','童房','珍寶閣','書齋','會友亭']
-    showManor(spots,back)
+    showManor(spots,back,cabinet.tier??f.tier??0)
     for(const btn of d.querySelectorAll('[data-spot]'))btn.onclick=async()=>{
      const i=+btn.dataset.spot,title=spots[i]
      if(i===1)return seeBaby(btn,{...f,name,house:profile.house},run,home)
@@ -890,7 +906,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
   if(d.open&&state?.profile)friendsPage()
  })
  window.addEventListener('fslIdentity',()=>{const b=document.getElementById('playerFriends');if(b)b.disabled=!auth.id()})
- window.stoneVisit=({profile:p,badge,relics,medals})=>{
+ window.stoneVisit=({profile:p,badge,relics,medals,tier=0})=>{
   const layer=document.getElementById("layer");if(layer){layer.style.display="none";d.addEventListener("close",()=>layer.style.removeProperty("display"),{once:true})}
   enterHall()
   const back='<button id="returnStone">‹ 回塵世銘碑</button>'
@@ -899,7 +915,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
    find('#returnStone').onclick=()=>d.close()
   }
   function home(){
-   showManor(['正堂',null,'珍寶閣'])
+   showManor(['正堂',null,'珍寶閣'],null,tier)
    find('[data-spot="0"]').onclick=()=>room('正堂',showOwner(p,badge?{badge}:null)+(p.motto?'<p class="poem">'+esc(p.motto)+'</p>':''))
    find('[data-spot="2"]').onclick=()=>room('珍寶閣',displayCase(relics))
   }
