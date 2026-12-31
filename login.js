@@ -1487,7 +1487,21 @@ d.addEventListener('click',async e=>{
   if(tab==='match')return menu+empty('十八歲起可結親，二十歲前會離家。兩家各自備喜，點數添禮隨意。已有婚約請到兩姓之約。')+box('自家婚帖',mine.map(x=>desc(x.p)+(x.p.born!=null?gardenBtn('備喜','plan',x.id):'')+'<small>'+(x.expires>w.now?'已掛帖':x.bound?'已有婚約':'未掛帖')+'</small> '+(x.expires>w.now?wbutton('撤帖','hide',x.id):x.bound?'':wbutton('掛帖','post',x.id))).join('')||'尚無適婚子女。請至註生娘娘祠迎子。')+
    box('百家姻緣',kin.filter(x=>x.owner!==w.id).map(x=>desc(x.p)+'<p>'+esc(x.p.memory)+'</p><p>住宅 '+x.p.home+' 兩 · 妝聘 '+x.p.gift+' 兩</p>'+ (available.map(y=>wbutton('替'+y.p.name+'遞帖','offer',y.id+':'+x.id)).join('')||'尚無合適的自家婚帖。')).join('')||'今日尚無其他人家掛帖。')
   if(tab==='offers')return menu+(w.offers.map(o=>box('庚帖 · '+left(o.expires-w.now),'<p>'+esc(self(o.a)?.p.name)+' 向 '+esc(self(o.b)?.p.name)+' 遞帖</p>'+(self(o.b)?.owner===w.id?wbutton('同意婚約','accept',o.b+':'+o.a,'main'):'已遞出，靜候回音。')+wbutton('取消此帖','decline',o.id))).join('')||empty("暫無往來庚帖。"))
-  if(tab==='book')return menu+(w.books.map(b=>'<details><summary>'+pair(b)+' · '+(b.book?'翻閱合傳':left(b.ready-w.now))+'</summary>'+desc(JSON.parse(b.first))+desc(JSON.parse(b.second))+(b.book?(b.book.happiness==null?'':'<p>幸福值 · '+b.book.happiness+'</p>')+b.book.line.map(t=>'<p>'+esc(t)+'</p>').join('')+'<small>此卷共得 '+b.bonus+' 輪迴點，請到宗族領取。</small>'+w.tickets.filter(t=>t.marriage===b.id).map(baby).join(''):'紅燭初燃，翌日再來。')+'</details>').join('')||empty("成婚後一日，兩家同收一卷。"))
+  const weddingLetter=b=>{
+   const a=JSON.parse(b.first),z=JSON.parse(b.second),book=b.book
+   if(!book)return '<details><summary>'+pair(b)+' · '+left(b.ready-w.now)+'</summary>紅燭初燃，翌日再來。</details>'
+   const [title,...lines]=book.line
+   const route=['《另一把鑰匙》','《兩副碗筷》','《桌角的缺口》','《信尾無名》','《兩本家規》','《明年花開》'].indexOf(title)
+   const sad=route>=0&&route!==4
+   const n=sad?(route===5?5:4):a.g===z.g?(a.g==='m'?2:3):route===4?1:Number.parseInt(b.id[0],16)%2||0
+   const ink=sad?'#4c5154':'#902d26',edge=sad?'#999e9f':'#c48960',paper=sad?'#e8e9e6':'#fff5e2'
+   const summary=sad?'故人箋':'花燭箋'
+   const art='<div role="img" aria-label="'+['春日同遊','並肩看晚霞','琴笛相和','荷塘同舟','從此殊途','雨夜追思'][n]+'" style="aspect-ratio:3/1;margin:1em 0;background:url(./marriage.webp) '+(n%2*100)+'% '+(Math.floor(n/2)*50)+'%/200% 300%;border:1px solid '+edge+'"></div>'
+   const half=Math.ceil(lines.length/2)
+   return '<details style="margin:14px 0;padding:5px;border:4px double '+edge+';background:'+paper+'"><summary style="color:#fff8ea;background:'+ink+';padding:14px;cursor:pointer;letter-spacing:.08em">'+summary+'　'+pair(b)+'</summary><article style="padding:4%;color:'+ink+';line-height:2;font-family:serif"><div style="text-align:center">'+esc(title)+(book.happiness==null?'':'　幸福值 '+book.happiness)+'</div>'+lines.map((t,i)=>(i===half?art:'')+'<p style="color:'+ink+';text-indent:2em">'+esc(t)+'</p>').join('')+'<div style="text-align:right">兩家共存 · '+esc(a.name)+'與'+esc(z.name)+'</div></article><details><summary style="color:'+ink+'">翻閱兩家庚帖</summary>'+desc(a)+desc(z)+'</details></details><small>此卷共得 '+b.bonus+' 輪迴點，請至莊園領取。</small>'+w.tickets.filter(t=>t.marriage===b.id).map(baby).join('')
+  }
+  if(tab==='book')return menu+(w.books.map(weddingLetter).join('')||empty('成婚翌日，兩家各收一封附畫家書。'))
+
   if(tab==='birth'||tab==='adopt')return menu+empty(tab==='birth'?'同帳號可直接選帖，或輸入已持有的帖號。每家每段婚約只迎一人。獨生子女先到先得，兩日後未領者開放認養。':'收錄合傳送達兩日後仍未認領的孩子。每週可認養一人。')+
    (tab==='birth'?'<input id="ticketNo" placeholder="貼上我的投生帖號"><button id="lookupTicket">查帖</button><div id="foundTicket"></div>':'')+
    (w.tickets.filter(t=>tab==='birth'?t.owner===w.id||[t.leftId,t.rightId].includes(w.id):!t.owner&&![t.leftId,t.rightId].includes(w.id)).map(baby).join('')||'<p>尚無可閱的投生帖。</p>')
