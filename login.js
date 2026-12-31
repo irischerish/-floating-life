@@ -152,11 +152,17 @@
  .fslPact input[type=text]{display:block;box-sizing:border-box;width:100%;background:#fffaf0;color:#3a3028;border:0;border-bottom:1px solid #aa9164;padding:8px;font:inherit}
  `
  document.head.append(style)
- function dialog(title,body){
+ function dialog(title,body,fromTop=false){
   const d=document.createElement('dialog')
   d.className='fslPact';d.setAttribute('aria-label',title)
   d.innerHTML='<small>浮 生 錄　·　卷 前</small><h2>'+title+'</h2>'+body
+  if(fromTop){
+   const heading=d.querySelector('h2')
+   heading.tabIndex=-1
+   heading.setAttribute('autofocus','')
+  }
   document.body.append(d);d.showModal();d.onclose=()=>d.remove()
+  if(fromTop)d.scrollTop=0
   return d
  }
  const terms=`<p><b>一、入卷之約</b>　人物、門派與際遇皆為虛構。故事涉及生離死別、疾病及衝突，請量力遊玩，勿仿效情節或將對白當作醫療、法律等專業意見。未成年人請與監護人一同閱讀並取得同意。</p>
@@ -168,19 +174,18 @@
   const k=key('pact',id)
   if(!review&&readPref(k))return Promise.resolve()
   return new Promise(resolve=>{
-   const d=dialog('遊戲條款與免責聲明',terms+(review?'<button>闔卷</button>':`<small>第一版 · 落款與日期僅存於本瀏覽器。</small><label><input type="checkbox">我已閱讀並同意以上條款</label><input aria-label="以雅號簽署" type="text" maxlength="16" autocomplete="off" placeholder="請以雅號落款，無須真名"><button disabled>簽署入卷</button><button class="alt">暫不入卷</button>`))
+   const d=dialog('遊戲條款與免責聲明',terms+(review?'<button>闔卷</button>':`<small>按下「簽署入卷」即表示你已閱讀並同意以上條款。簽署日期僅存於本瀏覽器。</small><button>簽署入卷</button><button class="alt">暫不入卷</button>`),true)
    const b=d.querySelector('button')
    if(review){b.onclick=()=>{d.close();resolve()};return}
    d.oncancel=e=>e.preventDefault()
-   const [check,name]=d.querySelectorAll('input')
-   d.oninput=()=>b.disabled=!check.checked||!name.value.trim()
-   b.onclick=()=>{if(b.disabled)return
-    const receipt=JSON.stringify({v:1,at:Date.now(),alias:name.value.trim()})
+   b.onclick=()=>{
+    const receipt=JSON.stringify({v:1,at:Date.now()})
     write(k,receipt);if(id==='guest')signedHere=receipt
     d.close();resolve()
    }
    d.querySelector('.alt').onclick=()=>{
     const wait=dialog('卷尚未啟','<p>尚未同意條款，遊戲暫不開啟。可直接關閉網頁，原有存檔會保留。</p><button>返回閱讀</button>')
+    wait.addEventListener('close',()=>{d.querySelector('h2').focus({preventScroll:true});d.scrollTop=0})
     wait.querySelector('button').onclick=()=>wait.close()
    }
   })
