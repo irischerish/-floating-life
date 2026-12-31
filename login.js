@@ -1244,7 +1244,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
  const desc=a=>'<div class="hr owner">'+weddingPic(a)+'<div><h2>'+esc(a.name)+'</h2>'+esc(a.job)+' · '+a.age+' 歲<br><small>'+esc(a.nature)+' · '+esc(a.origin)+'<br>容貌 '+a.looks+'　資質 '+a.tal+'　才藝 '+a.art+'</small></div></div>'
  let worldData,tab='home',requestNo=0
  const getWorld=(act,args={})=>api("world",{act,...args},auth.token())
- css.textContent+="#familyHall .gardenRoom{max-width:840px;margin:auto;text-align:center;padding-bottom:72px}\n#familyHall .gardenRoom .kinbox,#familyHall .gardenRoom details{background:#fffbf0aa;border:1px solid #ad935f66;border-radius:15px;padding:14px;margin:14px auto}\n#familyHall .gardenRoom input:not([type=checkbox]){max-width:65%;padding:10px;background:#fff9eb;border:1px solid #c6af80;color:#564538;font:inherit}\n#familyHall .gardenRoom button{margin:3px}\n#familyHall .sprouts,#familyHall .robes,#familyHall .newPair,#familyHall .roundMeal{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}\n#familyHall .gardenFig{display:block;background:url(./spring-kids.webp) calc(var(--col)*100%/3) calc(var(--row)*100%)/400% 200%;aspect-ratio:3/4;height:100%;margin:auto}\n#familyHall .sprouts .gardenFig{height:135px}\n#familyHall .sapling{display:grid;place-items:center;height:240px;background:linear-gradient(#eceddb66,#cdd6c899);border-radius:48% 48% 6px 6px}\n#familyHall .sapling .gardenFig{height:230px;animation:childBreath 3s infinite ease-in-out;transform-origin:center bottom}\n#familyHall .estateMap .runner{position:absolute;z-index:3;width:auto;height:var(--height);padding:0;min-height:0;border:0;background:none;box-shadow:none;transition:left 4s ease-in-out,top 4s ease-in-out;transform:translate(-50%,-50%);overflow:visible;filter:drop-shadow(1px 3px 2px #452a2266)}\n#familyHall .runner .gardenFig{transform:scaleX(var(--turn,1));animation:stepChild .52s ease-in-out 7 alternate}\n#familyHall .runner b{position:absolute;bottom:103%;background:#fff8e5ed;font-size:13px;white-space:nowrap;padding:4px 9px;border-radius:16px;color:#624733}\n#familyHall .estateMap [data-spot=\"6\"]{--x:35%;--y:83%}\n#familyHall .estateMap [data-spot=\"5\"]{width:26%}\n#familyHall .seats{display:grid;grid-template-columns:1fr 1fr;gap:9px}\n#familyHall .reader,#familyHall .vacant{aspect-ratio:1;max-width:360px;margin:auto;width:100%;position:relative;overflow:hidden;border-radius:48% 48% 3px 3px;background:url(./reading.webp) var(--x) var(--y)/200% 200%}\n#familyHall .vacant{display:grid;place-items:center;border:4px double #b39962;background:#ebe4d5;color:#88754e;writing-mode:vertical-rl;letter-spacing:.35em}\n.reader:after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#fff3bb38,transparent 60%);animation:bookGlow 6s infinite}\n.reader i{position:absolute;top:var(--bookY,68%);left:var(--bookX,56%);width:24%;height:6%;background:linear-gradient(#fff5db,#ca9b70);clip-path:polygon(0 100%,20% 23%,65% 0,100% 0,84% 32%,25% 55%);transform-origin:0 100%;animation:leafTurn 5s infinite}\n#familyHall .newPair{font-size:34px;color:#963828;gap:12px}\n#familyHall .robe1{border-color:#b04d3c}\n#familyHall .robe2{border:5px double #d6ad54;box-shadow:0 0 15px #d69c5066}\n#familyHall .roundMeal:not(:empty){padding:18px 12px;background:#674335;border:5px double #dab87a;color:#fff5d8;border-radius:55px;margin:14px auto;max-width:440px}\n#familyHall .roundMeal>div{font-size:13px;padding:5px}\n#familyHall .altar{position:relative;overflow:hidden;border-radius:8px}\n#familyHall .altar p{position:absolute;inset:40% 0 auto;color:#fff6d1;text-shadow:1px 2px 3px #312419;letter-spacing:.14em}\n@keyframes leafTurn{0%,62%,100%{opacity:0;transform:rotateY(0deg)}65%{opacity:1}84%{transform:rotateY(120deg) rotate(-16deg);opacity:1}95%{transform:rotateY(180deg);opacity:0}}\n@keyframes bookGlow{from{transform:translateX(-90%)}to{transform:translateX(90%)}}\n@keyframes stepChild{to{translate:0 -5px;rotate:3deg}}\n@keyframes childBreath{50%{transform:translateY(-3px) rotate(1deg)}}\n@media(prefers-reduced-motion:reduce){#familyHall .gardenFig,#familyHall .reader i,#familyHall .reader:after{animation:none!important}}\n";
+ css.textContent+="#familyHall .gardenRoom{max-width:840px;margin:auto;text-align:center;padding-bottom:72px}\n#familyHall .gardenRoom .kinbox,#familyHall .gardenRoom details{background:#fffbf0aa;border:1px solid #ad935f66;border-radius:15px;padding:14px;margin:14px auto}\n#familyHall .gardenRoom input:not([type=checkbox]){max-width:65%;padding:10px;background:#fff9eb;border:1px solid #c6af80;color:#564538;font:inherit}\n#familyHall .gardenRoom button{margin:3px}\n#familyHall .sprouts,#familyHall .robes,#familyHall .newPair,#familyHall .roundMeal{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}\n#familyHall .gardenFig{display:block;background:url(./spring-kids.webp) calc(var(--col)*100%/3) calc(var(--row)*100%)/400% 200%;aspect-ratio:3/4;height:100%;margin:auto}\n#familyHall .sprouts .gardenFig{height:135px}\n#familyHall .sapling{display:grid;place-items:center;height:240px;background:linear-gradient(#eceddb66,#cdd6c899);border-radius:48% 48% 6px 6px}\n#familyHall .sapling .gardenFig{height:230px;animation:childBreath 3s infinite ease-in-out;transform-origin:center bottom}\n#familyHall>.courtyard .estateMap button.runner{position:absolute;z-index:3;display:flex;align-items:flex-end;justify-content:center;width:30px;height:30px;min-height:0;padding:0;border:0;background:none;box-shadow:none;overflow:visible;transform:translate(-50%,-100%);transition:left 4s linear,top 4s linear}\n#familyHall .runner svg{display:block;height:clamp(12px,var(--size),26px);width:auto;transform:scaleX(var(--turn,1));pointer-events:none}\n#familyHall .runner.walking svg{animation:tinyStep .32s alternate infinite}\n#familyHall .runner.walking g path{animation:tinyFeet .32s alternate infinite}\n#familyHall .runner.walking g path+path{animation-direction:alternate-reverse}\n@keyframes tinyFeet{from{translate:-2px}to{translate:2px}}\n@keyframes tinyStep{to{translate:0 -1px}}\n#familyHall .runner b{position:absolute;bottom:103%;background:#fff8e5ed;font-size:13px;white-space:nowrap;padding:4px 9px;border-radius:16px;color:#624733}\n#familyHall .estateMap [data-spot=\"6\"]{--x:35%;--y:83%}\n#familyHall .estateMap [data-spot=\"5\"]{width:26%}\n#familyHall .seats{display:grid;grid-template-columns:1fr 1fr;gap:9px}\n#familyHall .reader,#familyHall .vacant{aspect-ratio:1;max-width:360px;margin:auto;width:100%;position:relative;overflow:hidden;border-radius:48% 48% 3px 3px;background:url(./reading.webp) var(--x) var(--y)/200% 200%}\n#familyHall .vacant{display:grid;place-items:center;border:4px double #b39962;background:#ebe4d5;color:#88754e;writing-mode:vertical-rl;letter-spacing:.35em}\n.reader:after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#fff3bb38,transparent 60%);animation:bookGlow 6s infinite}\n.reader i{position:absolute;top:var(--bookY,68%);left:var(--bookX,56%);width:24%;height:6%;background:linear-gradient(#fff5db,#ca9b70);clip-path:polygon(0 100%,20% 23%,65% 0,100% 0,84% 32%,25% 55%);transform-origin:0 100%;animation:leafTurn 5s infinite}\n#familyHall .newPair{font-size:34px;color:#963828;gap:12px}\n#familyHall .robe1{border-color:#b04d3c}\n#familyHall .robe2{border:5px double #d6ad54;box-shadow:0 0 15px #d69c5066}\n#familyHall .roundMeal:not(:empty){padding:18px 12px;background:#674335;border:5px double #dab87a;color:#fff5d8;border-radius:55px;margin:14px auto;max-width:440px}\n#familyHall .roundMeal>div{font-size:13px;padding:5px}\n#familyHall .altar{position:relative;overflow:hidden;border-radius:8px}\n#familyHall .altar p{position:absolute;inset:40% 0 auto;color:#fff6d1;text-shadow:1px 2px 3px #312419;letter-spacing:.14em}\n@keyframes leafTurn{0%,62%,100%{opacity:0;transform:rotateY(0deg)}65%{opacity:1}84%{transform:rotateY(120deg) rotate(-16deg);opacity:1}95%{transform:rotateY(180deg);opacity:0}}\n@keyframes bookGlow{from{transform:translateX(-90%)}to{transform:translateX(90%)}}\n@keyframes stepChild{to{translate:0 -5px;rotate:3deg}}\n@keyframes childBreath{50%{transform:translateY(-3px) rotate(1deg)}}\n@media(prefers-reduced-motion:reduce){#familyHall .gardenFig,#familyHall .reader i,#familyHall .reader:after{animation:none!important}}\n";
 const gardenAPI=(task,opts={})=>getWorld('garden',{task,...opts})
 const gardenBtn=(label,k,v='',disabled=false)=>'<button type="button" data-grow="'+k+'" data-key="'+esc(v)+'" '+(disabled?'disabled':'')+'>'+esc(label)+'</button>'
 const skillNames={mind:'學識',wu:'武藝',med:'醫術',wit:'謀略',art:'才藝',tal:'資質'}
@@ -1271,25 +1271,50 @@ function roam(target='',back=()=>view()){
  const list=(target?w.residents:w.mine.filter(c=>!c.away&&!w.seated.includes(c.key))).filter(c=>!w.guests.some(k=>k.key===c.key))
  const visitors=w.guests.filter(c=>!c.resident&&c.age>=3)
  if(visitors.length&&list.length)list.push(visitors[0])
+ const style=yardType(+map.dataset.tier)
+ // Each segment lies entirely on hard ground. Coordinates mark the feet.
+ const lanes=[
+  [[[42,54,56,58],[43,63,53,59],[46,74,50,65]],[[40,51,59,52],[46,61,52,65],[48,73,50,62]],[[43,39,55,39],[47,42,54,40],[48,45,51,42]],[[43,31,55,31],[42,84,54,84],[46,86,54,86]]],
+  [[[39,60,66,60],[43,66,60,67],[46,78,53,72]],[[43,52,56,52],[45,63,54,62],[47,73,53,69]],[[43,51,54,51],[46,56,54,55],[47,59,52,59]],[[44,33,57,33],[39,87,54,87],[42,91,55,91]]]
+ ]
+ const companion=visitors.length?list.find(x=>x.age>=3&&!visitors.includes(x)):null
  list.forEach((c,j)=>{
- const actor=document.createElement('button')
- actor.type='button';actor.className='runner';actor.style.setProperty('--height',c.age<6?'9%':c.age<12?'11%':'13%')
- actor.style.left=39+j*5+'%';actor.style.top=48+j%3*8+'%'
+ const actor=document.createElement('button'),guest=visitors.includes(c),baby=c.age<3
+ const play=companion&&(guest||c===companion)
+ actor.type='button';actor.className='runner'
  actor.setAttribute('aria-label',c.name)
- actor.innerHTML=gardenArt(c)+'<b>'+esc(c.name)+'</b>'
- map.append(actor)
- const guest=visitors.includes(c)
+ actor.title=c.name
+ actor.style.setProperty('--size',baby?'1.65cqh':c.age<9?'2.1cqh':'2.5cqh')
+ actor.style.setProperty('--silk',c.g==='f'?'#b34739':'#285e65')
+ actor.innerHTML='<svg viewBox="0 0 16 26" aria-hidden="true"><ellipse cx="8" cy="24" rx="7" ry="1.6" fill="#49261555"/><g stroke="#402c26" stroke-width="2.5" stroke-linecap="round"><path d="M6 19v4h1"/><path d="M10 19v4h1"/></g><path fill="var(--silk)" stroke="#533223" stroke-width=".6" d="M5 9h6l4 7-3 1 2 4H2l2-5-3-1Z"/><path fill="none" stroke="#ffdfac" d="M5 10l6 5M4 15h8"/><circle cx="8" cy="7" r="4.6" fill="#f3bf8c"/><path fill="#302019" d="M4 10C-1 4 8 0 12 4L13 7 9 6 6 9Z"/><circle fill="#332018" cx="6" cy="2.3" r="2.3"/></svg><b hidden></b>'
+ const tag=actor.querySelector('b')
  actor.onclick=()=>target||guest?gardenPage('school','',target,back):gardenPage('child',c.key)
- const tag=actor.querySelector('b'),move=()=>{
- if(!actor.isConnected)return
- const baby=c.age<3,play=!baby&&visitors.length&&(!j||guest),x=baby?39+j*5+Math.random()*4:play?(guest?56:46):34+Math.random()*32
- const fig=actor.querySelector('i');fig.style.animation='none';void fig.offsetWidth;fig.style.animation='';actor.style.setProperty('--turn',parseFloat(actor.style.left)>x?-1:1)
- actor.style.left=x+'%';actor.style.top=(baby?61+j%2*6+Math.random()*3:play?55:39+Math.random()*29)+'%'
- tag.textContent=baby?c.name:play?(guest?'好呀！':'一起玩吧！'):!target&&!j?w.title+'，您回來啦！':c.name
- tag.hidden=j>0&&!play;setTimeout(()=>tag.hidden=true,3500)
- if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setTimeout(move,5500+Math.random()*5000)
+ let phase=guest?1:play?0:(j%3===0?.16:.78)
+ function place(){
+ const [x,y,u,v]=lanes[+manorView.matches][style][play?0:j%3]
+ actor.style.left=x+(u-x)*phase+'%'
+ actor.style.top=y+(v-y)*phase+'%'
  }
- setTimeout(move,400)
+ place();map.append(actor)
+ const reflow=()=>{
+  if(!actor.isConnected)return
+  actor.style.transition='none';place();void actor.offsetWidth;actor.style.transition=''
+ }
+ const observer=new ResizeObserver(reflow)
+ observer.observe(map)
+ const move=()=>{
+ if(!actor.isConnected){observer.disconnect();return}
+ const next=phase<.5?(play?.57:.7+Math.random()*.29):(play?.43:Math.random()*.3)
+ actor.style.setProperty('--turn',next>phase?1:-1)
+ phase=next;place()
+ actor.classList.add('walking')
+ setTimeout(()=>actor.classList.remove('walking'),4000)
+ setTimeout(move,5200+Math.random()*3000)
+ }
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setTimeout(move,250+j*110)
+ if(!target&&!baby&&!j){
+ tag.textContent=w.title+'，您回來啦！';tag.hidden=false;setTimeout(()=>tag.hidden=true,2300)
+ }
  if(guest)setTimeout(()=>actor.remove(),w.until)
  })
  }).catch(warn)

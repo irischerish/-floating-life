@@ -10355,34 +10355,38 @@ const group=age<3?[0,1]:age<4?f?[2,4]:[3,7]:age<12?f?[4,5]:[6,7]:age<18?f?[8,9]:
   if(wearRobe)sitting(c,b,pt,f,r,w,d,hash,age);
   if(/^w[012]$/.test(suit)){
    const variant=+suit[1], cx=pt[0], brow=pt[1], paper=headPaper(b,tile(b).p)
-   const width=f?303:276, top=5, height=(brow-(f?34:31)-top)/(f?.37:.46)
-   // Clear the previous cap and ribbons outside the forehead and temples.
-   c.save()
-   c.fillStyle='rgb('+paper.join(',')+')'
-   c.beginPath()
-   c.rect(0,0,314,brow+55)
-   c.moveTo(cx-61,brow+55)
-   c.lineTo(cx-61,brow-15)
-   c.quadraticCurveTo(cx,brow-89,cx+61,brow-15)
-   c.lineTo(cx+61,brow+55)
-   c.closePath()
-   c.fill('evenodd')
-   c.restore()
-   c.fillStyle='rgb('+paper.join(',')+')';const wig=tile(262+variant+(f?0:3)).img
-   if(f){
-    const hairline=[.45,.48,.48][variant]
-    const w=[305,309,313][variant]
-    const edge=brow-30
-    c.drawImage(wig,0,0,wig.width,wig.height*hairline,cx-w/2,1,w,edge)
-    c.drawImage(wig,0,wig.height*hairline,wig.width,wig.height*(1-hairline),cx-w/2,edge,w,174)
-   }else{
-    for(let y=brow+55;y<pt[4]+39;y++){
-     const x=58-Math.max(0,y-brow-61)*.31
-     c.fillRect(cx-103,y,103-x,1.1)
-     c.fillRect(cx+x,y,103-x,1.1)
-    }
-    c.drawImage(wig,cx-124,top,248,height*1.05)
+   const wig=tile(262+variant+(f?0:3)).img
+   const width=f?260:234, height=width*wig.height/wig.width
+   const top=brow-34-height*(f?[.45,.48,.48][variant]:.46)
+   // Extend the portrait above the head instead of flattening the crown to fit.
+   const pad=Math.ceil(Math.max(38,10-top)), size=N+pad
+   const frame=canvas(size,size)
+   frame.fillStyle='rgb('+paper.join(',')+')'
+   frame.fillRect(0,0,size,size)
+   frame.translate(pad/2,pad)
+   frame.save()
+   frame.beginPath()
+   frame.moveTo(cx-61,brow+36)
+   frame.lineTo(cx-61,brow-9)
+   frame.quadraticCurveTo(cx,brow-94,cx+61,brow-9)
+   frame.lineTo(cx+61,brow+36)
+   frame.lineTo(cx+48,pt[4]+26)
+   frame.lineTo(cx+48,pt[4]+40)
+   frame.lineTo(N,pt[4]+40)
+   frame.lineTo(size,N)
+   frame.lineTo(-pad,N)
+   frame.lineTo(0,pt[4]+40)
+   frame.lineTo(cx-48,pt[4]+40)
+   frame.lineTo(cx-48,pt[4]+26)
+   frame.closePath()
+   frame.clip()
+   frame.drawImage(c.canvas,0,0)
+   for(const side of [-1,1]){
+    frame.drawImage(c.canvas,side<0?2:N-6,0,4,N,side<0?-pad/2:N-4,0,pad/2+4,N)
    }
+   frame.restore()
+   frame.drawImage(wig,cx-width/2,top,width,height)
+   c.save();c.resetTransform();c.drawImage(frame.canvas,0,0,N,N);c.restore()
   }
   const bodyId=body?(/玉|佩|珮|璧|翠/.test(body)?108:/鎖|金/.test(body)?109:/藍|青|琉璃/.test(body)?111:110):0;
   if(body&&!opt.figure)layer(bodyId,pt[0]-52,Math.min(top+10,239),104,70);
