@@ -6291,6 +6291,33 @@ async function stoneRequest(body,fresh){
  return await r.json()
  }finally{clearTimeout(timer)}
 }
+function sugarArt(){
+ return '<svg aria-hidden="true" viewBox="0 0 96 80" width="72" height="60" style="flex:none;vertical-align:middle"><ellipse cx="48" cy="69" rx="30" ry="4" fill="#8c492122"/><g transform="rotate(-16 48 40)" stroke="#a04a30" stroke-linejoin="round"><path fill="#b93028" d="M29 40 9 25 4 32 8 40 4 48 9 55ZM67 40 87 25 92 32 88 40 92 48 87 55Z"/><path stroke="#f4c384" fill="none" d="M8 32 25 40 8 48M88 32 71 40 88 48"/><rect x="21" y="20" width="54" height="40" rx="15" fill="#b31e25"/><rect x="24" y="22" width="48" height="34" rx="13" fill="#dc4837" stroke="#ffd597"/><path fill="#f6b659" d="M28 22h5v36h-5zm35 0h5v36h-5z"/><circle cx="48" cy="40" r="15" fill="#991c24" stroke="#ffde95"/><text x="48" y="47" text-anchor="middle" font-size="18" font-family="serif" fill="#ffe69d" stroke="none">囍</text></g></svg>'
+}
+function sugarPanel(bag){
+ const state=aa(giftKey)?.weddingSugar
+ if(bag&&state!=='held')return ''
+ const action=bag?'拆開喜糖':!state?'收下喜糖':state==='held'?'已收下，請到行囊拆開':'已拆開 · 輪迴點 ＋'+state
+ return '<div style="border:3px double #ba9055;border-radius:12px;text-align:center;padding:12px;margin:12px 0;background:#fff3dd;color:#713127">'+sugarArt()+'<strong>花燭喜糖</strong><div style="font-size:15px;margin-bottom:10px">'+(bag?'拆開可得 1～5 點輪迴點。':'每份存檔一包。到行囊拆開，隨機得 1～5 點輪迴點。')+'</div><button class="btn" style="background:#8b3326;color:#fff2dc" id="'+(bag?'openSugar':'takeSugar')+'" '+(!bag&&state?'disabled':'')+'>'+action+'</button><div role="status"></div></div>'
+}
+function sugarClick(btn,open){
+ const gifts=aa(giftKey)||{},old=gifts.weddingSugar
+ if(open?old!=='held':!!old)return
+ const rows=[],next=open?1+Math.floor(Math.random()*5):'held'
+ if(open){
+  const meta=Ee()
+  rows.push([Qe,{...meta,pts:meta.pts+next}])
+ }
+ rows.push([giftKey,{...gifts,weddingSugar:next}])
+ if(!commitLocal(rows)){btn.nextElementSibling.textContent='未能存下進度，請確認存檔狀態後重試。';return}
+ btn.disabled=true
+ btn.textContent=open?'拆得 '+next+' 點輪迴點':'已收下，請到行囊拆開'
+ btn.nextElementSibling.textContent=open?'糖紙一展，甜在心頭。現有 '+rows[0][1].pts+' 點輪迴點。':'喜糖已放進行囊。尚未投生的家主，入世後便可拆開。'
+}
+function authorNote(){
+ return '<section class="inkSection"><h3>改版 · 作者的話</h3><p>如果有一天，孩子從好友家的書齋跑回來，悄悄告訴你：「我好喜歡和那個人坐在一起。下回還能去嗎？」你會怎麼回答？</p><p>做這次改版時，我最惦記的就是這一幕。我想讓大家走過一世又一世，還有一座能回去的莊園。推開門，孩子又長高了一點，還有好多話等著跟你說。</p><p>若有一天，當年的同窗真成了一對，你可以替孩子挑喜服，把自己做的菜端上喜宴。等兩家收到那封附畫的家書，才知道他們後來過得如何。若有投生帖，說不定下一世，你就成了故事裡的小孫兒。</p><p>這回也重繪了二十八件奇珍，替伴侶添了些談心的話。謝謝你們肯花時間把遊戲裡不順手的地方一一告訴我。我會繼續改，也想請每位翻到這一頁的你，吃一顆喜糖。</p><p style="text-align:right">願你歸來時，庭院裡總有人等你。<br>——《浮生錄》作者</p>'+sugarPanel(false)+'</section>'
+}
+
 function jadeState(){return aa(giftKey)?.swallow||''}
 function jadeMerge(incoming={},current={}){
  const both=[incoming?.swallow,current?.swallow];
@@ -6731,7 +6758,7 @@ window.rollUpdate={v:"v2.4.12",d:"百貨相通",t:"雁字往來",s:[
 ]};
 const lettersEdition=window.rollUpdate;
 window.rollUpdate={v:"v2.4.13",d:"百貨相通",t:"塵世銘碑",s:[["碑上留名",["走完一生後，可用當世角色的姓名刻碑。從前以雅號留下的成績仍在，旁邊會標明「舊碑」。"]],["循碑訪友",["想邀讀碑人登門，可在留名時勾選「附上宅邸」。客人可入正堂看家主小像與家訓，也可到珍寶閣賞玩。若想清靜，在好友名帖開啟請勿打擾即可暫閉宅門。"]],["浮生攻略",["封面上的遊戲介紹與攻略已合為一冊。初次遊玩可先看開局三步，遇到疑問也能輸入關鍵字查找。"]]]};
-const UPD = [{v:"v3.0.1",d:"庭前初啼",t:"花燭成雙",s:[["喜事入門",["書齋初遇投緣，兩家各得一封家書。備喜時可選喜冠與婚服，從行囊端出親手做的菜。鴛鴦與金繡喜服可增添幸福，減少婚後波折。"]]]},{v:"v3.0.0",d:"庭前初啼",t:"莊園有兒女",s:[
+const UPD = [{v:"v3.0.2",d:"庭前初啼",t:"一紙家書",s:[["莊園小記",["補齊書齋入口，修復部分莊園無法展卷的問題。婚後合傳附上畫頁，圓滿用朱箋，離別用素箋。"]]]},{v:"v3.0.1",d:"庭前初啼",t:"花燭成雙",s:[["喜事入門",["書齋初遇投緣，兩家各得一封家書。備喜時可選喜冠與婚服，從行囊端出親手做的菜。鴛鴦與金繡喜服可增添幸福，減少婚後波折。"]]]},{v:"v3.0.0",d:"庭前初啼",t:"莊園有兒女",s:[
  ["求子與陪伴",["登入莊園，從月老祠旁的註生娘娘祠迎孩子回家。庭中點孩子就能陪伴，每日第一次教養可增進能力。"]],
  ["兩家相識",["好友書齋可同坐兩人。先結交、再定親，十八歲後能成婚。孩子最遲二十歲離家，去向記在童房家譜。"]],
  ["一線成雙",["首十組結親兩家各得十連券。喜堂敬酒可得一點，翌日讀合傳，有後人再領投生帖。"]],
@@ -7152,7 +7179,7 @@ const UPD = [{v:"v3.0.1",d:"庭前初啼",t:"花燭成雙",s:[["喜事入門",["
  const search=(ph)=>`<input type="search" aria-label="${ph}" id="bookSearch" placeholder="${ph}"><p class="small" hidden id="emptyBook">找不到相符內容，換個詞試試。</p>`;
  let body;
  if(tab==="new")body=localWarning()+`
- <div class="jHeading"><h3>${M(u.v)} · ${M(u.t)}</h3><small>${M(u.d)}</small></div>${u.s.map(card).join('')}<details class="fslRibbon pair"><summary>聯姻活動 · 一線成雙</summary><div class="ribbonText"><p>莊園裡養大的孩子，可以和另一家的孩子結為伴侶。</p><h4>如何參加？</h4><p>登入 Google 建立莊園，在月老祠旁求子。孩子滿十八歲，到天下婚帖遞帖、應帖；已有定親帖則到兩姓之約行禮。童年定親不計名次。</p><p>兩家都可備婚服、添禮或擺桌請客。締約滿一天，合傳送達，有後人便可領投生帖。</p><h4>首十組結親有禮</h4><p>依全服締約先後，前十組的兩位家主各得一張三生石十連券。請回到封面，進「莊園」的正堂領券。同樣兩家只計第一次締約。</p><figure class="swallowAward"><img src="./swallow.png?v=272" width="68" height="68" alt="雙燕銜珠"><figcaption><strong>雙燕同心</strong><br>全服第一組締約的兩位家主各得一枚限定徽章，自動收入莊園的榮譽閣，隨時可以佩戴。兩人的雅名也會寫進下一版的茶樓傳說。</figcaption></figure></div></details><details class="fslRibbon jade"><summary>永久贈禮 · 燕歸時</summary><div class="ribbonText">${jadeBanner()}</div></details><details class="handbook"><summary>往期傳聞 · 北山有約</summary>
+ <div class="jHeading"><h3>${M(u.v)} · ${M(u.t)}</h3><small>${M(u.d)}</small></div>${authorNote()}${u.s.map(card).join('')}<details class="fslRibbon pair"><summary>聯姻活動 · 一線成雙</summary><div class="ribbonText"><p>莊園裡養大的孩子，可以和另一家的孩子結為伴侶。</p><h4>如何參加？</h4><p>登入 Google 建立莊園，在月老祠旁求子。孩子滿十八歲，到天下婚帖遞帖、應帖；已有定親帖則到兩姓之約行禮。童年定親不計名次。</p><p>兩家都可備婚服、添禮或擺桌請客。締約滿一天，合傳送達，有後人便可領投生帖。</p><h4>首十組結親有禮</h4><p>依全服締約先後，前十組的兩位家主各得一張三生石十連券。請回到封面，進「莊園」的正堂領券。同樣兩家只計第一次締約。</p><figure class="swallowAward"><img src="./swallow.png?v=272" width="68" height="68" alt="雙燕銜珠"><figcaption><strong>雙燕同心</strong><br>全服第一組締約的兩位家主各得一枚限定徽章，自動收入莊園的榮譽閣，隨時可以佩戴。兩人的雅名也會寫進下一版的茶樓傳說。</figcaption></figure></div></details><details class="fslRibbon jade"><summary>永久贈禮 · 燕歸時</summary><div class="ribbonText">${jadeBanner()}</div></details><details class="handbook"><summary>往期傳聞 · 北山有約</summary>
  <section id="northHint" style="background:#1c3438;color:#f8ecd1;border:4px double #bc9c67;margin:8px 0 16px;position:relative;isolation:isolate;padding:16px 16px 19px;font-family:var(--serif);line-height:1.8;overflow:hidden">
 <svg aria-hidden="true" viewBox="0 0 360 112" preserveAspectRatio="none" style="position:absolute;inset:auto 0 0;width:100%;height:104px;z-index:-1">
 <path fill="#365359" d="M0 32L28 18 62 48 96 31 145 70 184 54 210 63 264 22 277 30 308 8 360 43V112H0Z"/>
@@ -7175,6 +7202,7 @@ const UPD = [{v:"v3.0.1",d:"庭前初啼",t:"花燭成雙",s:[["喜事入門",["
  <footer>${au?`<label><input type="checkbox" id="clhide" ${hid?"checked":""}>今日不再顯示</label>`:""}<button class="btn primary" id="chlogx">知道了</button></footer></div>`);
  const panel=vt.querySelector(".panel");
  panel.classList.add("inkPanel");panel.setAttribute("aria-labelledby","inkTitle");
+ const sugar=panel.querySelector("#takeSugar");if(sugar)sugar.onclick=()=>sugarClick(sugar,false);
  const cb=it("#clhide");
  if(cb)cb.onchange=()=>{try{cb.checked?localStorage.setItem("fsl.clhide",clDay()):localStorage.removeItem("fsl.clhide")}catch{}};
  panel.querySelectorAll("[data-cl]").forEach(b=>b.onclick=()=>chlogOpen(b.dataset.cl));
@@ -11349,7 +11377,7 @@ lamp: "掛起來／取下",
 							: "",
 					)
 					.join("");
-			(ee(`<div class="kicker">行囊</div>${moonBag(p)}<h3 style="font-size:20px;margin:0 0 10px">${a.length || e.length || ST.length ? `隨身之物 <small class="muted" style="font-size:13px">${a.length + ST.length} 件${e.length ? "・行具 " + e.length : ""}</small>` : p.flags?.moonJade?"隨身之物":"行囊空空"}</h3>${a.some((c) => q.eqPreview && q.eqPreview(c.it)) ? `<div class="tags" style="margin:0 0 10px">${d || '<span class="muted small">身上還沒有戴任何東西。首飾、信物、小物都可「佩戴」，頭像上看得見，也有加成。</span>'}</div>` : ""}
+			(ee(`<div class="kicker">行囊</div>${sugarPanel(true)}${moonBag(p)}<h3 style="font-size:20px;margin:0 0 10px">${a.length || e.length || ST.length ? `隨身之物 <small class="muted" style="font-size:13px">${a.length + ST.length} 件${e.length ? "・行具 " + e.length : ""}</small>` : p.flags?.moonJade?"隨身之物":"行囊空空"}</h3>${a.some((c) => q.eqPreview && q.eqPreview(c.it)) ? `<div class="tags" style="margin:0 0 10px">${d || '<span class="muted small">身上還沒有戴任何東西。首飾、信物、小物都可「佩戴」，頭像上看得見，也有加成。</span>'}</div>` : ""}
     ${
 			a.length || e.length || ST.length || bgCl
 				? `<div class="fcats">${t.map((c) => `<button class="fcat" data-bgc="${c[0]}" aria-pressed="${c[0] === Ba}">${c[1]}</button>`).join("")}</div>
@@ -11363,7 +11391,8 @@ lamp: "掛起來／取下",
 				(it("#cl").onclick = () => {
 					(ne(), Dt(!0));
 				}),
-				it("#petb") && (it("#petb").onclick = () => (ne(), petView())),
+				it("#openSugar") && (it("#openSugar").onclick=()=>sugarClick(it("#openSugar"),true)),
+ it("#petb") && (it("#petb").onclick = () => (ne(), petView())),
 				vt.querySelectorAll("[data-bgc]").forEach(
 					(c) =>
 						(c.onclick = () => {
