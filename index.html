@@ -9217,7 +9217,7 @@ when: () => examWait("t3")===0,
 		k({
 			id: "lawsuit",
 			age: p(20, 60),
-			w: () => 0.18,
+			w: () => mu().field > 0 ? 0.18 : 0,
 			text: () => "鄰居與你為田界起了糾紛，鬧得不可開交。",
 			choices: [
 				{
@@ -88512,7 +88512,13 @@ ${Lf(t.who)}還翻出一頁舊家譜，交給了你。`)),
 		n.mind >= 28 + e * 6 &&
 		(e === 1 ? (ma().wr || 0) >= 3 : ma().won >= e * 2) &&
 		(e < 3 || ma().rep >= 55);
-	const Fc = () => N() === "lawyer",
+	const lawEntryStats=()=>`學識 ${Math.floor(n.mind)}/38、謀略 ${Math.floor(n.wit)}/34`;
+    function lawDocket(){
+        const state=ma();
+        if(state.docket?.year!==n.year)state.docket={year:n.year,seen:[],count:0};
+        return state.docket;
+    }
+    const Fc = () => N() === "lawyer",
 		n7 = [
 			{
 				id: "land",
@@ -88589,18 +88595,25 @@ ${Lf(t.who)}還翻出一頁舊家譜，交給了你。`)),
 			const e = ma(),
 				t = n.job ? n.job.lv : 0,
 				r = n7.filter((i) => i.k !== "grave" || (t >= 2 && e.rep >= 45));
-			return $(r);
-		},
-		t7 = (e) => n.mind * 0.55 + n.wit * 0.45 + (ma().rep - 40) * 0.2 - e.df + (n.flags.lwPrep ? 8 : 0);
+			const book=lawDocket(),fresh=r.filter(o=>!book.seen.includes(o.id));
+            const pool=fresh.length?fresh:r.filter(o=>o.id!==book.last);
+            const picked=$(pool.length?pool:r);
+            book.last=picked.id;
+            book.count++;
+            book.repeat=!fresh.length;
+            if(fresh.length)book.seen.push(picked.id);
+            return picked;
+        },
+        t7 = (e) => n.mind * 0.55 + n.wit * 0.45 + (ma().rep - 40) * 0.2 - e.df + (n.flags.lwPrep ? 8 : 0);
 	(C({
 		id: "go_lawyer",
 		place: "court",
 		cat: "擇業",
 		n: "掛牌做訟師",
-		d: "懂律例、會寫狀詞、能說會道，替人打官司。（需讀書人底子，心思要靈）",
+		d: () => `替人寫狀、出面辯訟。掛牌須年滿 20 歲，${lawEntryStats()}（現有／所需）。`,
 		min: 20,
 		hide: () => !!(n.job && n.job.id !== "home" && n.job.id !== "scholar") || Fc() || N() === "monk",
-		need: () => (n.mind < 38 ? "讀書不夠，看不懂律例" : n.wit < 34 ? "腦子不夠活，上了堂只會吃虧" : ""),
+		need: () => n.mind < 38 || n.wit < 34 ? lawEntryStats() : "",
 		run: () => (
 			(n.job = { id: "lawyer", lv: 0, xp: 0 }),
 			ma(),
@@ -88764,7 +88777,7 @@ ${Lf(t.who)}還翻出一頁舊家譜，交給了你。`)),
 		text: () => {
 			const e = j2();
 			return e
-				? `【${e.t}】
+				? `【${e.t}】${ma().docket?.repeat ? "本年另案第"+ma().docket.count+"號（另有事主）" : ""}
 ${e.text}`
 				: "";
 		},
@@ -107069,7 +107082,7 @@ if (N() === "sect" && typeof sxM7 == "function") return sxM7();
 				"law",
 				"lawyer",
 				"go_lawyer",
-				"到「衙前訟館」選「掛牌做訟師」，要有學問和心眼。",
+				"到「衙前訟館」選「掛牌做訟師」，須年滿 20 歲、學識達 38、謀略達 34。",
 				[
 					[1, () => `多讀律例、多寫狀紙。${Ke("心眼", n.wit, 39)}，${Ke("學問", n.mind, 34)}。`],
 					[2, () => `案子打贏得越多，名聲越響。${Ke("心眼", n.wit, 48)}，${Ke("學問", n.mind, 40)}。`],
@@ -209110,12 +209123,12 @@ ${Ga()}又開始去坤寧宮了。有人說，娘娘如今站在${Nr().gfN}貴�
 			"lawyer",
 			"laA28",
 			"污名",
-			{ lv: [0, 2] },
-			"城裡有人說，訟師都是「訟棍」，挑唆人打官司，從中漁利。這話是從一個被你告倒的鹽商嘴裡傳出來的，可街坊們都信了一半。",
+			{ lv: [1, 2], ok: () => ma().won > 0 },
+			"城裡有人說，訟師都是「訟棍」，挑唆人打官司，從中漁利。這話是從一個曾在堂上輸給你的人嘴裡傳出來的，可街坊們都信了一半。",
 			[
 				[
 					"不理",
-					o("你照常寫你的狀。半年後，那個鹽商自己惹上了官司，偷偷派人來請你。你沒接。", {
+					o("你照常寫你的狀。半年後，那人又惹上了官司，偷偷派人來請你。你沒接。", {
 						xp: 3,
 						fn: () => Fn().rep++,
 					}),
@@ -233286,7 +233299,7 @@ ${Ga()}又開始去坤寧宮了。有人說，娘娘如今站在${Nr().gfN}貴�
 			"lawyer",
 			"lwC18",
 			"堂上",
-			{ lv: [0, 3] },
+			{ lv: [1, 3], ok: () => ma().won > 0 || ma().lost > 0 },
 			"公堂上，對方請來的訟師{N}，是府城有名的刀筆。{TA}一開口就咄咄逼人，引經據典，把你的委託人說得像個十惡不赦的刁民。堂下的人都看著你。",
 			[
 				[
