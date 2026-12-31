@@ -6845,7 +6845,7 @@ const UPD = [window.rollUpdate,lettersEdition,honorsEdition,visitEdition,syncEdi
 						"師父和三位同門都有名有姓，可以去靜室、後山找他們談心、拆招；同門之間會較勁，也可能互生情意，師父撞見了要你給個交代。",
 						"小時候可能被門派的人看中，十二歲接上山；年輕時也可能在路上遇到高人收徒。",
 						"交手改成回合制：每回合各出一招，看身手快慢決定誰先動。拳克槍、槍克刀、刀克拳，內功克拳腳，暗器克身法，打在剋處效果拔群。",
-						"每回合四個指令：攻擊（平 A）、防守（挨打減半、回內力，下盤練過減六成）、招式、逃跑（切磋時是認輸）。招式裡有武館練出來的重手、騰挪，本行的招（農人掄鋤、醫者金針、鏢師快刀……），自己門派的招（少林金鐘罩、武當太極推手、峨眉落英繽紛、崆峒七傷拳……）和秘笈絕學，重招耗內力。叛入幽冥教的人，原本門派的招還留著。",
+						"每回合四個指令：攻擊（平 A）、防守（先於攻擊架招，當回合挨打減半、回內力，下盤練過減六成）、招式、逃跑（切磋時是認輸）。招式裡有武館練出來的重手、騰挪，本行的招（農人掄鋤、醫者金針、鏢師快刀……），自己門派的招（少林金鐘罩、武當太極推手、峨眉落英繽紛、崆峒七傷拳……）和秘笈絕學，重招耗內力。叛入幽冥教的人，原本門派的招還留著。",
 						"《拳經》改寫：講入門築基、交手、相剋與武德；各派絕學不在書裡，要上山拜師。",
 						"「自身」多了「武學」：點開能看底子（氣血、內力、出手、閃避、會心一擊……）和經脈，最下面可以配招，先把常用的招掛上去（最多四招），交手時按「招式」就先看到它們。",
 						"打坐可以加深內力層數：在武學頁或自身按「打坐」，畫面開著條就會跑，跑滿一條進一層（第一層 100，第二層 200……一層比一層長）。層數沒有上限，愈高內力、回氣、氣血、出手都跟著長；專心坐十幾分鐘大約六十層，打一般對手就有餘裕，往後一層比一層慢。坐得愈久進得愈快，最多三倍；切走或關了螢幕就要從頭靜起。年裡的「打坐吐納」「靜坐調息」也會跑一段。",
@@ -9277,8 +9277,8 @@ function Zi() {
 			return (
 				f || (ya = ""),
 				f
-					? `<div class="yr"><h2>${M(f.name)}</h2><button class="btn ghost" id="placeback" style="min-height:36px;padding:0 14px">返回<span class="mobileReturnArrow"> ›</span></button></div>${paintRoll(f)}<p class="muted small" style="margin:0 0 12px">${M(f.desc)}</p>${f.prog ? (f.prog.top ? '<p class="small muted" style="margin:-6px 0 12px">本業進境：已到這一行的頂了。</p>' : `<div class="small" style="margin:-6px 0 12px"><div style="display:flex;justify-content:space-between"><span>本業進境 ${f.prog.xp}／${f.prog.need}　下一步：${M(f.prog.next)}</span><span class="muted">今年做了 ${f.prog.n} 件</span></div><div style="height:6px;background:rgba(201,168,106,.18);border-radius:3px;margin-top:6px;overflow:hidden"><div style="width:${Math.max(2, Math.round((f.prog.xp / f.prog.need) * 100))}%;height:100%;background:#C9A86A;border-radius:3px"></div></div><div class="muted" style="margin-top:4px">練手、接活、出攤、辦差——做一件本行的事長一點進境；進境滿了、本事與門檻也到，歲末便有機會晉升。</div></div>`) : ""}
-    ${f.id==="home"?playHistory():""}${plSvHTML(f)}${plBody(plSvStrip(f))}`
+					? `<div class="yr"><h2>${M(f.name)}</h2><button class="btn ghost" id="placeback" style="min-height:36px;padding:0 14px">返回<span class="mobileReturnArrow"> ›</span></button></div>${paintRoll(f)}${f.id==="market"?'<div class="shopSplit"><div class="shopModes" role="tablist" aria-label="商行"><button type="button" role="tab" data-shop-mode="now" aria-selected="true">即時商行</button><button type="button" role="tab" data-shop-mode="online" aria-selected="false">線上商行</button></div><div class="shopNow" role="tabpanel">':""}<p class="muted small" style="margin:0 0 12px">${M(f.desc)}</p>${f.prog ? (f.prog.top ? '<p class="small muted" style="margin:-6px 0 12px">本業進境：已到這一行的頂了。</p>' : `<div class="small" style="margin:-6px 0 12px"><div style="display:flex;justify-content:space-between"><span>本業進境 ${f.prog.xp}／${f.prog.need}　下一步：${M(f.prog.next)}</span><span class="muted">今年做了 ${f.prog.n} 件</span></div><div style="height:6px;background:rgba(201,168,106,.18);border-radius:3px;margin-top:6px;overflow:hidden"><div style="width:${Math.max(2, Math.round((f.prog.xp / f.prog.need) * 100))}%;height:100%;background:#C9A86A;border-radius:3px"></div></div><div class="muted" style="margin-top:4px">練手、接活、出攤、辦差——做一件本行的事長一點進境；進境滿了、本事與門檻也到，歲末便有機會晉升。</div></div>`) : ""}
+    ${f.id==="home"?playHistory():""}${plSvHTML(f)}${plBody(plSvStrip(f))}${f.id==="market"?'</div><div class="shopOnline" role="tabpanel" hidden></div></div>':""}`
 					: `<div class="yr gsyr"><h2>${p.job && p.job.id === "consort" ? "宮中" : "外出"}</h2>${p.age < 3 ? "" : gsTalkBtn()}</div>
     ${plGrid(a)}`
 			);
@@ -29075,7 +29075,7 @@ mgIncense(t, 238, 330, 120, 1 - r.t / r.TL),
 					!said && ef > 1 && (note.unshift("效果拔群！"), (said = 1));
 					!said && ef < 1 && (note.unshift("效果不太好……"), (said = 1));
 					cr && note.unshift("會心一擊！");
-					push((n0 > 1 ? `第 ${i + 1} 下打中，` : "") + `${NM(D)}失去 ${x} 點氣血。` + (note.length ? note.join("") : ""), { pose: [D.side, "hit"], fl: F, snd: 1 });
+					push((n0 > 1 ? `第 ${i + 1} 下打中，` : "") + `${NM(D)}${D.guard ? "格擋後仍" : ""}失去 ${x} 點氣血。` + (note.length ? note.join("") : ""), { pose: [D.side, "hit"], fl: F, snd: 1 });
 					if (E0 === "drain") {
 						const g = Math.round(x * (mv.v || 0.5));
 						A.hp = Math.min(A.mhp, A.hp + g);
@@ -29137,7 +29137,8 @@ mgIncense(t, 238, 330, 120, 1 - r.t / r.TL),
 				if(pm.eff==="moon"&&(h.moonUsed||s.qi<pm.cost))return;const fm = h.tell || AI();
 				h.tell = null;
 				const sp = (T, mv) => (mv.eff === "first" ? 100 : 0) + (T.spd || 1) * (0.85 + Math.random() * 0.3);
-				const od = sp(s, pm) >= sp(r, fm) ? [[s, r, pm], [r, s, fm]] : [[r, s, fm], [s, r, pm]];
+				const playerFirst = pm.eff === "guard" || (fm.eff !== "guard" && sp(s, pm) >= sp(r, fm));
+                const od = playerFirst ? [[s, r, pm], [r, s, fm]] : [[r, s, fm], [s, r, pm]];
 				for (const [A, D, mv] of od) {
 					if (h.moonYield || A.hp <= 0 || D.hp <= 0) break;
 					act(A, D, mv);
@@ -31681,7 +31682,9 @@ ${
 					zA = window.RGSCROLL.zd(q.zdArt(p));
 				} catch {}
 			let l = `${a.kind === "wed" && a.st !== "gate" ? window.BANNER.html("wed") : ""}${zA||((a.kind==="wed"&&a.st!=="gate")||a.kind==="pchat"&&a.st!=="gate"?"":ribbon(a.kind,true))}<div class="kicker">${M(a.name)}</div><div class="vtop"><span>身上 <b>${a.money}</b> 兩</span><span>已花 <b>${a.spent}</b> 兩</span>${a.slots > 20 ? "" : `<span>餘 <b>${a.slots}</b> 時辰</span>`}</div>`;
-			if(a.patient){
+			const splitMarket=a.kind==='market'&&!a.inc;
+ if(splitMarket)l+='<div class="shopSplit"><div class="shopModes" role="tablist" aria-label="商行"><button type="button" role="tab" data-shop-mode="now" aria-selected="true">即時商行</button><button type="button" role="tab" data-shop-mode="online" aria-selected="false">線上商行</button></div><div class="shopNow" role="tabpanel">';
+ if(a.patient){
  const x=a.patient;
  l+='<div class="clinicFor"><div><small>正在看診 · '+M(x.rel)+(x.age!=null?' · '+x.age+'歲':'')+'</small><br><b>'+M(x.name)+'</b>　'+M(x.status)+'</div>'+(!a.inc&&a.slots&&a.canChange?'<button class="btn ghost" id="changePatient">換人看診</button>':'')+'</div>';
  }
@@ -31724,7 +31727,7 @@ ${
 											`<div class="small muted" style="margin:10px 0 4px">${M(d.n)}</div><div class="vops">${d.a.map((c) => `<button class="btn vop" data-s="${c.id}" ${c.ok && c.cost > 0 && /買|購|點|抓|訂|料|貨/.test((d.n || "") + c.label) && !/賣|錢輪|還價|討價/.test((d.n || "") + c.label) ? `data-buy="1" data-desc="${M(c.desc || "")}"` : ""} ${c.ok ? "" : "disabled"}><b>${M(c.label)}</b><small>${c.ok ? (c.cost ? c.cost + " 兩" : "") : M(c.why).slice(0, 14)}</small></button>`).join("")}</div>`,
 									)
 									.join("")),
-					(l += '<button class="btn primary" data-s="leave" style="width:100%;margin-top:12px">離開</button>'));
+					(l += (splitMarket?'</div><div class="shopOnline" role="tabpanel" hidden></div></div>':'')+'<button class="btn primary" data-s="leave" style="width:100%;margin-top:12px">離開</button>'));
 			}
 			a.st === "gate" && ((Hv = ""), (Hm = "main"));
 			let hcv = (a.kind === "couple" || a.kind === "pchat") && a.st !== "gate" && !a.inc && window.FSLCHAT ? q.coupleChatView(p) : null;
@@ -31741,7 +31744,7 @@ ${
 			(ee(l), be());
 			{
 				const sh = vt.querySelector(".sheet");
-				sh && hcv && sh.classList.add("chfull");
+				sh && hcv && sh.classList.add("chfull"); if(splitMarket)window.fslShopTabs?.(sh.querySelector(".shopSplit"),true);
 			}
 			const i = vt.querySelector(".panel");
 			(i && (i.scrollTop = t === a.st ? e : 0), (vt.dataset.sst = a.st));

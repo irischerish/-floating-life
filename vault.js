@@ -240,13 +240,13 @@
    throw Error("請重新登入核對雲端名籍與點數，勿重複送出。")
   }finally{writing=false}
  }
- async function market(payload,expected){
+ async function market(payload,expected,tea=false){
   await flush()
-  if(!user||dirty||writing||blocked||frozen||rev!==expected)throw Error('請刷新市集並確認雲端進度。')
+  if(!user||dirty||writing||blocked||frozen||(!tea&&rev!==expected))throw Error(tea?'請先確認雲端同步完成。':'請刷新市集並確認雲端進度。')
   const before=JSON.stringify(game.read())
   writing=true
   try{
-   const r=await call(user,'world',{...payload,act:'market',rev})
+   const r=await call(user,'world',{...payload,act:tea?'teaClaim':'market',rev})
    const next=await unpack(r.body)
    if(blocked||frozen||dirty||r.rev!==rev+1||before!==JSON.stringify(game.read())||!game.applyCross(next,false))throw Error()
    rev=r.rev;await acknowledge(next);tell("Google · 已同步")
@@ -256,5 +256,5 @@
    throw Error('進度需核對，請重新登入並接續雲端，勿重複送出。')
   }finally{writing=false}
  }
- window.fslVault={market,revise,cross,collect,connect,stop,change,flush,status:()=>status,busy:()=>writing,pending:()=>dirty}
+ window.fslVault={tea:invite=>market({invite},null,true),market,revise,cross,collect,connect,stop,change,flush,status:()=>status,busy:()=>writing,pending:()=>dirty}
 })()
