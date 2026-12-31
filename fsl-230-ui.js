@@ -6268,7 +6268,7 @@ function openEvents(back,focusPair=false){
  const live=it('#evLive'),past=it('#evPast');
  function pair(count){
   const ended=count>=10;
-  const html=roll('pair','聯姻活動 · 一線成雙',ended?'已額滿 · 得獎者仍可領券':count==null?'聯姻活動 · 名額待確認':'首十組聯姻 · 尚餘 '+(10-count)+' 組','<img src="./thread.png" alt="一線成雙"><p>在「一線成雙」裡，你可以替親手養大的兒女尋一門親事。婚帖另一頭，也是正在遊玩《浮生錄》的家主。</p><h4>如何替孩子說親？</h4><p>登入 Google，進入「莊園」建立家門。點入庭院的「月老祠」，選擇「送子成家」，挑一位年滿十八歲、尚未議親、仍在家中且情分達四十的子女。為孩子選好新居，備妥嫁妝或聘禮，確認後再送往月老祠。</p><p>送出後，孩子會離家自立，不能再回到這一世承嗣。你可以在「天下婚帖」挑選合適的人家遞帖，再到「往來庚帖」查收回覆。婚帖七日內未成，可重新掛出。</p><h4>什麼時候算締約？</h4><p>收到庚帖的一方按下「同意婚約」並確認，兩家才算正式締約。現實時間過一天，雙方就能閱讀「夫妻合傳」。若有後人，可到「投生帖」查看。</p><h4>首十組結親有禮</h4><p>依全服締約先後，前十組的兩位家主各得一張三生石十連券。請回到封面，進「莊園」的正堂領券。同樣兩家只計第一次締約。</p><figure class="swallowAward"><img src="./swallow.png?v=272" width="68" height="68" alt="雙燕銜珠"><figcaption><strong>雙燕同心</strong><br>全服第一組締約的兩位家主各得一枚限定徽章，自動收入莊園的榮譽閣，隨時可以佩戴。兩人的雅名也會寫進下一版的茶樓傳說。</figcaption></figure><button class="btn" data-event="">前往莊園</button>');
+  const html=roll('pair','聯姻活動 · 一線成雙',ended?'已額滿 · 得獎者仍可領券':count==null?'聯姻活動 · 名額待確認':'首十組聯姻 · 尚餘 '+(10-count)+' 組','<img src="./thread.png" alt="一線成雙"><p>莊園裡養大的孩子，可以和另一家的孩子結為伴侶。</p><h4>如何參加？</h4><p>登入 Google 建立莊園，在月老祠旁求子。孩子滿十八歲，到天下婚帖遞帖、應帖；已有定親帖則到兩姓之約行禮。童年定親不計名次。</p><p>兩家都可備婚服、添禮或擺桌請客。締約滿一天，合傳送達，有後人便可領投生帖。</p><h4>首十組結親有禮</h4><p>依全服締約先後，前十組的兩位家主各得一張三生石十連券。請回到封面，進「莊園」的正堂領券。同樣兩家只計第一次締約。</p><figure class="swallowAward"><img src="./swallow.png?v=272" width="68" height="68" alt="雙燕銜珠"><figcaption><strong>雙燕同心</strong><br>全服第一組締約的兩位家主各得一枚限定徽章，自動收入莊園的榮譽閣，隨時可以佩戴。兩人的雅名也會寫進下一版的茶樓傳說。</figcaption></figure><button class="btn" data-event="">前往莊園</button>');
   const expanded=live.querySelector('details[open]');
   live.innerHTML=ended?'':html;past.innerHTML=ended?html:'';
   if(expanded)(ended?past:live).querySelector('details').open=true;
@@ -6731,7 +6731,12 @@ window.rollUpdate={v:"v2.4.12",d:"百貨相通",t:"雁字往來",s:[
 ]};
 const lettersEdition=window.rollUpdate;
 window.rollUpdate={v:"v2.4.13",d:"百貨相通",t:"塵世銘碑",s:[["碑上留名",["走完一生後，可用當世角色的姓名刻碑。從前以雅號留下的成績仍在，旁邊會標明「舊碑」。"]],["循碑訪友",["想邀讀碑人登門，可在留名時勾選「附上宅邸」。客人可入正堂看家主小像與家訓，也可到珍寶閣賞玩。若想清靜，在好友名帖開啟請勿打擾即可暫閉宅門。"]],["浮生攻略",["封面上的遊戲介紹與攻略已合為一冊。初次遊玩可先看開局三步，遇到疑問也能輸入關鍵字查找。"]]]};
-const UPD = [window.rollUpdate,lettersEdition,honorsEdition,visitEdition,syncEdition,beforeSync,marketEdition,beforeMarket,previousEdition,
+const UPD = [{v:"v3.0.0",d:"庭前初啼",t:"莊園有兒女",s:[
+ ["求子與陪伴",["登入莊園，從月老祠旁的註生娘娘祠迎孩子回家。庭中點孩子就能陪伴，每日第一次教養可增進能力。"]],
+ ["兩家相識",["好友書齋可同坐兩人。先結交、再定親，十八歲後能成婚。孩子最遲二十歲離家，去向記在童房家譜。"]],
+ ["一線成雙",["首十組結親兩家各得十連券。喜堂敬酒可得一點，翌日讀合傳，有後人再領投生帖。"]],
+ ["新舊分明",["本局兒女留在本局，舊婚帖保留。全服市集只交易奇珍與投生帖，改用輪迴點，免手續費。舊單請至我的貨單領回。"]]
+ ]},window.rollUpdate,lettersEdition,honorsEdition,visitEdition,syncEdition,beforeSync,marketEdition,beforeMarket,previousEdition,
 
 {v:"v2.2.9",d:"三生有幸",t:"金箔映月",s:[["畫中行",["外出以小圖標辨路，入內再見風景。到山裡，再選垂釣、打獵或採藥，眼前也隨之換景。茶樓合為一景，點畫中金點或展開選單便能互動。"]],["戶房新冊",["入青樓、南風館者登奴籍。贖身解契，盤下樓館方轉為樂籍。子女承襲雙親較低的身籍，可至戶房為一家復良。"]],["南風館",["入館即與原家斷親，停收家書，不再相邀。身契未解，媒人不再登門。"]],["展卷見喜",["上品映朱光，絕品落紫英，天品月滿畫中。人物與天賦改用同幅畫卷，十籤遇到珍品時也會多停片刻。"]],["花街舊契",["南風館的同僚、職銜與自立門戶依館別區分。身契未解不能直接辭職。新契贖身須付入手銀的兩倍，再加當前身價。舊契未記入手銀的，沿用原價。"]],["細處拾遺",["修正籤規的保底倒數、獻藝評語與晉升提示。"]]]},
 {v:"v2.2.3",d:"三生有幸",t:"弦上浮生",s:[["新曲三闋",["平日聽《江南初晴》，宮中聽《朱闕聞鐘》，病中、守喪與回首此生時聽《燈下故人》。可在封面或百寶書開啟音樂。"]],["十籤展卷",["畫卷自動逐幅展開，人物多停片刻。可暫停、繼續或直接看總覽。"]],["緣分與舊書",["不能議親時，緣分頁改為提示知己往來。聖上尋書時會核對駐顏原書是否仍在。"]]]},{v:"v2.2.2",d:"三生有幸",t:"雙燕銜春",s:[["結緣玉",["贈一枚結緣玉，可在三生石免費求十籤，與平常求籤共用保底。玉不能在輪迴商店使用。重複每籤加碼返還 3 點，可自由使用。"]],["畫卷題印",["天品、絕品、上品、良品各有印色。題詩與印記重新對齊。"]]]},{v:"v2.2.1",d:"三生有幸",t:"名冊擴充",s:[["交友名額",["一般交友開放六十位，三生石有緣人另計。舊存檔直接適用，新增相識不再擠走最早的朋友。"]]]},{v:"v2.2.0",d:"三生有幸",t:"三生石",s:[["求籤",["信匣旁的玉環可開啟三生石。輪迴點五點一籤，四十五點十籤，重複返還一半（舊制，現為每張 3 點）。"]],["天賦與血脈",["天生三項，後得皆可同時生效。當世籤緣不帶入來生，親生子女另承血脈。"]],["有緣人",["十位有緣人各有際遇。依指引赴約，來年再訪，從一紙聘書到婚後閒話，都由你選。"]]]},
@@ -7100,7 +7105,8 @@ const UPD = [window.rollUpdate,lettersEdition,honorsEdition,visitEdition,syncEdi
 				],
 			},
 		],
-		GUIDE = [["第一年，先做什麼？", ["從封面點「投胎入塵世」，選好出身與姓名，便能開始這一生。若已有進度，點同一處的「於人間浮沉」便可接續。", "先讀「本年」，看看你生在誰家、身體如何。還在襁褓時，按「靜待成長」就好。待能出門，再去「外出」挑一處想去的地方。", "第一回出門，不妨在街坊走走，認識一個人。回來翻開「名冊」，看看這段交情從哪一天開始。"], "起步"], ["怎麼安排一年？精力和時辰有何不同？", ["把「本年」當成年記來讀。年初先看去歲收支，再看今年可做的事。若有約在身，先赴約，再把餘下的精力留給讀書、做活或探親。", "精力用來安排這一年的行動。進了診室、後廚等場景，另看畫面裡的剩餘時辰。想離開時，留意亮起金邊的門或離開按鈕。", "按「度過此年」便會往下一歲走。若還想試別的事，先別急著按。"], "起步"], ["想做的事找不到，該查哪裡？", ["先看「自身」的年齡、身分和職業，再到「外出」切回「全部」。同一個人，年幼時、成家後、入宮後，能去的地方都可能不同。", "點進地點後，看看橫幅下的人物和各個分區。若按鈕變灰，先讀旁邊的條件，看看缺的是銀兩、精力，還是尚未到時候。", "童年的玩耍項目每年會換。碰到喜歡的，可以選「明年保留」，留一種到下一年。"], "起步"], ["怎麼存檔？換手機還能繼續嗎？", ["遊戲會自動存檔。訪客的進度留在目前的瀏覽器。若用無痕模式、清除網站資料，或改從另一個瀏覽器開啟，可能找不到原來的進度。", "要換機，先在原本能開啟進度的裝置登入 Google，確認顯示已同步，再到新裝置登入同一帳號。", "若出現兩份不同的進度，請先核對姓名、年齡和最近做過的事。確認保留哪一份後，另一份會被覆蓋。"], "起步"], ["立了志向，怎麼踏出第一步？", ["十四歲起留意「志向」。挑一件這一世想做到的事，點開當前目標，跟著指引找到去處。立志和正式入行可能相隔幾年。", "想靠手藝吃飯，先到「從業」查看入行條件。想讀書應試，先去書院看看。還沒到年紀時，照樣可以先攢束脩、練本領。"], "謀生"], ["進境已滿，為何還沒升職？", ["先在「從業」看清現在的職銜，再讀下一階的條件。本業進境只記下其中一項，有的行當還要看辦成幾樁差事、學會多少本領，或是否有自己的鋪子。", "例如做媒時，替人說過幾回親，和真正撮合了幾對，是兩回事。若還差一樁，先翻回該行的日常差事，看看哪件事能補上。", "已達門檻也可能要等下一次評定。若只想換個東家，先分清離開雇主與辭去職業。"], "謀生"], ["科舉、行醫、拜師，分別往哪裡去？", ["科舉｜在書院用功，到貢院查自己能應哪一試。若入口未開，先核對功名與開科年份，再看盤纏是否足夠。", "行醫｜拜師後，循志向查看行醫證要求。找醫書可先去集市商行。看診時先聽病家說明，再決定如何診治，留意藥錢由誰負擔。", "習武｜想試身手可去武館。想正式拜師，去山門看各派要求。已有師承時，先查清門派身分，再決定去留。"], "謀生"], ["想入宮，報了名字就算入選嗎？", ["報名只是將名字呈上。想走選秀這條路，先看當年的消息與報名條件，留意年齡、身分和婚配狀態。", "報名後記得讀年記與後續通知。等待期間可以照常安排生活，別把報名當作已經入宮。"], "謀生"], ["銀兩總是不夠，怎麼看收支？", ["想知道一筆錢花在哪裡，先翻「本年」的瑣事，對照買料、看診與置業前後的現銀。接活時，工錢還得扣掉自己出的材料費，才是這一趟留下的錢。", "到集市買食材、藥材或布料前，先看行囊與貨箱。若只缺一味材料，照食譜補齊即可。做完菜想帶回家，先看清這回用的是自家材料還是借後廚練手。", "留一些銀兩應付日常開銷。付不出錢時，家當可能被拍賣抵債，連家產也不足清償才會破產。"], "謀生"], ["遇見一個人，怎麼再去找他？", ["外出時，點地點橫幅下的人像即可交談。進了互動頁，再點大頭像便能細看容貌。", "結識後，從「名冊」找人。想知道對方近年有何變化，可翻「經年」。談心時，也別漏看屋裡泛著金光的物件。", "替人跑差事時，分清誰託你辦事、要去哪裡找、最後交給誰。若信上寫了地名，先按地名找，未必要回到接差事的地方。"], "人情"], ["如何議親、成家和照料孩子？", ["想替自己議親，先到名冊看對方的情分、婚配狀態，再看自己是否能自由婚配。即使彼此投契，也可能受職業或身分所限。", "成家後，從家人的互動頁探望伴侶和孩子。年幼的孩子可進房照料，長大後再陪讀、教才藝。想餵自家做的菜，先確認行囊裡還有、孩子也吃得了。", "想把孩子留在這一世生活，先看家中的婚事與承嗣安排。莊園的「送子成家」會讓孩子離開當世，兩條路請先想清楚。"], "人情"], ["宅邸和莊園有什麼不同？", ["想添廚房、修書房、料理家中事，找這一世住的宅邸。家中祠堂也在宅邸裡。", "想找其他玩家、替兒女結兩家之好，從封面進「莊園」。這裡用的是跨越多世的家主身分。想看自己這世的職業與家人，回遊戲看「自身」和「名冊」。"], "人情"], ["三生石怎麼結緣？抽到的人在哪裡？", ["進入這一生後，點信箱旁垂著流蘇的玉環。求一籤花 5 輪迴點，十籤花 45 點。重複的籤每張返還 3 點。想查機率與保底，點「結緣說明」。", "抽到天賦，先讀生效時機。有些會在某次行動時才派上用場。抽到有緣人，打開「此生所得」，照相遇提示親自去走一趟。", "這一世抽到的天賦與緣分只在今生有效。結緣給你相識的機會，往後的交情還得自己經營。"], "輪迴"], ["承嗣、投胎、投生帖怎麼分？", ["想沿著家族繼續玩，先看當世有哪些孩子符合承嗣條件。若想換一段身世，可在一生結束後重新投胎。", "立遺囑時，留給來世的銀兩會折成輪迴點。想把某件東西傳下去，另看物品的傳家選項。想展示歷世珍藏，進「莊園」的珍寶閣，點「布置展櫃」，依次選取圖鑑中已得的奇珍，再按「保存陳列」。隨時可換，不消耗實物，也不影響圖鑑福蔭。活動徽章另列一區。", "投生帖來自線上聯姻或認養。想從這位後人的身分開始下一世，先去莊園查看可用的帖。想重讀走過的人生，回封面翻「畫卷」。"], "輪迴"], ["如何讓朋友找到我？怎麼寄信和拜訪？", ["登入 Google 後，進莊園取雅名、定堂號。與人相約時，告訴對方家主雅名，免得換了一世，朋友仍拿前一世的名字找你。", "在遊戲右上角開啟好友，尋找對方或查看推薦。收到名帖後先回覆，成為好友便可點對方的橫幅登門。", "進了好友莊園，可到正堂看家主、去童房探望孩子，或在會友亭寫信。選好收信人，寫完按寄出，看到寄出提示再離開。"], "線上"], ["想替孩子聯姻，從哪裡開始？", ["進「莊園」的月老祠，先看「送子成家」。孩子須年滿十八歲、仍在家、尚未議親，與你的情分達四十。另備安家住宅和妝聘，家中原有的住處會保留。", "送出後，孩子便離開這一世，不能再接回原來的人生。確認後才送出。接著到「天下婚帖」看對方的性情與經歷，挑好人選再遞帖。", "在「往來庚帖」查看回覆。婚約成立後，等現實時間過一天，兩家就能翻閱同一卷「夫妻合傳」。婚帖七日未成，可重新掛帖。"], "線上"], ["全服市集如何掛售、求購和領款？", ["從莊園門口去市集。想賣自己的東西，選掛售。想請人供貨，選求購。兩者合計可同時掛三單。送出前看清件數與這一批的總價。", "可交易貨箱裡的採集品，以及已卸下的傳世、絕世奇珍。買到奇珍會記入圖鑑。若剛買來還不能轉賣，先看交易須知的期限。", "每筆成交由賣方付 1 兩，撤單免費。例如掛售一批藥材共 20 兩，成交後可領 19 兩。自己掛的單到「我的貨單」領錢、領貨或取回逾期物品。直接買入或供貨則當場結清。"], "線上"]];
+		GUIDE = [["第一年，先做什麼？", ["從封面點「投胎入塵世」，選好出身與姓名，便能開始這一生。若已有進度，點同一處的「於人間浮沉」便可接續。", "先讀「本年」，看看你生在誰家、身體如何。還在襁褓時，按「靜待成長」就好。待能出門，再去「外出」挑一處想去的地方。", "第一回出門，不妨在街坊走走，認識一個人。回來翻開「名冊」，看看這段交情從哪一天開始。"], "起步"], ["怎麼安排一年？精力和時辰有何不同？", ["把「本年」當成年記來讀。年初先看去歲收支，再看今年可做的事。若有約在身，先赴約，再把餘下的精力留給讀書、做活或探親。", "精力用來安排這一年的行動。進了診室、後廚等場景，另看畫面裡的剩餘時辰。想離開時，留意亮起金邊的門或離開按鈕。", "按「度過此年」便會往下一歲走。若還想試別的事，先別急著按。"], "起步"], ["想做的事找不到，該查哪裡？", ["先看「自身」的年齡、身分和職業，再到「外出」切回「全部」。同一個人，年幼時、成家後、入宮後，能去的地方都可能不同。", "點進地點後，看看橫幅下的人物和各個分區。若按鈕變灰，先讀旁邊的條件，看看缺的是銀兩、精力，還是尚未到時候。", "童年的玩耍項目每年會換。碰到喜歡的，可以選「明年保留」，留一種到下一年。"], "起步"], ["怎麼存檔？換手機還能繼續嗎？", ["遊戲會自動存檔。訪客的進度留在目前的瀏覽器。若用無痕模式、清除網站資料，或改從另一個瀏覽器開啟，可能找不到原來的進度。", "要換機，先在原本能開啟進度的裝置登入 Google，確認顯示已同步，再到新裝置登入同一帳號。", "若出現兩份不同的進度，請先核對姓名、年齡和最近做過的事。確認保留哪一份後，另一份會被覆蓋。"], "起步"], ["立了志向，怎麼踏出第一步？", ["十四歲起留意「志向」。挑一件這一世想做到的事，點開當前目標，跟著指引找到去處。立志和正式入行可能相隔幾年。", "想靠手藝吃飯，先到「從業」查看入行條件。想讀書應試，先去書院看看。還沒到年紀時，照樣可以先攢束脩、練本領。"], "謀生"], ["進境已滿，為何還沒升職？", ["先在「從業」看清現在的職銜，再讀下一階的條件。本業進境只記下其中一項，有的行當還要看辦成幾樁差事、學會多少本領，或是否有自己的鋪子。", "例如做媒時，替人說過幾回親，和真正撮合了幾對，是兩回事。若還差一樁，先翻回該行的日常差事，看看哪件事能補上。", "已達門檻也可能要等下一次評定。若只想換個東家，先分清離開雇主與辭去職業。"], "謀生"], ["科舉、行醫、拜師，分別往哪裡去？", ["科舉｜在書院用功，到貢院查自己能應哪一試。若入口未開，先核對功名與開科年份，再看盤纏是否足夠。", "行醫｜拜師後，循志向查看行醫證要求。找醫書可先去集市商行。看診時先聽病家說明，再決定如何診治，留意藥錢由誰負擔。", "習武｜想試身手可去武館。想正式拜師，去山門看各派要求。已有師承時，先查清門派身分，再決定去留。"], "謀生"], ["想入宮，報了名字就算入選嗎？", ["報名只是將名字呈上。想走選秀這條路，先看當年的消息與報名條件，留意年齡、身分和婚配狀態。", "報名後記得讀年記與後續通知。等待期間可以照常安排生活，別把報名當作已經入宮。"], "謀生"], ["銀兩總是不夠，怎麼看收支？", ["想知道一筆錢花在哪裡，先翻「本年」的瑣事，對照買料、看診與置業前後的現銀。接活時，工錢還得扣掉自己出的材料費，才是這一趟留下的錢。", "到集市買食材、藥材或布料前，先看行囊與貨箱。若只缺一味材料，照食譜補齊即可。做完菜想帶回家，先看清這回用的是自家材料還是借後廚練手。", "留一些銀兩應付日常開銷。付不出錢時，家當可能被拍賣抵債，連家產也不足清償才會破產。"], "謀生"], ["遇見一個人，怎麼再去找他？", ["外出時，點地點橫幅下的人像即可交談。進了互動頁，再點大頭像便能細看容貌。", "結識後，從「名冊」找人。想知道對方近年有何變化，可翻「經年」。談心時，也別漏看屋裡泛著金光的物件。", "替人跑差事時，分清誰託你辦事、要去哪裡找、最後交給誰。若信上寫了地名，先按地名找，未必要回到接差事的地方。"], "人情"], ["如何議親、成家和照料孩子？", ["想替自己議親，先到名冊看對方的情分、婚配狀態，再看自己是否能自由婚配。即使彼此投契，也可能受職業或身分所限。", "成家後，從家人的互動頁探望伴侶和孩子。年幼的孩子可進房照料，長大後再陪讀、教才藝。想餵自家做的菜，先確認行囊裡還有、孩子也吃得了。", "想把孩子留在這一世生活，先看家中的婚事與承嗣安排。莊園的「送子成家」會讓孩子離開當世，兩條路請先想清楚。"], "人情"], ["宅邸和莊園有什麼不同？", ["宅邸屬於當世，莊園隨帳號延續。本局兒女不再送出聯姻，先前掛出的婚帖仍有效。"], "人情"], ["三生石怎麼結緣？抽到的人在哪裡？", ["進入這一生後，點信箱旁垂著流蘇的玉環。求一籤花 5 輪迴點，十籤花 45 點。重複的籤每張返還 3 點。想查機率與保底，點「結緣說明」。", "抽到天賦，先讀生效時機。有些會在某次行動時才派上用場。抽到有緣人，打開「此生所得」，照相遇提示親自去走一趟。", "這一世抽到的天賦與緣分只在今生有效。結緣給你相識的機會，往後的交情還得自己經營。"], "輪迴"], ["承嗣、投胎、投生帖怎麼分？", ["想沿著家族繼續玩，先看當世有哪些孩子符合承嗣條件。若想換一段身世，可在一生結束後重新投胎。", "立遺囑時，留給來世的銀兩會折成輪迴點。想把某件東西傳下去，另看物品的傳家選項。想展示歷世珍藏，進「莊園」的珍寶閣，點「布置展櫃」，依次選取圖鑑中已得的奇珍，再按「保存陳列」。隨時可換，不消耗實物，也不影響圖鑑福蔭。活動徽章另列一區。", "投生帖來自線上聯姻或認養。想從這位後人的身分開始下一世，先去莊園查看可用的帖。想重讀走過的人生，回封面翻「畫卷」。"], "輪迴"], ["如何讓朋友找到我？怎麼寄信和拜訪？", ["登入 Google 後，進莊園取雅名、定堂號。與人相約時，告訴對方家主雅名，免得換了一世，朋友仍拿前一世的名字找你。", "在遊戲右上角開啟好友，尋找對方或查看推薦。收到名帖後先回覆，成為好友便可點對方的橫幅登門。", "進了好友莊園，可到正堂看家主、去童房探望孩子，或在會友亭寫信。選好收信人，寫完按寄出，看到寄出提示再離開。"], "線上"], ["如何迎孩子回家？", ["莊園 → 月老祠 → 註生娘娘祠。先取姓名再焚香，不需好友或配偶。門第越高，家中可養育的孩子越多，最多五人。", "按臺灣午夜換日。零至五歲每日長一歲，六至十歲每兩天長一歲，此後每三天長一歲。離線也會成長。每天每個孩子首次教養，所選能力加一。"], "線上"], ["書齋怎麼入座？", ["拜訪好友，點書齋選孩子。主人可留一席陪讀，兩席坐滿便不再入座。讀完當場受教，身影留至午夜或主人送別。", "研讀好友先祖手札一生一次，依先祖行業增進一項能力三點。重逢會增加交情，彼此投緣可定親。"], "線上"], ["何時能成婚？", ["到兩姓之約遞定親帖，留意孩子的私信。要解約，先寫信與對方商量。雙方滿十八歲可正式結親；也可在天下婚帖另尋有緣人。十八歲起可能離家，最遲二十歲離家。", "婚服有免費款，添禮由兩家自願。大辦喜宴可邀全服，當天每位賓客每場一次得一點。金蘭宴與並蒂宴的後人由收養入家。"], "線上"], ["全服市集收什麼？", ["只收未穿戴的傳世、絕世奇珍與未用投生帖。輪迴點結算，不收手續費。掛售和求購各三格，七天未成交自動退回。", "到我的貨單領款、領貨或撤單。舊銀兩單按原幣別結清。市集保管中的投生帖不能投生。"], "線上"]];
+ window.rollUpdate=UPD[0];
  function guideBar(){
   return '<div role="group" aria-label="攻略分類" style="display:flex;gap:4px;flex-wrap:wrap;margin:12px 0">'+[...new Set(GUIDE.map(g=>g[2]))].map((c,i)=>'<button type="button" data-shelf="'+c+'" aria-pressed="'+(i===0)+'" style="flex:1 1 3em;min-height:40px;padding:3px;border:1px solid #ab905b91;border-radius:18px;letter-spacing:.04em;color:inherit;font:inherit">'+c+'</button>').join('')+'</div>'
  }
@@ -7146,7 +7152,7 @@ const UPD = [window.rollUpdate,lettersEdition,honorsEdition,visitEdition,syncEdi
  const search=(ph)=>`<input type="search" aria-label="${ph}" id="bookSearch" placeholder="${ph}"><p class="small" hidden id="emptyBook">找不到相符內容，換個詞試試。</p>`;
  let body;
  if(tab==="new")body=localWarning()+`
- <div class="jHeading"><h3>${M(u.v)} · ${M(u.t)}</h3><small>${M(u.d)}</small></div>${u.s.map(card).join('')}<details class="fslRibbon pair"><summary>聯姻活動 · 一線成雙</summary><div class="ribbonText"><p>在「一線成雙」裡，你可以替親手養大的兒女尋一門親事。婚帖另一頭，也是正在遊玩《浮生錄》的家主。</p><h4>如何替孩子說親？</h4><p>登入 Google，進入「莊園」建立家門。點入庭院的「月老祠」，選擇「送子成家」，挑一位年滿十八歲、尚未議親、仍在家中且情分達四十的子女。為孩子選好新居，備妥嫁妝或聘禮，確認後再送往月老祠。</p><p>送出後，孩子會離家自立，不能再回到這一世承嗣。你可以在「天下婚帖」挑選合適的人家遞帖，再到「往來庚帖」查收回覆。婚帖七日內未成，可重新掛出。</p><h4>什麼時候算締約？</h4><p>收到庚帖的一方按下「同意婚約」並確認，兩家才算正式締約。現實時間過一天，雙方就能閱讀「夫妻合傳」。若有後人，可到「投生帖」查看。</p><h4>首十組結親有禮</h4><p>依全服締約先後，前十組的兩位家主各得一張三生石十連券。請回到封面，進「莊園」的正堂領券。同樣兩家只計第一次締約。</p><figure class="swallowAward"><img src="./swallow.png?v=272" width="68" height="68" alt="雙燕銜珠"><figcaption><strong>雙燕同心</strong><br>全服第一組締約的兩位家主各得一枚限定徽章，自動收入莊園的榮譽閣，隨時可以佩戴。兩人的雅名也會寫進下一版的茶樓傳說。</figcaption></figure></div></details><details class="fslRibbon jade"><summary>永久贈禮 · 燕歸時</summary><div class="ribbonText">${jadeBanner()}</div></details><details class="handbook"><summary>往期傳聞 · 北山有約</summary>
+ <div class="jHeading"><h3>${M(u.v)} · ${M(u.t)}</h3><small>${M(u.d)}</small></div>${u.s.map(card).join('')}<details class="fslRibbon pair"><summary>聯姻活動 · 一線成雙</summary><div class="ribbonText"><p>莊園裡養大的孩子，可以和另一家的孩子結為伴侶。</p><h4>如何參加？</h4><p>登入 Google 建立莊園，在月老祠旁求子。孩子滿十八歲，到天下婚帖遞帖、應帖；已有定親帖則到兩姓之約行禮。童年定親不計名次。</p><p>兩家都可備婚服、添禮或擺桌請客。締約滿一天，合傳送達，有後人便可領投生帖。</p><h4>首十組結親有禮</h4><p>依全服締約先後，前十組的兩位家主各得一張三生石十連券。請回到封面，進「莊園」的正堂領券。同樣兩家只計第一次締約。</p><figure class="swallowAward"><img src="./swallow.png?v=272" width="68" height="68" alt="雙燕銜珠"><figcaption><strong>雙燕同心</strong><br>全服第一組締約的兩位家主各得一枚限定徽章，自動收入莊園的榮譽閣，隨時可以佩戴。兩人的雅名也會寫進下一版的茶樓傳說。</figcaption></figure></div></details><details class="fslRibbon jade"><summary>永久贈禮 · 燕歸時</summary><div class="ribbonText">${jadeBanner()}</div></details><details class="handbook"><summary>往期傳聞 · 北山有約</summary>
  <section id="northHint" style="background:#1c3438;color:#f8ecd1;border:4px double #bc9c67;margin:8px 0 16px;position:relative;isolation:isolate;padding:16px 16px 19px;font-family:var(--serif);line-height:1.8;overflow:hidden">
 <svg aria-hidden="true" viewBox="0 0 360 112" preserveAspectRatio="none" style="position:absolute;inset:auto 0 0;width:100%;height:104px;z-index:-1">
 <path fill="#365359" d="M0 32L28 18 62 48 96 31 145 70 184 54 210 63 264 22 277 30 308 8 360 43V112H0Z"/>
@@ -7163,7 +7169,7 @@ const UPD = [window.rollUpdate,lettersEdition,honorsEdition,visitEdition,syncEdi
  ${search("找舊版本或關鍵字，例如「師門」")}
  ${UPD.slice(1).map(v=>`<details class="handbook oldEdition"><summary>${M(v.v)}　${M(v.d)}</summary>${v.s.map(card).join("")}</details>`).join("")}`;
  else body=search("搜尋全部章節，試試「升職」「聯姻」")+guideBar()+GUIDE.map(faq).join("")+help;
- ee(`<div class="inkJournal"><header><h2 id="inkTitle">浮生手冊</h2><span>三生有幸 · ${M(u.v)}</span></header>
+ ee(`<div class="inkJournal"><header><h2 id="inkTitle">浮生手冊</h2><span>庭前初啼 · ${M(u.v)}</span></header>
  <nav aria-label="手冊分類" style="grid-template-columns:1fr 1fr">${tabs.map(([id,title])=>`<button data-cl="${id}" aria-pressed="${id===tab}">${title}</button>`).join("")}</nav>
  <div class="inkRead" tabindex="0">${body}</div>
  <footer>${au?`<label><input type="checkbox" id="clhide" ${hid?"checked":""}>今日不再顯示</label>`:""}<button class="btn primary" id="chlogx">知道了</button></footer></div>`);
@@ -7515,11 +7521,11 @@ function bornFromLetter(t){
  const [a,b]=[t.first,t.second].map(JSON.parse),[father,mother]=a.g==="m"?[a,b]:[b,a],kid=JSON.parse(t.child)
  const origin=/醫|藥|郎中|大夫/.test(father.job+mother.job)?"doc":kid.wealth>=75?"trader":"farm"
  const meta=Ee(),s=q.newLife({seed:kid.seed,gender:kid.g,letterOrigin:origin,carry:meta.carry,cab:Object.keys(meta.coll||{}),recent:meta.evRecent})
- const par=c=>({name:c.name,age:c.age+1,job:c.job,looks:c.looks,alive:true,aff:80})
+ const par=c=>({g:c.g,prel:kid.adopted?"養":undefined,name:c.name,age:c.age+1,job:c.job,looks:c.looks,alive:true,aff:80})
  Object.assign(s,{surname:father.surname||father.name[0],name:kid.name,looks:kid.looks,tal:kid.tal,art:Math.min(10,Math.round(kid.art/12)),familyRoots:kid.roots,hallLife:crypto.randomUUID(),letterId:t.id})
  Object.assign(s.fam,{father:par(father),mother:par(mother),wealth:kid.wealth,orphan:false,sibs:[],support:Math.ceil(kid.wealth/9)})
  s.money=s.fam.support*2
- s.log=[{y:s.year,a:0,k:"b",key:1,t:"你生於"+s.regionName+"，父親"+father.name+"，母親"+mother.name+"。兩家的婚書與你的投生帖，一同收進了樟木箱。"}]
+ s.log=[{y:s.year,a:0,k:"b",key:1,t:"你生於"+s.regionName+"。"+(kid.adopted?father.name+"與"+mother.name+"將你迎回家中":"父親"+father.name+"，母親"+mother.name)+"。兩家的婚書與你的投生帖，一同收進了樟木箱。"}]
  if(kid.blood){
   s.destiny.blood=[kid.blood]
   const gene=q.fate.people.find(x=>x.gene===kid.blood)
@@ -7541,7 +7547,7 @@ window.familyGame={
   const h=q.HEIR.find(x=>x.n===name&&x.t>=3)
   return h?'<div style="background:radial-gradient(ellipse at top,#675039,#29211e);padding:14px 0;border-bottom:6px ridge #966944">'+q.heirSvg(h.id,92)+'</div><strong style="display:block;padding:6px">'+h.n+'</strong><small>'+q.HEIR_T[h.t]+'</small>':''
  },
- status(){const s=fe(me);return {children:matchChildren(s),money:s?.money||0,departed:s?.departed||[],canBirth:(!s||s.dead&&s.recorded)&&['start','end'].includes(xe),alive:s&&!s.dead}},
+ status(){const s=fe(me);return {children:[],money:s?.money||0,departed:s?.departed||[],canBirth:(!s||s.dead&&s.recorded)&&['start','end'].includes(xe),alive:s&&!s.dead}},
  async change(cmd){
   return window.fslVault.cross(async data=>{
    const s=data.save,act=cmd.act
@@ -7551,20 +7557,7 @@ window.familyGame={
     data.meta??={};data.meta.carry=null
     return {act,ticket:cmd.t.id}
    }
-   if(!s||s.dead||s.pending.length)throw Error("請先處理當前事件。")
-   const digest=async str=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(str))),v=>v.toString(16).padStart(2,'0')).join('')
-   const life=s.hallLife||[s.name,s.era,s.year-s.age,s.fam.father?.name,s.fam.mother?.name].join('|')
-   if(act!=="send")throw Error("請重新選擇。")
-   const row=matchChildren(s).find(x=>x.i===cmd.i)
-   if(!row?.willing||row.person.name!==cmd.name||s.money<cmd.home+cmd.gift)throw Error("條件有變，請再核對。")
-   const person={...row.person,home:cmd.home,gift:cmd.gift}
-   const key=await digest(JSON.stringify([life,person.name,person.g,s.year-person.age]))
-   s.money-=cmd.home+cmd.gift
-   const old=s.kids.splice(cmd.i,1)[0]
-   if(s.dw?.heir===old.name)s.dw.heir="均分"
-   ;(s.departed??=[]).push({name:old.name,age:old.age,key,year:s.year})
-   s.log.push({a:s.age,y:s.year,k:"f",key:1,t:"為"+old.name+"置宅、備妝聘共用"+(cmd.home+cmd.gift)+"兩。孩子離家自立，庚帖已送往月老祠。"})
-   return {act,key,person}
+   throw Error("請至莊園註生娘娘祠迎子。")
   })
  }
 }
@@ -8498,8 +8491,8 @@ const separation=a.find(item=>item.id==="divorce");
 		function plRel(r) {
 			const nl = r.kind === "net" ? (q.netList(p).find((x) => x.i === r.i) || {}).rel : "";
 			return {
-				father: "父親",
-				mother: "母親",
+				father: p.fam?.father?.prel==="養"?(p.fam.father.g==="f"?"養母":"養父"):"父親",
+				mother: p.fam?.mother?.prel==="養"?(p.fam.mother.g==="m"?"養父":"養母"):"母親",
 				spouse: r.g === "f" ? "妻子" : "丈夫",
 				conc: r.g === "m" ? "側夫" : "妾室",
 				bond: "知己",
@@ -13730,7 +13723,7 @@ ${g.w && g.w.length ? `<div style="font-size:12px;color:#a8977a;margin-top:4px">
 						x = q.resume(p, c);
 					((Ya[c + ":0"] = () =>
 						yn(
-							ke(m.name, c === "father" ? "m" : "f", m.age, 50, { dead: !m.alive, dress: q.dress(p, c) }),
+							ke(m.name, m.g||(c === "father" ? "m" : "f"), m.age, m.looks??50, { dead: !m.alive, dress: q.dress(p, c) }),
 							m.name,
 							`${u}・${m.alive ? m.age + "歲" + (m.job ? "・" + M(m.job) : "") : "已故"}`,
 							m.alive ? on(m) : "",
@@ -13743,7 +13736,7 @@ ${g.w && g.w.length ? `<div style="font-size:12px;color:#a8977a;margin-top:4px">
 						l.push(
 							Pn(
 								c + ":0",
-								ke(m.name, c === "father" ? "m" : "f", m.age, 50, { dead: !m.alive, dress: q.dress(p, c) }),
+								ke(m.name, m.g||(c === "father" ? "m" : "f"), m.age, m.looks??50, { dead: !m.alive, dress: q.dress(p, c) }),
 								m.name,
 								`${u}・${m.alive ? m.age + "歲" + (m.job ? "・" + M(m.job) : "") : "已故"}`,
 								m.alive ? on(m) : "",
@@ -13752,7 +13745,7 @@ ${g.w && g.w.length ? `<div style="font-size:12px;color:#a8977a;margin-top:4px">
 						));
 				},
 				o = (c, u) => {
-					const m = (a[c] || {}).prel;
+					const m = (a[c] || {}).prel;if(m==="養"&&a[c].g)return a[c].g==="m"?"養父":"養母";
 					return m === "養"
 						? "養" + u.slice(0, 1)
 						: m === "繼"

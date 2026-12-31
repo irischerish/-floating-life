@@ -246,7 +246,7 @@
   const before=JSON.stringify(game.read())
   writing=true
   try{
-   const r=await call(user,'world',{...payload,act:tea?'teaClaim':'market',rev})
+   const r=await call(user,'world',{...payload,act:tea?(payload.task?'garden':'teaClaim'):'market',rev})
    const next=await unpack(r.body)
    if(blocked||frozen||dirty||r.rev!==rev+1||before!==JSON.stringify(game.read())||!game.applyCross(next,false))throw Error()
    rev=r.rev;await acknowledge(next);tell("Google · 已同步")
@@ -256,5 +256,5 @@
    throw Error('進度需核對，請重新登入並接續雲端，勿重複送出。')
   }finally{writing=false}
  }
- window.fslVault={tea:invite=>market({invite},null,true),market,revise,cross,collect,connect,stop,change,flush,status:()=>status,busy:()=>writing,pending:()=>dirty}
+ window.fslVault={silk:payload=>market(payload,null,true),tea:invite=>market({invite},null,true),market,revise,cross,collect,connect,stop,change,flush,status:()=>status,busy:()=>writing,pending:()=>dirty}
 })()
