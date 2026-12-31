@@ -737,18 +737,42 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
   }
  }
  css.textContent+=`
- #familyHall .friendRow{position:relative;width:100%;margin:0 0 11px;min-height:82px;display:flex;align-items:center;gap:13px;isolation:isolate;overflow:hidden;padding:12px 16px;border:1px solid #bd9c61;background:#274c45;text-align:left;color:#fff7de}
- #familyHall .friendRow .inkBand{position:absolute;inset:0;height:100%;z-index:-1;pointer-events:none}
- #familyHall .friendRow .inkBand:after{background:linear-gradient(90deg,#153835f5,#24463cdb 43%,#20383136 85%,#1f3735aa)}
- #familyHall .friendRow b{font:21px/1.5 serif;letter-spacing:.12em;overflow-wrap:anywhere}
- #familyHall .friendRow small{display:block;color:#f6dfaa;letter-spacing:.15em;font:13px/1.5 serif}
- #familyHall .friendRow em{border:3px double #ebd7a2;color:#ffebbd;border-radius:50%;width:37px;flex:none;text-align:center;font:17px/37px serif}
- #familyHall .friendRow i{margin-left:auto;font:28px serif}
+ #familyHall button.friendRow{position:relative;width:100%;margin:0 0 11px;min-height:88px;display:flex;align-items:center;gap:clamp(7px,2vw,14px);isolation:isolate;overflow:hidden;padding:11px 12px;border:1px solid var(--foil);background:var(--dye);text-align:left;color:#fff7de;container-type:inline-size}
+ #familyHall .friendRow .inkBand{position:absolute;inset:0;height:100%;width:100%;margin:0;z-index:-2;pointer-events:none;opacity:.46;filter:grayscale(.74);mix-blend-mode:luminosity}
+ #familyHall .friendRow:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(97deg,var(--dye) 4%,transparent 130%),linear-gradient(90deg,#0d101744 40%,transparent 80%)}
+ #familyHall .friendRow b{font:20px/1.45 serif;letter-spacing:.07em;overflow-wrap:anywhere;color:#fff8e7;text-shadow:0 1px 4px #15111f77}
+ #familyHall .friendRow small{display:block;letter-spacing:.15em;font:13px/1.5 serif}
+ #familyHall .friendRow em{box-sizing:border-box;display:grid;place-content:center;border:1px solid var(--foil);color:#fff1ce;border-radius:50%;width:55px;height:55px;flex:none;text-align:center;font:15px/1.16 serif;background:var(--dye)}
+ #familyHall .friendRow i{font:24px serif;color:#fff1ce}
+ #familyHall .friendRow .lineage{width:clamp(44px,21cqw,87px);margin-left:auto;flex:none;color:var(--foil);pointer-events:none;filter:drop-shadow(0 1px 2px #18121e55)}
+ #familyHall .friendRow.fine em{box-shadow:inset 0 0 0 3px var(--dye),inset 0 0 0 4px var(--foil)}
+ #familyHall .friendRow.royal em{background:linear-gradient(145deg,#fffcde,var(--foil) 55%,#c28c4b);color:var(--dye);font-weight:bold}
+ #familyHall .friendRow.royal:after{content:"";position:absolute;inset:4px;pointer-events:none;border:1px solid #ffe39973;border-radius:3px;background:radial-gradient(ellipse at 80% 100%,#ffc34b27,transparent 53%)}
+ #familyHall .friendRow.royal .lineage{width:clamp(48px,24cqw,96px)}
+ @container (max-width:225px){#familyHall .friendRow .lineage{display:none}#familyHall .friendRow i{margin-left:auto}}
  #familyHall .guestLinks{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
  #familyHall .guestLinks button{flex:auto;min-height:44px}
  `
- function friendRow(f,i,number){
-  return '<button type="button" class="friendRow" data-soc="visit" data-num="'+i+'">'+game.banner((number-1)%4*2)+'<em>'+String(number).padStart(2,'0')+'</em><span><b>'+esc(f.name)+jewel(f.badge)+'</b><small>拜訪莊園</small></span><i aria-hidden="true">›</i></button>'
+ const kinDyes=['#424f4d','#675039','#355749','#254961','#443959','#732f35','#51294b','#192844']
+ function kinArt(k){
+  const petal=(n,path)=>Array.from({length:n},(_,j)=>'<path transform="rotate('+360*j/n+' 42 34)" d="'+path+'"/>').join('')
+  const motifs=[
+   '<path d="M7 48 27 28 36 37 52 19 77 48M18 48 31 36M4 53H65M31 58H77"/><circle cx="28" cy="19" r="5"/>',
+   '<path d="M17 57Q50 47 60 12M26 52Q10 46 9 34Q25 40 26 52M36 45Q24 35 28 22Q40 35 36 45M47 35Q38 25 43 14Q52 24 47 35M50 30Q50 15 65 7Q65 23 50 30M43 40Q58 27 72 31Q61 43 43 40M32 49Q46 42 61 50Q45 56 32 49"/>',
+   '<path d="M22 60 48 8M29 43l6 3M39 25l5 3M34 37 60 22M40 26 23 18M23 18Q11 19 6 35Q21 26 23 18M23 18Q22 32 31 37Q31 22 23 18M60 22Q52 29 56 50Q65 37 60 22M60 22Q64 37 80 39Q73 25 60 22"/>',
+   '<path d="M42 52Q30 40 10 42V15Q30 12 42 24Q54 12 74 15V42Q54 40 42 52V24M6 20V47Q28 46 42 55Q56 46 78 47V20M17 21V34M23 22V32M29 23V36M56 23V35M62 21V32M68 21V34"/>',
+   petal(5,'M42 30C23 24 29 7 42 11C55 7 61 24 42 30Z')+petal(10,'M42 31V21')+'<circle cx="42" cy="34" r="5"/>',
+   '<path d="M5 41Q25 39 42 12Q59 39 79 41Q61 47 42 29Q23 47 5 41ZM18 45V53H66V45M10 57H74M42 5V13M28 42V52M56 42V52M36 53V42H48V53M29 15L42 5 55 15"/><circle cx="42" cy="22" r="2"/>',
+   petal(8,'M42 29Q26 21 42 5Q58 21 42 29M42 25L42 14')+petal(8,'M42 31Q39 22 33 14Q44 18 42 31')+'<circle cx="42" cy="34" r="6"/>',
+   petal(8,'M42 28Q32 19 42 8Q52 19 42 28L42 15M33 12L30 5 36 10')+petal(4,'M42 29Q42 16 28 20Q25 35 42 29Z')+'<circle cx="42" cy="34" r="7"/><circle cx="42" cy="34" r="26"/><path d="M3 34H15M69 34H81M42 30L46 34 42 38 38 34Z" fill="currentColor"/>'
+  ]
+  return '<svg aria-hidden="true" class="lineage" viewBox="0 0 84 68" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.35" fill="none">'+motifs[k]+'</svg>'
+ }
+ const kinArts=kinDyes.map((_,k)=>kinArt(k))
+ function friendRow(f,i){
+  const k=Number.isInteger(f.tier)&&levels[f.tier]?f.tier:0
+  const label=levels[k],foil=['#cfccaf','#eac58d','#bfdfbd','#bddfee','#e2c7ec','#ffda94','#ffdda0','#ffe29c'][k]
+  return '<button type="button" class="friendRow'+(k>=3?' fine':'')+(k>=6?' royal':'')+'" style="--dye:'+kinDyes[k]+';--foil:'+foil+'" data-soc="visit" data-num="'+i+'">'+game.banner(k%4*2)+'<em aria-label="門第 '+label+'"><span>'+label.slice(0,2)+(label.length>2?'<br>'+label.slice(2):'')+'</span></em><span><b>'+esc(f.name)+jewel(f.badge)+'</b><small>拜訪莊園</small></span>'+kinArts[k]+'<i aria-hidden="true">›</i></button>'
  }
  async function visitFriend(b,f,run){
   b.disabled=true
@@ -825,10 +849,9 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
      '<form class="hr" id="nameSearch"><input maxlength="24" placeholder="輸入雅名" aria-label="雅名" value="'+esc(query)+'"><button>搜尋</button></form><h3>'+(query?'搜尋結果':'也許投緣')+'</h3>'+
      (dir.rows.map((x,i)=>'<p class="hr"><span>'+esc(x.surname+x.name)+'<br><small>'+esc(x.house)+'</small></span>'+btn('加好友','invite',i)+'</p>').join('')||'<p>暫無符合的公開名帖。</p>')+btn(query?'回到推薦':'換一批','shuffle',0)
    }else{
-    let number=0
     body=r.friends.map((f,i)=>{
      if((page==='list')!==(f.status==='friend'))return ''
-     if(page==='list')return friendRow(f,i,++number)
+     if(page==='list')return friendRow(f,i)
      return '<p class="hr"><span>'+esc(f.name)+'</span><span>'+(f.status==='sent'?'待回覆 '+btn('撤回','remove',i):btn('接受','accept',i)+btn('婉拒','remove',i))+'</span></p>'
     }).join('')||'<p>尚無'+(page==='list'?'好友':'邀請')+'。</p>'
     if(page==='list'&&!number)body+=btn('前往名帖結交好友','shuffle',0)
