@@ -870,7 +870,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
      if(page==='list')return friendRow(f,i)
      return '<p class="hr"><span>'+esc(f.name)+'</span><span>'+(f.status==='sent'?'待回覆 '+btn('撤回','remove',i):btn('接受','accept',i)+btn('婉拒','remove',i))+'</span></p>'
     }).join('')||'<p>尚無'+(page==='list'?'好友':'邀請')+'。</p>'
-    if(page==='list'&&!number)body+=btn('前往名帖結交好友','shuffle',0)
+    if(page==='list'&&!r.friends.some(f=>f.status==='friend'))body+=btn('前往名帖結交好友','shuffle',0)
    }
    frame('<section><h2>好友往來</h2><div class="socNav">'+h+'</div>'+body+'<footer><button id="hReturn">回莊園</button></footer></section>')
    notices.requests=n;paintNotices();updateNotices()
