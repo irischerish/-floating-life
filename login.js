@@ -816,13 +816,13 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
    }
    function home(){
     if(!current())return
-    const spots=['正堂','童房','珍寶閣','書齋','會友亭']
+    const spots=['正堂','童房','書齋','珍寶閣','會友亭']
     showManor(spots,back,cabinet.tier??f.tier??0)
     for(const btn of d.querySelectorAll('[data-spot]'))btn.onclick=async()=>{
      const i=+btn.dataset.spot,title=spots[i]
      if(i===1)return seeBaby(btn,{...f,name,house:profile.house},run,home)
      if(i===0)return room(title,showOwner(profile,cabinet.honor)+(cabinet.honor?'<details><summary>'+badgeInfo(cabinet.honor.badge).name+' · 佩戴中</summary><p>'+badgeInfo(cabinet.honor.badge).story+'</p><small>取得日期　'+honorDate(cabinet.honor.awarded)+'</small></details>':'')+(profile.motto?empty(esc(profile.motto)):'')+box('畫像長廊',gallery(cabinet.lives.map(x=>JSON.parse(x.entry)))))
-     if(i===2)return room(title,displayCase(cabinet.relics))
+     if(title==="珍寶閣")return room(title,displayCase(cabinet.relics))
      if(i===4){
       btn.disabled=true
       let ties
@@ -915,9 +915,9 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
    find('#returnStone').onclick=()=>d.close()
   }
   function home(){
-   showManor(['正堂',null,'珍寶閣'],null,tier)
+   showManor(['正堂',null,null,'珍寶閣'],null,tier)
    find('[data-spot="0"]').onclick=()=>room('正堂',showOwner(p,badge?{badge}:null)+(p.motto?'<p class="poem">'+esc(p.motto)+'</p>':''))
-   find('[data-spot="2"]').onclick=()=>room('珍寶閣',displayCase(relics))
+   find('[data-spot="3"]').onclick=()=>room('珍寶閣',displayCase(relics))
   }
   function room(title,body){
    paint('<h2>'+esc(p.house)+' · '+title+'</h2>'+body+'<button id="stoneCourt">回到庭院</button>')
