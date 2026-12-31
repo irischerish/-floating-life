@@ -34882,7 +34882,7 @@ ${V() ? "門房見是女子，面露難色；見你備了束脩，又遞上家�
 			l
 		);
 	}
-	function wN(e) {
+	function wN(e) { if(e.pending[0]?.kind==="couple"&&e.pending[0].st==="gate"){n=e;const v=e.pending[0];v.st="main";$p(v,G.couple.pick(v,G.couple.auto()))}
 		n = e;
 		const t = e.pending[0];
 		if (!t || t.t !== "scene") return null;
@@ -43582,7 +43582,7 @@ if(boundReg(e))return {ok:false,why:nfStop};
 				return w < 3 ? 0 : w < 12 ? 1 : 2;
 			},
 			d = (w, j, _) => {
-				let A = _ + (r(j) ? 2 : 0) + ((s[w.tod] || []).includes(j) ? 1 : 0);
+				let A = _ + (r(j) ? 2 : 0);
 				return (
 					n.spouse && n.spouse.aff >= 90 && (A = Math.max(1, Math.round(A / 2))),
 					D(A),
@@ -43592,6 +43592,7 @@ if(boundReg(e))return {ok:false,why:nfStop};
 			},
 			g = (w, j, _, A) => (u() === 0 ? j : u() === 1 ? _ : A);
 		((G.couple = {
+            auto:()=>$(["dawn","noon","night"]),
 			name: () => (idCtx().t === "kh" ? "帳中夫妻" : idCtx().inPal ? "宮中夫妻" : idCtx().lord ? "府中夫妻" : "家中夫妻"),
 			quiet: 1,
 			scene: () => `${l()}在${V() ? "堂前" : "屋內"}，見你得閒，便停下了手邊的事。`,
@@ -67601,7 +67602,7 @@ const Xn=e=>(e.a0??e.age0??Math.max(0,n.age-(n.year-(e.y??n.year))))+(n.year-(e.
 		return (
 			l("lantern", "同遊", "一同賞燈逛廟會（4 兩）", 4, () => {
 				const u = tv(i, "lantern");
-				return (f(3 + u[0]), a("health", 1), `你們趁著夜色出了門，街上燈火如晝，賣糖人的、猜燈謎的擠成一團。${u[1]}`);
+				return (f(3 + u[0]), a("health", 1), `你們相攜出了門，街上花燈高掛，賣糖人的、猜燈謎的擠成一團。${u[1]}`);
 			}),
 			l(
 				"token",
@@ -67612,7 +67613,7 @@ const Xn=e=>(e.a0??e.age0??Math.max(0,n.age-(n.year-(e.y??n.year))))+(n.year-(e.
 					const u = tv(i, "token");
 					return (f(4 + u[0]), b("art", 0.8), `你花了幾個晚上，親手做了一件小物件。${u[1]}`);
 				},
-				e.tod !== "night" ? "夜裡更宜" : "",
+				"",
 			),
 			l("surprise", "心意", "備一個小小的驚喜（10 兩）", 10, () => {
 				const u = tv(i, "surprise");
@@ -67632,15 +67633,15 @@ const Xn=e=>(e.a0??e.age0??Math.max(0,n.age-(n.year-(e.y??n.year))))+(n.year-(e.
 						`你們提著點心上門拜望，兩家人坐在一處說了半日話。${u[1]}`
 					);
 				},
-				e.tod !== "noon" ? "白日出門為宜" : "",
+				"",
 			),
 			l(
 				"read",
 				"夜話",
 				"並肩讀書抄書",
 				0,
-				() => (f(3), b("mind", 1), `你們點起一盞燈，各執一卷，偶爾抬頭對視一笑。${s}念到好句子，會輕輕推你一下。`),
-				e.tod !== "night" ? "夜裡才有這份靜" : n.mind < 20 ? "識的字還不夠" : "",
+				() => (f(3), b("mind", 1), `你們各執一卷，並肩坐下，偶爾抬頭對視一笑。${s}念到好句子，會輕輕推你一下。`),
+				n.mind < 20 ? "識的字還不夠" : "",
 			),
 			n.flags.lfQuarrelDay != null &&
 				n.age - n.flags.lfQuarrelDay <= 2 &&
@@ -86671,6 +86672,7 @@ ${r.name}輕輕嘆了口氣，像是被說中了心事。`
 		return !!(e && n.age >= 18 && (e.age == null || e.age >= 18));
 	}
 	function Sw(e, t) {
+ e.tod="night";
 		const r = n.spouse;
 		((r.memo = r.memo || []),
 			(r.mood = r.mood == null ? 55 : r.mood),
@@ -146649,7 +146651,19 @@ o = an(nm,g,J==="sect"&&!boss&&e.flags.wl?.sect==="jingyue"?"同門師姊妹":r,
 		khSm: ["在火邊搖著鼓", "閉著眼睛念念有詞", "正在曬草藥"],
 		khLc: ["在河邊飲馬", "背著弓走過", "蹲在地上看獸跡"],
 	};
-	function whoAll(e) {
+	function whoAll(e){
+        const roster=naturalVisitors(e),calls=e.flags.smn;
+        if(!calls||calls.y!==e.year||e.jail>0)return roster;
+        const guests=[],place=todHome();
+        for(const [key,mark] of Object.entries(calls.k||{}).reverse()){
+            const [kind,j]=key.split(":"),i=+j,
+              o=kind==="net"?e.net?.[i]:kind==="kid"?e.kids?.[i]:kind==="sib"?e.fam?.sibs?.[i]:kind==="conc"?e.concs?.[i]:["mother","father"].includes(kind)?e.fam?.[kind]:e[kind];
+            if(!mark||!o||o.dead||o.alive===false||o.alive===0||o.gone||kinBlocked(e,key)||mark.name&&mark.name!==o.name)continue;
+            guests.push({key,kind,i,pl:place,called:true,name:o.name,g:o.g||(["mother","conc"].includes(kind)?"f":"m"),age:kind==="net"?Xn(o):o.age,looks:o.looks,aff:o.aff??50,note:"應邀相見"});
+        }
+        return guests.concat(roster.filter(r=>!guests.some(g=>g.key===r.key)));
+    }
+    function naturalVisitors(e) {
 		n = e;
 		wkEnsure(e);
 		const PAL = typeof wq == "function" ? wq(e) : null,
@@ -147024,16 +147038,16 @@ if(kinBlocked(e,key))return;
 				const Z = f.concat(w, o),
 					sk = seekOn(),
 					T = sk && Z.find((r) => r.key === sk.key),
-					O4 = Z.slice(0, 4);
-				T && !O4.includes(T) && (O4[3] = T);
-				return O4;
+					O4 = Z.filter(r=>!r.called).slice(0,4);
+				T && !T.called && !O4.includes(T) && (O4[O4.length-1] = T);
+				return Z.filter(r=>r.called).concat(O4);
 			}
-			const visible = R.slice(0, 10), sought = seekOn();
+			const visible = R.filter(r=>!r.called).slice(0,10), sought = seekOn();
 			if (sought && sought.pl === pl && R.length > 10) {
 				const person = R.find(r => r.key === sought.key);
-				if (person && !visible.includes(person)) visible[9] = person;
+				if (person && !person.called && !visible.includes(person)) visible[visible.length-1] = person;
 			}
-			return visible;
+			return R.filter(r=>r.called).concat(visible);
 		} catch (t) {
 			return [];
 		}
@@ -155122,7 +155136,7 @@ function evMg() {
 		return { hint: !!(ch.hint && !ch.hintOk), log: ch.log, left: Math.max(0, window.FSLCHAT.T - ch.turn), mult: xa[Math.max(0, t.tier)].m };
 	}
 	// 家中夜話（2026-12-19）：家中夫妻選「夜裡」時改成談心；原本的事放在屋裡的東西上
-	const HC_HS = { lamp: ["燈下", ["chat", "recall", "worry", "plan", "listen", "care"]], tea: ["奉茶", ["tea"]], brush: ["筆墨", ["poem"]], box: ["小匣", ["gift"]], abacus: ["家務", ["cook", "mend", "acct", "tidy"]], scroll: ["家中大事", ["elder", "kids"]], window: ["出門走走", ["stroll", "market", "view"]] };
+	const HC_HS = { lamp: ["談心", ["coax","apology","chat", "recall", "worry", "plan", "listen", "care"]], tea: ["奉茶", ["tea"]], brush: ["筆墨", ["poem","read"]], box: ["小匣", ["gift","token","surprise"]], abacus: ["家務", ["cook", "mend", "acct", "tidy"]], scroll: ["家中大事", ["elder", "kids"]], window: ["出門走走", ["stroll", "market", "view","home","lantern"]] };
 	// 能進「家中夫妻」時，陪伴、贈禮、促膝長談都收進去；求子的事放在裡間的帳幔
 	var hcKidNow = 0;
 	function cpOk() {
@@ -155907,7 +155921,10 @@ function evMg() {
 			MAP = pc ? PC_HS : HC_HS,
 			who = pcTgt(t);
 		Object.keys(MAP).forEach((k) => (hs[k] = { t: MAP[k][0], ops: MAP[k][1].map((id) => ops[id]).filter(Boolean) }));
-		pc || (hs.bed = { t: "裡間", kid: hcKidList(e0) });
+		if(!pc){
+         hs.bed={t:"裡間",kid:hcKidList(e0)};
+         hs.all={t:"夫妻相伴",ops:Object.values(ops)};
+        }
 		n = e0;
 		const role = pc ? (t.rel === "sxm" || t.rel === "sxp" ? who.role : t.rel === "emp" ? "聖上" : t.rel === "df" ? "對食" : t.rel === "hou" ? CSL[who.lv] || "妃嬪" : t.rel === "hs" ? "側夫（外宅）" : t.rel === "fling" || t.rel === "ws" ? "外室" : who.g === "m" ? "側夫" : "妾室") : hcSpRole(who);
 		return { hint: !!(hc.hint && !hc.hintOk), kh: idCtx().t === "kh", pc, rel: t.rel || "", ci: pc ? (n.concs || []).indexOf(who) : -1, role, tod: t.tod || "night", anim: hc.anim || null, log: hc.log, left: Math.max(0, window.FSLCHAT.T - hc.turn), ta: who.g === "m" ? "他" : "她", sp: { name: who.name, g: who.g || (n.gender === "m" ? "f" : "m"), age: pcAge(who), rank:who.lv??0, looks: who.looks, aff: who.aff || 0 }, joy: Math.min(100, t.joy || 30), slots: t.slots, hs };
@@ -245872,7 +245889,7 @@ if(kinBlocked(e,k))return peek?null:{ok:0,why:kinStop};
 				if (n.jail > 0) return { ok: 0, why: "身陷囹圄，見不了人" };
 				if (done) return { ok: 0, why: "今年已經見過了" };
 				const S2 = (n.flags.smn = S || { y: n.year, k: {} });
-				((S2.k[k] = 1), (n.done.smn = (n.done.smn || 0) + 1));
+				((S2.k[k] = {name:o.name}), (n.done.smn = (n.done.smn || 0) + 1));
 				const nm = o.name,
 					text = o.emperor
 						? `你遣人去乾清宮傳話。${nm}下了朝，換了常服，過來給你請安。`
@@ -246543,7 +246560,7 @@ body:has(#ssDialog[open]){overflow:hidden}
 #cotRoom .cotMenu:has([data-do^=old-]){max-height:31dvh;overflow:auto;grid-template-columns:repeat(2,1fr)}
 #cotRoom .cotActions{position:sticky;bottom:0;background:#faf1dd}
 @media(prefers-reduced-motion:reduce){#cotRoom *{animation:none!important}}
-</style><link rel="stylesheet" href="./ink229.css"><style>html body .paper.lwstack p,html body .paper.lwstack p *{color:#3d291b!important;opacity:1!important;-webkit-text-fill-color:#3d291b!important}.letterRoute{margin:14px 0;padding:10px 12px;border-left:2px solid #bb9657;background:rgba(174,148,80,.11);line-height:1.8}</style><script src="./paint230.js?v=255"></script><script defer src="./vault.js?v=296"></script><script defer src="./login.js?v=302"></script><script src="./fsl-230-ui.js?v=297"></script>
+</style><link rel="stylesheet" href="./ink229.css"><style>html body .paper.lwstack p,html body .paper.lwstack p *{color:#3d291b!important;opacity:1!important;-webkit-text-fill-color:#3d291b!important}.letterRoute{margin:14px 0;padding:10px 12px;border-left:2px solid #bb9657;background:rgba(174,148,80,.11);line-height:1.8}</style><script src="./paint230.js?v=255"></script><script defer src="./vault.js?v=296"></script><script defer src="./login.js?v=302"></script><script src="./fsl-230-ui.js?v=303"></script>
 <script>
 /* 數字鍵：1 本年、2 外出、3 自身、4 名冊、5 年表、6 過年；面板開著時改選選項 */
 document.addEventListener("keydown", function (ev) {
@@ -246701,4 +246718,64 @@ figure.swallowAward{display:flex;align-items:flex-start;gap:12px;border-block:1p
 figure.swallowAward>img{flex:none;width:clamp(50px,16vw,72px);height:auto;object-fit:contain;filter:drop-shadow(0 2px 2px #4e300c35)}
 figure.swallowAward figcaption{font:15px/1.75 var(--serif);color:inherit}
 figure.swallowAward strong{font-size:18px;letter-spacing:.12em;color:var(--gold)}
+</style><style>#ssDialog{--lake:url(./stone-tall.webp) 50% 77%/cover no-repeat;--sx:50%;--sy:54%;position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border-radius:0;background:#f9efe0}
+#ssDialog:before,#ssDialog.plum:before{content:"";inset:0;opacity:1;transform:none;filter:none;background:var(--lake)}
+#ssDialog:after{display:none}
+#ssDialog.plum .ssShrine{width:100%;height:100%;inset:0;mask:none;background:none;isolation:isolate}
+#ssDialog.plum .ssShrine:before{inset:0;background:var(--lake);transform-origin:var(--sx) var(--sy)}
+#ssDialog.plum .ssShrine:after{inset:0;z-index:0;background:linear-gradient(#fff3df99,transparent 30%,transparent 62%,#132e3099 78%,#0d302fed)}
+#ssDialog.plum .ssTitle{position:absolute;z-index:1;top:max(12dvh,calc(60px + env(safe-area-inset-top)));color:#253e39;font:500 clamp(30px,5.2dvh,56px)/1.2 var(--serif,serif);letter-spacing:.3em;text-indent:.3em;text-shadow:0 1px 10px #fff9ec}
+#ssDialog.plum .ssTitle small{font-size:clamp(13px,1.9dvh,20px);color:#744729;letter-spacing:.24em;margin-top:.65em}
+#ssDialog.plum .ssTitle small:before,#ssDialog.plum .ssTitle small:after{content:"";display:inline-block;vertical-align:middle;width:1.6em;height:1px;background:#b18d58;margin:0 .6em}
+#ssDialog.plum header,#ssDialog header{width:100%;padding:calc(10px + env(safe-area-inset-top)) 3vw 0;margin:0;gap:3px;background:none}
+#ssDialog header button,#ssDialog.plum header button,#ssDialog header .ssBal{border:1px solid #a7875380;border-radius:30px;background:#fff9e9e6;box-shadow:0 2px 9px #70421912;color:#393025;font-size:clamp(13px,3.65vw,17px);padding:5px clamp(7px,2vw,18px);min-height:40px;white-space:nowrap}
+#ssDialog header .ssBal{display:flex;gap:6px;align-items:center;letter-spacing:0}
+#ssDialog header .ssBal b{font-size:1.2em}
+#ssDialog.plum .ssFoot{bottom:calc(1.6dvh + env(safe-area-inset-bottom));width:min(96%,470px);max-height:calc(100dvh - 75px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;padding:5px}
+#ssDialog.plum .ssFoot p{color:#fff5d9;text-shadow:0 1px 5px #0c2828,0 0 7px #102c2c;letter-spacing:.06em;font-size:clamp(13px,1.95dvh,17px);margin:0 0 1.35dvh}
+#ssDialog.plum .ssFoot .ssControls button{background:linear-gradient(125deg,#fffbed,#f0dab1);border:1px solid #b18d52;outline:1px solid #ba915d9e;border-radius:15px 4px;color:#493920;box-shadow:0 3px 12px #29180c22;min-height:55px;font-size:clamp(18px,2.6dvh,25px);padding:7px 2px}
+#ssDialog.plum .ssFoot .ssControls .ssRed{background:linear-gradient(135deg,#38726c,#153f40);color:#ffedc3;outline-color:#efcb8b96;border-color:#dbba7c}
+#ssDialog.plum .ssFoot button:disabled{opacity:.83;filter:grayscale(.82)}
+#ssDialog.plum .ssFoot .ssControls small{margin-top:2px;font-size:14px}
+#ssDialog.plum .ssLinks{margin-top:1dvh;gap:7px}
+#ssDialog.plum .ssLinks button{color:#fff5db;font-size:clamp(14px,1.95dvh,17px);padding:4px 10px}
+#ssDialog.plum .ssFoot .pairUse{border-radius:30px;min-height:35px;padding:4px 15px;font-size:14px;display:inline-flex;margin:0 3px 7px}
+#ssDialog.plum .ssFoot .pairUse .pairIcon{width:22px;height:22px}
+#ssDialog.plum .plumLight{left:var(--sx);top:var(--sy);z-index:2}
+#ssDialog.plum .ssCast .plumLight{animation:stoneBloom 1.34s both}
+@keyframes stoneBloom{0%{opacity:.4}45%{scale:3}100%{scale:70;opacity:1;background:#fff6df}}
+#ssDialog .ssBoard{background:#fcf5e6db;backdrop-filter:blur(7px)}
+@media(orientation:landscape){
+ #ssDialog{--lake:url(./stone-wide.webp) 65% 50%/cover no-repeat;--sx:67%;--sy:49%;--column:25%}
+ #ssDialog.plum .ssShrine:after{background:linear-gradient(90deg,#fff9ed9e,#fff9ed77 39%,transparent 55%)}
+ #ssDialog.plum .ssTitle{left:var(--column);translate:-50% 0;top:clamp(80px,26dvh,34dvh);font-size:min(5.4vw,8dvh);letter-spacing:.32em;text-indent:.32em}
+ #ssDialog.plum .ssTitle small{margin-top:1.2em;font-size:min(1.65vw,2.3dvh)}
+ #ssDialog.plum .ssFoot{width:min(46vw,510px);left:var(--column);top:48%;bottom:auto;max-height:50dvh}
+ #ssDialog.plum .ssFoot p,#ssDialog.plum .ssLinks button{color:#422d21;text-shadow:0 0 5px #fff9e8}
+ #ssDialog.plum .ssFoot p{margin-bottom:2dvh}
+ #ssDialog.plum .ssFoot .ssControls button{min-height:clamp(56px,10dvh,100px)}
+ #ssDialog.plum .ssLinks{margin-top:2dvh}
+ #ssDialog.plum .ssFoot:has(.pairUse){top:44%;max-height:55dvh}
+ #ssDialog.plum header,#ssDialog header{padding:calc(2.7dvh + env(safe-area-inset-top)) 3vw 0}
+ #ssDialog .ssBoard .ssFocus{display:grid;grid-template-columns:1.15fr 1fr;grid-template-rows:1fr 1fr;column-gap:4vw;max-width:1050px;margin:auto;padding:0;align-content:center}
+ #ssDialog .ssBoard .ssFocus>.ssCard{grid-row:1/3;justify-self:end;max-width:100%}
+ #ssDialog .ssBoard .ssFocus>.ssNote{align-self:end;justify-self:start;text-align:left;border-left:2px solid #b69c6d;padding:14px 20px;background:#fff9ebbd}
+ #ssDialog .ssBoard .ssFocus>.ssControls{align-self:start;justify-content:flex-start;flex-wrap:wrap}
+}
+@media(orientation:landscape) and (max-height:600px){
+ #ssDialog.plum .ssTitle{top:20%;font-size:7dvh}
+ #ssDialog.plum .ssTitle small{font-size:12px;margin-top:.5em}
+ #ssDialog.plum .ssFoot,#ssDialog.plum .ssFoot:has(.pairUse){top:39%;max-height:60dvh}
+ #ssDialog.plum .ssFoot p{font-size:13px;margin-bottom:4px}
+ #ssDialog.plum .ssLinks{margin-top:0}
+ #ssDialog.plum .ssFoot .ssControls button{padding:4px 0;min-height:45px;font-size:16px}
+}
+@media(orientation:portrait) and (max-height:740px){
+ #ssDialog.plum .ssFoot{bottom:env(safe-area-inset-bottom)}
+ #ssDialog.plum .ssFoot .ssControls button{padding:4px}
+ #ssDialog.plum .ssLinks{margin-top:0}
+}
+@media(prefers-reduced-motion:reduce){#ssDialog.plum .ssCast .plumLight{animation:none}}
+.chfull .kicker .allCouple{float:right;color:var(--ink);background:var(--paper);border:1px solid var(--gold,#af8849);border-radius:22px;padding:3px 16px;font:inherit;cursor:pointer}
+.chfull .chpop:has([data-s]){max-height:65dvh;overflow-y:auto}
 </style></body></html>
