@@ -690,8 +690,8 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
  const roomPositions=[[50,19],[20,31],[80,31],[21,57],[79,54],[69,86],[30,86]]
  const yardType=tier=>tier===0?0:tier<3?1:tier<6?2:3
  const yardPoints=[
-  [[50,35],[21,20],[79,20],[21,58],[79,60],[46,76]],
-  [[50,39],[20,33],[80,33],[20,72],[80,67],[49,83]]
+  [[50,35],[21,20],[79,20],[21,58],[79,60],[46,76],[22,76]],
+  [[50,39],[20,33],[80,33],[20,72],[80,67],[49,83],[30,84]]
  ]
  function loadManor(){
   const map=find('.courtyard .estateMap')
@@ -699,7 +699,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
   const tier=+map.dataset.tier, style=yardType(tier),wide=manorView.matches
   const url='./'+(style===3?'courtyard':'yard'+style)+(wide?'-wide':'')+'.webp'
   if(style!==3)for(const button of map.querySelectorAll('[data-spot]')){
-   const [x,y]=yardPoints[+wide][button.dataset.spot]
+   const [x,y]=yardPoints[+wide][button.dataset.spot] || roomPositions[button.dataset.spot] || [50,50]
    button.style.setProperty('left',x+'%','important')
    button.style.setProperty('top',y+'%','important')
   }
