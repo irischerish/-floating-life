@@ -1887,6 +1887,45 @@ html:not(.lt) #familyHall{
 @media(max-width:420px) and (orientation:portrait){
  #familyHall>.courtyard .estateMap{width:clamp(100cqw,66.67cqh,118cqw)}
 }
+
+/* 莊園閱讀頁：正文用黑體，題字用宋體。 */
+#familyHall{
+ --hall-heading:"Noto Serif TC","Songti TC","Source Han Serif TC","PMingLiU",serif;
+ --hall-text:"PingFang TC","Noto Sans TC","Microsoft JhengHei","Noto Sans CJK TC",system-ui,sans-serif;
+ --room-card:#fffaf0;--room-text:#393327;--room-sub:#675841;--room-line:#d7c8a7;
+ --room-title:#28534b;--room-button:#e6eee5;--room-inset:#f6efdf;
+ font-family:var(--hall-text);font-size:max(16px,var(--fs,16px));line-height:1.82
+}
+html:not(.lt) #familyHall{
+ --room-card:#243431;--room-text:#eee8d9;--room-sub:#c8c5b7;--room-line:#52635b;
+ --room-title:#e9ce98;--room-button:#344a43;--room-inset:#1b2a28
+}
+#familyHall :is(.hallLintel b,h2,h3,.manorPlaque){font-family:var(--hall-heading);font-weight:600}
+#familyHall>section.gardenRoom:not(.courtyard,.relicRoom,#baz){
+ --jade:var(--room-title);--sub:var(--room-sub);--edge:var(--room-line);
+ background:var(--room-inset);color:var(--room-text);--page:var(--room-inset);
+ letter-spacing:.025em;padding:clamp(12px,3vw,24px)
+}
+#familyHall>section.gardenRoom .kinbox{
+ --page:var(--room-card);background:var(--room-card);color:var(--room-text);
+ border:1px solid var(--room-line);border-radius:11px;margin:12px auto;padding:16px 18px;
+ text-align:start;line-height:1.85
+}
+#familyHall>section.gardenRoom .kinbox h3{margin:0 0 .48em;padding:0;font-size:1.13em;letter-spacing:.13em}
+#familyHall>section.gardenRoom details{
+ background:var(--room-inset);color:var(--room-text);border:1px solid var(--room-line);
+ padding:10px 14px;margin:9px auto;border-radius:7px;text-align:start
+}
+#familyHall>section.gardenRoom :is(summary,small,label){font-family:var(--hall-text);line-height:1.75}
+#familyHall>section.gardenRoom .kinbox p{margin:.45em 0;text-wrap:pretty}
+#familyHall>section.gardenRoom button:not(.main){
+ font-family:var(--hall-text);font-weight:500;color:var(--room-text);background:var(--room-button);
+ border-color:var(--room-line);min-height:42px;line-height:1.55
+}
+#familyHall>section.gardenRoom button:disabled{opacity:1;background:var(--room-inset);color:var(--room-sub);border-style:dashed;cursor:default}
+#familyHall>section.gardenRoom .kinbox button:only-of-type{display:block;margin:12px auto 0}
+#familyHall>section.gardenRoom .vacant{color:#605032}
+#familyHall>section.gardenRoom .roundMeal{color:#fff3dc}
 `
  function onlineAttach(){
   const home=document.querySelector('#stoneCover')
