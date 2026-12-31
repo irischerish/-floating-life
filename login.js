@@ -698,10 +698,24 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
  }
  manorView.addEventListener('change',loadManor)
  loadManor()
+ // 房名隨拜訪身分變動，圖案跟房名走。
+ const manorGlyphs={
+  '正堂':'M2 10Q8 9 12 3Q16 9 22 10L19 12H5ZM12 2V4M6 13V20M18 13V20M3 21H21M10 20V15H14V20',
+  '童房':'M3 12H21Q20 19 12 19Q4 19 3 12ZM6 12Q6 5 12 5V12M12 5L8 12M3 19Q12 24 21 19M17 4V8M15 6H19',
+  '月老祠':'M15 2A9 9 0 1 0 22 12Q13 14 15 2ZM4 20C1 13 12 14 12 18C12 22 21 23 21 18C21 13 12 15 12 18Q9 23 4 20Z',
+  '珍寶閣':'M2 9L7 4H17L22 9L12 21ZM2 9H22M7 4L9 9L12 21L15 9L17 4M9 9L12 4L15 9',
+  '會友亭':'M4 11H17Q17 19 11 19H10Q4 19 4 11ZM17 12Q24 10 20 15L16 16M3 21H18M8 8C5 5 11 5 8 2M13 8C11 6 15 5 14 3',
+  '書齋':'M2 5Q7 3 12 7Q17 3 22 5V19Q17 17 12 21Q7 17 2 19ZM12 7V21M5 9L9 10M15 10L19 9M5 13L9 14M15 14L19 13',
+  '去市集':'M3 9L5 4H19L21 9Q19 14 15 10Q12 14 9 10Q5 14 3 9ZM5 12V20H19V12M10 20V15H14V20M2 21H22M9 10L10 4M15 10L14 4'
+ }
+ function plaque(name){
+  const path=manorGlyphs[name]
+  return '<span class="manorPlaque">'+(path?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+path+'"/></svg>':'')+esc(name)+'</span>'
+ }
  function showManor(labels,back){
   frame('<section class="courtyard"><div class="estateMap" style="visibility:hidden"><img alt="" fetchpriority="high">'+labels.map((name,i)=>{
    const [x,y]=roomPositions[i]
-   return name?'<button data-spot="'+i+'" style="left:'+x+'%;top:'+y+'%"><span>'+name+'</span></button>':''
+   return name?'<button data-spot="'+i+'" style="left:'+x+'%;top:'+y+'%">'+plaque(name)+'</button>':''
   }).join('')+'</div><button hidden id="retryArt">重新載入莊園</button></section>')
   if(back)find('#hClose').onclick=back
   loadManor()
@@ -1448,6 +1462,101 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
  }
  window.addEventListener('fslIdentity',refreshGate)
  d.addEventListener('close',refreshGate)
+ css.textContent+=`
+/* 莊園 · 青瓦、月白、舊金 */
+#familyHall{
+ --jade:#28554f;--brass:#94713d;--mist:#e5ece2;--edge:#beab83;
+ --page:var(--paper,#fbf7ee);--writing:var(--ink,#392f23);--sub:var(--ink2,#675945);
+ font-family:var(--serif,"Noto Serif TC",serif);font-size:var(--fs,16px);line-height:1.85;
+ color:var(--writing);scroll-padding-top:86px;
+ background:linear-gradient(90deg,#e9e1cdad,#f5f0e5e8 26% 74%,#dddcc6aa),url(./moon.png) center/cover
+}
+html:not(.lt) #familyHall{
+ --jade:#acd3c3;--brass:#e4c38d;--mist:#213b37;--edge:#776749;
+ background:linear-gradient(115deg,#102221ec,#172622fa 65%,#10221fea),url(./moon.png) center/cover
+}
+#familyHall .hallLintel{
+ background:color-mix(in srgb,var(--page) 94%,transparent);padding:10px 14px;
+ border-block:1px solid var(--edge);box-shadow:0 3px 14px #2015080c;
+ grid-template-columns:minmax(72px,auto) minmax(0,1fr) 76px;gap:6px
+}
+#familyHall .hallLintel b{font-family:inherit;font-size:clamp(17px,4.6vw,23px);color:var(--jade);overflow-wrap:anywhere;letter-spacing:.14em}
+#familyHall .hallLintel:after{content:"";width:31px;height:31px;justify-self:end;margin-right:8px;background:var(--brass);mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke='black'%3E%3Ccircle cx='16' cy='16' r='14'/%3E%3Cpath d='M2 17Q8 18 16 8Q24 18 30 17L26 20H6ZM16 5V9M9 20V26M23 20V26M14 20V28M18 20V28M6 26H26'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+#familyHall .hallLintel #hClose{background:transparent;color:var(--jade);border:1px solid var(--edge);box-shadow:none;min-width:0;padding:0 10px;border-radius:6px;font-weight:500}
+#familyHall>section:not(.courtyard,.relicRoom,#baz,[role]){
+ background:var(--page);padding:clamp(16px,3vw,38px);margin:16px auto 30px;
+ border:1px solid var(--edge);border-radius:6px;box-shadow:0 7px 30px #211b1010,inset 0 0 0 4px var(--page),inset 0 0 0 5px color-mix(in srgb,var(--edge) 48%,transparent);
+ overflow-wrap:anywhere
+}
+#familyHall>[role=alert]:empty{display:none}
+#familyHall>[role=alert]:not(:empty){background:#fff6e5;padding:12px 20px}
+#familyHall>section:not(.courtyard,.relicRoom,#baz) :is(h2,h3,summary){color:var(--jade)}
+#familyHall>section:not(.courtyard,.relicRoom,#baz) :is(small,label){color:var(--sub)}
+#familyHall>section:not(.courtyard,.relicRoom,#baz) h3{
+ padding:0 0 .35em;display:flex;align-items:center;gap:.6em;border-bottom:0;margin:1.3em 0 .35em;line-height:1.55
+}
+#familyHall>section:not(.courtyard,.relicRoom,#baz) h3:before{content:"";width:7px;height:7px;border:1px solid var(--brass);transform:rotate(45deg);box-shadow:inset 0 0 0 2px var(--page);background:var(--brass);flex:none;margin-left:3px}
+#familyHall>section:not(.courtyard,.relicRoom,#baz) h3:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--edge),transparent)}
+#familyHall .owner{
+ position:relative;isolation:isolate;padding:clamp(13px,2.8vw,32px);border-radius:7px;margin:0 0 16px;
+ border:1px solid #b7a073;background:linear-gradient(90deg,#f9f4e6 0%,#fbf3e1dc 47%,#f9eed343),url(./moon.png) center 53%/cover;color:#443827;
+ box-shadow:inset 0 0 0 4px #fff7e27a,inset 0 0 0 5px #a681494d
+}
+#familyHall>section .owner h2,#familyHall>section .owner small{color:#214840!important}
+#familyHall .owner .portrait{width:clamp(76px,21vw,112px);min-width:0;height:auto;aspect-ratio:4/5;border-radius:50% 50% 4px 4px / 40% 40% 4px 4px;box-shadow:0 2px 7px #59371333}
+#familyHall .owner .sealMark{background:#fff8e8de;font-size:15px;line-height:1.25}
+#familyHall .hallChips{display:grid;grid-template-columns:repeat(auto-fit,minmax(26%,1fr));gap:8px}
+#familyHall .hallChips button,#familyHall .socNav button{border-radius:5px;padding:7px 2px;min-height:44px;font-family:inherit;color:var(--jade);border-color:var(--edge);background:var(--mist)}
+#familyHall .hallChips button[aria-expanded=true],#familyHall .socNav button.main,#familyHall button.main{color:#fff6df;background:linear-gradient(110deg,#214d49,#34645b);border-color:#b59b66}
+#familyHall .poem{color:var(--jade);background:linear-gradient(90deg,var(--mist),transparent);border-left:2px solid var(--edge);letter-spacing:.08em}
+#familyHall #familyInfo,#familyHall .mailDraft,#familyHall .mailNote,#familyHall .honorCase{background:#faf5e9;color:#413322;border:1px solid #c9b994;padding:16px;border-radius:6px}
+#familyHall>section :is(.honorCase,.mailDraft,.mailNote,#familyInfo) :is(small,label,summary,h3){color:#43554d!important}
+#familyHall>section .friendRow small{color:#f8e2ad!important}
+#familyHall .friendRow{border-radius:6px;box-shadow:0 3px 10px #25190f17}
+#familyHall button:focus-visible,#familyHall summary:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+#familyHall:has(>.courtyard){background:#eae2cf}
+#familyHall>#hClose{border-radius:6px;background:#fff9e9d9;border:1px solid #af9565;box-shadow:inset 0 0 0 3px #fff8e2a8,0 3px 10px #332a2030}
+#familyHall>.courtyard .estateMap button{display:flex;justify-content:center;align-items:end;touch-action:manipulation}
+#familyHall>.courtyard .estateMap button .manorPlaque{
+ position:relative;display:inline-flex;align-items:center;gap:.35em;flex:none;
+ color:#fffae9;background:linear-gradient(110deg,#193632f7,#29554ef7);
+ padding:.32em .78em;line-height:1.45;letter-spacing:.08em;font-family:var(--serif,serif);
+ font-size:clamp(14px,3.7vw,18px);border:1px solid #edd9a7;border-radius:7px 2px;
+ box-shadow:0 3px 10px #251b1360,inset 0 0 0 2px #233933,inset 0 0 0 3px #ffe5a653;
+ transition:transform .23s ease,box-shadow .23s ease
+}
+#familyHall>.courtyard .estateMap [data-spot="5"] .manorPlaque{background:linear-gradient(115deg,#753d31,#9b5542);box-shadow:0 3px 10px #251b1360,inset 0 0 0 2px #753d31,inset 0 0 0 3px #ffe5a653}
+#familyHall .manorPlaque svg{width:1.23em;height:1.23em;color:#f3d596;flex:none}
+#familyHall .estateMap button:disabled{opacity:1}
+#familyHall .estateMap button:disabled .manorPlaque{filter:grayscale(.95);opacity:.87}
+#familyHall>.courtyard .estateMap button:focus-visible{outline:none}
+#familyHall>.courtyard .estateMap button:focus-visible .manorPlaque{outline:3px solid #fff1b9;outline-offset:3px}
+@media(hover:hover){
+ #familyHall>.courtyard .estateMap button:enabled:hover .manorPlaque{transform:translateY(-3px);box-shadow:0 3px 15px #3a250870,0 0 0 2px #f6e1a5}
+ #familyHall .hallChips button:hover{border-color:var(--brass);text-decoration:underline;text-underline-offset:4px}
+}
+@media(orientation:landscape){
+ #familyHall>.courtyard .estateMap button .manorPlaque{font-size:clamp(13px,1.25vw,20px)}
+}
+@media(max-width:680px){
+ #familyHall>section:not(.courtyard,.relicRoom,#baz,[role]){margin:8px auto 16px;border-inline:0;padding:18px 15px}
+ #familyHall .owner{gap:10px}
+ #familyHall .owner h2{font-size:20px}
+ #familyHall .hallChips button{font-size:14px}
+}
+@media(max-width:360px){
+ #familyHall>.courtyard .estateMap button .manorPlaque{padding:.32em .55em;font-size:13px}
+ #familyHall .owner .sealMark{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){#familyHall>.courtyard .estateMap button .manorPlaque{transition:none}}
+#familyHall :is(#baz,.relicRoom){color:#3a3429}
+#familyHall :is(#baz,.relicRoom) .poem{background:#eae3cd;color:#394e44}
+#familyHall>.courtyard .estateMap [data-spot]{min-height:42px}
+#familyHall .kinbox>.owner{margin-block:10px}
+@media(max-width:420px) and (orientation:portrait){
+ #familyHall>.courtyard .estateMap{width:clamp(100cqw,66.67cqh,118cqw)}
+}
+`
  function onlineAttach(){
   const home=document.querySelector('#stoneCover')
   if(home&&!document.querySelector('#familyGate')){
