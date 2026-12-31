@@ -1327,6 +1327,8 @@ async function gardenPage(page='room',key='',target='',back=()=>view(),note=''){
  const w=await gardenAPI('view',{target,kitchen:page==='plan'})
  if(mark!==requestNo||!d.open)return
  const btn=gardenBtn,live=w.mine.filter(x=>!x.away),c=w.mine.find(x=>x.key===key),school=page==='school',am=w.myHouse
+ const bond=w.links.find(l=>l.key===key&&l.planning)
+ if(page==='plan'&&!bond)return gardenPage('vows','','',back,'兩家確認結親後，才能各自備喜。')
  const nav='<div class="kinrow">'+btn('註生娘娘祠','temple')+btn('童房','room')+btn('書齋','school')+btn('兩姓之約','vows')+wbutton('月老祠','go','match')+wbutton('喜堂','go','feast')+'</div>'
  const kname=c=>esc(c.name)+' · '+(c.age?c.age+' 歲':'襁褓')
  const title={room:'童房',temple:'註生娘娘祠',child:c?.name,school:'書齋',vows:'兩姓之約',call:'家中稱謂',plan:'備喜'}[page]
@@ -1345,7 +1347,7 @@ async function gardenPage(page='room',key='',target='',back=()=>view(),note=''){
  h+=box(kname(c)+' · '+esc(c.nature),'<p>天資所長 · '+skillNames[c.giftKey]+'　容貌 '+c.looks+'</p>'+Object.entries(skillNames).map(([k,n])=>n+' '+c[k]).join('　')+(c.trained?'<p>已受教於'+esc(c.trained.name)+' · '+esc(c.trained.label)+'</p>':''))
  if(!c.away){
  const actions=baby?['聽童謠','扶著學步','認花草','藏貓貓','拍小鼓','抱一抱']:['讀詩','習武','辨藥','弈棋','撫琴','看圖說書']
- h+=box('「'+esc(w.title)+'，'+(baby?'抱抱！':'今日陪我做什麼？')+'」','<small>每天首次教養所選能力加一，其後可繼續陪伴。</small><p>'+Object.keys(skillNames).map((k,i)=>btn(actions[i],'nurture',k)).join('')+'</p>'+btn('寫家書','write')+w.links.filter(l=>l.key===key&&l.liked).map(l=>btn('致信'+l.house+'長輩','write',l.player)).join('')+btn('備婚服與喜宴','plan',key))
+ h+=box('「'+esc(w.title)+'，'+(baby?'抱抱！':'今日陪我做什麼？')+'」','<small>每天首次教養所選能力加一，其後可繼續陪伴。</small><p>'+Object.keys(skillNames).map((k,i)=>btn(actions[i],'nurture',k)).join('')+'</p>'+btn('寫家書','write')+w.links.filter(l=>l.key===key&&l.liked).map(l=>btn('致信'+l.house+'長輩','write',l.player)).join(''))
  }
  h+=box('經年',[c.memory,...c.notes,c.place].filter(Boolean).map(t=>'<p>'+esc(t)+'</p>').join(''))
  }
@@ -1358,16 +1360,25 @@ async function gardenPage(page='room',key='',target='',back=()=>view(),note=''){
  }
  if(page==='vows')h=w.links.map((l,i)=>{
  const x=w.mine.find(k=>k.key===l.key)
- const buttons=x.away||l.away?'已各奔前程':!l.liked?'各自讀書':l.stage==null?btn('遞定親帖','promise',i,x.bound):l.stage===0?(l.asked?'等候回音':btn('應允','agree',i))+btn('撤回或婉謝','release',i):l.stage===2?(l.asked?'已請對方商議解約':btn('同意解約','release',i)):(x.age>=18&&l.peer.age>=18&&!l.hesitate?btn('入喜堂成婚','wed',i):'已有婚約')+btn('商量解約','ask',i)
- return box(esc(x.name)+' 與 '+esc(l.peer.name),'<p>'+esc(l.meeting)+'　交情 '+l.liked+'</p>'+(l.hesitate?'<p>「'+esc(w.title)+'，我願同這位故人做一輩子朋友，卻不願結為伴侶。還請您替我保密。」</p>':'')+'<p>自家添禮 '+(x.paid||0)+' 點 · 對方添禮 '+(l.peer.paid||0)+' 點</p>'+buttons+wbutton('致信'+l.house,'compose',l.player)+(!x.away?btn('備喜','plan',x.key):''))
+ let controls
+ if(x.away||l.away)controls='已各奔前程'
+ else if(!l.liked)controls='各自讀書'
+ else if(l.stage==null)controls=btn('遞定親帖','promise',i,x.bound)
+ else if(l.stage===0)controls=(l.asked?'等候回音':btn('應允','agree',i))+btn('撤回或婉謝','release',i)
+ else if(l.stage===2)controls=l.asked?'已請對方商議解約':btn('同意解約','release',i)
+ else if(l.planning){
+  controls='<p>已結親 · 自家'+(l.ours?'已備妥':'待備喜')+'，對方'+(l.theirs?'已備妥':'待備喜')+'</p><p>自家添禮 '+(x.paid||0)+' 點 · 對方添禮 '+(l.peer.paid||0)+' 點</p>'+btn(l.ours?'更改喜服與席面':'備喜服與席面','plan',x.key)+(l.ours&&l.theirs?btn('入喜堂成婚','wed',i):btn('查看最新進度','vows'))
+ }else controls=(Math.min(x.age,l.peer.age)<18?'已有婚約，待兩人年滿十八歲再議。':l.hesitate?'婚事待議。':l.stage===4&&l.asked?'等待對方確認結親。':btn(l.stage===4?'同意結親':'向對方確認結親','confirm',i))+btn('商量解約','ask',i)
+ return box(esc(x.name)+' 與 '+esc(l.peer.name),'<p>'+esc(l.meeting)+'　交情 '+l.liked+'</p>'+(l.hesitate?'<p>「'+esc(w.title)+'，我願同這位故人做一輩子朋友，卻不願結為伴侶。還請您替我保密。」</p>':'')+controls+wbutton('致信'+l.house,'compose',l.player))
  }).join('')||empty('讓孩子到好友書齋同讀。彼此投緣，兩家便可互遞定親帖。')
  if(page==='plan'&&c){
- h=box('擇衣 · 全家共用','<div class="robes">'+robeNames.map((name,i)=>'<button data-grow="robe" data-key="'+i+'">'+weddingPic(c,i)+name+'<br><small>'+['素錦 · 無加成','幸福＋5<br>波折少 12.5%','幸福＋10<br>波折少 25%'][i]+'</small><br>'+(w.robes.includes(i)?(i===robe?'已選':'試穿'):w.prices[i]+' 輪迴點')+'</button>').join('')+'</div>')
+ h='<p>為'+esc(c.name)+'備喜 · 另一家替'+esc(bond.peer.name)+'置辦。</p><p>選好後請按「記下衣裳與席面」，兩家都備妥再回兩姓之約拜堂。免費喜服與素席也可確認。</p>'+box('擇衣 · 全家共用','<div class="robes">'+robeNames.map((name,i)=>'<button data-grow="robe" data-key="'+i+'">'+weddingPic(c,i)+name+'<br><small>'+['素錦 · 無加成','幸福＋5<br>波折少 12.5%','幸福＋10<br>波折少 25%'][i]+'</small><br>'+(w.robes.includes(i)?(i===robe?'已選':'試穿'):w.prices[i]+' 輪迴點')+'</button>').join('')+'</div>')
  h+='<p>兩家所穿喜服的加成相加，婚後越少波折，越有機會圓滿。若原有兩成波折，兩人皆穿金繡便降為一成。金蘭宴、並蒂宴原已圓滿，只加幸福值。</p>'
  const stock=[...new Set([...(w.kitchen||[]).map(n=>'家廚 · '+n),...menu.filter(n=>n.startsWith('家廚 · '))])]
  h+=box('置辦酒席','<p>家廚上菜</p>'+(stock.map(n=>btn(n,'homeDish',n)).join('')||'先在本局廚房做好菜，放進行囊，再來這裡選。')+'<p>每家最多六道。點桌上的菜可撤回。記下席面才從行囊取菜，婚前撤菜再儲存即退回。兩家菜色合席，成婚後不退。</p><p>莊園備菜 · 不耗行囊食材</p>每道依次點三回，備料、下鍋、裝盤。<br>'+w.dishes.map(m=>btn(m,'cook',m)).join('')+'<div id="plated"></div><label><input type="checkbox" id="wineOpen" '+(c.publicFeast?'checked':'')+'> 大辦喜宴，當日邀全服入喜堂</label><p>'+btn('記下衣裳與席面','planSave')+'</p>')
  h+=box('添禮 · 已付 '+(c.paid||0)+' 點','<p>素席也可成婚。兩家各自決定，添禮計入後代家境。自願贈予孩子的點數不退還。</p><input type="number" min="1" id="amount">'+btn('添輪迴點','fund'))
  }
+ if(page==='plan')h+=btn('回兩姓之約','vows')
  frame('<section class="gardenRoom"><button id="guestBack">回莊園</button><h2>'+esc(title)+'</h2>'+(am?nav:'')+'<p role="status">'+esc(note)+'</p>'+h+'</section>',target?'好友書齋':state.profile.house)
  find('#guestBack').onclick=back
  const node=find('.gardenRoom')
@@ -1406,9 +1417,10 @@ async function gardenPage(page='room',key='',target='',back=()=>view(),note=''){
  if(k==='reserve')args.keep=!w.keep
  if(k==='write'){args.target=v;text='孩子親手封好了信，已經寄出。'}
  if(k==='nurture'){react?.();args.skill=v}
- if(k==='planSave'){task='plan';Object.assign(args,{robe,menu,open:find('#wineOpen').checked})}
+ if(k==='planSave'){task='plan';Object.assign(args,{matchToken:bond.matchToken,robe,menu,open:find('#wineOpen').checked})}
  if(page==='vows'){
  const l=w.links[+v];args={own:l.key,peer:l.peer.key}
+ if(k==='confirm'&&!await window.fslConfirm('兩家都確認後，婚約即定，雙方可各自備喜。要確認結親嗎？'))return
  if(k==='wed'&&!await window.fslConfirm('兩家婚服與酒席都已備妥？行禮後兩人即另立門戶。'))return
  }
  try{
@@ -1422,7 +1434,7 @@ async function gardenPage(page='room',key='',target='',back=()=>view(),note=''){
  if(k==='fund'||!w.robes.includes(+v)){
  if(!Number.isSafeInteger(amount)||amount<=0)return warn(Error('請填入正整數。'))
  if(!await window.fslConfirm('確認支付 '+amount+' 輪迴點？'))return
- await window.fslVault.silk({task:k==='robe'?'silk':'fund',own:key,amount,robe:+v})
+ await window.fslVault.silk({task:k==='robe'?'silk':'fund',own:key,matchToken:bond.matchToken,amount,robe:+v})
  if(k==='fund')return redraw('已添入孩子的安家禮。')
  w.robes.push(+v)
  }
@@ -1439,7 +1451,7 @@ async function gardenPage(page='room',key='',target='',back=()=>view(),note=''){
  return
  }
  if(k==='wed')return worldPage('feast')
- return redraw(k==='planSave'?'已記下婚服與席面。':text,k==='pray'?'room':page,k==='planSave'?key:'')
+ return redraw(k==='planSave'?'已記下婚服與席面。':text,k==='pray'?'room':page,k==='planSave'||page==='child'?key:'')
  }catch(err){warn(err)}finally{locking=false;b.disabled=false}
  }
  }catch(err){if(mark===requestNo)warn(err)}
@@ -1484,9 +1496,9 @@ d.addEventListener('click',async e=>{
    box("莊園來信",'<p>待回庚帖 '+w.offers.filter(x=>self(x.b)?.owner===w.id).length+' · 合傳 '+w.books.filter(x=>x.book).length+' · 可用投生帖 '+w.tickets.filter(x=>x.owner===w.id&&!x.used&&!x.held).length+'</p>'+
     (w.reward?.due?wbutton('領取 '+w.reward.due+' 輪迴點','collect')+'<small> 含童房、合傳與商號所得，於封面領取。</small>':'暫無待領點數。'))+
    box("畫像長廊",wbutton('閱歷代人物與傳家寶','visitHall',w.id))
-  if(tab==='match')return menu+empty('十八歲起可結親，二十歲前會離家。兩家各自備喜，點數添禮隨意。已有婚約請到兩姓之約。')+box('自家婚帖',mine.map(x=>desc(x.p)+(x.p.born!=null?gardenBtn('備喜','plan',x.id):'')+'<small>'+(x.expires>w.now?'已掛帖':x.bound?'已有婚約':'未掛帖')+'</small> '+(x.expires>w.now?wbutton('撤帖','hide',x.id):x.bound?'':wbutton('掛帖','post',x.id))).join('')||'尚無適婚子女。請至註生娘娘祠迎子。')+
+  if(tab==='match')return menu+empty('滿十八歲可掛帖。兩家確認結親後，請到「兩姓之約」各自備喜，再入喜堂。')+box('自家婚帖',mine.map(x=>desc(x.p)+'<small>'+(x.expires>w.now?'已掛帖':x.bound?'已有婚約':'未掛帖')+'</small> '+(x.expires>w.now?wbutton('撤帖','hide',x.id):x.bound?'':wbutton('掛帖','post',x.id))).join('')||'尚無適婚子女。請至註生娘娘祠迎子。')+
    box('百家姻緣',kin.filter(x=>x.owner!==w.id).map(x=>desc(x.p)+'<p>'+esc(x.p.memory)+'</p><p>住宅 '+x.p.home+' 兩 · 妝聘 '+x.p.gift+' 兩</p>'+ (available.map(y=>wbutton('替'+y.p.name+'遞帖','offer',y.id+':'+x.id)).join('')||'尚無合適的自家婚帖。')).join('')||'今日尚無其他人家掛帖。')
-  if(tab==='offers')return menu+(w.offers.map(o=>box('庚帖 · '+left(o.expires-w.now),'<p>'+esc(self(o.a)?.p.name)+' 向 '+esc(self(o.b)?.p.name)+' 遞帖</p>'+(self(o.b)?.owner===w.id?wbutton('同意婚約','accept',o.b+':'+o.a,'main'):'已遞出，靜候回音。')+wbutton('取消此帖','decline',o.id))).join('')||empty("暫無往來庚帖。"))
+  if(tab==='offers')return menu+(w.offers.map(o=>box('庚帖 · '+left(o.expires-w.now),'<p>'+esc(self(o.a)?.p.name)+' 向 '+esc(self(o.b)?.p.name)+' 遞帖</p>'+(self(o.b)?.owner===w.id?wbutton('確認結親','accept',o.b+':'+o.a,'main'):'已遞出，靜候回音。')+wbutton('取消此帖','decline',o.id))).join('')||empty("暫無往來庚帖。"))
   const weddingLetter=b=>{
    const a=JSON.parse(b.first),z=JSON.parse(b.second),book=b.book
    if(!book)return '<details><summary>'+pair(b)+' · '+left(b.ready-w.now)+'</summary>紅燭初燃，翌日再來。</details>'
@@ -1649,10 +1661,10 @@ d.addEventListener('click',async e=>{
     await getWorld('visit',{target:first,kind:second,detail,invite:val.split(':')[2]})
     tab='mail'
    }else{
-    if(cmd==='accept'&&!await window.fslConfirm("確認兩家結親？婚約不可撤銷，現實一天後可讀合傳。"))return
+    if(cmd==='accept'&&!await window.fslConfirm("確認兩家結親？婚約確定後，兩家各自準備喜服與菜色，待雙方備妥再拜堂。"))return
     if(cmd==='claim'&&!await window.fslConfirm('同一段婚約只能迎回一人，確定認領？'))return
     await getWorld(cmd,cmd==='accept'||cmd==='offer'?{own:first,target:second}:{target:val,own:val,index:+val})
-    if(cmd==='accept')tab='feast'
+    if(cmd==='accept')return gardenPage('vows')
     if(cmd==='offer')tab='offers'
     if(cmd==='claim')tab='birth'
    }
