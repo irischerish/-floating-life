@@ -20662,7 +20662,8 @@ mgPaper.scene(c,0,W,H,0.1);
 					end = (q, tx) => {
 						if (st.done) return;
 						st.done = 1;
-						setTimeout(() => e.finish(tx, q), 600);
+						if(q>=0.5)return e.done(q);
+                        setTimeout(() => e.finish(tx, q), 600);
 					};
 				e.M.btn("🎣 提竿", "background:#2a5a6a;border-color:#6bc;font-weight:700;font-size:18px", () => {
 					if (e.ended || st.done) return;
@@ -31811,10 +31812,8 @@ ${
 								window.__gml.float(a.extra, (x) => {
 									if (x == null) return;
 									(q.setMg(p, "fishc", x), (r._mg = 1), r.click());
-									setTimeout(() => {
-										const b = vt.querySelector('[data-s="play"]');
-										b && b.click();
-									}, 80);
+									if(x>=0.5 && p.pending[0]?.kind==="fish" && p.pending[0].bite)
+                                        vt.querySelector('[data-s="play"]:not(:disabled)')?.click();
 								});
 								return;
 							}
