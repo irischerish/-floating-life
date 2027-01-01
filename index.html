@@ -43928,7 +43928,11 @@ if(boundReg(e))return {ok:false,why:nfStop};
 									],
 								}
 							: {
-									text: "門簾一挑，孩子（或鄰家小童）闖進來，喊著要吃糖，房裡的氣氛一下子散了。",
+									text: (() => {
+                                        const child = n.kids?.find(k => k?.alive && !k.gone && !k.away && !k.married && k.age >= 3 && k.age < 12);
+                                        const who = child ? (child.nick || child.name || "家裡的孩子") : "鄰家小童";
+                                        return `門簾一挑，${who}闖進來，喊著要吃糖，房裡的氣氛一下子散了。`;
+                                    })(),
 									opts: [
 										{ label: "笑著抱起來哄哄", run: () => (D(2), `${_}在旁看著你笨手笨腳地哄孩子，忍不住笑出了聲。`) },
 										{
@@ -43939,12 +43943,15 @@ if(boundReg(e))return {ok:false,why:nfStop};
 								};
 			},
 			onLeave: (w) => {
-				const j = w.joy || 30;
-				return j >= 60
-					? (D(2), `這一段時光過得暖融融的，${l()}送你到門口，目送許久。`)
-					: j < 40
-						? "你們相對無言地坐了許久，各自忙去了。"
-						: "一段平常的家居時光就這樣過去了。";
+				const joy = w.joy || 30, act = w.act || {};
+                const talked = w.hc?.turn > 0 || w.hc?.log?.some(line => line.who === "me");
+                const acted = Object.values(act).some(Boolean) || w.slots < 4 || w.hc?.log?.some(line => line.who === "sys");
+                if (joy >= 60) D(2);
+                const farewell = joy >= 60 ? `${l()}送你到門口，目送許久。` : "";
+                if (act.tea) return (talked ? `你和${l()}說了會兒話，又沏了一盞熱茶遞過去。` : `你為${l()}奉了盞熱茶，屋裡還留著淡淡的茶香。`) + farewell;
+                if (talked) return `你和${l()}說了會兒話，轉眼便到了該走的時候。` + farewell;
+                if (acted) return (joy >= 60 ? "這一段時光過得暖融融的。" : `你和${l()}相伴了一陣，才各自去忙。`) + farewell;
+                return "你們相對無言地坐了許久，各自忙去了。";
 			},
 		}),
 			C({
@@ -246826,4 +246833,9 @@ figure.swallowAward strong{font-size:18px;letter-spacing:.12em;color:var(--gold)
 @media(prefers-reduced-motion:reduce){#ssDialog.plum .ssCast .plumLight{animation:none}}
 .chfull .kicker .allCouple{float:right;color:var(--ink);background:var(--paper);border:1px solid var(--gold,#af8849);border-radius:22px;padding:3px 16px;font:inherit;cursor:pointer}
 .chfull .chpop:has([data-s]){max-height:65dvh;overflow-y:auto}
+.chfull .chpop:has(#hcpx) .vop{background:transparent;color:#fff2d6}
+.chfull .chpop:has(#hcpx) .vop b{color:#fff2d6}
+.chfull .chpop:has(#hcpx) :is(.vop small,.chx,.muted){color:#ebd4af}
+.chfull .chpop:has(#hcpx) .vop:disabled{opacity:1;border-style:dashed;color:#d7bd9a}
+.chfull .chpop:has(#hcpx) .vop:disabled b{color:inherit}
 </style></body></html>
