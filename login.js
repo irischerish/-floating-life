@@ -496,21 +496,20 @@
    frame(banner(null)+'<section><h2>為歷世留一處歸所</h2><p>取一個雅名，題下堂號。往後每一世都能累積門望。獲得 S 級結局的家人，會在正堂留下一幅畫像。</p><p><small>本尊跨世常在，不改動此生姓名、家世與親屬。</small></p><footer><button id="hCreate" class="main">建立本尊</button></footer>'+(canClaim?'<p>此裝置另有訪客莊園</p>'+showOwner(guest().profile)+'<button id="hClaim">將訪客莊園移入此帳號</button>':'')+'</section>')
    find("#hCreate").onclick=()=>edit()
   }else{
-   frame('<section><button id=mapBack>‹ 回庭院</button>'+showOwner(p,wearing())+(local()?'':gardenBtn('孩子的稱呼','call')+familyLegacy())+honorEntry()+(p.motto?'<p class="poem">'+esc(p.motto)+'</p>':'')+
-    '<div id="familyInfo" hidden><div class="hr"><small>建園於 '+new Date(state.founded).toLocaleDateString('zh-TW')+'</small><button id="hEdit">修訂名籍 · 50 點</button></div>'+
+   frame('<section class="manorHall"><button id=mapBack>‹ 回庭院</button>'+hostPanel(p,wearing())+
+    '<details id="familyInfo" class="familyPaper"><summary>族籍 · 名籍與門望</summary>'+showOwner(p,wearing())+(p.motto?'<p>'+esc(p.motto)+'</p>':'')+'<div class="hr"><small>建園於 '+new Date(state.founded).toLocaleDateString('zh-TW')+'</small><button id="hEdit">修訂名籍 · 50 點</button></div>'+
     (canClaim&&localStorage.getItem("fsl.hall.claim")===owner?'<button id="hClaim">續傳訪客先祖</button>':'')+
-    standing()+'</div>'+festival(state.pairs)+'<h3>此生</h3>'+(now?esc(now.name)+' · '+now.age+' 歲 · '+esc(now.job):'尚待投生')+
-    '<h3>畫像長廊</h3>'+gallery(state.entries)+
+    standing()+'</details>'+(local()?'':familyLegacy())+
+    '<details><summary>此生 · '+(now?esc(now.name)+' · '+now.age+' 歲 · '+esc(now.job):'尚待投生')+(state.pairs?.length?' · 一線成雙':'')+'</summary>'+festival(state.pairs)+'</details>'+gallery(state.entries,true)+
     (state.next?'<button id="moreHall">再翻一頁</button>':'')+
     '<p><small>'+(local()?'訪客莊園僅存於此瀏覽器。':'完整結局仍保留在封面的「畫卷」。若想向其他玩家分享成績，可在結局頁自行選擇留名。')+'</small></p></section>')
    if(!local()){
     const hall=find('#mapBack').parentNode
     gardenAPI('view').then(w=>showArrival(hall,w)).catch(e=>{if(hall.isConnected)warn(e)})
    }
-   find("#mapBack").onclick=()=>view();find('#kinInfo').onclick=e=>{const a=find('#familyInfo');a.hidden=!a.hidden;e.currentTarget.setAttribute('aria-expanded',String(!a.hidden))}
-   if(find('#kinRewards'))find('#kinRewards').onclick=()=>worldPage('home')
+   find('#mapBack').onclick=()=>view()
+   bindAudience(find('.manorHall'))
    for(const btn of d.querySelectorAll("[data-coupon]"))btn.onclick=async()=>{btn.disabled=true;try{await window.fslVault.collect("coupon",Number(btn.dataset.coupon));btn.textContent="十連券已領"}catch(e){warn(e);btn.disabled=false}}
-   find('#honorOpen').onclick=()=>honorShelf(()=>view(true))
    find('#hEdit').onclick=()=>edit()
    if(find('#moreHall'))find('#moreHall').onclick=async ev=>{
     ev.target.disabled=true
@@ -564,8 +563,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
   const n=state.current||0,i=marks.filter(m=>m<=n).length-1,next=marks[i+1]
   const [year,half]=state.term.split('-')
   const pct=next?100*(n-marks[i])/(next-marks[i]):100
-  return '<small>'+year+' 年'+(half==='1'?'上半年 · 7 月 1 日':'下半年 · 明年 1 月 1 日')+' 換季</small><p>家主赴會 · 資質、才藝、容貌各 ' +houseValue(n)+'　<small>每階加 5，隨賽季重算</small></p><details><summary>門望　<b>'+levels[i]+'</b>　'+n+' 點'+(next?' · 尚差 '+(next-n)+' 點':' · 已至最高階')+'</summary>'+
-   '<p>歷代功績　'+score()+' 點</p><p>每半年換季，臺灣時間元旦與七月初一零時起，門望回到寒門。莊園全景隨當季門第而變。寒門住茅舍，殷實人家起瓦房，書香世家築竹園，百年望族以上坐擁桃源。衣飾、印章與正堂橫幅按歷代功績永久解鎖。</p><p>建園後，每世按結局評級入冊一次。大夢初醒只記傳，不加門望。輪迴點另計。</p><p>S ＋15　A ＋10　B ＋6　C ＋3　D ＋1</p>'+
+  return '<div class="meritLine"><b>當季門望　'+levels[i]+' · '+n+' 點</b><br>'+(next?'下一階 '+levels[i+1]+'　尚需 '+(next-n)+' 點':'已至最高階')+'<br>永久功績　'+score()+' 點</div><small>'+year+' 年'+(half==='1'?'上半年 · 7 月 1 日':'下半年 · 明年 1 月 1 日')+' 換季</small><details><summary>門望與功績細則</summary><p>家主赴會 · 資質、才藝、容貌各 '+houseValue(n)+'，每階加 5，隨賽季重算。</p><p>每半年換季，臺灣時間元旦與七月初一零時起，門望回到寒門。莊園全景隨當季門第而變。寒門住茅舍，殷實人家起瓦房，書香世家築竹園，百年望族以上坐擁桃源。衣飾、印章與正堂橫幅按歷代功績永久解鎖。</p><p>建園後，每世按結局評級入冊一次。大夢初醒只記傳，不加門望。輪迴點另計。</p><p>S ＋15　A ＋10　B ＋6　C ＋3　D ＋1</p>'+
    marks.map((m,k)=>'<div class="hr" style="color:'+(k<=rank()?colours[k]:'#766f64')+'"><span>'+(k===i?'◆ ':'')+levels[k]+'</span><small>'+m+' 點 · '+(k===0?'素衣朱印':('新衣第'+k+'式'+([2,4,6].includes(k)?'、新正堂橫幅':'')))+'</small></div>').join('')+
    '</details><div style="height:4px;margin:0 0 15px;background:#ddcfb5"><div style="height:100%;width:'+pct+'%;background:'+colours[i]+'"></div></div>'
  }
@@ -602,9 +600,6 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
  #familyHall .honorCase summary{list-style:none;font-size:16px}
  #familyHall .honorCase h3{font-size:23px;margin:10px 0 4px}
  `
- function honorEntry(){
-  return '<div class="hallChips"><button id="honorOpen">榮譽閣</button><button id="kinInfo" aria-expanded="false">名籍與門望</button>'+(local()?'':'<button id="kinRewards">領取回饋</button>')+'</div>'
- }
  function honorShelf(back){
   const owned=state.honors||[]
   frame('<section><button id="honorBack">‹ 返回</button><h2>榮譽閣</h2><small>已收藏 '+owned.length+' ／ '+badges.length+'　·　歷世留存，換季不消失</small>'+badges.map(b=>{
@@ -636,9 +631,170 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
  #familyHall .ancestor svg{width:74px!important;height:74px!important}
  #familyHall .ancestor small{display:block}
  `
- function gallery(entries){
-  return entries.filter(a=>a.grade==='S').map(a=>'<div class="ancestor"><div>'+window.__avatar(a.name,a.gender,a.age,a.looks??60,{dress:{w:3}})+'</div><div>'+esc(a.name)+' · '+esc(a.title)+'<small>S 級　'+(Number.isFinite(a.score)?a.score+' 分':'舊錄未載分數')+'</small></div></div>').join('')||'<p>此處只陳列 S 級結局的人物畫像。</p>'
+// A scene's links own their return callbacks. Never infer a host from the last open world tab.
+function objectLink(key,label,cls=''){
+ return '<button type="button" class="sceneObject '+cls+'" data-place="'+key+'"><span>'+label+'</span></button>'
+}
+function hostSeat(p,honor){
+ return '<div class="hostSeat"><div>'+portrait(p)+'</div><b>'+esc(p.surname+p.name)+'</b>'+jewel(honor?.badge)+'</div>'
+}
+function hostPanel(p,honor,publicVisit=false){
+ const words=Array.from(p.motto||''),cut=Math.ceil(words.length/2)
+ const text=words.length?'<i>'+esc(words.slice(0,cut).join(''))+'</i><i>'+esc(words.slice(cut).join(''))+'</i>':''
+ const own=!publicVisit&&!local()
+ return '<div class="lifeRoom audience"><strong class="hallName">'+esc(p.house)+'</strong>'+text+hostSeat(p,honor)+
+  (publicVisit?(honor?objectLink('badge','徽章'):''):objectLink('badge','榮譽閣'))+
+  (own?objectLink('family','族譜櫃')+objectLink('reward','回饋'):'')+
+  objectLink('record',publicVisit?'名帖':'族籍')+objectLink('paintings','畫像長廊')+'</div>'
+}
+function scrollToPlace(el){
+ if(!el)return
+ if(el.tagName==='DETAILS')el.open=true
+ el.scrollIntoView({block:'start',behavior:'instant'})
+}
+function bindAudience(el,guest=false){
+ el.querySelector('.audience').onclick=e=>{
+  const key=e.target.closest('[data-place]')?.dataset.place
+  if(!key)return
+  if(!guest&&key==='badge')return honorShelf(()=>view(true))
+  if(!guest&&key==='reward')return worldPage('home')
+  const panel=el.querySelector({record:guest?'.guestCard':'#familyInfo',badge:'.guestBadge',family:'.legacy',paintings:'.portraitWalk'}[key])
+  if(panel)scrollToPlace(panel)
  }
+}
+function guestAudience(p,c){
+ const badge=c.honor&&badgeInfo(c.honor.badge)
+ return hostPanel(p,c.honor,true)+'<details class="guestCard"><summary>家主名帖</summary>'+showOwner(p,c.honor)+(p.motto?empty(esc(p.motto)):'')+'</details>'+
+ (badge?'<details class="guestBadge"><summary>'+badge.name+' · 佩戴中</summary><p>'+esc(badge.story)+'</p><small>取得日期　'+honorDate(c.honor.awarded)+'</small></details>':'')+
+ gallery(c.lives.map(x=>JSON.parse(x.entry)))
+}
+function gallery(entries,privateView=false){
+ const portraits=entries.filter(a=>a.grade==='S')
+ const art=portraits.map(a=>'<details class="hanging"><summary><span class="ancestorSilk">'+window.__avatar(a.name,a.gender,a.age,a.looks??60,{dress:{w:3}})+'</span><b>'+esc(a.name)+'</b></summary><div><strong>'+esc(a.name)+' · S 級</strong>'+
+  (a.title?'<p>'+esc(a.title)+'</p>':'')+'<p>'+[privateView&&a.job,privateView&&Number.isFinite(a.age)?a.age+' 歲':'',Number.isFinite(a.score)?a.score+' 分':''].filter(Boolean).map(esc).join('　')+'</p>'+
+  (privateView&&a.line?'<p>'+esc(a.line)+'</p>':'')+'</div></details>').join('')
+ return '<section class="portraitWalk"><h3>畫像長廊</h3><div class="pictureWall">'+(art||'<div class="hanging vacantSilk"></div><div class="hanging vacantSilk"></div>')+'</div><p>'+(art?'輕觸畫像，展讀生平。':'尚無 S 級家人入畫，留此空幅。')+'</p></section>'
+}
+async function pavilion(visit=null,note=''){
+ if(local())return
+ const mark=++requestNo,host=visit?.id,back=visit?.back||(()=>view())
+ const p=visit?.profile||state.profile
+ const again=message=>pavilion(visit,message)
+ try{
+  const w=await getWorld('read')
+  if(!d.open||mark!==requestNo||owner!==auth.id()||visit&&!visit.current())return
+  const ties=w.friends.find(f=>f.player===host)
+  if(host&&!ties)return friendsPage()
+  const invitations=w.mail.filter(x=>x.kind==='雅宴'&&!x.attended&&x.recipient===w.id&&x.stamp+86400000>w.now&&(!host||x.sender===host)&&w.friends.some(f=>f.player===x.sender))
+  const label=host?'寫信':'驛站'
+  frame('<section class="parlour"><button id="guestBack">回庭院</button><div class="lifeRoom teaHouse">'+hostSeat(p,visit?visit.honor:wearing())+
+   objectLink('cards','名帖')+objectLink('ink',label)+objectLink('pot',invitations.length?'赴宴':'邀宴')+objectLink('gifts','禮盒')+
+   '</div><div class="teaSlip"><strong>'+esc(p.house)+' · 會友亭</strong><div role="status">'+esc(note||(host?(ties.sworn?'兩家已結為世交。':'一盞清茶，與君敘舊。'):'點茶具待客，展信箋閱信，翻名帖訪友。'))+'</div></div><div class="service"></div>'+dailyMark(w.daily,host||'')+'</section>',p.house+' · 會友亭')
+  find('#guestBack').onclick=back
+  const room=find('.parlour'),service=room.querySelector('.service')
+  const pick=(items,fn)=>{
+   service.innerHTML='<div class="callingList">'+items.map(([label],i)=>'<button data-pick="'+i+'">'+esc(label)+'</button>').join('')+'</div>'
+   service.onclick=e=>{const b=e.target.closest('[data-pick]');if(b)fn(items[+b.dataset.pick][1])}
+   service.scrollIntoView({block:'nearest'})
+  }
+  const friend=fn=>{
+   if(host)return fn(host)
+   if(!w.friends.length)return pick([['翻名帖結交好友','cards']],()=>friendsPage('cards'))
+   pick(w.friends.map(f=>[penName(f)+' · '+JSON.parse(f.profile).house,f.player]),fn)
+  }
+  const send=async(target,kind,invite)=>{
+   if(locking)return
+   const name=penName(w.friends.find(f=>f.player===target))
+   const question={雅宴:'邀請'+name+'赴茶宴？宴帖一日內有效。',赴宴:'赴'+name+'的茶宴，一同品茶？',賀禮:'贈'+name+'一枝新梅？',回禮:'回贈'+name+'一盞春茶？',世交:'向'+name+'遞世交帖？兩家互遞後結為世交。'}
+   if(!await window.fslConfirm(question[kind])||locking||!room.isConnected)return
+   locking=true
+   try{
+    await getWorld('visit',{target,kind,invite})
+    if(room.isConnected)await again(kind==='赴宴'?'已品茶，賓主各得桂花糕一份，可到驛站領取。':kind+'已送達。')
+   }catch(err){if(room.isConnected)warn(err)}finally{locking=false}
+  }
+  room.querySelector('.teaHouse').onclick=e=>{
+   const k=e.target.closest('[data-place]')?.dataset.place
+   if(k==='ink')return host?composeLetter(w.friends,host,w.daily,again):worldPage('mail',again)
+   if(k==='cards')return host?pick([['世交帖','ties'],['好友名冊','friends']],v=>v==='ties'?send(host,'世交'):friendsPage()):friendsPage()
+   if(k==='gifts')return friend(id=>pick([['送賀禮','賀禮'],['回禮','回禮']],v=>send(id,v)))
+   if(k==='pot'){
+    const opts=invitations.map(x=>['赴'+penName(x)+'的茶宴',x])
+    opts.push(['設宴邀友',null])
+    pick(opts,x=>x?send(x.sender,'赴宴',x.visitId):friend(id=>send(id,'雅宴')))
+    service.insertAdjacentHTML('beforeend','<small>今日主辦 '+w.feast.hosted+'／5　赴宴 '+w.feast.attended+'／5，同一好友每日各一次。</small>')
+   }
+  }
+ }catch(err){if(mark===requestNo)warn(err)}
+}
+function rewardEnvelope(w){
+ const {earned=0,due=0}=w.reward||{}
+ return '<div class="redPacket"><small>待領輪迴點</small><strong>'+due+' 點</strong>'+(due?wbutton('收下紅封','collect'):'已領清')+'</div><div class="teaSlip">累計所得　'+earned+'　·　已領　'+(earned-due)+'</div>'
+}
+function postBoard(){
+ const board=document.createElement('details')
+ board.className='estateBoard'
+ board.innerHTML='<summary>告示</summary>'+wbutton('天下盛會','go','fair')+wbutton('天下風聞','go','news')
+ find('.courtyard').append(board)
+}
+function townRoom(i,links){
+ return '<div class="lifeRoom artTown theme'+i+'">'+links+'</div>'
+}
+function fairContent(w){
+ const i=w.week%3,skill=['資質','才藝','容貌'][i],date=d=>new Date(d*86400000).toISOString().slice(5,10).replace('-','／')
+ const title=['曲水流觴','百花雅集','風華會'][i]
+ const cards=w.entered?esc(w.entered.entry)+' · '+w.entered.score+' 分，下週可再參加。':
+  w.candidates.map(c=>'<div class="hr"><span>'+esc(c.name)+'<br><small>'+esc(c.role)+' · '+skill+' '+c.value+'</small></span>'+wbutton('赴會','contest',c.key,'main')+'</div>').join('')+'<small>'+esc(w.note||'')+'</small>'
+ return townRoom(i,objectLink('callers',w.entered?'已赴會':'赴會名帖')+objectLink('laurels','題名榜'))+
+  '<div class="teaSlip"><b>'+title+' · 本週比'+skill+'</b><br>'+date(w.week*7)+' 至 '+date(w.week*7+6)+'　'+(w.entered?'本週已赴會':'尚未報名')+'</div>'+
+  '<details class="familyPaper" id="callers"><summary>赴會名帖</summary>'+cards+'</details>'+
+  '<details class="familyPaper" id="laurels"><summary>本週題名榜</summary>'+(w.fair.map((x,j)=>'<p class="hr"><span>'+(j+1)+'　'+esc(x.entry)+'</span><b>'+x.score+' 分</b></p>').join('')||'首席虛位以待。')+'</details>'+
+  '<details><summary>赴會須知</summary>臺灣時間每週四零時換場。每家限一位，報名即結算，不耗時辰與銀兩。取能力八成，加臨場發揮 0 至 20 分，四捨五入。前二十名登榜，本期沒有額外獎品。家主看當季門望，寒門起始 60，每升一階加 5，最高 95。改名、換小像或衣裳不影響成績。</details>'
+}
+function tradeHouse(w){
+ const partner=id=>{
+  if(id===w.id)return '本家'
+  const f=w.friends.find(x=>x.player===id)
+  return f?esc(penName(f)):'他家商戶'
+ }
+ const rows=w.trade.map((a,i)=>{
+  const closed=a.closes<=w.now
+  const status=closed?(a.partner?'已結算 · 兩點入家族回饋':'已到期 · 未成行'):(a.partner?'行商中':'待加入')+' · '+left(a.closes-w.now)
+  return '<div class="hr"><span>'+esc(a.item)+'　'+partner(a.owner)+(a.partner?' × '+partner(a.partner):'')+'<br><small data-post="'+i+'">'+status+'</small></span>'+
+   (!closed&&!a.partner&&a.owner!==w.id?wbutton('一同經營','join',a.id):'')+'</div>'
+ }).join('')
+ return townRoom(3,['香料','綢緞','茶葉'].map((name,i)=>'<button class="sceneObject" data-cmd="trade" data-val="'+i+'"><span>'+name+'</span></button>').join(''))+
+  '<div class="teaSlip">點貨品發帖，每日一帖。兩家合夥，期滿一日各得兩點，七日內回來結算。</div><div class="familyPaper"><h3>行商帳簿</h3>'+(rows||'尚無行商帖。')+wbutton('更新帳簿','go','trade')+'</div>'
+}
+function bindTown(page,w){
+ find('#mapBack').onclick=()=>page==='trade'?worldPage('market'):view()
+ const room=find('.artTown')
+ if(page==='fair')room.onclick=e=>{
+  const key=e.target.closest('[data-place]')?.dataset.place
+  if(key)scrollToPlace(find('#'+key))
+ }
+ if(page!=='trade')return
+ const start=Date.now()
+ function tick(){
+  if(!room.isConnected||!d.open)return
+  let next=Infinity
+  w.trade.forEach((a,i)=>{
+   if(a.closes<=w.now)return
+   const ms=a.closes-w.now-(Date.now()-start),label=find('[data-post="'+i+'"]')
+   if(ms>0){
+    label.textContent=(a.partner?'行商中':'待加入')+' · '+left(ms)
+    next=Math.min(next,ms,60000)
+   }else{
+    label.textContent=a.partner?'可結算 · 請更新帳簿':'已到期 · 請更新帳簿'
+    label.closest('.hr').querySelector('button')?.remove()
+   }
+  })
+  if(isFinite(next))setTimeout(tick,next+50)
+ }
+ tick()
+}
+
+ css.textContent+="#familyHall>section:is(.parlour,.manorHall,.outTown):not(#baz){padding:10px 10px 30px;max-width:1060px;text-align:center;margin:8px auto}\n#familyHall .lifeRoom{isolation:isolate;position:relative;container-type:inline-size;width:min(100%,565px);aspect-ratio:1;margin:0 auto;background:url(./manor327.webp) left/201% 100%;box-shadow:inset 0 0 0 3px #ad7842,0 4px 10px #280e0c38;font-family:var(--song);color:#ffe4a4}\n#familyHall .lifeRoom.audience{background-position:right}\n#familyHall .lifeRoom .hostSeat{position:absolute;inset:27% 32% auto;display:grid;justify-items:center;filter:drop-shadow(0 3px 6px #351e0b8c)}\n#familyHall .lifeRoom .hostSeat>div{aspect-ratio:1;width:93%;background:#edd8b1;display:grid;align-items:end;overflow:hidden;border-radius:50% 50% 12% 12%;border:4px double #895323}\n#familyHall .lifeRoom .hostSeat>div>*{width:100%!important;height:auto!important}\n#familyHall .lifeRoom .hostSeat b{font:600 clamp(14px,4.4cqw,22px)/1.55 var(--song);margin-top:-3%;background:#692e20;color:#ffe9b7;border:3px double #e9c587;padding:0 8px;white-space:nowrap}\n#familyHall .lifeRoom .hostSeat .jewel{position:absolute;right:-7%;bottom:16%;width:26%}\n#familyHall .lifeRoom .hallName{position:absolute;inset:6% 30% auto;font:600 5.2cqw/1.9 var(--song);letter-spacing:.13em;color:#ffdf8b;text-shadow:0 1px 2px #281301}\n#familyHall .audience>i{position:absolute;top:22%;left:22.5%;writing-mode:vertical-rl;text-align:center;height:24%;font:500 3.5cqw/1 var(--song);color:#53260e}\n#familyHall .audience>i+i{left:auto;right:22.5%}\n#familyHall .lifeRoom button.sceneObject{position:absolute;width:26%;height:29%;min-height:44px;min-width:44px;display:flex;align-items:end;justify-content:center;background:none;border:0;box-shadow:none;margin:0;padding:0;top:68%;left:4%;font:600 clamp(15px,4.2cqw,19px)/1.45 var(--song)}\n#familyHall .sceneObject span{background:linear-gradient(#683722,#3b2016);border:3px double #ddb467;box-shadow:0 2px 5px #34170d80;color:#ffebbb;padding:2px 7px;white-space:nowrap;letter-spacing:.07em}\n#familyHall .sceneObject:is(:hover,:focus-visible) span{filter:brightness(1.28)}\n#familyHall .lifeRoom button[data-place=cards]{left:2%;top:7%;height:26%;width:16%;align-items:center}\n#familyHall .lifeRoom button[data-place=cards] span{writing-mode:vertical-rl;padding:4px 1px;color:#ffdf90;border:0;background:none;box-shadow:none;letter-spacing:.15em}\n#familyHall .lifeRoom button[data-place=pot]{left:34%;width:32%}\n#familyHall .lifeRoom button:is([data-place=gifts],[data-place=reward]){left:72%}\n#familyHall .audience button[data-place=record]{left:15%;width:34%}\n#familyHall .audience button[data-place=paintings]{left:33%;top:70%;height:13%;width:34%;transform:translateY(-52%)}\n#familyHall .audience button:is([data-place=badge],[data-place=family]){top:34%;left:0;width:23%;height:25%}\n#familyHall .audience button[data-place=family]{left:77%}\n#familyHall .teaSlip,#familyHall .familyPaper,#familyHall .service:not(:empty){background:linear-gradient(90deg,#d5af71,#ffedc6 5%,#fff4df 50%,#ffedc6 95%,#d5af71);border-block:4px ridge #8c582c;color:#522d1b;max-width:565px;margin:14px auto;padding:12px 14px;line-height:1.8}\n#familyHall .teaSlip strong{font:600 19px/1.7 var(--song);color:#87372a;letter-spacing:.12em}\n#familyHall .callingList{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}\n#familyHall .callingList button{font:16px var(--song);min-height:44px;color:#782c1e;background:#fff4d5;border:3px double #b38b49;margin:0;padding:6px 12px}\n#familyHall .parlour .service small,#familyHall .manorHall .familyPaper :is(small,summary){color:#613f20!important}\n#familyHall .portraitWalk{max-width:980px;margin:auto;padding:4px;scroll-margin-top:86px}\n#familyHall .pictureWall{display:grid;gap:18px 13px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;background:repeating-linear-gradient(90deg,#5d301d,#804024 24%,#572e1d 25%);padding:24px 13px;border-block:6px ridge #a46c3a}\n#familyHall .pictureWall details.hanging,#familyHall .vacantSilk{position:relative;border:0;border-radius:0;border-block:7px ridge #945729;background:linear-gradient(90deg,#c2a068,#ffefc9 12%,#f4ddb0 88%,#ba9158);box-shadow:0 4px 10px #281507aa;margin:0;padding:10px;text-align:center;color:#462811}\n#familyHall .pictureWall summary{list-style:none;cursor:pointer;color:#663723!important}\n#familyHall .ancestorSilk{display:grid;place-items:end center;aspect-ratio:4/5;overflow:hidden;background:radial-gradient(#fff8dd,#d9bf8d);border:3px double #805433}\n#familyHall .ancestorSilk>*{width:100%!important;height:auto!important}\n#familyHall .pictureWall b{display:block;padding:6px 0 0;font:600 18px/1.55 var(--song);letter-spacing:.1em}\n#familyHall .hanging[open] div{border-top:1px solid #a07e52;margin-top:6px;padding-top:8px;text-align:left;line-height:1.65}\n#familyHall .vacantSilk{aspect-ratio:3/4;outline:3px double #ab8547;outline-offset:-15px}\n#familyHall .manorHall :is(.legacy,.familyPaper,.guestCard,.guestBadge){scroll-margin-top:85px}\n#familyHall .manorHall summary{min-height:44px;line-height:44px;cursor:pointer}\n#familyHall .manorHall .familyPaper[hidden]{display:none}\n#familyHall .manorHall .familyPaper{font-family:var(--song)}\n#familyHall .manorHall button{min-height:44px}\n@media(min-width:760px){#familyHall .pictureWall{grid-template-columns:repeat(3,minmax(0,1fr))}}\n@media(min-width:1050px){#familyHall .pictureWall{grid-template-columns:repeat(4,minmax(0,1fr))}}\n#familyHall .lifeRoom .hallName{font-size:4.3cqw;line-height:2.4;letter-spacing:.04em}\n#familyHall .audience>i{font-size:2.94cqw;width:6%;writing-mode:vertical-rl;overflow-wrap:anywhere}\n#familyHall .audience button[data-place=record]{left:4%;width:30%}\n#familyHall .audience button[data-place=paintings]{top:69%;transform:none;height:28%;left:34%;width:32%}\n#familyHall .manorHall .meritLine{margin:12px 0;padding:12px;border-block:1px solid #ad8440}\n#familyHall .redPacket{max-width:320px;padding:55px 16px 36px;margin:24px auto;background:radial-gradient(ellipse 72% 32% at top,#a83f2e 95%,#ebc578 96%,#7e1e19 99%,#8b2a20);outline:3px double #e3ba71;outline-offset:-9px;color:#ffe4a7}\n#familyHall .redPacket strong{font:600 34px/2 var(--song);display:block}\n#familyHall .redPacket small{color:#ffe4a7!important}\n#familyHall .redPacket button{background:#ffedc6;color:#73261f;min-height:44px}\n#familyHall>.courtyard .estateBoard{position:absolute;z-index:9;top:12px;right:12px;padding:0;border:3px double #d1a85a;background:#4d2d1fe8;color:#fff2c6;text-align:center}\n#familyHall .estateBoard summary{list-style:none;padding:0 12px;font:600 16px/44px var(--song);cursor:pointer}\n#familyHall .estateBoard button{display:block;min-height:44px;margin:6px}\n#familyHall .pictureWall summary *{pointer-events:none!important}\n#familyHall .pictureWall .hanging[open]{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px}\n#familyHall .pictureWall .hanging[open] summary{max-width:218px;margin:auto}\n#familyHall .pictureWall .hanging[open] div{margin:0;border:0;font-size:16px}\n#familyHall>.courtyard .estateBoard summary{color:#ffe5aa!important;line-height:44px!important;min-height:44px}\n#familyHall .lifeRoom.artTown{background-image:url(./town327.webp);background-size:201% 201%;background-position:left top}\n#familyHall .artTown.theme1{background-position:right top}\n#familyHall .artTown.theme2{background-position:left bottom}\n#familyHall .artTown.theme3{background-position:right bottom}\n#familyHall .artTown button[data-place=callers]{width:35%;left:0}\n#familyHall .artTown button[data-place=laurels]{top:52%;height:35%;left:74%;align-items:center}\n#familyHall .artTown button[data-place=laurels] span{writing-mode:vertical-rl;color:#532511;background:none;box-shadow:none;border:none;font-size:5cqw}\n#familyHall .artTown button[data-cmd=trade]{top:42%;height:46%;left:1%;width:32%}\n#familyHall .artTown button[data-val=\"1\"]{left:34%}\n#familyHall .artTown button[data-val=\"2\"]{left:67%}\n#familyHall .outTown{max-width:600px;margin:auto}\n#familyHall .outTown :is(button,summary),#familyHall #baz .tradeGate{min-height:44px;scroll-margin-top:85px}\n#familyHall .outTown .familyPaper{scroll-margin-top:85px;border-block:3px double #ae8e56;padding:10px 12px;margin:12px auto;line-height:1.8}\n#familyHall .outTown .hr{padding:10px 0;border-bottom:1px solid #a98b5e77;text-align:left}\n#familyHall #baz .tradeGate{width:100%;font:600 17px var(--song);background:#503323;color:#ffe5ad;border:4px double #c9a565}\n#familyHall .outTown .familyPaper :is(small,h3,summary){color:#4c321f!important}\n#familyHall .outTown .familyPaper .hr button{flex:0 0 auto;min-width:76px}\n#familyHall .outTown .familyPaper .hr span{overflow-wrap:anywhere}\n#familyHall .manorHall .legacy button,#familyHall #baz :is(.bazTabs button,td button){min-height:44px;min-width:44px}\n#familyHall .lifeRoom .hostSeat b{font-size:clamp(13px,3.9cqw,22px)}\n#familyHall .audience>i{height:25%;line-height:1.03}\n";
  const penName=f=>{const p=JSON.parse(f.profile);return p.surname+p.name}
  function dailyMark(daily,friend='',compact=false){
   if(!daily)return ''
@@ -663,13 +819,14 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
      (reply?wbutton('回信','compose',x.sender):'')+'</article>'
   }).join('')||'還沒有書信。挑一位好友，寄去第一聲問候吧。')
  }
- function composeLetter(friends,selected='',daily){
+ function composeLetter(friends,selected='',daily,returnTo){
   const options=friends.map(f=>({id:f.player,name:penName(f),house:JSON.parse(f.profile).house}))
   const prompts=['問候近況','邀請喝茶','談談孩子','賀喜','遊歷見聞']
   const samples=['庭前花發，忽念故人。近來起居可安？','新茶初到，若得閒，盼君來坐。我備一碟桂花糕，與你慢慢說話。','昨日看孩子在院裡追蝴蝶，忽想起咱們小時候。你家孩子近來又學了什麼？','喜訊傳來，滿心歡喜。願府上好事成雙，歲歲安樂。','前日行至江邊，恰逢暮雨初歇。遠山如黛，真想與你同看。']
   frame('<section><h2>寫信</h2>'+wbutton('回到驛站','go','mail')+
    (!options.length?'<p>還沒有可以通信的好友。先互遞名帖，對方接受後便能通信。</p>'+wbutton('前往名帖','cot'):
    '<form class="mailDraft"><label>收信人<select required name="recipient"></select></label><label>起筆<select name="sample"><option value="">展箋寄語……</option>'+samples.map((x,i)=>'<option value="'+i+'">'+prompts[i]+'</option>').join('')+'</select></label><label>正文<textarea required rows="5" placeholder="見字如晤……"></textarea></label><small>最多 300 字。信末會署上你的家主雅名。</small><footer><button type="submit" class="main">寄出書信</button></footer></form>')+'</section>')
+  if(returnTo)find('#hClose').onclick=()=>{if(!locking)returnTo()}
   const form=find('.mailDraft')
   if(!form)return
   const select=form.elements.recipient,body=form.querySelector('textarea')
@@ -702,6 +859,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
    try{
     const result=await getWorld('visit',{target:friend.id,kind:'書信',detail:text,nonce})
     if(!result.sent)throw Error('未收到寄信回執，請先查看驛站。')
+    if(form.isConnected&&returnTo)return await returnTo('書信已寄給'+friend.name+'。')
     if(form.isConnected)frame('<section><h2>驛站</h2><div role="status" class="posted">書信已寄給'+esc(friend.name)+'。</div>'+dailyMark(result.daily,friend.id)+'<article class="mailNote"><p>'+esc(text)+'</p></article>'+wbutton('查看往來書信','go','mail')+'</section>')
    }catch(err){if(form.isConnected)warn(err)}
    finally{locking=false;for(const el of form.elements)el.disabled=false}
@@ -761,8 +919,8 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
  }
  function estate(){
   showManor(['正堂','童房','廟宇','珍寶閣','會友亭','去市集','書齋']);roam()
-  find('.courtyard').classList.add('myCourt');paintNotices();updateNotices()
-  const go=[()=>view(true),()=>gardenPage('room'),()=>templeCourt(),()=>worldPage('treasure'),()=>friendsPage(),()=>worldPage('market'),()=>gardenPage('school')]
+  postBoard();find('.courtyard').classList.add('myCourt');paintNotices();updateNotices()
+  const go=[()=>view(true),()=>gardenPage('room'),()=>templeCourt(),()=>worldPage('treasure'),()=>pavilion(),()=>worldPage('market'),()=>gardenPage('school')]
   for(const b of d.querySelectorAll('[data-spot]')){
    b.disabled=+b.dataset.spot===4&&local()
    b.onclick=go[b.dataset.spot]
@@ -831,6 +989,9 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
     frame('<section><button id="guestBack">‹ 回到莊園</button><h2>'+esc(name)+' · '+title+'</h2>'+html+'</section>',profile.house)
     find('#guestBack').onclick=home
     if(title==='正堂'){
+     const place=find('#guestBack').parentNode
+     place.classList.add('manorHall')
+     bindAudience(place,true)
      find('#guestBack').parentNode.insertAdjacentHTML('beforeend','<details><summary>好友管理</summary><button id="unlinkFriend">解除好友關係</button></details>')
      manage()
     }
@@ -842,17 +1003,9 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
     for(const btn of d.querySelectorAll('[data-spot]'))btn.onclick=async()=>{
      const i=+btn.dataset.spot,title=spots[i]
      if(i===1)return seeBaby(btn,{...f,name,house:profile.house},run,home)
-     if(i===0)return room(title,showOwner(profile,cabinet.honor)+(cabinet.honor?'<details><summary>'+badgeInfo(cabinet.honor.badge).name+' · 佩戴中</summary><p>'+badgeInfo(cabinet.honor.badge).story+'</p><small>取得日期　'+honorDate(cabinet.honor.awarded)+'</small></details>':'')+(profile.motto?empty(esc(profile.motto)):'')+box('畫像長廊',gallery(cabinet.lives.map(x=>JSON.parse(x.entry)))))
+     if(i===0)return room(title,guestAudience(profile,cabinet))
      if(title==="珍寶閣")return room(title,displayCase(cabinet.relics))
-     if(i===4){
-      btn.disabled=true
-      let ties,book
-      try{book=await getWorld('read');ties=book.friends.find(x=>x.player===f.id)}
-      catch(e){if(btn.isConnected){btn.disabled=false;warn(e)}return}
-      if(!current()||!btn.isConnected)return
-      room(title,dailyMark(book.daily,f.id)+(ties?.sworn?'<p>兩家已結為世交</p>':'')+empty('彼此互遞世交帖，兩家即為世交。宴帖一日內有效。每日可主辦五場、赴宴五場，同一位好友每天各邀一次。對方赴宴後，兩家可各到驛站領一份桂花糕。')+'<div class="guestLinks">'+book.mail.filter(x=>x.sender===f.id&&x.recipient===book.id&&x.kind==='雅宴'&&!x.attended&&x.stamp+86400000>book.now).map(x=>wbutton('赴宴品茶','letter',f.id+':赴宴:'+x.visitId)).join('')+wbutton('寫信','compose',f.id,'main')+['世交','雅宴','賀禮','回禮'].map(k=>wbutton(k,'letter',f.id+':'+k)).join('')+'</div>')
-      return
-     }
+     if(i===4)return pavilion({id:f.id,profile,honor:cabinet.honor,current,back:home})
      return gardenPage('school','',f.id,home)
     }
    }
@@ -888,7 +1041,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
    }
    frame('<section><h2>好友往來</h2><div class="socNav">'+h+'</div>'+(page==='list'?dailyMark(r.daily):'')+body+'<footer><button id="hReturn">回莊園</button></footer></section>')
    notices.requests=n;paintNotices();updateNotices()
-   find('#hReturn').onclick=()=>view()
+   find('#hReturn').onclick=()=>pavilion()
    for(const b of d.querySelectorAll('[data-page]'))b.onclick=()=>b.dataset.page==='mail'?worldPage('mail'):friendsPage(b.dataset.page)
    async function sendAction(op,args,next){
     if(locking)return
@@ -1197,7 +1350,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
     const person=mine?(sale?'掛售':'求購')+'<br><small>'+(a.filled===-1?'已到期':a.filled?'已成交':'待成交')+'</small>':owned?(inline?'自己':esc(state.profile.surname+state.profile.name))+'<small class="myStamp">我的</small>':esc(a.seller)
     return '<tr class="'+(owned?'myLot':'')+'"><td><details class="stock"><summary>'+esc(a.name)+'</summary><div class="stockView">'+art(a.name)+'<small>'+esc(a.brief||'')+'<br>'+quote(a.name)+(a.filled?'':'<br>到期 '+date(a.posted+604800000))+'</small></div></details>'+(item?.perish?' · 鮮':'')+trace(a.serial)+'</td><td>'+person+'</td><td>'+a.qty+'</td><td>'+a.price+(a.points===0?' 兩':' 點')+'</td><td>'+control('deal'+i,label,!m.ready||!owned&&!!m.hold)+'</td></tr>'
    }
-   const ledger=()=>'<table aria-label="市集貨單"><colgroup><col style="width:27%"><col style="width:21%"><col style="width:12%"><col style="width:21%"><col style="width:19%"></colgroup><thead><tr><th>貨品</th><th>'+(mine?'狀態':sell?'攤主':'求購人')+'</th><th>件數</th><th>一口價<br><small>兩</small></th><th>交易</th></tr></thead><tbody>'+(list.map(lot).join('')||'<tr><td colspan="5">'+(mine?'尚無貨單。':marketQuery?'沒有符合的貨品。':sell?'目前無人擺攤。':'目前沒有求購帖。')+'</td></tr>')+'</tbody></table>'
+   const ledger=()=>'<table aria-label="市集貨單"><colgroup><col style="width:27%"><col style="width:21%"><col style="width:12%"><col style="width:21%"><col style="width:19%"></colgroup><thead><tr><th>貨品</th><th>'+(mine?'狀態':sell?'攤主':'求購人')+'</th><th>件數</th><th>一口價</th><th>交易</th></tr></thead><tbody>'+(list.map(lot).join('')||'<tr><td colspan="5">'+(mine?'尚無貨單。':marketQuery?'沒有符合的貨品。':sell?'目前無人擺攤。':'目前沒有求購帖。')+'</td></tr>')+'</tbody></table>'
    const form=posting||marketMode==='want'
    const choices=posting?m.lots:m.names.map(name=>({name,qty:1}))
    const select=(arr)=>'<select id="bazItem">'+arr.map((x,i)=>'<option value="'+i+'">'+esc(x.name)+(x.brief?' · '+esc(x.brief):'')+(x.until?'（'+date(x.until)+' 可轉售）':'')+'</option>').join('')+'</select>'
@@ -1207,11 +1360,11 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
     ledger()+(!mine&&(marketOffset||m.more)?'<footer>'+(marketOffset?control('prev','上一頁'):'')+(m.more?control('next','下一頁'):'')+'</footer>':'')
    const nav=k=>'<button data-mkt="'+k+'" class="'+(marketMode===k?'main':'')+'">'+modes[k]+'</button>'
    draw('<section id="baz"><div class="inkArt i0 bazScene" aria-hidden="true"></div><div class="bazTop">'+wbutton('‹ 庭院','back')+'<h2>全服市集</h2><span>輪迴點 '+m.money+' 點</span></div>'+
-    (inline?'<small>輪迴點 '+m.money+' 點</small>':'')+'<div class="bazTabs">'+(sell?nav('buy'):nav('sell'))+nav('post')+nav('mine')+'</div>'+
+    (inline?'<small>輪迴點 '+m.money+' 點</small>':'')+wbutton('合夥商號','go','trade','tradeGate')+'<div class="bazTabs">'+(sell?nav('buy'):nav('sell'))+nav('post')+nav('mine')+'</div>'+
     (m.hold?empty(esc(m.hold)+'，暫停交易核對一天。可撤單、領取及繼續遊戲。'):'')+
     (!m.ready?empty('目前僅可瀏覽，請先開局或完成當前事件。'):'')+
     '<p role="status">'+esc(note)+'</p>'+(marketMode==='buy'?nav('want'):'')+content+
-    '<details><summary>查找與帳簿</summary><div class="bazMore">'+control('refresh','刷新')+nav('want')+nav('prices')+nav('records')+wbutton('合夥行商','go','trade')+'</div>'+
+    '<details><summary>查找與帳簿</summary><div class="bazMore">'+control('refresh','刷新')+nav('want')+nav('prices')+nav('records')+'</div>'+
     (sell||marketMode==='buy'?'<div class="bazBar"><input id="bazQuery" aria-label="品名" placeholder="搜尋品名" maxlength="20" value="'+esc(marketQuery)+'">'+control('search','查找')+'</div>':'')+'</details>'+
     '<details><summary>交易須知</summary><p>市集只收未穿戴的奇珍與未使用的投生帖。以輪迴點交易，免手續費。掛售時交市集保管，成交或退回後請到我的貨單領取。舊單以銀兩結清。掛售與求購各三格，成交、到期後仍占格，領取才釋出。購得後 24 小時方可轉售。市集及流傳史僅展示成交時的家主雅名。掛單與待領款貨歸家主，換世仍在，可由當世領取。</p></details></section>')
    const amount=()=>Number(lookup('#bazPrice').value)
@@ -1397,7 +1550,7 @@ function templeNav(active){
  return '<nav class="threadNav">'+moon.map(([k,label])=>k===active?'<b>'+label+'</b>':k==='ties'?gardenBtn(label,k):wbutton(label,'go',k)).join('')+'</nav>'
 }
 function familyLegacy(){
- return '<details class="legacy"><summary>家族傳承</summary>'+gardenBtn('家族名冊','lineage')+wbutton('伴侶合傳','go','book')+wbutton('投生帖','go','birth')+wbutton('慈幼堂','go','adopt')+'</details>'
+ return '<details class="legacy"><summary>家族傳承</summary>'+gardenBtn('孩子的稱呼','call')+gardenBtn('家族名冊','lineage')+wbutton('伴侶合傳','go','book')+wbutton('投生帖','go','birth')+wbutton('慈幼堂','go','adopt')+'</details>'
 }
 function templeCourt(){
  if(!auth.id())return
@@ -2142,23 +2295,12 @@ d.addEventListener('click',async e=>{
 
  const left=(ms)=>ms>0?'尚餘 '+Math.ceil(ms/3600000)+' 小時':'已到期'
  const opts=(list,fn)=>list.map((a,i)=>'<option value="'+i+'">'+esc(fn(a))+'</option>').join('')
- function fairContent(w){
-  const i=w.week%3,skill=['資質','才藝','容貌'][i],date=d=>new Date(d*86400000).toISOString().slice(0,10).replaceAll('-','／')
-  const intro=['一觴隨水而來，杯停誰前，誰便接句作詩。此席看的是才思敏捷。','花下設席，各家輪番獻藝。琴曲、丹青、舞袖，皆可博得滿堂喝采。','燈火初上，來客依次登上畫樓。一身風儀，最能教人過目難忘。'][i]
-  const title=['曲水流觴','百花雅集','風華會'][i]
-  return box(title,'<p>'+intro+'</p><p>'+date(w.week*7)+' 至 '+date(w.week*7+6)+'<br>臺灣時間每週四零時換場。</p><p>本週比<b>'+skill+'</b>。取八成，再加臨場發揮 0 至 20 分，四捨五入。每家限一位，報名即結算，不耗時辰與銀兩。</p><small>成績前二十名登榜，本期沒有額外獎品。</small>')+
-  (w.entered?box('本週已赴會',esc(w.entered.entry)+' · '+w.entered.score+' 分。下週可再參加。'):
-  box('選一位赴會','<p>家主赴會看當季門望，寒門起始 60，每升一階加 5，最高 95。改名、換小像或衣裳不影響成績。也可以從下方名單挑選一位家人。請比對各人的本週能力，再決定誰代表家門赴會。</p>'+w.candidates.map(c=>'<p class="hr"><span>'+esc(c.name)+'<br><small>'+esc(c.role)+' · '+skill+' '+c.value+'</small></span>'+wbutton('赴會','contest',c.key,'main')+'</p>').join('')+'<small>'+esc(w.note)+'</small>'))+
-  box('本週榜單',w.fair.map((x,j)=>'<p>'+(j+1)+'　'+esc(x.entry)+' · '+x.score+' 分</p>').join('')||'尚無人赴會，首席虛位以待。')
- }
  function content(w){
   if(tab==='fair')return fairContent(w)
   const s=window.familyGame.status(),kin=w.kin.map(x=>({...x,p:JSON.parse(x.person)}))
   const mine=kin.filter(x=>x.owner===w.id&&!x.married),available=mine.filter(x=>x.expires>w.now)
   const self=id=>kin.find(x=>x.id===id)
   const pair=b=>esc(JSON.parse(b.first).name)+' × '+esc(JSON.parse(b.second).name)
-  const link=k=>wbutton(pages[k],'go',k,tab===k?'main':'')
-  const group=list=>'<div class="kinrow">'+list.map(link).join('')+'</div>'
   const baby=t=>{
    const a=JSON.parse(t.child),family=[t.leftId,t.rightId].includes(w.id)
    const had=w.tickets.some(o=>o.marriage===t.marriage&&(o.original||o.owner)===w.id)
@@ -2167,10 +2309,7 @@ d.addEventListener('click',async e=>{
   }
   const menu=templeNav(tab)
   if(tab==='feast')return menu
-  if(tab==='home')return '<p>求子請從莊園進廟宇，至註生娘娘祠祈願擲筊。待孩子長成，可到月老祠議親。</p>'+menu+'<p>往來與傳承</p>'+group(['friends','mail','treasure','fair','market','trade','news'])+
-   box("莊園來信",'<p>待回庚帖 '+w.offers.filter(x=>self(x.b)?.owner===w.id).length+' · 合傳 '+w.books.filter(x=>x.book).length+' · 可用投生帖 '+w.tickets.filter(x=>x.owner===w.id&&!x.used&&!x.held).length+'</p>'+
-    (w.reward?.due?wbutton('領取 '+w.reward.due+' 輪迴點','collect')+'<small> 含童房、合傳與商號所得，於封面領取。</small>':'暫無待領點數。'))+
-   box("畫像長廊",wbutton('閱歷代人物與傳家寶','visitHall',w.id))
+  if(tab==='home')return rewardEnvelope(w)
   if(tab==='match')return menu+empty('滿十八歲可掛帖。兩家確認結親後，請由庭院前往喜堂登記婚事，婚期當日自動入喜堂。')+box('自家婚帖',mine.map(x=>desc(x.p)+'<small>'+(x.expires>w.now?'已掛帖':x.bound?'已有婚約':'未掛帖')+'</small> '+(x.expires>w.now?wbutton('撤帖','hide',x.id):x.bound?'':wbutton('掛帖','post',x.id))).join('')||'家中尚無適婚子女。')+
    box('百家姻緣',kin.filter(x=>x.owner!==w.id).map(x=>desc(x.p)+'<p>'+esc(x.p.memory)+'</p><p>住宅 '+x.p.home+' 兩 · 妝聘 '+x.p.gift+' 兩</p>'+ (available.map(y=>wbutton('替'+y.p.name+'遞帖','offer',y.id+':'+x.id)).join('')||'尚無合適的自家婚帖。')).join('')||'今日尚無其他人家掛帖。')
   if(tab==='offers')return menu+(w.offers.map(o=>box('庚帖 · '+left(o.expires-w.now),'<p>'+esc(self(o.a)?.p.name)+' 向 '+esc(self(o.b)?.p.name)+' 遞帖</p>'+(self(o.b)?.owner===w.id?wbutton('確認結親','accept',o.b+':'+o.a,'main'):'已遞出，靜候回音。')+wbutton('取消此帖','decline',o.id))).join('')||empty("暫無往來庚帖。"))
@@ -2193,8 +2332,8 @@ d.addEventListener('click',async e=>{
    (tab==='birth'?'<input id="ticketNo" placeholder="貼上我的投生帖號"><button id="lookupTicket">查帖</button><div id="foundTicket"></div>':'')+
    (w.tickets.filter(t=>tab==='birth'?t.owner===w.id||[t.leftId,t.rightId].includes(w.id):!t.owner&&![t.leftId,t.rightId].includes(w.id)).map(baby).join('')||'<p>尚無可閱的投生帖。</p>')
   if(tab==='mail')return lettersPage(w)
-  if(tab==='trade')return wbutton('全服市集','go','market')+box("合夥行商",'<p>每日可發一帖。由另一家合夥，期滿一日各得兩點，七日內回來結算。</p>'+['香料','綢緞','茶葉'].map((a,i)=>wbutton(a,'trade',i)).join('')+w.trade.map(a=>'<p>'+esc(a.item)+' · '+(a.partner?'已合夥':a.owner===w.id?'待人合夥':wbutton('一同經營','join',a.id))+' '+left(a.closes-w.now)+'</p>').join(''))
-  return box('茶樓風聞',w.news.map(x=>'<p>'+pair(x)+'　喜結連理。</p>').join('')||'近日風平浪靜。')+group(['fair','trade'])
+  if(tab==='trade')return tradeHouse(w)
+  return box('茶樓風聞',w.news.map(x=>'<p>'+pair(x)+'　喜結連理。</p>').join('')||'近日風平浪靜。')
  }
  function displayCase(relics,own=false){
   const art=relics.map(x=>{
@@ -2253,7 +2392,7 @@ d.addEventListener('click',async e=>{
    if(current())draw(data)
   }catch(e){if(current()){paint(wbutton('重新整理','go','treasure'));warn(e)}}
  }
- async function worldPage(page='home'){
+ async function worldPage(page='home',returnTo=null){
   if(!auth.id())return
   if(page==='feast'&&!local())return feastPage()
   if(page==='treasure')return treasureRoom()
@@ -2282,12 +2421,20 @@ d.addEventListener('click',async e=>{
    }else if(['book','birth','adopt','home'].includes(page)){
     frame('<section class="familyArchive"><button id="mapBack">回主宅</button><h2>'+pages[tab]+'</h2>'+content(w)+'</section>','主宅')
     find('#mapBack').onclick=()=>view(true)
+   }else if(['fair','trade','news'].includes(page)){
+    frame('<section class="outTown"><button id="mapBack">返回</button>'+content(w)+'</section>',page==='trade'?'合夥商號':pages[page])
+    bindTown(page,w)
    }else frame(banner(state.profile)+'<section><footer>'+wbutton('回莊園','back')+'</footer><h2>'+pages[tab]+'</h2>'+content(w)+'</section>')
    if(tab==='birth')find('#lookupTicket').onclick=()=>{
     const no=find('#ticketNo').value.trim(),a=w.tickets.find(t=>t.owner===w.id&&t.id===no)
     find('#foundTicket').innerHTML=!a?'未找到名下投生帖。':a.used?'此帖已用。':a.held?'此帖尚在市集。':!window.familyGame.status().canBirth?'請於此生收卷後再來。':wbutton('投生為'+JSON.parse(a.child).name,'birth',a.id)
    }
-   if(tab==='mail')openedLetters(w)
+   if(tab==='mail'){
+    openedLetters(w)
+    const back=returnTo||(()=>pavilion())
+    find('.teaTray').closest('section').mailReturn=back
+    find('#hClose').onclick=()=>{if(!locking)back()}
+   }
    else {paintNotices();updateNotices()}
    for(const a of d.querySelectorAll('[data-home],[data-gift]'))a.onchange=()=>{
     const f=a.closest('article'),cost=+f.querySelector('[data-home]').value + +f.querySelector('[data-gift]').value
@@ -2309,7 +2456,7 @@ d.addEventListener('click',async e=>{
   if(cmd==='go')return worldPage(val)
   if(cmd==='back')return openHall()
   if(cmd==='compose'){
-   if(w&&tab==='mail'&&!b.closest('.guestLinks'))return composeLetter(w.friends,val,w.daily)
+   if(w&&tab==='mail'&&!b.closest('.guestLinks'))return composeLetter(w.friends,val,w.daily,b.closest('section').mailReturn)
    b.disabled=true
    try{const result=await getWorld('read');if(b.isConnected)composeLetter(result.friends,val,result.daily)}
    catch(err){if(b.isConnected)warn(err)}finally{b.disabled=false}
@@ -2342,6 +2489,7 @@ d.addEventListener('click',async e=>{
     const detail={赴宴:'今夜松風正好，攜一壺清茶前來。',書信:'庭前花發，忽念故人。近來起居可安？',世交:'願兩家長相往來，世世相知。',雅宴:'後園設小宴，盼君攜茶來聚。',賀禮:'送上一枝新梅，願滿庭春色。',回禮:'承蒙厚意，回贈一盞春茶。'}[second]
     if(!await window.fslConfirm('送出'+second+'？'+detail))return
     await getWorld('visit',{target:first,kind:second,detail,invite:val.split(':')[2]})
+    if(second==='赴宴'&&b.closest('section')?.mailReturn)return await b.closest('section').mailReturn('已品茶，桂花糕可至驛站領取。')
     tab='mail'
    }else{
     if(cmd==='accept'&&!await window.fslConfirm("確認兩家結親？婚約確定後，兩家各自擇日、記下喜服與菜色，婚期當日備妥即自動成婚。"))return
