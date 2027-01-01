@@ -935,6 +935,10 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
   room.style.backgroundSize=r===9?'cover':'304% 304%'
   cv.width=460;cv.height=300;cv.style.width='78%'
   const g=cv.getContext('2d'),art=window.childArt[baby?'babies':'kids'],still=matchMedia('(prefers-reduced-motion:reduce)').matches
+  // The three pairs of rows are age groups, not alternate poses.
+  const stage=a.age<5?0:a.age<11?1:2
+  const row=baby?a.row:stage*2+(a.g==='m'?1:0)
+  const height=174+Math.min(14,a.age-3)*6
   let start=performance.now(),last=-100,action='',frameId
   function oval(x,y,w,h,c){
    g.fillStyle=c;g.beginPath();g.ellipse(x,y,w,h,0,0,7);g.fill()
@@ -956,10 +960,9 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
    if(act==='crawl'){window.fslCrawl(g,art,a.row,t);return}
    const sleep=baby&&act==='mind',step=baby&&act==='wu',hug=baby&&act==='tal'
    const xs=baby?[0,263,544,748,1024]:[0,229,438,647,855,1064,1254],ys=baby?[0,258,514,769,1024,1279,1536]:[0,234,469,680,893,1082,1254]
-   const row=baby?a.row:(a.g==='m'?1:0)+(act==='write'?4:['mind','med','tal'].includes(act)?2:0)
    const col=baby?(sleep?3:['ball','art','med'].includes(act)?1:2):(a.g==='m'?2:3)
-   const w=xs[col+1]-xs[col],h=ys[row+1]-ys[row],scale=baby ? .88 : Math.min(235/h,245/w)
-   const x=step?177+95*p+6*s:col===1&&baby ? .88 : 230,y=273-(hug?40*p:step?14*beat:2*s)
+   const w=xs[col+1]-xs[col],h=ys[row+1]-ys[row],scale=baby ? .88 : height/h
+   const x=step?177+95*p+6*s:baby&&col===1?188:230,y=273-(hug?40*p:step?14*beat:2*s)
    oval(x,267,105,12,'#54351d40')
    g.save();g.translate(x,y);g.rotate(hug?s*.065:step?s*.05:0)
    g.drawImage(art,xs[col],ys[row],w,h,-w*scale/2,-h*scale,w*scale,h*scale)
@@ -981,7 +984,8 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
     const dx=320-91*beat,dy=208-68*beat
     line('#a36537',8,dx,dy,dx+95,dy-24);oval(dx,dy,23,9,'#a36537');oval(dx,dy-5,17,7,paper)
    }else if(act==='med'){
-    g.save();g.translate(baby ? .88 : 337,212);g.rotate(-.54+.33*s)
+    g.save();g.translate(baby?x+96:337,212);g.rotate(-.54+(baby ? .18 : .33)*s)
+    if(baby)g.scale(.62,.62)
     line(ink,4,0,0,0,-87)
     for(let i=0;i<4;i++){
      g.save();g.translate(0,-25-16*i);g.rotate(i%2?.95:-.95)
@@ -1284,11 +1288,27 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
     const ctx=cv.getContext('2d')
     ctx.drawImage(curioAtlas,x,y,w,h,0,0,w,h)
     const pixels=ctx.getImageData(0,0,w,h),rgba=pixels.data
-    // The paper is warm ivory. Feather its edges while retaining coloured ink.
-    for(let i=0;i<rgba.length;i+=4){
+    // Flood from the edge through ivory paper only. Keep enclosed white glaze and highlights.
+    const seen=new Uint8Array(w*h),queue=new Uint32Array(w*h)
+    let end=0
+    function visit(n){
+     if(seen[n])return
+     seen[n]=1
+     const i=n*4
      const a=Math.min(1,Math.max(0,(Math.max(250-rgba[i],236-rgba[i+1],217-rgba[i+2])-8)/26))
+     if(a===1)return
+     if(a===0)queue[end++]=n
      rgba[i+3]*=a
      if(a>0&&a<1)for(let j=0;j<3;j++)rgba[i+j]=(rgba[i+j]-[250,236,217][j]*(1-a))/a
+    }
+    for(let x=0;x<w;x++){visit(x);visit((h-1)*w+x)}
+    for(let y=0;y<h;y++){visit(y*w);visit(y*w+w-1)}
+    for(let j=0;j<end;j++){
+     const n=queue[j]
+     if(n%w)visit(n-1)
+     if(n%w<w-1)visit(n+1)
+     if(n>=w)visit(n-w)
+     if(n<w*(h-1))visit(n+w)
     }
     ctx.putImageData(pixels,0,0)
     icon.replaceWith(cv)
@@ -1583,7 +1603,7 @@ async function gardenPage(page='room',key='',target='',back=()=>view(),note=''){
  const btn=gardenBtn,live=w.mine.filter(x=>!x.away),c=w.mine.find(x=>x.key===key),school=page==='school',am=w.myHouse
  if(page==='child'&&c&&!c.away)page='room'
  function childPanel(c){
- const scene=c.away?'<div class="sapling">'+gardenArt(c)+'</div>':babyArt(c)
+ const scene=c.away?'<div class="sapling">'+gardenArt(c)+'</div>':w.seated.includes(c.key)?reader(c):babyArt(c)
  let h='<div class="nurseryGrid"><div>'+scene+'</div><div class="lessonBook">'
  const training='<small>每天首次教養所選能力加一，其後可繼續陪伴。</small>'
  const actions=c.age<3?['童謠哄睡','扶著學步','聞薄荷','藏貓貓','拍小鼓','抱一抱']:c.age<5?['認字','拍球','認花草','數數','拍小鼓','看圖說話']:['讀詩','習武','辨藥','弈棋','撫琴','看圖說書']
@@ -1670,7 +1690,7 @@ async function gardenPage(page='room',key='',target='',back=()=>view(),note=''){
   key=k.key
   node.querySelectorAll('.roster button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.key===key)))
   node.querySelector('#nurseryFocus').innerHTML=childPanel(k)
-  react=animate({...k,row:babyRow(k),room:Math.min(8,w.tier)})
+  react=w.seated.includes(key)?null:animate({...k,row:babyRow(k),room:Math.min(8,w.tier)})
  }
  if(page==='room'&&live.length)focusChild(live.find(x=>x.key===key)||live[0])
  if(school)for(const pane of node.querySelectorAll('.studyWindow'))pane.style.backgroundImage=window.cotArt[0]
