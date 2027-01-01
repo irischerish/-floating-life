@@ -5818,7 +5818,7 @@ if(kinCut(n))return;
 			r = t.nq ? "內人" : t.g === "f" ? "妻子" : "丈夫";
 		(x(`${r}${t.name}${e}，享年${t.age}歲。`, "m", 1),
 			(n.exSpouse = { name: t.name, age: t.age, why: "亡故", g: t.g }),
-			(n.spouse = null),
+			(n.spouse = end331(n)),
 			(n.widowed = !0),
 			a("health", -6),
 			n.age >= 14 && ((n.mourning = Math.max(n.mourning, 1)), v$(r, t.name, 1), Qb(r, t.name, t.age, "spouse")),
@@ -6370,7 +6370,7 @@ if(boundReg(n))return;
             (i.newlywed = true),
 			(i.yuanWhy =
 				n.age < 18 || (i.age != null && i.age < 18) ? "young" : t === "elope" ? "elope" : n.nqSkip ? "nq" : "talk"),
-			(n.spouse = i),
+			(n.spouse = begin331(n,i)),
  personYear(i,n.year,"與"+n.name+"結為夫妻。"),
 (/^redeem/.test(t)&&(i.regCode=2)),
  (i.starId!=null&&n.destiny?.stars?.[i.starId]&&(n.destiny.stars[i.starId].closed="已議親",i.blood=[fate.people[i.starId].gene],n.net=(n.net||[]).filter(z=>z.starId!==i.starId))),
@@ -6404,14 +6404,14 @@ if(boundReg(n))return;
 						: `聘禮 ${f} 兩，家中貼補一半，自己出了 ${d} 兩。`));
 		}
 		t !== "elope" && (s += RF(r, t === "zhuixu" || t === "redeem" || t === "redeemM" ? null : e));
-		const l = r
+		const l = t==="redeemM" ? `你迎${e.name}入門` : r
 			? `你嫁給${(e.job === "", "")}${e.name}（${e.job}）`
 			: t === "zhuixu"
 				? `你入贅${e.name}家`
 				: t === "princess"
 					? `你奉旨尚了${e.name}`
 					: `你娶了${e.name}（${e.job}）`;
-		(x(`${l}。${s}`, "m", 1),
+		(x(`${l}。${s}${t==="elope"?"你們借了一點燈火，沒有鼓樂，兩人相對一揖，約好往後風雨同行。":""}`, "m", 1),
 			Jm(),
 			t !== "elope" && B.wedSize
 				? x(Bp(), "m", 1)
@@ -6811,7 +6811,7 @@ if (e && e.id && !OFREE.test(e.id) && !z6() && khOnSteppe() && !khEvOk(e)) retur
 					label: sv(Dd(e.id, typeof s.label == "function" ? s.label(n, t) : s.label)),
 					dis: (s.need && s.need(n, t)) || "",
 				}));
-				n.pending.push({ t: "ev", id: e.id, title: e.id==="ryPrUncle"?(ce().emp.uncleTitle||"皇叔"):e.id==="rsAfter"?(V()?"恩公離去之前":"姑娘離去之前"):e.id==="pqGo"?deliveryTitle(n.flags.pq):(e.title && /\{[A-Za-z]+\}/.test(e.title) && typeof B5 == "function" ? B5(e.title, t) : e.title) || "", text: r, c: t,
+				n.pending.push({ t: "ev", relId331:partnerEvent331({t:"ev",id:e.id})?dv331(n).id:undefined, target331:e.id==="myHitAskB"&&n.bond?(n.bond.pid331??=next331(n)):undefined, id: e.id, title: e.id==="ryPrUncle"?(ce().emp.uncleTitle||"皇叔"):e.id==="rsAfter"?(V()?"恩公離去之前":"姑娘離去之前"):e.id==="pqGo"?deliveryTitle(n.flags.pq):(e.title && /\{[A-Za-z]+\}/.test(e.title) && typeof B5 == "function" ? B5(e.title, t) : e.title) || "", text: r, c: t,
 					opts: i,
 					w0: e.w ? (e.w(n) > 0 ? 1 : 0) : 1,
 					sp: e.force || e.key || e.sp ? 1 : 0,
@@ -8359,7 +8359,7 @@ when: () => examWait("t3")===0,
 					label: "和離",
 					run: () => (
 						(n.exSpouse = { name: n.spouse.name, age: n.spouse.age, why: "和離", g: n.spouse.g }),
-						(n.spouse = null),
+						(n.spouse = end331(n)),
 						a("fame", -4),
 						(n.rejected = 0),
 						V() && n.job && n.job.id === "home" && (n.job = null),
@@ -10640,7 +10640,7 @@ when: () => examWait("t3")===0,
 				if (n.concs.length >= 3) return { ok: !1, why: "家中已有三房妾室，不宜再添" };
 				(a("money", -g), u());
 				const w = n.spouse;
-				let j = `你替${s.name}贖了身，抬進了家門做妾。`;
+				let j = `你替${s.name}贖了身。`+sideRite331(s.name);
 				if (w) {
 					const _ = w.flaw === "jealous" ? 14 : 6;
 					((w.aff = v(w.aff - _ - n.concs.length * 2)),
@@ -11022,7 +11022,7 @@ ${l.name}聽說後冷了臉，幾日都不與你說話。`))),
 						tf("conc", i.name),
 						n.spouse && (n.spouse.aff = v(n.spouse.aff - 8)),
 						a("fame", -1),
-						`你搶先一步贖了${t.n}，抬進家門。`
+						`你搶先一步贖了${t.n}。`+sideRite331(t.n)
 					);
 				},
 			},
@@ -12397,10 +12397,148 @@ if(kinBlocked(...e))return {ok:false,why:kinStop};if(boundReg(e[0])&&["propose",
 		kd = () => !!(n.spouse && n.flags.jlG && n.flags.jlG.n === n.spouse.name && n.year - n.flags.jlG.y <= 6),
 		Jq = () => (n.flags.jlG && n.flags.jlG.dark ? "妒火攻心，暗害夫家友人" : "犯七出之「妒」，屢次衝撞親友"),
 		Q5 = () => n.spouse && (["gamble", "drink", "temper", "lech"].includes(n.spouse.flaw) || n.spouse.aff < 25 || kd());
+// v331. Relationship records live on the partner. Only closed records enter history.
+function next331(s){return s.flags.relSeq331=(s.flags.relSeq331||0)+1}
+function former331(s){
+ const f=s.flags;
+ return f.relPast331?.find(r=>r.id===s.exSpouse?.relId331)||{};
+}
+function dv331(s){
+ const f=s.flags,p=s.spouse;
+ if(p?.rel331)return p.rel331;
+ const legacy={},reverse={};
+ for(const k of ['dvN','dvWarn','dvSerious','dvSep','flDVc']){
+  if(k in f){reverse[k]=f[k];delete f[k]}
+ }
+ for(const k of ['myDVn','myDVpend','myDVleave','myDVcalm','myDVvow','myDVok','myRgC']){
+  if(k in f){legacy[k]=f[k];delete f[k]}
+ }
+ if(!p&&!Object.keys(reverse).length&&!Object.keys(legacy).length&&f.myDVleft==null)return {};
+ const r=p?{id:next331(s),name:p.name,previous:s.exSpouse?.why}:{};
+ const start=s.marriedYear||0;
+ if(p&&(!s.exSpouse||s.year-s.age+(reverse.flDVc||0)>start))Object.assign(r,reverse);
+ else if(Object.keys(reverse).length)(f.relPast331??=[]).push({...reverse,id:next331(s),legacy:true});
+ const evidence=p&&(p.hitY!=null?p.hitY>=start:p.fear>0||(!s.exSpouse&&legacy.myDVpend&&s.year-s.age+legacy.myDVpend>=start));
+ if(evidence)Object.assign(r,legacy);
+ else if(p&&s.seen)for(const k of ['myDVAfter','myDVLeave','myDVRepair','myDVDone'])delete s.seen[k];
+ if(!evidence&&(Object.keys(legacy).length||f.myDVleft!=null)){
+
+  const old={...legacy,id:next331(s),legacy:true};
+  (f.relPast331??=[]).push(old);
+  if(s.exSpouse&&!s.exSpouse.relId331){s.exSpouse.relId331=old.id;old.name=s.exSpouse.name}
+ }
+ if(f.myDVleft!=null){
+  if(s.exSpouse&&!s.exSpouse.relId331){
+   const old={id:next331(s),name:s.exSpouse.name,legacy:true};
+   s.exSpouse.relId331=old.id;(f.relPast331??=[]).push(old);
+  }
+  former331(s).myDVleft=f.myDVleft;delete f.myDVleft;
+ }
+ if(!p)return {};
+ return p.rel331=r;
+}
+function partnerEvent331(q){
+ return q.t==='scene'?['wed','couple'].includes(q.kind):q.t==='ev'&&((B[q.id]&&EX(B[q.id]))||/^(?:myDV\w+|myHitAsk|myRage|myBully(?:Div)?|wedSize|wedRite|wedNight|divorce|cp[A-Z]\w*|fl(?:DV\w*|Inc|Help|Relapse)|sp(?:Stray2?|FlingProof|FlingChild|Crime|Poison|Yuan))$/.test(q.id));
+}
+function clear331(s){
+ if(s.pending)s.pending=s.pending.filter(q=>!partnerEvent331(q));
+ for(const id of ['myRage','myDVAfter','myDVLeave','myDVRepair','myDVDone']){
+  if(s.seen)delete s.seen[id];
+  if(s.last)delete s.last[id];
+ }
+}
+function end331(s,why){
+ const p=s.spouse;
+ if(p){
+  const r=dv331(s);
+  (s.flags.relPast331??=[]).push({...r,why:why||s.exSpouse?.why,year:s.year,fear:p.fear,hitY:p.hitY});
+  if(!why&&s.exSpouse)s.exSpouse.relId331=r.id;
+ }
+ clear331(s);
+ return null;
+}
+function begin331(s,p,source){
+ if(s.spouse)end331(s,'改立');
+ else dv331(s);
+ clear331(s);
+ const previous=s.flags.relPast331?.at(-1)?.why||s.exSpouse?.why;
+ p.rel331={id:next331(s),name:p.name,previous};
+ if(source){p.hitY=source.hitY;p.fear=source.fear}
+ else if(p.mode!=='reunite'){delete p.hitY;delete p.fear}
+ return p;
+}
+function sync331(s){
+ if(!s?.flags||!Array.isArray(s.pending))return;
+ const r=s.spouse?dv331(s):null;
+ if(!r&&('myDVpend' in s.flags||'myDVleft' in s.flags||'dvSep' in s.flags))dv331(s);
+ for(let i=s.pending.length-1;i>=0;i--){
+  const q=s.pending[i];
+  if(q.id==='myHitAskB'&&(!s.bond||!q.target331||q.target331!==s.bond.pid331)){s.pending.splice(i,1);continue}
+  if(q.id==='myHitAskC'&&(!q.c?.pid331||!s.concs?.some(p=>p.pid331===q.c.pid331))){s.pending.splice(i,1);continue}
+  if(q.id==='myKidAsk'&&q.c?.witnessId331){
+   q.c.i=s.kids.findIndex(k=>k.pid331===q.c.witnessId331);
+   if(q.c.i<0)s.pending.splice(i,1);
+   continue;
+  }
+  if(q.id==='myVisit'&&q.c?.former331&&q.c.former331!==s.exSpouse?.relId331){s.pending.splice(i,1);continue}
+  if(!partnerEvent331(q))continue;
+  if(!r||!s.spouse.alive||(q.relId331!=null?q.relId331!==r.id:/^myDV/.test(q.id)&&!r.myDVn&&!r.myDVvow&&!r.myDVok)){
+   s.pending.splice(i,1);continue;
+  }
+  q.relId331=r.id;
+  if(q.kind==='wed'&&q.inc?.opts?.length&&typeof q.inc.opts[0].run!=='function'){
+   const inc=q.inc;
+   if(f1[inc.k331])inc.opts.forEach((o,j)=>o.run=f1[inc.k331].ch[j][1]);
+   else if(inc.id==='intStyle'&&q.ix?.wed&&s===n){
+    const before=q.ix;
+    q.inc={...inc,opts:QA('qing',q,s.spouse).opts};q.ix=before;
+   }
+   else if(inc.id==='wedTalk'||inc.id==='wedMorn')q.inc=night331(q,inc.id);
+  }
+ }
+}
+function witnesses331(){return Ki(18,60).filter(x=>n.kids[x.i]?.witness331)}
+function witnessOK331(k){
+ const id=k.witness331?.id;
+ return (n.spouse?.rel331?.id===id?n.spouse.rel331:n.flags.relPast331?.find(r=>r.id===id))?.myDVok;
+}
+function sideRite331(name){
+ return name+'從側門進了內院。'+(n.spouse?.alive?'依家禮向正室奉了茶，才到新收拾的屋裡點燈。':'你把屋門的鑰匙擱在茶盤裡，一道遞了過去。');
+}
+function wedding331(lv=n.flags.wedLv||0,scene=null){
+ const p=n.spouse||{},name=p.name||'新人',mode=p.mode,female=n.gender==='f',kin=kinParent(),
+  into=mode==='zhuixu',incoming=mode==='redeemM',free=/^redeem/.test(mode),royal=p.prin||mode==='princess'||['huangdi','prince','gongzhu'].includes(n.job?.id)||['tianhuang','zongshi'].includes(n.origin),
+  official=['official','general','noble'].includes(n.origin)||n.job?.id==='official'||/知縣|侍郎|將軍|尚書/.test(p.job),
+  money=Math.max(n.fam?.wealth||0,p.wealth||0)>=70||n.money>=500,
+  trade=['rich','trader'].includes(n.origin)||n.job?.id==='merchant'||/商|掌櫃/.test(p.job),
+  merchant=trade&&(money||lv>=2),poor=!royal&&!official&&!money&&n.money<50&&lv===0,
+  prior=p.rel331?.previous||n.exSpouse?.why,close=p.aff>=60,shy=p.aff<30,
+  role=incoming?'迎夫':into?'入贅':mode==='princess'?'尚主':female?'出嫁':'迎娶',
+  attire=royal?'禮冠上的珠子輕輕相碰，禮服的織金在日下泛光。':official?'禮服一絲不苟，連腰間的帶結也依禮重繫過。':poor?'舊衣漿洗得挺括，袖口新縫了一圈紅邊。':merchant?'兩身喜服裁自同一匹緞，並肩才拼出完整的團花。':female?'你將紅簪別進髮間，理好嫁衣。':'你正了正喜帽，把胸前的紅綢繫緊。',
+  intro=(prior?'再結良緣。':'')+(into?'這一回由岳家主婚，你要入'+name+'家。':free?'贖身文契已清。你和'+name+'並肩寫下婚書，字跡一深一淺。':royal?'宗室的婚書落了印，禮官捧來儀程。':female?'你將嫁與'+name+'，在箱底壓了一張親筆寫的喜帖。':'你將迎娶'+name+'。墨跡還沒乾，婚書上兩個名字已挨在了一起。'),
+  size=[poor?'親友挽袖幫忙張羅，一盞紅燭照著一桌家常飯。':'只鋪一桌，燈下留兩個相鄰的位子。','三桌設在堂前，杯盤映著成雙的喜燈。','門外鼓樂齊鳴，迎客的紅氈一直鋪到席邊。','彩棚接著彩棚，燈火從街口一路亮到堂前。'][lv],
+  road=(kin&&((female&&!incoming)||into)?'臨行前，你向'+kin+'鄭重辭行。':'')+(into?'你帶著自己的衣箱走到岳家門前。'+name+'來接，兩人各提一邊，跨過了門檻。':royal?'儀仗在朱門前分列，禮官引你循丹陛前行，直到與'+name+'並肩。':incoming?'你在自家門前迎到'+name+'。你牽起他的手，兩人一道進門。':free?'你們把舊契折好收起，相攜走過長街。':official?'迎書遞入門內，待贊禮唱過吉時，你才依次進門。':female?(poor?'你提著小包袱走過巷口，'+name+'已在那頭伸手等你。':'轎簾輕擺，你從縫裡看見'+name+'迎上前來。'):(poor?'你步行去接'+name+'，回程時兩道影子靠在了一起。':'你在門前迎到'+name+'，把手中紅綢的另一頭遞了過去。')),
+  hall=(into?'岳家主持家禮，先讀入贅婚書，再請你們並肩行禮。':royal?'禮官宣讀冊文，儀仗止步階下。你與'+name+'依次行禮，樂聲三起三止。':official?'贊禮按門第唱名，賓客依序肅立。你與'+name+'奉書相拜。':free?'你們親手展開婚書，當眾念出彼此的名字，鄭重相拜。':'你與'+name+'向天地行禮，轉身相拜。')+((!female||incoming)&&!into&&kin?'你們一同向'+kin+'奉茶。':'')+(close?'才一起身，兩人同時伸手替對方理袖，又同時笑了。':shy?'你試著喚了一聲「'+(p.g==='m'?'夫君':'娘子')+'」，你還有些不習慣這新稱呼。':''),
+  feast=royal?'宮宴依品秩排席，司禮示意舉杯。':official?'席次照禮單排定，頭一杯先敬尊席。':merchant?(scene?.guest<40?'紅線裝訂的嫁妝簿暫擱一旁，只留親近的人圍桌說笑。':'嫁妝簿用紅線裝訂，商賈賓客拱手道喜。')+(lv>=2?'河鮮、燒鵝與蜜餞接連上桌。':'席上端來一碗甜湯。'):poor?'剛才幫廚的親友也坐下了，粗瓷碗裡盛著熱騰騰的麵。':'席間傳來一聲聲道喜，杯盞輕碰。',
+  memory=prior==='亡故'?'舊日的光景忽然閃過。你回過神來，給眼前人添了杯熱茶。':prior==='義絕'?'你想起當年的決裂，先問眼前人，心裡可有什麼話想說。':prior==='降為側室'?'家中的位次變了，你們細細商量往後如何相處。':prior?'上回婚書散了，這回你想把往後的日子說得更明白些。':'',
+  words=/勤儉|細心/.test(p.trait)?'「明日一起去買米吧，我知道哪家秤頭足。」':/開朗|豪爽/.test(p.trait)?'「總算能坐了！快，分你一半喜餅。」':/溫/.test(p.trait)?'「累了吧？先歇歇，我在這兒。」':'「往後有事，咱們商量著來。」',
+  reply=memory+name+(close?'挨著你坐下，笑說：':shy?'斟酌了好一會兒，才輕聲道：':'把茶推過來，說：')+words;
+ return {intro,role,size,road:attire+road,hall,feast,reply,
+  arrival:into?'岳家堂前已備下婚書。':royal?'殿前樂止，禮官請新人就位。':'堂前燭火一晃，吉時到了。',
+  night:(into?'岳家的新房裡，你的衣箱已靠著另一只並排放好。':royal?'宮人退下，沉重的禮冠終於擱在案上。':free?'桌上只有新寫的婚書，窗紙映著一雙人影。':'人聲漸遠，'+name+'替你挪開了身旁的凳子。')+(shy?'你們一時不知怎樣開口。':'燈芯結了一朵小小的花。'),
+  cup:'兩盞酒交臂而過。'+reply};
+}
+function pick331(s,pool){
+ const used=s.used331??=[];
+ const available=pool.filter(k=>!used.includes(k)&&(k!==5||kinParent()&&(!V()||n.spouse?.mode==='redeemM')&&n.spouse?.mode!=='zhuixu'));
+ if(!available.length)return null;
+ const k=$(available);used.push(k);return k;
+}
+
 	function Z6(e) {
 		const t = n.spouse;
 		((n.exSpouse = { name: t.name, age: t.age, why: e, g: t.g }),
-			(n.spouse = null),
+			(n.spouse = end331(n)),
 			(n.widowed = !1),
 			(n.divorced = !0),
 			(n.flags.tryNext = 0),
@@ -13299,7 +13437,7 @@ if(kinBlocked(...e))return {ok:false,why:kinStop};if(boundReg(e[0])&&["propose",
 							kidAtt: "ok",
 						};
 						return (
-							(n.spouse = r),
+							(n.spouse = begin331(n,r,t)),
 							(n.widowed = !1),
 							(n.divorced = !1),
 							(n.marriedYear = n.year),
@@ -13308,7 +13446,7 @@ if(kinBlocked(...e))return {ok:false,why:kinStop};if(boundReg(e[0])&&["propose",
 							n.concs.forEach((i) => Jt(i, -5)),
 							I("promote"),
 							x(`你把${t.name}扶為正室。`, "m", 1),
-							`${t.name}含淚拜了天地，從此是明媒正娶的${V() ? "夫君" : "正室"}了。`
+							`${t.name}的名字移上正位。沒有再走一趟迎親路，你們在熟悉的屋裡重新相拜。`+wedding331().reply
 						);
 					},
 				},
@@ -20983,21 +21121,17 @@ C({
 			return Math.round(t * (n.spouse && n.spouse.wealth > 60 ? 0.7 : 1));
 		},
 		g8 = [
-			{ lv: 0, label: () => "簡辦：請族親吃頓便飯", d: "拜過天地，桌上不過幾樣家常菜。" },
-			{ lv: 1, label: () => `尋常：擺三桌酒席（${jd(1)} 兩）`, d: "街坊四鄰都請到，熱熱鬧鬧。" },
-			{ lv: 2, label: () => `大辦：鼓樂迎親，宴請百客（${jd(2)} 兩）`, d: "花轎八抬，嗩吶開道，滿城皆知。" },
-			{ lv: 3, label: () => `風光大辦：十里紅妝（${jd(3)} 兩）`, d: "鳳冠霞帔、八抬大轎，連官府都派人來賀。" },
+			{ lv: 0, label: () => `簡辦，家常便飯`, get d(){return wedding331(0).size} },
+			{ lv: 1, label: () => `尋常，三桌喜席（${jd(1)} 兩）`, get d(){return wedding331(1).size} },
+			{ lv: 2, label: () => `大辦，鼓樂迎賓（${jd(2)} 兩）`, get d(){return wedding331(2).size} },
+			{ lv: 3, label: () => `盛典，張燈結綵（${jd(3)} 兩）`, get d(){return wedding331(3).size} },
 		];
 	k({
 		id: "wedSize",
 		title: "籌辦婚禮",
 		force: () => !1,
 		age: [14, 120],
-		text: () => {
-			const e = n.spouse,
-				t = e ? e.mode : "normal";
-			return `${t === "zhuixu" ? "你入贅女家，禮數從簡也有講究。" : t === "redeem" ? "你與贖出風塵的人定下了婚事。" : t === "redeemM" ? "你贖出了風塵中的意中人，要明媒正娶地招進門來。" : n.flags.wedCount >= 1 ? "這已不是第一回辦喜事了。" : "婚期定下了。"}紅紙貼滿了門楣，家人正問你，這場婚禮要辦到什麼規模。`;
-		},
+		text:()=>wedding331().intro,
 		choices: g8.map((e) => ({
 			label: e.label,
 			need: () => (e.lv && n.money < jd(e.lv) ? `銀錢不足（需 ${jd(e.lv)} 兩）` : ""),
@@ -21021,14 +21155,14 @@ C({
 	});
 	const f1 = [
 		{
-			t: () => "花轎行至半路，天上忽然落起了細雨，抬轎人走得越發小心。",
+			t:()=>"才到簷下，細雨忽至，雨珠打在兩人肩頭。",
 			ch: [
-				[() => (V() ? "隔著轎簾，悄悄掀起一角看雨" : "撐傘迎上去，親自扶新人入門"), () => (Z(3), V() ? "你悄悄掀起轎簾一角，正看見他撐著傘迎出門來。雨絲落在紅綢上，你忙放下簾子，心卻怦怦直跳。" : "雨絲落在紅綢上，你們在簷下對視一笑，竟覺得是吉兆。")],
-				[() => (V() ? "端坐轎中，不動聲色" : "吩咐加快腳步"), () => (V() ? "轎子晃了晃，你在蓋頭下穩穩坐著，聽著雨聲一路進了門。" : "雨勢漸大，終究還是濕了鞋襪。")],
+				["把傘往對方那邊偏一偏",()=>(Z(3),"兩隻手一齊握住傘柄。你們都濕了半邊肩，卻笑了。")],
+				["快走兩步避雨",()=>"雨勢漸大，終究還是濕了鞋襪。"],
 			],
 		},
 		{
-			t: () => `鬧洞房的賓客起哄，非要${Ak()}當眾答一首對子。`,
+			t:()=> "有人鋪開紅紙，笑請你當場接一句喜聯。",
 			ch: [
 				[
 					"應聲接下這副對子",
@@ -21047,30 +21181,30 @@ C({
 			],
 		},
 		{
-			t: () => "拜堂時忽然有人擠進人群，原來是你過去的舊相識，眼裡含著說不清的情緒。",
+			t:()=>"喜字的一角翹了起來，兩人同時伸手去按，指尖碰在一處。",
 			ch: [
-				["坦然致意，請入席", () => (a("virtue", 1), "你敬了他一杯，一句話不多說，一切盡在其中。")],
-				["佯裝沒看見，繼續行禮", () => (Z(-1), "你背對著人群，行完了禮，心卻亂了一瞬。")],
+				["讓對方貼正，自己扶著",()=>(a("virtue",1),"你們一人按住一邊，合起來恰是一雙喜。")],
+				["抽回手，催著繼續",()=>(Z(-1),"喜字貼好了，身邊人卻悄悄收回了手。")],
 			],
 		},
 		{
-			t: () => "嗩吶聲與爆竹驚了拴在門外的馬，一時人仰馬翻，喜堂外亂成一團。",
+			t:()=>"一陣風捲起門邊的紅紙，眼看要落進水缸裡。",
 			ch: [
-				[() => (V() ? "蓋頭下穩穩站著，不慌不忙" : "親自上前穩住馬匹"), () => (a("fame", 1), V() ? "外頭亂成一團，你攥著紅綢一動不動。賓客事後都說，這新娘子好定力。" : "你一把攏住了韁繩，賓客齊聲叫好，說新人好膽色。")],
-				[() => (V() ? "由喜娘扶著，先到堂裡避一避" : "吩咐下人去處理，繼續拜堂"), () => (V() ? "喜娘把你扶進堂裡。混亂很快平息，禮成。" : "混亂很快平息，禮成。")],
+				["伸手接住",()=>(a("fame",1),"紙穩穩落在手心，門邊響起一聲喝彩。")],
+				["讓它隨風去",()=>"水面添了一點紅，漣漪慢慢散開。"],
 			],
 		},
 		{
-			t: () => `行合巹禮時，${Ck()}緊張得手一抖，酒灑了半盞。`,
+			t: () => `舉杯時，${n.spouse.name}緊張得手一抖，酒灑了半盞。`,
 			ch: [
-				["低聲打趣，替他（她）穩住手", () => (Z(3), "兩人的手疊在一起，酒盞交錯，都笑了。")],
+				["低聲打趣，替對方穩住手", () => (Z(3), "兩人的手疊在一起，酒盞交錯，都笑了。")],
 				["若無其事地一飲而盡", () => "那半盞酒喝得又苦又甜。"],
 			],
 		},
 		{
-			t: () => "堂上高堂端坐，看著兒女成禮，眼眶微紅。",
+			t:()=>`${kinParent()}將一枚親手打的同心結塞給你，囑咐你們互相照應。`,
 			ch: [
-				["向高堂深深一拜，叩謝養育", () => (a("virtue", 1), a("luck", 1), "座上的人別過臉去，偷偷擦了眼。")],
+				["接過同心結，叩謝養育", () => (a("virtue", 1), a("luck", 1), "座上的人別過臉去，偷偷擦了眼。")],
 				["行禮如儀，不多言", () => "禮數周全，無可挑剔。"],
 			],
 		},
@@ -21081,12 +21215,7 @@ C({
 		force: () => !1,
 		age: [14, 120],
 		text: (e, t) => {
-			t.k = y(0, f1.length - 1);
-			const r = n.spouse,
-				i = n.flags.wedLv || 0;
-			return `吉時已到。${["堂上只點了一對紅燭，二三親友圍坐。", "堂前張燈結綵，鑼鼓聲遠遠傳來。", "八抬花轎穿街而過，嗩吶聲驚起了滿樹雀鳥。", "十里紅妝蜿蜒如龍，街巷兩側擠滿了看熱鬧的人。"][i]}${Ak()}鳳冠霞帔（或吉服冠帶）、跨過火盆，與${r ? r.name : "新人"}牽著紅綢緩緩走進堂中。「一拜天地——二拜高堂——夫妻對拜——」
-
-${f1[t.k].t()}`;
+			t.k=pick331(t,[0,1,2,3,4,5]);return wedding331().hall+"\n"+f1[t.k].t();
 		},
 		choices: [0, 1].map((e) => ({
 			label: (t, r) => f1[r.k].ch[e][0],
@@ -21108,15 +21237,15 @@ ${f1[t.k].t()}`;
 		title: "洞房花燭",
 		force: () => !1,
 		age: [14, 120],
-		text: () => `賓客散盡，紅燭高燒，喜床上撒滿了花生、桂圓、紅棗。${Ck()}端坐在床沿，蓋頭下的呼吸輕得幾乎聽不見。`,
+		text:()=>wedding331().night,
 		choices: [
 			{
-				label: "掀起蓋頭，共飲合巹酒",
+				label:"交臂共飲合巹酒",
 				run: () => (
 					u1(),
 					Z(4),
 					a("luck", 1),
-					`蓋頭落下，燭光映著那張臉，${n.spouse ? n.spouse.name : "對方"}抬眼看你，眼裡有羞，也有光。窗外更鼓一聲，紅帳垂下，一夜無話。`
+					wedding331().cup
 				),
 			},
 			{
@@ -21125,7 +21254,7 @@ ${f1[t.k].t()}`;
 					u1(),
 					Z(5),
 					n.spouse && (n.spouse.known = !0),
-					"你們坐在燭下，講起各自的少年事。話說到後來，兩個人竟都笑了。"
+					wedding331().reply
 				),
 			},
 			{ label: "多喝了幾杯，酩酊睡去", run: () => (Z(-3), "你醉得不省人事，翌日醒來，只見對方側身向裡，神色難辨。") },
@@ -24951,7 +25080,7 @@ syncRoom(n);
 		text: (e, t) => ((t.p = $(HE)), `常來的客人裡，${t.p.t}。這回，對方認真地對你說：「願為你贖身，帶你離開這裡。」`),
 		choices: [
 			{
-				label: "隨他（她）贖身離開",
+				label: "隨對方贖身離開",
 				run: (e, t) => (
 					(n.job = { id: "home", lv: 0, xp: 0 }),
 					(n.flags.crEx = 1),
@@ -27616,117 +27745,7 @@ function GE() {
 	const zk = () => (n.spouse && n.spouse.mode) || "normal",
 		Os = () => (n.spouse && n.spouse.trait) || "",
 		gp = () => (n.spouse && n.spouse.aff) || 0;
-	Ts("wedSize", () => {
-		const e = zk(),
-			t = Le({
-				south: "江南人家辦喜事講究精緻，糕點、喜糖、絲綢都要挑時興的樣式。",
-				plain: "中原習俗，喜事要鑼鼓喧天、親族齊聚，缺了誰都要被人念叨。",
-				north: "北地辦喜事重實在，酒要烈，肉要足，一桌菜撐不起場面就會被人笑。",
-				shu: "蜀地人家辦喜事離不開一桌熱騰騰的流水席，辣香能飄出半條街。",
-				coast: "海邊人家辦喜事，船上掛彩、岸邊放炮，漁家姊妹唱著送嫁的調子。",
-				cap: "京城辦喜事規矩繁多，賓客的座次、禮單、儀仗，樁樁都有人盯著。",
-			}),
-			r =
-				e === "elope"
-					? "這門親事來得倉促，是私下裡定的，長輩的臉色尚未全緩過來。"
-					: e === "redeem" || e === "redeemM"
-						? "賓客裡有人暗暗打量新人的出身，你心裡明白，這場婚禮的一部分用意，是堵住這些嘴。"
-						: gp() >= 60
-							? "兩人早已情投意合，連挑紅燭都能挑上半日。"
-							: gp() <= 25
-								? "你與對方還不太熟，這場婚事多半是長輩一手操辦。"
-								: "",
-			i = [
-				"你兜裡的錢不寬裕，一筆一筆在心裡過了數。",
-				"家底還算過得去，能體面辦，也得量力而行。",
-				"手頭寬裕，辦得風光也不傷筋骨。",
-				"錢不是問題，難的是如何辦得既風光又不顯張揚。",
-			][dt()];
-		return ar(t, r, i, Vl());
-	});
-	const N8 = (e) => () => {
-		const t = Le({
-			south: "江南的賓客誇你家的喜糕做得細巧。",
-			plain: "族裡的長輩連說這禮辦得周全。",
-			north: "北地漢子們猜拳勸酒，鬧到半夜才散。",
-			shu: "一場流水席下來，鄰里都說辣得痛快。",
-			coast: "送嫁的歌聲一直傳到了碼頭。",
-			cap: "席間有官眷悄悄記下了你家的名帖。",
-		});
-		return e === 0
-			? Os() === "勤儉"
-				? `
-${je()}輕聲說，省下的銀子夠來年買一頭牛了。`
-				: `
-日子是自己過的，排場有無，原也不必在意。`
-			: e === 1
-				? `
-` + t
-				: e === 2
-					? `
-` +
-						t +
-						(br() === "bad" ? "只是荒年裡這般排場，也有人暗暗皺眉。" : "")
-					: `
-` +
-						t +
-						"滿城談論了好幾日。";
-	};
-	([0, 1, 2, 3].forEach((e) => nD("wedSize", e, N8(e))),
-		Ts("wedRite", (e, t) => {
-			const r = zk(),
-				i = n.flags.wedLv || 0,
-				s =
-					r === "zhuixu"
-						? V()
-							? "招贅的規矩，新郎官改了姓氏牌位，賓客席間低語不斷。"
-							: "你入贅女家，要在祖宗牌位前多拜一回，禮官念詞時你只管低頭應是。"
-						: r === "elope"
-							? "族裡到的人不多，有人遠遠站著，不肯進門。"
-							: "",
-				l =
-					kinCut(n)||t.k === 5
-						? ""
-						: Ye()
-							? "高堂上的人端坐著，嘴角壓不住地上揚。"
-							: n.age < 40
-								? "堂上那把空著的椅子，擺了一副碗筷，算是替逝去的人受了這一禮。"
-								: "",
-				f =
-					Os() === "豪爽"
-						? `${je()}笑聲爽朗，全不似尋常新人那般拘謹。`
-						: Os() === "端莊"
-							? `${je()}步履穩當，連裙角都沒晃一下。`
-							: Os() === "細心"
-								? `${je()}不時用餘光看你，生怕你踩了紅綢。`
-								: "";
-			return ar(s, l, f, i === 0 ? "" : i === 3 ? "圍觀的人層層疊疊，連房頂上都蹲著孩子。" : "") || "";
-		}),
-		Ts("wedNight", () => {
-			const e = zk(),
-				t = gp(),
-				r =
-					Os() === "開朗"
-						? `${je()}自己掀了半邊蓋頭，衝你眨了眨眼。`
-						: Os() === "端莊"
-							? `${je()}坐得筆直，連指尖都不曾動一下。`
-							: Os() === "豪爽"
-								? `${je()}低聲說：「你放心，我不怕。」`
-								: Os() === "溫厚"
-									? `${je()}把枕邊的花生輕輕撥到一旁，免得硌著你。`
-									: "",
-				i =
-					e === "elope"
-						? "這是你們爭來的夜晚，窗外沒有賓客的喧鬧，只有風吹窗紙的細響。"
-						: e === "redeem" || e === "redeemM"
-							? "紅燭下，對方的指尖微微發涼，像是還不敢相信眼前的一切。"
-							: t <= 25
-								? "你們幾乎還是陌生人，連對視都帶著幾分拘謹。"
-								: t >= 65
-									? "你們早已熟識，這一夜多了幾分安心。"
-									: "";
-			return ar(r, i);
-		}),
+	(
 		Ts(
 			"ambition",
 			() => {
@@ -43264,7 +43283,7 @@ if(boundReg(e))return {ok:false,why:nfStop};
 			t = (s, l) => {
 				(n.spouse && (n.spouse.aff = v(n.spouse.aff + s)), a("fame", l));
 			},
-			r = (s) => ({
+			r = (s) => s==null?null:({ k331:s,
 				text: f1[s].t(),
 				opts: f1[s].ch.map(([l, f]) => ({ label: typeof l == "function" ? l() : l, run: f })),
 			}),
@@ -43306,11 +43325,7 @@ if(boundReg(e))return {ok:false,why:nfStop};
 								[6, 8],
 							][d.lv];
 							(t(g[0], g[1]), (s.joy = 25 + d.lv * 18), d.lv === 3 && I("wedBig"));
-							let w = "";
-							try {
-								w = N8(d.lv)() || "";
-							} catch {}
-							return d.d + w;
+							return d.d;
 						}),
 					),
 					u(
@@ -43330,14 +43345,14 @@ if(boundReg(e))return {ok:false,why:nfStop};
 					u(
 						"tok2",
 						"信物",
-						"一支玉簪／一枚玉佩（20 兩）",
+						n.spouse?.g==="m"?"一枚玉佩（20 兩）":"一支玉簪（20 兩）",
 						20,
 						s.done.tok ? "已備" : "",
 						() => (
 							(s.done.tok = 1),
 							t(5, 1),
 							(s.joy += 10),
-							Xe("玉簪／玉佩", "jewel", 20, "成親時對方回贈的信物，溫潤如水"),
+							Xe(n.spouse?.g==="m"?"玉佩":"玉簪", "jewel", 20, "成親時對方回贈的信物，溫潤如水"),
 							"你把一件溫潤的玉器鄭重放進對方掌心：「這是我的心意。」對方低頭看了許久，耳根微紅。"
 						),
 					),
@@ -43352,7 +43367,7 @@ if(boundReg(e))return {ok:false,why:nfStop};
 							(s.guest = 80),
 							a("fame", 1),
 							(s.joy += 5),
-							"喜帖從長街頭發到巷尾，連隔壁開雜貨鋪的老闆都收到了。"
+							"你沿街送帖，剛寫完的一沓紅紙，天黑前便散了個乾淨。"
 						),
 					),
 					u(
@@ -43365,7 +43380,7 @@ if(boundReg(e))return {ok:false,why:nfStop};
 							(s.done.guest = 1),
 							(s.guest = 50),
 							a("virtue", 1),
-							"你把名單細細勾了一遍，請的都是真正的長輩與至交，席間人少，話卻都是實在的。"
+							"你將親近的名字逐一圈起，在帖末親筆寫下「盼君早來」。"
 						),
 					),
 					u(
@@ -43379,7 +43394,7 @@ if(boundReg(e))return {ok:false,why:nfStop};
 							(s.guest = 25),
 							a("fame", -1),
 							D(2),
-							"席面只擺了一桌，連長輩都說冷清，但對方在桌下悄悄握了握你的手。"
+							"你把帖子疊好收起。留在名單上的人不多，名字卻都寫得格外仔細。"
 						),
 					),
 					u(
@@ -43397,41 +43412,29 @@ if(boundReg(e))return {ok:false,why:nfStop};
 					),
 					u(
 						"road",
-						V() ? "出閣" : "迎親",
-						V() ? (kinParent()?"拜別"+kinParent()+"，上花轎":"上花轎") : "迎親的隊伍出門了",
+						wedding331().role,
+						"依吉時啟程",
 						0,
 						s.done.road ? "已過" : "",
 						() => (
 							(s.done.road = 1),
 							(s.joy += 5),
-							(s.inc = r($([0, 3]))),
-							V()
-? (presentSibs().some(o=>o.age>n.age&&o.g==="m")&&c(.5)?"兄長把你背出了門，放進花轎。轎簾一落，鑼鼓聲就響了起來。":"你蓋上紅蓋頭，"+(kinParent()?"拜別了"+kinParent()+"，":"")+"由喜娘扶進了花轎。")
-								: $(["鑼鼓敲得震天響，花轎在人群的簇擁下出了門。", "爆竹聲裡，迎親的隊伍緩緩出了街口。"])
+							(s.inc=r(pick331(s,[0,3]))),wedding331().road
 						),
 					),
-					u("hall", "拜堂", "吉時到，入堂拜天地", 0, s.done.hall ? "已拜" : "", () => {
+					u("hall", "拜堂", "入堂行禮", 0, s.done.hall ? "已拜" : "", () => {
 						((s.done.hall = 1), (s.joy += 8));
 						const d = n.flags.wedLv || 0;
 						if (c(0.12 * (n.flags.wedLv || 0))) {
 							const w = Ep("marriage", 3);
 							w && fo(w.id, "婚禮上所得");
 						}
-						const g = [
-							"堂上只點了一對紅燭，二三親友圍坐。",
-							"堂前張燈結綵，鑼鼓聲遠遠傳來。",
-							"八抬花轎穿街而過，嗩吶聲驚起了滿樹雀鳥。",
-							"十里紅妝蜿蜒如龍，街巷兩側擠滿了看熱鬧的人。",
-						][d];
-						return (
-							(s.inc = r($([2, 4, 5]))),
-							`吉時已到。${g}${Ak()}跨過火盆，與${n.spouse ? n.spouse.name : "新人"}牽著紅綢緩緩走進堂中。「一拜天地——二拜高堂——夫妻對拜——」`
-						);
+						s.inc=r(pick331(s,[2,4,5]));return wedding331(d).hall;
 					}),
 					u(
 						"feastA",
 						"宴席",
-						V() ? "隨新郎出來，給賓客敬一輪酒" : "來者不拒，與賓客痛飲",
+						"與新人一道回敬賓客",
 						0,
 						s.done.feast ? "已過" : "",
 						() => (
@@ -43439,47 +43442,47 @@ if(boundReg(e))return {ok:false,why:nfStop};
 							a("health", -2),
 							a("fame", 2),
 							(s.joy += 6),
-							V() ? "你跟著新郎一桌一桌敬過去，賓客起哄要新娘子乾杯，你也真乾了，臉紅得跟蓋頭一個顏色。" : "你一杯接一杯，賓客們起哄叫好，直喝到雙頰通紅，連對方都忍不住捂嘴笑了。"
+							"你舉杯回敬，喝得雙頰通紅，兩人相視一笑。"
 						),
 					),
 					u(
 						"feastB",
 						"宴席",
-						V() ? "留在新房裡，不出去見客" : "淺酌即止，以茶代酒",
+						"淺酌即止，以茶代酒",
 						0,
 						s.done.feast ? "已過" : "",
 						() => (
 							(s.done.feast = 1),
 							D(2),
 							a("virtue", 1),
-							V() ? "你照規矩在新房裡坐著，聽外頭的笑鬧聲一陣一陣傳進來。長輩們說這新娘子規矩好。" : "你只飲了幾杯，剩下的以茶代酒。有人嘆你不爽快，卻也有人說你穩重。"
+							"你換過清茶，一一謝過席上的好意。"
 						),
 					),
 					u(
 						"feastC",
 						"宴席",
-						V() ? "請姊妹們陪著，在內院跟女眷說說話" : "請兄弟朋友代飲",
+						"以一席吉祥話代酒",
 						0,
 						s.done.feast ? "已過" : "",
 						() => (
 							(s.done.feast = 1),
 							a("fame", 1),
 							(s.joy += 4),
-							V() ? "姊妹們圍著你說笑，女眷們一個個來看新娘子，誇你的嫁衣繡得好。" : "你請了幾位兄弟擋在前頭，酒桌上笑聲不斷，你自己倒得了幾分清閒。"
+							"你把席上諸人的好話編成一串還了回去，引得滿座喝彩。"
 						),
 					),
 					u(
 						"play",
-						"鬧洞房",
-						"賓客簇擁著進了新房",
+						"賀喜",
+						"聽席上出一副喜聯",
 						0,
 						s.done.play ? "已過" : "",
-						() => ((s.done.play = 1), (s.inc = r(1)), "一群賓客簇擁著進了新房，笑鬧聲幾乎掀了屋頂。"),
+						()=>((s.done.play=1),(s.inc=r(pick331(s,[1]))),"席間有人提筆，寫了上聯便停下來。"),
 					),
 					u(
 						"nightA",
 						"洞房",
-						V() ? "等他挑起蓋頭，共飲合巹酒" : "掀起蓋頭，共飲合巹酒",
+						"交臂共飲合巹酒",
 						0,
 						s.done.night ? "已過" : "",
 						() => (
@@ -43487,9 +43490,7 @@ if(boundReg(e))return {ok:false,why:nfStop};
 							u1(),
 							Z(4),
 							a("luck", 1),
-							V()
-								? `秤桿挑起蓋頭，燭光一下子湧進眼裡。${n.spouse ? n.spouse.name : "他"}看著你，半天說不出話。窗外更鼓一聲，紅帳垂下，一夜無話。`
-								: `蓋頭落下，燭光映著那張臉，${n.spouse ? n.spouse.name : "對方"}抬眼看你，眼裡有羞，也有光。窗外更鼓一聲，紅帳垂下，一夜無話。`
+							wedding331().cup
 						),
 					),
 					u(
@@ -43503,7 +43504,7 @@ if(boundReg(e))return {ok:false,why:nfStop};
 							u1(),
 							Z(5),
 							n.spouse && (n.spouse.known = !0),
-							"你們坐在燭下，講起各自的少年事。話說到後來，兩個人竟都笑了。"
+							wedding331().reply
 						),
 					),
 					u(
@@ -43535,21 +43536,19 @@ if(boundReg(e))return {ok:false,why:nfStop};
 										? l.feast
 											? l.play
 												? l.night
-													? { q: "禮成。一場婚禮，從擇日到洞房，終於落了幕。從這一天起，你有了一個「家」。", ids: [] }
+													? { q: `禮成。你與${n.spouse.name}一同收起婚書，明日起，便要一起過日子了。`, ids: [] }
 													: {
-															q:
-																"賓客散盡，紅燭高燒，喜床上撒滿了花生、桂圓、紅棗。" +
-																(V() ? "你端坐在床沿，蓋頭下聽見門響，腳步聲一步一步近了。" : Ck() + "端坐在床沿，蓋頭下的呼吸輕得幾乎聽不見。"),
+															q:wedding331().night,
 															ids: ["nightA", "nightB", "nightC"],
 														}
-												: { q: "酒過三巡，一群賓客起哄要鬧洞房。", ids: ["play"] }
-											: { q: "宴席開了，賓客輪番上來敬酒。你怎麼應對？", ids: ["feastA", "feastB", "feastC"] }
-										: { q: V() ? "花轎停在了夫家門前。" : "花轎到了門前。", ids: ["hall"] }
-									: { q: V() ? "吉時將至，迎親的花轎就要到門口了。" : "吉時將至，迎親的隊伍就要出門了。", ids: ["road"] }
+												: { q: "酒過三巡，席上有人要討一句好彩頭。", ids: ["play"] }
+											: { q: wedding331(undefined,s).feast, ids: ["feastA", "feastB", "feastC"] }
+										: { q: wedding331().arrival, ids: ["hall"] }
+									: { q: "吉時將至，準備"+wedding331().role+"。", ids: ["road"] }
 							: { q: "喜帖要發給哪些人？", ids: ["gAll", "gElder", "gKin"] }
-					: { q: "紅紙貼滿了門楣，家人正問你，這場婚禮要辦到什麼規模？", ids: ["size0", "size1", "size2", "size3"] };
+					: { q: "這場婚禮要辦到什麼規模？", ids: ["size0", "size1", "size2", "size3"] };
 			},
-			inc: (s) => r(1),
+			inc: (s) => r(pick331(s,[1])),
 			onLeave: (s) => (
 				(s.done = s.done || {}),
 				s.done.size || ((n.flags.wedLv = 0), (n.flags.wedCount = (n.flags.wedCount || 0) + 1)),
@@ -43563,7 +43562,7 @@ if(boundReg(e))return {ok:false,why:nfStop};
 			fa(),
 			n.pending.push({
 				t: "scene",
-				kind: "wed",
+				kind: "wed", relId331:dv331(n).id,
 				st: "main",
 				slots: 99,
 				logs: [],
@@ -47757,7 +47756,7 @@ return (e.items.splice(t, 1), a("health", 6), { ok: !0, text: `你服下了${i.n
 		{
 			const L = e.myDVtot || 0;
 			L > 0 &&
-				(e.myDVok
+				((n.spouse?.rel331?.myDVn?n.spouse.rel331:e.relPast331?.slice().reverse().find(r=>r.myDVn))?.myDVok
 					? w.push("年輕時曾動手傷人，後來用大半生的克制，換回對方肯與之同桌吃飯。")
 					: n.exSpouse && n.exSpouse.why === "義絕"
 						? w.push(`動手之後，${n.exSpouse.name}終究離去，這份虧欠，到老也沒能還清。`)
@@ -48363,7 +48362,7 @@ if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScr
 					(w.fixed = 1),
 					(w.fixP = 0),
 					(n.flags.flFixed = (n.flags.flFixed || 0) + 1),
-					(n.flags.dvN = 0),
+					(dv331(n).dvN = 0),
 					D(10),
 					a("virtue", 1));
 				try {
@@ -48385,24 +48384,24 @@ if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScr
 		const e = () => n.spouse,
 			t = () => (n.marriedYear ? n.year - n.marriedYear : -1),
 			r = () => (Y() && e().flaw ? e().flaw : null),
-			i = (g, w) => !n.flags[g] || n.age - n.flags[g] >= w,
+			i = (g, w) => g==="flDVc"?(!dv331(n)[g]||n.age-dv331(n)[g]>=w):!n.flags[g] || n.age - n.flags[g] >= w,
 			s = () => Y() && ["temper", "drink"].includes(e().flaw) && t() >= 1,
-			l = () => n.flags.dvN || 0,
+			l = () => dv331(n).dvN || 0,
 			f = () => Ye() > 0;
 		(k({
 			id: "flDV",
 			title: "拳頭之下",
 			age: p(16, 80),
-			w: () => (s() && e().aff < 70 && i("flDVc", 2) && !n.flags.dvSep ? 0.55 + l() * 0.1 : 0),
+			w: () => (s() && e().aff < 70 && i("flDVc", 2) && !dv331(n).dvSep ? 0.55 + l() * 0.1 : 0),
 			text: () => (
-				(n.flags.flDVc = n.age),
+				(dv331(n).flDVc = n.age),
 				`${e().flaw === "drink" ? "酒醉後" : "爭吵中"}，${e().name}忽然動了手，一巴掌甩在你臉上，又用力推了你一把。屋子裡一下子安靜下來，只剩下彼此急促的呼吸聲。事後，對方站在原地，臉色鐵青，也有些慌。`
 			),
 			choices: [
 				{
 					label: "默默忍下，不聲張",
 					run: () => (
-						(n.flags.dvN = l() + 1),
+						(dv331(n).dvN = l() + 1),
 						a("health", -3),
 						D(-4),
 						a("virtue", 1),
@@ -48412,7 +48411,7 @@ if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScr
 				{
 					label: "當面嚴正：「再有一次，我就走。」",
 					run: () => (
-						(n.flags.dvN = l() + 1),
+						(dv331(n).dvN = l() + 1),
 						c(0.5 + n.mind / 300 + n.virtue / 400, "mind,virtue")
 							? (D(2),
 								(e().fixP = (e().fixP || 0) + 10),
@@ -48424,19 +48423,19 @@ if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScr
 					label: "請長輩／娘家出面說話",
 					need: () => (f() || n.fam.support > 0 ? "" : "身邊已無可託付的長輩"),
 					run: () => (
-						(n.flags.dvN = Math.max(0, l() - 1)),
+						(dv331(n).dvN = Math.max(0, l() - 1)),
 						a("fame", -1),
 						D(-3),
 						(e().fixP = (e().fixP || 0) + 15),
-						(n.flags.dvWarn = n.age),
+						(dv331(n).dvWarn = n.age),
 						`長輩把${e().name}叫去狠狠訓了一頓，對方回家時低著頭，什麼也沒說。這件事成了家裡的一道傷疤，但至少有人在看著。`
 					),
 				},
 				{
 					label: "帶著傷離開，暫住別處",
 					run: () => (
-						(n.flags.dvSep = n.age),
-						(n.flags.dvN = l() + 1),
+						(dv331(n).dvSep = n.age),
+						(dv331(n).dvN = l() + 1),
 						D(-8),
 						a("health", -1),
 						`你收拾了簡單的行李，暫住在親友（或客舍）。${e().name}一連三天沒有來找你，第四天，門外有了腳步聲。`
@@ -48447,11 +48446,11 @@ if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScr
 					need: P(10),
 					run: () => (
 						a("money", -10),
-						(n.flags.dvN = Math.max(0, l() - 1)),
+						(dv331(n).dvN = Math.max(0, l() - 1)),
 						c(0.55 + (is() ? -0.15 : 0.1) + n.fame / 400, "fame")
 							? ((e().fixP = (e().fixP || 0) + 25),
 								D(-8),
-								(n.flags.dvWarn = n.age),
+								(dv331(n).dvWarn = n.age),
 								a("fame", -1),
 								`族老與官差到了家中，立下字據：再有動手之事，便照律處置。${e().name}臉色灰白地簽了名，之後很長一段時間，家裡安靜得出奇。`)
 							: (a("fame", -2),
@@ -48465,7 +48464,7 @@ if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScr
 				id: "flDVRepent",
 				title: "門外的人",
 				age: p(16, 80),
-				w: () => (Y() && n.flags.dvSep && n.age - n.flags.dvSep >= 0 ? 3 : 0),
+				w: () => (Y() && dv331(n).dvSep && n.age - dv331(n).dvSep >= 0 ? 3 : 0),
 				text: () =>
 					`${e().name}立在門外，聲音低得幾乎聽不清：「我錯了。你……回來吧。」${e().flaw === "drink" ? "對方身上的酒氣已經散盡，眼睛卻紅腫著。" : ""}`,
 				choices: [
@@ -48474,19 +48473,19 @@ if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScr
 						run: () => {
 							const g = e();
 							return (
-								(n.flags.dvSep = 0),
+								(dv331(n).dvSep = 0),
 								D(4),
 								(g.fixP = (g.fixP || 0) + 30),
-								(n.flags.dvWarn = n.age),
+								(dv331(n).dvWarn = n.age),
 								`${g.name}一筆一劃寫下了字據，按了手印。你知道這張紙不能保證什麼，但你也知道，這是對方此刻能給的所有誠意。`
 							);
 						},
 					},
-					{ label: "不回去，轉而請人商量和離", run: () => ((n.flags.dvSep = 0), Ed()) },
+					{ label: "不回去，轉而請人商量和離", run: () => ((dv331(n).dvSep = 0), Ed()) },
 					{
 						label: "暫不答應，讓對方再等等",
 						run: () => (
-							(n.flags.dvSep = n.age + 0.001),
+							(dv331(n).dvSep = n.age + 0.001),
 							D(-2),
 							`你隔著門說：「我還沒想好。」${e().name}在門外站了很久，才慢慢離開。`
 						),
@@ -48497,10 +48496,10 @@ if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScr
 				id: "flDVSerious",
 				title: "再也不能忍",
 				age: p(16, 80),
-				w: () => (s() && l() >= 3 && !n.flags.dvSerious ? 1.4 : 0),
+				w: () => (s() && l() >= 3 && !dv331(n).dvSerious ? 1.4 : 0),
 				once: 1,
 				text: () => (
-					(n.flags.dvSerious = 1),
+					(dv331(n).dvSerious = 1),
 					`這已經不是第一回了。${e().name}又一次失控，這次你的額角磕在了桌角，血順著臉頰流下來。對方愣住，手還懸在半空。你知道，這件事不會自己停下。`
 				),
 				choices: [
@@ -48508,7 +48507,7 @@ if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScr
 						label: "立刻離開，去找可信的人",
 						run: () => (
 							a("health", -6),
-							(n.flags.dvSep = n.age),
+							(dv331(n).dvSep = n.age),
 							"你捂著傷口出了門。街坊們看到，有人遞了乾淨的布，有人悄悄把你領進了屋。你決定，這回不再回頭。"
 						),
 					},
@@ -48518,10 +48517,10 @@ if(B[e]?.jbJob||/^(mysMeet|maFatherDie|maMotherDie|csAmLetter|clFam|bdMole|jlScr
 						run: () => (
 							a("money", -20),
 							a("health", -4),
-							(n.flags.dvN = 1),
+							(dv331(n).dvN = 1),
 							(e().fixP = (e().fixP || 0) + 35),
 							D(-12),
-							(n.flags.dvWarn = n.age),
+							(dv331(n).dvWarn = n.age),
 							`官差上門，把${e().name}帶回衙門訓誡一夜，還責令保結。從此對方在你面前都小心翼翼，但那道裂痕也再沒合上。`
 						),
 					},
@@ -60037,7 +60036,7 @@ ${z()}聽說之後，沉默了好幾日。`)));
 						tf("conc", l))
 					: ((n.flags.sideMan = { name: l, looks: s.looks, mind: s.mind, aff: v(s.aff), trait: s.tr || "沉穩", age: Xn(s), y: n.year, hidden: 0 }),
 						tf("side", l)),
-					(d = `你備了聘禮，把${l}迎進了門。`),
+					(d = sideRite331(l)),
 					Y() &&
 						(Z(-4),
 						(d += `
@@ -62589,7 +62588,7 @@ ${_a(r.from.replace(/^(母親|父親|兄弟|姊妹|兒子|女兒)/, ""))}`,
 ${li()}沒有進來，只是站在牆根的陰影裡，披著一件舊斗篷，淋了半夜的雨。${li()}說：「我寫了絕別書，可是……走不掉。我什麼都不求，只想離你近一點。」`,
 			choices: [
 				{
-					label: "不忍，讓他（她）留在身邊",
+					label: "不忍，讓對方留在身邊",
 					run: () => (
 						(n.bond.devoted = 1),
 						(n.bond.aff = Math.min(100, n.bond.aff + 10)),
@@ -62609,7 +62608,7 @@ ${li()}沒有進來，只是站在牆根的陰影裡，披著一件舊斗篷，�
 					),
 				},
 				{
-					label: "請他（她）另覓良緣，贈銀安身（40 兩）",
+					label: "請對方另覓良緣，贈銀安身（40 兩）",
 					need: () => (n.money < 40 ? "銀錢不足" : ""),
 					run: () => (
 						a("money", -40),
@@ -65459,7 +65458,7 @@ const Xn=e=>(e.a0??e.age0??Math.max(0,n.age-(n.year-(e.y??n.year))))+(n.year-(e.
 							(t.virtue = Math.max(t.virtue, 50)),
 							(t.sv = t.virtue),
 							(n.crush = t),
-							`${e.name}點點頭：「不急，我等你。」這份心意，你悄悄記在心裡，將來說親時，他（她）會是頭一個人選。`
+							`${e.name}點點頭：「不急，我等你。」這份心意，你悄悄記在心裡，將來說親時，對方會是頭一個人選。`
 						);
 					},
 				},
@@ -67741,7 +67740,7 @@ const Xn=e=>(e.a0??e.age0??Math.max(0,n.age-(n.year-(e.y??n.year))))+(n.year-(e.
 			忠貞不渝: "她望著你，輕聲說：「我只在這兒等你。」",
 		},
 		XM = [
-			["moon", "月下漫步", 0, "約他/她在月下走一走。", (e) => (e.aff < 50 ? "情分還不夠" : "")],
+			["moon", "月下漫步", 0, "約對方在月下走一走。", (e) => (e.aff < 50 ? "情分還不夠" : "")],
 			["verse", "以詩傳情", 0, "寫幾句詩託人送去。", (e) => (e.aff < 45 ? "情分還不夠" : "")],
 			["keepsake", "互換信物", 8, "互贈一件隨身的小物。", (e) => (e.aff < 65 ? "情分還不夠" : "")],
 		],
@@ -83112,7 +83111,7 @@ ${u.qs[u.i].q}`,
 			s &&
 				s.name === t &&
 				((n.exSpouse = { name: s.name, age: s.age, why: r, g: s.g }),
-				(n.spouse = null),
+				(n.spouse = end331(n)),
 				(n.widowed = !1),
 				(n.divorced = !0),
 				(n.flags.tryNext = 0),
@@ -86727,6 +86726,55 @@ ${r.name}輕輕嘆了口氣，像是被說中了心事。`
 		const e = n.spouse;
 		return !!(e && n.age >= 18 && (e.age == null || e.age >= 18));
 	}
+function night331(t,id){const l=()=>n.spouse,u=Bl(l());return id==="wedTalk"?{
+id: "wedTalk",
+text: `話說到後來，燭花輕輕爆了一聲。${l().name}不知不覺挨你近了些，聲音也軟了下來，低頭絞著衣角，等著你的下一句。`,
+opts: [
+	{
+		label: "握住對方的手：「夜深了，該歇息了。」",
+		run: () => (
+			(n.spouse.aff = v(n.spouse.aff + 2)),
+			Sw(
+				t,
+				`${l().name}的臉在燭光裡紅了又紅，輕輕「嗯」了一聲，把手留在了你掌心。這是你們的新婚之夜，你想怎麼開始？`,
+			),
+			"你站起身，吹熄了案上的一盞燈。"
+		),
+	},
+	{
+		label: "就這樣聊到天亮，往後日子還長",
+		run: () => (
+			(n.spouse.aff = v(n.spouse.aff + 3)),
+			(n.spouse.known = !0),
+			a("virtue", 1),
+			`你們靠著喜床邊說了一整夜的話，窗紙漸漸泛白時，${l().name}才靠在你肩上睡著。${u}大約是記住了這個不急不躁的人。`
+		),
+	},
+],
+}:{
+id: "wedMorn",
+text: `晨光透過窗紗，你頭痛欲裂地醒來，才想起昨夜是什麼日子。${l().name}側身向裡，肩膀微微繃著，不知醒了沒有。`,
+opts: [
+	{
+		label: "輕聲道歉，鄭重地補一個洞房花燭",
+		run: () => (
+			(n.spouse.aff = v(n.spouse.aff + 2)),
+			Sw(
+				t,
+				`${l().name}沒有回頭，過了一會兒才低低說：「……我以為你不會再提。」${Bl(l())}慢慢轉過身來，眼睛有些紅。你想怎麼補這一夜？`,
+			),
+			"你坐起身，把聲音放得很輕：「是我的不是。昨夜辜負了你，今夜補給你，好不好？」"
+		),
+	},
+	{
+		label: "默默起身梳洗，不再提",
+		run: () => (
+			(n.spouse.aff = v(n.spouse.aff - 2)),
+			`你起身洗了把冷水臉。${l().name}到底沒有說什麼，只是這一個清晨格外安靜。`
+		),
+	},
+],
+}; }
 	function Sw(e, t) {
  e.tod="night";
 		const r = n.spouse;
@@ -86834,6 +86882,7 @@ ${r.name}輕輕嘆了口氣，像是被說中了心事。`
 		],
 	});
 	{
+
 		const e = G.wed.ops;
 		G.wed.ops = function (t) {
 			const r = e.apply(this, arguments);
@@ -86847,77 +86896,21 @@ ${r.name}輕輕嘆了口氣，像是被說中了心事。`
 							return Bw()
 								? (Sw(
 										t,
-										`合巹酒盡，滿屋只剩紅燭噼啪的輕響。${l().name}端坐在床沿，指尖絞著衣角，這是你們的新婚之夜，彼此都是第一次——${Bl(l())}也有自己的羞怯與期待。你想怎麼開始？`,
+										`合巹酒盡，${l().name}坐在你身旁。窗外更鼓響了，你想怎麼開口？`,
 									),
-									f.replace("窗外更鼓一聲，紅帳垂下，一夜無話。", "窗外更鼓一聲，燭火輕輕晃了晃。"))
+									f)
 								: f;
 						}),
 						i.id === "nightB" &&
 							(i.run = function () {
 								const f = s.apply(this, arguments);
 								if (!Bw()) return f;
-								const u = Bl(l());
-								return (
-									(t.inc = {
-										id: "wedTalk",
-										text: `話說到後來，燭花輕輕爆了一聲。${l().name}不知不覺挨你近了些，聲音也軟了下來，低頭絞著衣角，等著你的下一句。`,
-										opts: [
-											{
-												label: "握住對方的手：「夜深了，該歇息了。」",
-												run: () => (
-													(n.spouse.aff = v(n.spouse.aff + 2)),
-													Sw(
-														t,
-														`${l().name}的臉在燭光裡紅了又紅，輕輕「嗯」了一聲，把手留在了你掌心。這是你們的新婚之夜，你想怎麼開始？`,
-													),
-													"你站起身，吹熄了案上的一盞燈。"
-												),
-											},
-											{
-												label: "就這樣聊到天亮，往後日子還長",
-												run: () => (
-													(n.spouse.aff = v(n.spouse.aff + 3)),
-													(n.spouse.known = !0),
-													a("virtue", 1),
-													`你們靠著喜床邊說了一整夜的話，窗紙漸漸泛白時，${l().name}才靠在你肩上睡著。${u}大約是記住了這個不急不躁的人。`
-												),
-											},
-										],
-									}),
-									f
-								);
+								t.inc=night331(t,"wedTalk");return f;
 							}),
 						i.id === "nightC" &&
 							(i.run = function () {
 								const f = s.apply(this, arguments);
-								return (
-									Bw() &&
-										(t.inc = {
-											id: "wedMorn",
-											text: `晨光透過窗紗，你頭痛欲裂地醒來，才想起昨夜是什麼日子。${l().name}側身向裡，肩膀微微繃著，不知醒了沒有。`,
-											opts: [
-												{
-													label: "輕聲道歉，鄭重地補一個洞房花燭",
-													run: () => (
-														(n.spouse.aff = v(n.spouse.aff + 2)),
-														Sw(
-															t,
-															`${l().name}沒有回頭，過了一會兒才低低說：「……我以為你不會再提。」${Bl(l())}慢慢轉過身來，眼睛有些紅。你想怎麼補這一夜？`,
-														),
-														"你坐起身，把聲音放得很輕：「是我的不是。昨夜辜負了你，今夜補給你，好不好？」"
-													),
-												},
-												{
-													label: "默默起身梳洗，不再提",
-													run: () => (
-														(n.spouse.aff = v(n.spouse.aff - 2)),
-														`你起身洗了把冷水臉。${l().name}到底沒有說什麼，只是這一個清晨格外安靜。`
-													),
-												},
-											],
-										}),
-									f
-								);
+								if(Bw())t.inc=night331(t,"wedMorn");return f;
 							}));
 				}),
 				r
@@ -94615,26 +94608,24 @@ if(kinBlocked(e,t))return {ok:false,why:kinStop};
 	{
 		const e = () => n.spouse,
 			t = () => (e().g === "m" ? "他" : "她"),
-			r = () => n.flags.myDVn || 0,
-			i = (L, ie) => !n.flags[L] || n.age - n.flags[L] >= ie,
+			r = () => dv331(n).myDVn || 0,
+			i = (L, ie) => !dv331(n)[L] || n.age - dv331(n)[L] >= ie,
 			s = () => (n.marriedYear ? n.year - n.marriedYear : -1),
-			l = () => (n.kids || []).filter((L) => L.alive && L.age < 16),
+			l = () => (n.kids || []).filter((L) => L.alive && !L.away && !L.gone && !L.priv && L.age < 16),
 			f = () => (n.virtue < 55 ? 1 : 0) + (n.money < 20 ? 1 : 0) + (n.health < 45 ? 1 : 0),
 			u = () => {
-				n.flags.myDVleft = n.age;
+				former331(n).myDVleft = n.age;
 				try {
 					I("dvLeft");
 				} catch {}
-				n.pending = n.pending.filter(
-					(L, ie) => ie === 0 || !(L.t === "ev" && /^(fl|cp|sp|myDV|myHit|myRage)/.test(L.id)),
-				);
+
 			},
 			d = (L) => {
 				const ie = n.virtue >= 60;
 				return (
-					(n.flags.myDVn = r() + 1),
-					(n.flags.myDVpend = n.age),
-					(n.flags.myDVok = 0),
+					(dv331(n).myDVn = r() + 1),
+					(dv331(n).myDVpend = n.age),
+					(dv331(n).myDVok = 0),
 					(n.flags.myDVtot = (n.flags.myDVtot || 0) + 1),
 					D(-22),
 					a("virtue", ie ? -10 : -7),
@@ -94642,7 +94633,11 @@ if(kinBlocked(e,t))return {ok:false,why:kinStop};
 					a("mind", -1),
 					ie && a("health", -2),
 					l().forEach((W) => {
-						W.aff != null && (W.aff = v(W.aff - 8));
+const record=dv331(n);
+      const memories=W.witnesses331??=[];
+      if(!memories.some(item=>item.id===record.id))memories.push({id:record.id,name:e().name});
+      W.witness331??=memories[0];
+      W.aff != null && (W.aff = v(W.aff - 8));
 					}),
 					(e().fear = (e().fear || 0) + 1),
 					(e().hitY = n.year),
@@ -94655,11 +94650,11 @@ if(kinBlocked(e,t))return {ok:false,why:kinStop};
 			title: "壓不住的火",
 			age: p(18, 75),
 			w: () =>
-				Y() && s() >= 1 && i("myRgC", 2) && !n.flags.myDVpend && f() >= 1
+				Y() && s() >= 1 && i("myRgC", 2) && !dv331(n).myDVpend && f() >= 1
 					? 0.22 + f() * 0.08 + r() * 0.08 + (n.virtue < 35 ? 0.15 : 0)
 					: 0,
 			text: () => (
-				(n.flags.myRgC = n.age),
+				(dv331(n).myRgC = n.age),
 				`${n.money < 20 ? "家裡的錢又見了底" : n.health < 45 ? "身子不爽，渾身都不得勁" : "外頭受了一肚子氣"}，回到家，${e().name}隨口說了句不中聽的話。火一下子竄了上來，你的手已經攥成了拳，整間屋子的空氣都像凝住了。${l().length ? "角落裡，孩子不敢出聲。" : ""}`
 			),
 			choices: [
@@ -94667,7 +94662,7 @@ if(kinBlocked(e,t))return {ok:false,why:kinStop};
 					label: "轉身出門，走到火氣散了再回來",
 					run: () => (
 						a("virtue", 2),
-						(n.flags.myDVn = Math.max(0, r() - 1)),
+						(dv331(n).myDVn = Math.max(0, r() - 1)),
 						D(1),
 						`你用力摔上了門，在巷口站了半個時辰，吹著冷風，才發現手在抖。回去時，${e().name}什麼也沒問，只是留了一盞燈。`
 					),
@@ -94691,9 +94686,9 @@ if(kinBlocked(e,t))return {ok:false,why:kinStop};
 				id: "myDVAfter",
 				title: "之後的沉默",
 				age: p(18, 80),
-				force: (L) => !!(L.flags.myDVpend && L.spouse && L.spouse.alive && L.age > L.flags.myDVpend),
+				force: (L) => !!(dv331(L).myDVpend && L.spouse && L.spouse.alive && L.age > dv331(L).myDVpend),
 				text: () => (
-					(n.flags.myDVpend = 0),
+					(dv331(n).myDVpend = 0),
 					r() >= 2
 						? `又一次。${e().name}看你的眼神，像在看一個隨時會咬人的陌生人。對方沒有哭，也沒有鬧，只是把幾件衣裳默默收進了包袱。`
 						: `事情過去了一陣子，${e().name}還是不肯與你同桌吃飯，連話也只說最必要的幾句。屋子裡的每一個角落都像在提醒你做過什麼。`
@@ -94702,9 +94697,9 @@ if(kinBlocked(e,t))return {ok:false,why:kinStop};
 					{
 						label: "跪下賠罪，當著對方的面立誓不再犯",
 						run: () => (
-							(n.flags.myDVvow = n.age),
-							(n.flags.myDVcalm = 0),
-							(n.flags.myDVleave = r() >= 2 ? 1 : 0),
+							(dv331(n).myDVvow = n.age),
+							(dv331(n).myDVcalm = 0),
+							(dv331(n).myDVleave = r() >= 2 ? 1 : 0),
 							D(r() >= 2 ? 2 : 6),
 							a("virtue", 2),
 							`你跪了很久，一遍一遍說自己錯了。${e().name}沒有扶你，只說：「我不要你的話，我要看你怎麼做。」這是對方肯給的、最後的一點餘地。`
@@ -94713,8 +94708,8 @@ if(kinBlocked(e,t))return {ok:false,why:kinStop};
 					{
 						label: "說是對方先惹的火",
 						run: () => (
-							(n.flags.myDVn = r() + 1),
-							(n.flags.myDVleave = 1),
+							(dv331(n).myDVn = r() + 1),
+							(dv331(n).myDVleave = 1),
 							D(-14),
 							a("virtue", -5),
 							`「要不是你那句話……」你說完就後悔了。${e().name}看了你很久，輕輕點了點頭，像是終於確定了什麼。`
@@ -94735,9 +94730,9 @@ if(kinBlocked(e,t))return {ok:false,why:kinStop};
 				title: "收好的包袱",
 				age: p(18, 80),
 				force: (L) =>
-					!!(L.flags.myDVleave && L.spouse && L.spouse.alive && !L.flags.myDVpend && L.age > (L.flags.myDVvow || 0)),
+					!!(dv331(L).myDVleave && L.spouse && L.spouse.alive && !dv331(L).myDVpend && L.age > (dv331(L).myDVvow || 0)),
 				text: () => (
-					(n.flags.myDVleave = 0),
+					(dv331(n).myDVleave = 0),
 					`${e().name}站在門口，包袱已經提在手裡。「我不是不信你會悔，」${t()}說，「我是不敢再賭了。」`
 				),
 				choices: [
@@ -94778,8 +94773,8 @@ if(kinBlocked(e,t))return {ok:false,why:kinStop};
 						run: () => {
 							if (c(0.3))
 								return (
-									(n.flags.myDVvow = n.age),
-									(n.flags.myDVcalm = 0),
+									(dv331(n).myDVvow = n.age),
+									(dv331(n).myDVcalm = 0),
 									D(5),
 									a("fame", -1),
 									`族老把你叫去訓了一整日，又立了保結：再有一次，你自行離家。${e().name}看了那張紙很久，把包袱放回了櫃子，一個字也沒說。`
@@ -94800,14 +94795,14 @@ if(kinBlocked(e,t))return {ok:false,why:kinStop};
 				id: "myDVRepair",
 				title: "笨拙的修復",
 				age: p(18, 80),
-				w: () => (Y() && n.flags.myDVvow && !n.flags.myDVok && !n.flags.myDVpend ? 1.8 : 0),
+				w: () => (Y() && dv331(n).myDVvow && !dv331(n).myDVok && !dv331(n).myDVpend ? 1.8 : 0),
 				text: () =>
 					`立誓之後，你每回要發火，總會想起那個夜晚。${e().name}依舊小心翼翼，吃飯時總先看你的臉色。信任這種東西，碎了容易，一點一點補起來卻很慢。`,
 				choices: [
 					{
 						label: "每日克制，凡事先數三十下再開口",
 						run: () => (
-							(n.flags.myDVcalm = (n.flags.myDVcalm || 0) + 1),
+							(dv331(n).myDVcalm = (dv331(n).myDVcalm || 0) + 1),
 							a("virtue", 2),
 							a("mind", 1),
 							D(3),
@@ -94819,7 +94814,7 @@ if(kinBlocked(e,t))return {ok:false,why:kinStop};
 						need: P(5),
 						run: () => (
 							a("money", -5),
-							(n.flags.myDVcalm = (n.flags.myDVcalm || 0) + 1),
+							(dv331(n).myDVcalm = (dv331(n).myDVcalm || 0) + 1),
 							a("health", 2),
 							D(2),
 							"郎中說你是氣鬱在胸，開了幾帖藥。吃了，睡得安穩了些，脾氣也沒那麼躁了。"
@@ -94828,8 +94823,8 @@ if(kinBlocked(e,t))return {ok:false,why:kinStop};
 					{
 						label: "說說而已，過幾天就算了",
 						run: () => (
-							(n.flags.myDVn = r() + 1),
-							(n.flags.myDVvow = 0),
+							(dv331(n).myDVn = r() + 1),
+							(dv331(n).myDVvow = 0),
 							D(-10),
 							a("virtue", -4),
 							`你把那天的誓言拋在了腦後。${e().name}看在眼裡，什麼都沒說，可你看見對方悄悄把一個小包袱放到了櫃子最底下。`
@@ -94843,10 +94838,10 @@ if(kinBlocked(e,t))return {ok:false,why:kinStop};
 				once: 1,
 				age: p(18, 80),
 				force: (L) =>
-					!!(L.flags.myDVvow && !L.flags.myDVok && (L.flags.myDVcalm || 0) >= 3 && L.spouse && L.spouse.alive),
+					!!(dv331(L).myDVvow && !dv331(L).myDVok && (dv331(L).myDVcalm || 0) >= 3 && L.spouse && L.spouse.alive),
 				text: () => (
-					(n.flags.myDVok = 1),
-					(n.flags.myDVvow = 0),
+					(dv331(n).myDVok = 1),
+					(dv331(n).myDVvow = 0),
 					`這一年的某個傍晚，${e().name}把碗筷擺在你對面，坐了下來。誰也沒提那件事，可你知道，有什麼東西慢慢回來了——不是全部，也不會是從前的那樣。`
 				),
 				choices: [
@@ -94887,7 +94882,7 @@ if(kinBlocked(e,t))return {ok:false,why:kinStop};
 						run: () => (
 							a("virtue", 1),
 							D(1),
-							(n.flags.myDVn = Math.max(0, r() - 1)),
+							(dv331(n).myDVn = Math.max(0, r() - 1)),
 							"你的手慢慢放了下來，指甲在掌心留下了幾道白印。你轉身出了門，夜風很冷，但你知道，這一步退得對。"
 						),
 					},
@@ -94909,7 +94904,7 @@ if(kinBlocked(e,t))return {ok:false,why:kinStop};
 			age: p(18, 120),
 			text: (L, ie) => {
 				ie.i = n.flags.myHitIdx || 0;
-				const W = (n.concs || [])[ie.i];
+				const W = (n.concs || [])[ie.i]; if(W)ie.pid331=W.pid331??=next331(n);
 				return `${W ? W.name : "她"}站在你面前，低著頭，連躲都不敢躲。你的手已經抬了起來，指節發白。`;
 			},
 			choices: [
@@ -94917,7 +94912,7 @@ if(kinBlocked(e,t))return {ok:false,why:kinStop};
 					label: "鬆開拳頭，退後一步",
 					run: (L, ie) => {
 						a("virtue", 1);
-						const W = (n.concs || [])[ie.i];
+						const W = (n.concs || []).find(p=>ie.pid331&&p.pid331===ie.pid331);
 						return (
 							W && (W.aff = v(W.aff + 1)),
 							"你的手慢慢放了下來。她沒有抬頭，肩膀卻微微鬆了一下，像是屏了很久的氣。"
@@ -94927,7 +94922,7 @@ if(kinBlocked(e,t))return {ok:false,why:kinStop};
 				{
 					label: "動手",
 					run: (L, ie) => {
-						const W = (n.concs || [])[ie.i];
+						const W = (n.concs || []).find(p=>ie.pid331&&p.pid331===ie.pid331);
 						if (!W) return "人已不在。";
 						if (
 							((W.aff = v(W.aff - 38)),
@@ -94940,7 +94935,7 @@ if(kinBlocked(e,t))return {ok:false,why:kinStop};
 						) {
 							const q = W.name;
 							return (
-								n.concs.splice(ie.i, 1),
+								n.concs.splice(n.concs.indexOf(W), 1),
 								x(`${q}在夜裡悄悄走了，什麼也沒帶。`, "m", 1),
 								"她沒有鬧，也沒有哭。她沒有娘家可回，沒有地方可以說理，這一次，她連「妾身知錯了」都沒有說。第二天一早，她的房裡空了，枕邊只留下你賞過的一支簪子。"
 							);
@@ -95337,17 +95332,17 @@ if(kinBlocked(e,t))return {ok:false,why:kinStop};
 					n.flags.myDVtot &&
 					n.exSpouse &&
 					n.exSpouse.why === "義絕" &&
-					n.flags.myDVleft != null &&
-					n.age - n.flags.myDVleft >= 6
+					former331(n).myDVleft != null &&
+					n.age - former331(n).myDVleft >= 6
 						? 0.6
 						: 0,
-				text: () =>
-					`${n.exSpouse.name}託人捎來一封短信，沒有抬頭，只有幾行字：「路過此地，願與你見一面。有些話，我想當面說。」`,
+				text: (s,q) => (q.former331=s.exSpouse.relId331,
+					`${n.exSpouse.name}託人捎來一封短信，沒有抬頭，只有幾行字：「路過此地，願與你見一面。有些話，我想當面說。」`),
 				choices: [
 					{
 						label: "登門，把欠的道歉當面說出來",
 						run: () => {
-							const L = n.flags.myDVok || n.virtue >= 60;
+							const L = former331(n).myDVok || n.virtue >= 60;
 							return (
 								a("virtue", 3),
 								L || c(0.4)
@@ -95381,10 +95376,10 @@ if(kinBlocked(e,t))return {ok:false,why:kinStop};
 				title: "孩子問起",
 				once: 1,
 				age: p(36, 90),
-				w: () => (n.flags.myDVtot && Ki(18, 60).length ? 0.35 : 0),
+				w: () => (n.flags.myDVtot && witnesses331().length ? 0.35 : 0),
 				text: (L, ie) => (
-					(ie.i = $(Ki(18, 60)).i),
-					`${n1(ie)}長大了，一天夜裡忽然問你：「小時候，我記得你有一回……對娘（爹）動過手。那是真的嗎？」`
+					(ie.i = $(witnesses331()).i), (ie.witnessId331=n.kids[ie.i].pid331??=next331(n)),
+					`${n1(ie)}長大了，一天夜裡忽然問你：「小時候，我看見你對${n.kids[ie.i].witness331.name}動手。後來呢？」`
 				),
 				choices: [
 					{
@@ -95393,8 +95388,8 @@ if(kinBlocked(e,t))return {ok:false,why:kinStop};
 							const W = n.kids[ie.i];
 							return (
 								a("virtue", 2),
-								(W.aff = v((W.aff == null ? 50 : W.aff) + (n.flags.myDVok ? 6 : -2))),
-								n.flags.myDVok
+								(W.aff = v((W.aff == null ? 50 : W.aff) + (witnessOK331(W) ? 6 : -2))),
+								witnessOK331(W)
 									? `你一件件說了，也說了後來怎麼熬過來的。${W.name}聽完，握住了你的手：「謝謝你肯說。」`
 									: `你說了。${W.name}沉默了很久，只說：「我明白了。」那之後，孩子待你，多了幾分距離，卻也少了幾分猜疑。`
 							);
@@ -98316,9 +98311,9 @@ const g = y(2, 7);
 							vy: 0,
 							alive: !0,
 							health: e.health || 70,
-							demoted: 1,
+							demoted: 1, fear:e.fear,hitY:e.hitY,
 						}),
-						(n.spouse = null),
+						(n.spouse = end331(n,'降為側室')),
 						(n.widowed = !1),
 						a("fame", -2),
 						a("virtue", -3),
@@ -100496,7 +100491,7 @@ regCode:Math.max(book(e),e.spReg||0),
 		once: !0,
 		w: () => (q2() && n.widowed && !n.spouse && n.age >= 22 ? 0.3 : 0),
 		text: () =>
-			"故人的屋子還是原樣。他（她）的衣裳還掛在老位置，你每日起來，仍習慣性地多放一副碗筷。隔壁的老尼來串門，只說了一句：「山上清靜，你要不要去住些日子？」",
+			"故人的屋子還是原樣。對方的衣裳還掛在老位置，你每日起來，仍習慣性地多放一副碗筷。隔壁的老尼來串門，只說了一句：「山上清靜，你要不要去住些日子？」",
 		choices: [
 			{
 				label: "好，去山上落髮",
@@ -113214,7 +113209,7 @@ need: () => (n.jail > 0 || wdKhG() ? "__hide" : ""),
 			pre: (e) => {
 				if (e.spouse && e.spouse.alive === !1) {
 					const t = e.spouse;
-					((e.exSpouse = { name: t.name, age: t.age, why: "亡故", g: t.g }), (e.spouse = null), (e.widowed = !0));
+					((e.exSpouse = { name: t.name, age: t.age, why: "亡故", g: t.g }), (e.spouse = end331(e)), (e.widowed = !0));
 				}
 				if (!e.dead && e.sc) {
 					const t = e.sc.kitchen,
@@ -140830,7 +140825,7 @@ ${e.join(`
 					need: () => {
 						const e = Go();
 						return e
-							? n.exSpouse.why === "義絕" && !n.flags.myDVok
+							? n.exSpouse.why === "義絕" && !former331(n).myDVok
 								? "當年的事，對方還沒放下"
 								: e.aff < 60
 									? "時候還不到，說出口只會把人嚇走"
@@ -140870,7 +140865,7 @@ ${e.join(`
 			(r.mode = "reunite"),
 			(r.known = !0),
 			delete r.mad,
-			(n.spouse = r),
+			(n.spouse = begin331(n,r)),
 			(n.exSpouse = null),
 			(n.flags.ex = null),
 			(n.widowed = !1),
@@ -140885,7 +140880,7 @@ ${e.join(`
 			a("luck", 2),
 			a("fame", 1),
 			x(`你與${r.name}破鏡重圓，重新結為夫妻。`, "m", 1),
-			`${r.name}看著你，眼淚掉了下來，點了點頭。沒有大辦，只請了幾桌親友。拜堂的時候，你們都比當年老了許多，可兩個人都笑得像當年一樣。`
+			`你們重新在婚書上署名。${r.name}把兩個名字看了又看，說：「這回，慢慢來。」`
 		);
 	}
 	(Ho.push((e) => {
@@ -155906,7 +155901,7 @@ function evMg() {
 	function hcFear(t, e) {
 		if (!e || !(e.fear > 0)) return 0;
 		e.hitY == null && (e.hitY = n.year);
-		if (t.kind !== "pchat") return n.flags.myDVok ? 0 : n.year - e.hitY < 12 ? 1 : 0;
+		if (t.kind !== "pchat") return e.rel331?.myDVok ? 0 : n.year - e.hitY < 12 ? 1 : 0;
 		return n.year - e.hitY < 8 ? 1 : 0;
 	}
 	function hcAct(e0, op, arg) {
@@ -162112,7 +162107,7 @@ ${Ja()}問你：「你怎麼看？」`),
 				(e.sv = e.virtue),
 				(e.aff = v(y(35, 65))),
 				(e.kidAtt = "eager"),
-				(n.spouse = e),
+				(n.spouse = begin331(n,e)),
 				(n.marriedYear = n.year),
 				(n.widowed = !1),
 				(n.single = !1),
@@ -163951,7 +163946,7 @@ ${e.map((t) => `${ge.consort.lv[t.lv]}${t.name}，${t.fam}出身，${t.tr}${t.ki
 						kidAtt: "eager",
 					};
 					return (
-						(n.spouse = i),
+						(n.spouse = begin331(n,i)),
  personYear(i,n.year,"與"+n.name+"結為夫妻。"),
 						(n.marriedYear = n.year),
 						(n.widowed = !1),
@@ -166689,7 +166684,7 @@ ${gtTie(s)}`;
 						() => {
 							const s = n.spouse;
 							((n.exSpouse = { name: s.name, age: s.age, why: "王府獲罪，歸寧", g: s.g }),
-								(n.spouse = null),
+								(n.spouse = end331(n)),
 								(n.flags.fj.out = n.year),
 								a("virtue", -3));
 							return "你帶著陪嫁的箱子，從那道還沒封死的側門出去了。轎子走出很遠，你都沒有回頭。";
@@ -199023,8 +199018,8 @@ ${Ga()}又開始去坤寧宮了。有人說，娘娘如今站在${Nr().gfN}貴�
 			{ age: [42, 58], ok: () => n.spouse && n.spouse.alive },
 			"你忽然發現，另一半也老了。臉上多了皺紋，頭髮也白了，不再是當年那個年輕人了。",
 			[
-				["說一句，你還是當年的樣子", o("他/她白了你一眼，說謊話不臉紅。可是你看見他/她笑了。", { fm: 5, md: 3 })],
-				["想，自己又何嘗不是", o("你看著他/她，想著，兩個人一起老去，倒是不差的事。", { md: 4, fm: 3 })],
+				["說一句，你還是當年的樣子", o("對方白了你一眼，說謊話不臉紅。可是你看見對方笑了。", { fm: 5, md: 3 })],
+				["想，自己又何嘗不是", o("你看著對方，想著，兩個人一起老去，倒是不差的事。", { md: 4, fm: 3 })],
 			],
 		),
 		Bn(
@@ -199033,8 +199028,8 @@ ${Ga()}又開始去坤寧宮了。有人說，娘娘如今站在${Nr().gfN}貴�
 			{ age: [38, 55], ok: () => n.spouse && n.spouse.alive },
 			"你和另一半大吵了一架。說了些過了頭的話，彼此都不讓步。",
 			[
-				["先低頭，認錯", o("你先說了對不起，他/她愣了一下，也說了對不起。", { fm: 4, md: 2 })],
-				["讓他/她先開口", o("你在等，他/她也在等。冷戰了好幾天，才有人先開了口。", { fm: -2 })],
+				["先低頭，認錯", o("你先說了對不起，對方愣了一下，也說了對不起。", { fm: 4, md: 2 })],
+				["讓對方先開口", o("你在等，對方也在等。冷戰了好幾天，才有人先開了口。", { fm: -2 })],
 				[
 					"說清楚，誰也不欠誰",
 					o("說清楚以後，兩個人都冷靜了。說了很多心裡話，吵架反而讓你們更了解彼此。", { fm: 2, md: 3 }),
@@ -245979,6 +245974,7 @@ if(kinBlocked(e,k))return peek?null:{ok:0,why:kinStop};
   }
  }
 nfSync(state);
+sync331(state);
 regLoad(state);recordAdultFaces(state);finishTempleYear(true);
  if(stitchJob(state)){
   const j=state.job,k=Dp.artisan.boss.indexOf(j.boss);
@@ -246267,6 +246263,7 @@ regLoad(state);recordAdultFaces(state);finishTempleYear(true);
 				typeof f0 == "function" &&
 					(G0[k] = function (...A) {
 						const e = A[0];
+sync331(e);
 						sideLink(e);
 						const cash=e?.money;
  const kinWatch=e?.fam&&["endYear","act","choose","sceneAct","meetAct"].includes(k)?[...(e.fam.sibs||[]),...(e.kids||[])].filter(o=>o?.alive).map(o=>[o,o.married,o.mateAlive,o.job?.id||o.job,o.job?.shop]):null;
