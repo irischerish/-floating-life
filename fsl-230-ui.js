@@ -6257,7 +6257,7 @@ function openEvents(back,focusPair=false){
  function fair(w,current){
   const i=w%3;
   const date=d=>new Date(d*86400000).toISOString().slice(5,10).replace('-','／');
-  return roll('fair','天下盛會 · '+names[i],date(w*7)+' — '+date(w*7+6)+'　比'+skills[i],current?'<p>'+['一盞酒杯順溪而下，停在誰面前，誰便要接上前一句詩。這一場比的是才思。','花開滿庭，赴會的人輪番登臺。琴棋書畫，選一門拿手的本事，與各家切磋。','燈火映著畫樓，來客依次登樓亮相。這一場由席上賓客品評風采。'][i]+'</p><p>登入 Google，建立莊園後，點「前往盛會」。你可以讓家主親赴，也可以查看名單，比較家人各自的'+skills[i]+'，再選一位代表。每家每週可免費參加一次，確認後無法換人。</p><p>本週成績取'+skills[i]+'的八成，再加上臨場發揮的零至二十分。排名前二十的代表會登上榜單。每週四臺灣時間零時換場。</p><button class="btn" data-event="fair">前往盛會</button>':'上週盛會已散席。');
+  return roll('fair','天下盛會 · '+names[i],date(w*7)+' — '+date(w*7+6)+'　比'+skills[i],current?'<p>'+['一盞酒杯順溪而下，停在誰面前，誰便要接上前一句詩。這一場比的是才思。','花開滿庭，赴會的人輪番登臺。琴棋書畫，選一門拿手的本事，與各家切磋。','燈火映著畫樓，來客依次登樓亮相。依當週場合試裝，衣裳、髮飾與佩飾均可免費搭配。'][i]+'</p><p>登入 Google，建立莊園後，點「前往盛會」。你可以讓家主親赴，也可以查看名單，比較家人各自的'+skills[i]+'，再選一位代表。每家每週可免費參加一次，確認後無法換人。</p><p>本週成績取'+skills[i]+'的八成，再加操作表現零至二十分，四捨五入。同分依完賽先後。完賽一點，換週後第一名另得五點、二三名三點、四至十名兩點。正堂回饋可領。排名前二十的代表會登上榜單。每週四臺灣時間零時換場。</p><button class="btn" data-event="fair">前往盛會</button>':'上週盛會已散席。');
  }
  ee(`<section class="eventBook"><header>浮生錄</header><h2>活動</h2>
  <h3>當期</h3><div id="evLive"></div><div class="eventCut" aria-hidden="true"></div>${fair(week,true)}
