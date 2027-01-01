@@ -5080,6 +5080,7 @@ ${s}——這些本事沒有白學。你一入行，就是${Te()}。`
 			(t.grand = 0),
 			(t.crush = null),
 			(t.marriedYear = 0),
+			(t.priorMarriage332 = false),
 			(t.hazExtra = 0),
 			(t.filial = 0));
 		const T = _ ? `上有${gn(_)}位兄姊` : "是家中獨子";
@@ -6173,6 +6174,7 @@ if(kinCut(n))return;
 			d = Ss("status", f).i,
 			g = {
 				name: ne(t),
+				priorMarriage332: false,
 				g: t,
 				age: s,
 				looks: i(),
@@ -12457,12 +12459,37 @@ function end331(s,why){
  clear331(s);
  return null;
 }
+// Snapshot both histories before this marriage. Unknown is distinct from first.
+function widow332(p){
+ return !!(p.widow || p.widowed || p.mateAlive===false || /^(喪偶的員外|喪夫的富孀|綢緞莊的寡婦東家|守寡多年的鹽商遺孀|寡婦|鰥夫)$/.test(p.job));
+}
+function partnerHistory332(p){
+ if(widow332(p)||p.divorced||p.exSpouse||p.marriedYear||p.rel331||p.mode==='reunite')return true;
+ if(p.old)return null;
+ return p.priorMarriage332??null;
+}
+function weddingMood332(p){
+ const h=p.rel331, name=p.name;
+ if(h?.selfPast==null||h.partnerPast==null)return '窗紙上，兩道影子隨著燭火輕輕晃動。';
+ if(!h.selfPast&&!h.partnerPast)
+  return '方才行禮時，你們都怕走錯了步子，偷眼去看對方。這會兒提起來，才知道兩個人竟在等著彼此先走。';
+ if(!h.partnerPast)
+  return '你還記得行禮的次序，方才悄悄給'+name+'提了個醒。此刻，'+name+'才鬆開一直攥著的袖口：「我可有出錯？」';
+ if(!h.selfPast)
+  return '方才你緊張得忘了何時回身，是'+name+'輕輕牽了牽你的袖子。你問起來，對方一笑：「這套禮，我倒還記得。」';
+ const opening=widow332(p)?name+'說起故人，你靜靜聽完。':'你們各自說起從前家裡的規矩，商量哪些留下，哪些就此放下。';
+ const thought=/勤儉|細心/.test(p.trait)?'「明日一起理一理家用？」':/豪爽|開朗/.test(p.trait)?'「咱們這個家，得有自己的過法！」':'「往後，咱們慢慢把日子過成自己的樣子。」';
+ return opening+(p.aff>=60?'兩人靠在一起，說起新家的打算。':p.aff<30?'靜了片刻，才試探著提起往後的日子。':'燈花一跳，話頭轉到明日。')+thought;
+}
 function begin331(s,p,source){
  if(s.spouse)end331(s,'改立');
  else dv331(s);
  clear331(s);
  const previous=s.flags.relPast331?.at(-1)?.why||s.exSpouse?.why;
- p.rel331={id:next331(s),name:p.name,previous};
+ const selfPast=previous||s.exSpouse||s.widowed||s.divorced||s.marriedYear||s.flags.wedCount ? true : s.priorMarriage332??null;
+ const partnerPast=partnerHistory332(source||p);
+ p.rel331={id:next331(s),name:p.name,previous,selfPast,partnerPast};
+ s.priorMarriage332=true;
  if(source){p.hitY=source.hitY;p.fear=source.fear}
  else if(p.mode!=='reunite'){delete p.hitY;delete p.fear}
  return p;
@@ -12486,6 +12513,9 @@ function sync331(s){
    s.pending.splice(i,1);continue;
   }
   q.relId331=r.id;
+  // Old saves may already contain a rendered prompt between the toast and the next choice.
+  if(q.kind==='wed'&&/彼此都是第一次|兩人都是第一次|雙方都是第一次/.test(q.inc?.text))
+   q.inc.text='合巹酒盡，'+s.spouse.name+'坐在你身旁。窗外更鼓響了，你想怎麼開口？';
   if(q.kind==='wed'&&q.inc?.opts?.length&&typeof q.inc.opts[0].run!=='function'){
    const inc=q.inc;
    if(f1[inc.k331])inc.opts.forEach((o,j)=>o.run=f1[inc.k331].ch[j][1]);
@@ -12525,7 +12555,7 @@ function wedding331(lv=n.flags.wedLv||0,scene=null){
   reply=memory+name+(close?'挨著你坐下，笑說：':shy?'斟酌了好一會兒，才輕聲道：':'把茶推過來，說：')+words;
  return {intro,role,size,road:attire+road,hall,feast,reply,
   arrival:into?'岳家堂前已備下婚書。':royal?'殿前樂止，禮官請新人就位。':'堂前燭火一晃，吉時到了。',
-  night:(into?'岳家的新房裡，你的衣箱已靠著另一只並排放好。':royal?'宮人退下，沉重的禮冠終於擱在案上。':free?'桌上只有新寫的婚書，窗紙映著一雙人影。':'人聲漸遠，'+name+'替你挪開了身旁的凳子。')+(shy?'你們一時不知怎樣開口。':'燈芯結了一朵小小的花。'),
+  night:(into?'岳家的新房裡，你的衣箱已靠著另一只並排放好。':royal?'宮人退下，沉重的禮冠終於擱在案上。':free?'桌上只有新寫的婚書，窗紙映著一雙人影。':'人聲漸遠，'+name+'替你挪開了身旁的凳子。')+weddingMood332(p),
   cup:'兩盞酒交臂而過。'+reply};
 }
 function pick331(s,pool){
@@ -86728,7 +86758,7 @@ ${r.name}輕輕嘆了口氣，像是被說中了心事。`
 	}
 function night331(t,id){const l=()=>n.spouse,u=Bl(l());return id==="wedTalk"?{
 id: "wedTalk",
-text: `話說到後來，燭花輕輕爆了一聲。${l().name}不知不覺挨你近了些，聲音也軟了下來，低頭絞著衣角，等著你的下一句。`,
+text: `話說到後來，燭花輕輕爆了一聲。${l().name}朝你望來，等著你的下一句。`,
 opts: [
 	{
 		label: "握住對方的手：「夜深了，該歇息了。」",
@@ -97782,6 +97812,7 @@ const record=dv331(n);
 							(i.looks = v(i.looks - 24)),
 							(i.health = v(i.health - 22)),
 							(i.job = t.who),
+							(i.priorMarriage332 = widow332(i) ? true : null),
 							(i.known = !0),
 							(i.sv = i.virtue),
 							(i.old = 1),
@@ -133885,7 +133916,7 @@ C({id:"moon_teach",place:"career",cat:"修養",min:31,n:"旁支授心",d:"在山
 			{ label: "從此斷了這份心", run: () => { const o = sxLover(); o.love = 1; o.aff = v(o.aff - 12); sxAff(0, 6); return `你對${o.name}說，往後只做同門。${o.g === "m" ? "他" : "她"}背過身去，點了點頭。`; } },
 		],
 	});
-	const sxCand = (o) => ({ name: o.name, g: o.g, age: pcAge(o), looks: o.looks, body: 60, mind: 50, virtue: 55, sv: 55, art: o.art, wit: 50, wealth: 5, status: 10, health: 75, trait: o.trait, known: !0, job: `${Z3()}弟子`, crush: 1, meetAff: 15 });
+	const sxCand = (o) => ({ priorMarriage332: partnerHistory332(o), name: o.name, g: o.g, age: pcAge(o), looks: o.looks, body: 60, mind: 50, virtue: 55, sv: 55, art: o.art, wit: 50, wealth: 5, status: 10, health: 75, trait: o.trait, known: !0, job: `${Z3()}弟子`, crush: 1, meetAff: 15 });
 	k({
 		id: "sxMasIll",
 		title: "師父病了",
