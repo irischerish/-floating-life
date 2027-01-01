@@ -503,6 +503,10 @@
     '<h3>畫像長廊</h3>'+gallery(state.entries)+
     (state.next?'<button id="moreHall">再翻一頁</button>':'')+
     '<p><small>'+(local()?'訪客莊園僅存於此瀏覽器。':'完整結局仍保留在封面的「畫卷」。若想向其他玩家分享成績，可在結局頁自行選擇留名。')+'</small></p></section>')
+   if(!local()){
+    const hall=find('#mapBack').parentNode
+    gardenAPI('view').then(w=>showArrival(hall,w)).catch(e=>{if(hall.isConnected)warn(e)})
+   }
    find("#mapBack").onclick=()=>view();find('#kinInfo').onclick=e=>{const a=find('#familyInfo');a.hidden=!a.hidden;e.currentTarget.setAttribute('aria-expanded',String(!a.hidden))}
    if(find('#kinRewards'))find('#kinRewards').onclick=()=>worldPage('home')
    for(const btn of d.querySelectorAll("[data-coupon]"))btn.onclick=async()=>{btn.disabled=true;try{await window.fslVault.collect("coupon",Number(btn.dataset.coupon));btn.textContent="十連券已領"}catch(e){warn(e);btn.disabled=false}}
@@ -720,7 +724,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
  const manorGlyphs={
   '正堂':'M2 10Q8 9 12 3Q16 9 22 10L19 12H5ZM12 2V4M6 13V20M18 13V20M3 21H21M10 20V15H14V20',
   '童房':'M3 12H21Q20 19 12 19Q4 19 3 12ZM6 12Q6 5 12 5V12M12 5L8 12M3 19Q12 24 21 19M17 4V8M15 6H19',
-  '月老祠':'M15 2A9 9 0 1 0 22 12Q13 14 15 2ZM4 20C1 13 12 14 12 18C12 22 21 23 21 18C21 13 12 15 12 18Q9 23 4 20Z',
+  '廟宇':'M15 2A9 9 0 1 0 22 12Q13 14 15 2ZM4 20C1 13 12 14 12 18C12 22 21 23 21 18C21 13 12 15 12 18Q9 23 4 20Z',
   '珍寶閣':'M2 9L7 4H17L22 9L12 21ZM2 9H22M7 4L9 9L12 21L15 9L17 4M9 9L12 4L15 9',
   '會友亭':'M4 11H17Q17 19 11 19H10Q4 19 4 11ZM17 12Q24 10 20 15L16 16M3 21H18M8 8C5 5 11 5 8 2M13 8C11 6 15 5 14 3',
   '書齋':'M2 5Q7 3 12 7Q17 3 22 5V19Q17 17 12 21Q7 17 2 19ZM12 7V21M5 9L9 10M15 10L19 9M5 13L9 14M15 14L19 13',
@@ -740,7 +744,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
   loadManor()
  }
  function estate(){
-  showManor(['正堂','童房','月老祠','珍寶閣','會友亭','去市集','書齋']);roam()
+  showManor(['正堂','童房','廟宇','珍寶閣','會友亭','去市集','書齋']);roam()
   find('.courtyard').classList.add('myCourt');paintNotices();updateNotices()
   const go=[()=>view(true),()=>gardenPage('room'),()=>templeCourt(),()=>worldPage('treasure'),()=>friendsPage(),()=>worldPage('market'),()=>gardenPage('school')]
   for(const b of d.querySelectorAll('[data-spot]')){
@@ -921,7 +925,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
  }
  function babyArt(a,visit=false){
   if(!a)return visit?'<p>好友宅中此刻沒有稚兒在童房，改日再來探望吧。</p>':'<p>尚未選定迎客的孩子。若家中有未滿三歲的稚兒，可在下方挑選一位。</p>'
-  return '<div class="hRoom" style="display:grid;align-items:end;justify-items:center;aspect-ratio:1.6;border:4px double #b69c63;overflow:hidden;border-radius:7px"><canvas width="300" height="265" style="width:50%;pointer-events:none"></canvas></div><p style="text-align:center">'+esc(a.name)+' · '+(a.age?a.age+' 歲':'襁褓')+'</p>'
+  return '<div class="hRoom" style="display:grid;align-items:end;justify-items:center;aspect-ratio:1.6;border:4px double #b69c63;overflow:hidden;border-radius:7px"><canvas width="300" height="265" style="width:50%;pointer-events:none"></canvas></div><p style="text-align:center">'+esc(a.name)+' · '+(a.age?a.age+' 歲':'0 歲 · 襁褓')+'</p>'
  }
  function animate(a){
   if(!a)return
@@ -1236,7 +1240,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
   panel.onclick=ev=>{if(ev.target===panel){const r=panel.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)panel.close()}}
   panel.showModal()
  })
- const pages={home:"廟院",feast:"喜堂",match:"天下婚帖",offers:"往來庚帖",book:"伴侶合傳",birth:"投生帖",adopt:"慈幼堂",friends:"世交",mail:"驛站",treasure:"珍寶閣",fair:"天下盛會",market:"全服市集",trade:"商號",news:"天下風聞"}
+ const pages={home:"廟宇",feast:"喜堂",match:"天下婚帖",offers:"往來庚帖",book:"伴侶合傳",birth:"投生帖",adopt:"慈幼堂",friends:"世交",mail:"驛站",treasure:"珍寶閣",fair:"天下盛會",market:"全服市集",trade:"商號",news:"天下風聞"}
  const route={post:"mail",tea:"news",school:"friends",market:"market",orphan:"adopt",temple:"adopt",dojo:"fair",lib:"friends",pawn:"treasure"}
  const title={post:"驛站 · 寄送家書",school:"世交 · 登門求學",temple:"慈幼堂 · 認養後人"}
  const wbutton=(label,op,v='',cls='')=>'<button type="button" class="'+cls+'" data-cmd="'+op+'" data-val="'+esc(v)+'">'+esc(label)+'</button>'
@@ -1254,16 +1258,31 @@ function templeNav(active){
 }
 function templeCourt(){
  if(!auth.id())return
- frame('<section class="templeCourt"><button id="templeBack">回莊園</button>'+templeArt('廟院')+'<div class="templeDoors">'+gardenBtn('註生娘娘','temple')+wbutton('月老','go','match')+'</div></section>','廟院')
- find('#templeBack').onclick=()=>view()
+ frame('<section class="templeCourt"><button id="mapBack">回莊園</button>'+templeArt('廟宇')+'<div class="templeDoors">'+gardenBtn('註生娘娘','temple')+wbutton('月老','go','match')+'</div></section>','廟宇')
+ find('#mapBack').onclick=()=>view()
 }
 const gardenAPI=(task,opts={})=>getWorld('garden',{task,...opts})
 const gardenBtn=(label,k,v='',disabled=false)=>'<button type="button" data-grow="'+k+'" data-key="'+esc(v)+'" '+(disabled?'disabled':'')+'>'+esc(label)+'</button>'
 const skillNames={mind:'學識',wu:'武藝',med:'醫術',wit:'謀略',art:'才藝',tal:'資質'}
 const robeNames=['素錦合歡袍','鴛鴦紅袖袍','金繡連理袍']
 const gardenArt=c=>'<i class="gardenFig" style="--col:'+(c.age<3?0:c.age<6?1:c.age<12?2:3)+';--row:'+(c.g==='f'?1:0)+'"></i>'
+const childLabel=c=>esc(c.name)+' · '+(c.age?c.age+' 歲':'0 歲 · 襁褓')
 const babyRow=c=>c.g==='f'?5:1
 const babyThumb=c=>'<span class="gardenBabyThumb" data-baby-row="'+babyRow(c)+'" aria-hidden="true"></span>'
+function paintBabyThumbs(node){
+ for(const thumb of node.querySelectorAll('[data-baby-row]')){
+  const art=window.childArt?.babies
+  if(!art)continue
+  const row=Number(thumb.dataset.babyRow)
+  const canvas=document.createElement('canvas')
+  canvas.width=204;canvas.height=257
+  canvas.style.cssText='display:block;width:100%;height:auto'
+  thumb.append(canvas)
+  art.decode().then(()=>{
+   if(thumb.isConnected)canvas.getContext('2d').drawImage(art,544,[0,258,514,769,1024,1279][row],204,257,0,0,204,257)
+  }).catch(()=>{})
+ }
+}
 const reader=c=>'<div class="reader" style="--bookY:'+(c.age>=11?(c.g==='f'?70:69):(c.g==='f'?66:73))+'%;--bookX:'+(c.age>=11?(c.g==='f'?65:69):56)+'%;--x:'+(c.g==='f'?100:0)+'%;--y:'+(c.age>=11?100:0)+'%"><i></i></div>'
 const weddingPic=(c,r=c.robe||0)=>'<div class="portrait robe'+r+'">'+window.__avatar(c.name,c.g,Math.max(18,c.age),c.looks,{dress:{w:4,outfit:'w'+r}})+'</div>'
 const mealTile=m=>{
@@ -1277,23 +1296,31 @@ function weddingList(w){
  return box((a.g!==b.g?'喜宴':a.g==='m'?'金蘭宴':'並蒂宴')+' · '+esc(a.name)+' 與 '+esc(b.name),'<div class="newPair">'+weddingPic(a)+'囍'+weddingPic(b)+'</div>'+tableArt([...(a.menu||[]),...(b.menu||[])])+(x.done?'已敬過喜酒':w.id===x.leftId||w.id===x.rightId?'今日主家':gardenBtn('敬喜酒 · 得一輪迴點','wine',x.id)))
  }).join('')||empty('今日喜堂還未開席。')
 }
+// The server owns the deadline, including prayers made before the cup ritual.
+function showArrival(place,w){
+ if(!place.isConnected||owner!==auth.id()||!w.prayer)return
+ saveCups(null)
+ if(w.prayer.waiting){
+  const delay=w.prayer.readyAt-(w.now||Date.now())
+  if(Number.isFinite(delay))setTimeout(()=>{
+   if(place.isConnected&&owner===auth.id())gardenAPI('view').then(next=>showArrival(place,next)).catch(warn)
+  },delay>0?delay+300:60000)
+  return
+ }
+ const arrival=document.createElement('button')
+ arrival.type='button'
+ arrival.className='foundlingNotice'
+ arrival.textContent='主宅門前 · 有人叩門'
+ arrival.onclick=()=>gardenPage('receive')
+ if(place.matches('.estateMap'))place.append(arrival)
+ else place.prepend(arrival)
+}
 function roam(target='',back=()=>view()){
  const map=find('.estateMap')
  if(!map||local())return
  gardenAPI('view',{target}).then(w=>{
  if(!map.isConnected)return
- if(!target&&w.prayer?.waiting){
-  const delay=Math.max(0,w.prayer.readyAt-Date.now())
-  setTimeout(()=>{if(map.isConnected&&auth.id())view()},delay+300)
- }
- if(!target&&w.prayer&&!w.prayer.waiting){
-  const arrival=document.createElement('button')
-  arrival.type='button'
-  arrival.className='foundlingNotice'
-  arrival.textContent='有人叩門 · 查看門前襁褓'
-  arrival.onclick=()=>gardenPage('receive')
-  map.append(arrival)
- }
+ if(!target)showArrival(map,w)
  const list=(target?w.residents:w.mine.filter(c=>!c.away&&!w.seated.includes(c.key))).filter(c=>!w.guests.some(k=>k.key===c.key))
  const visitors=w.guests.filter(c=>!c.resident&&c.age>=3)
  if(visitors.length&&list.length)list.push(visitors[0])
@@ -1308,11 +1335,11 @@ function roam(target='',back=()=>view()){
  const actor=document.createElement('button'),guest=visitors.includes(c),baby=c.age<3
  const play=companion&&(guest||c===companion)
  actor.type='button';actor.className='runner'
- actor.setAttribute('aria-label',c.name)
- actor.title=c.name
+ actor.title=c.name+' · '+c.age+' 歲'
+ actor.setAttribute('aria-label',actor.title)
  actor.style.setProperty('--size',baby?'1.65cqh':c.age<9?'2.1cqh':'2.5cqh')
  actor.style.setProperty('--silk',c.g==='f'?'#b34739':'#285e65')
- actor.innerHTML='<svg viewBox="0 0 16 26" aria-hidden="true"><ellipse cx="8" cy="24" rx="7" ry="1.6" fill="#49261555"/><g stroke="#402c26" stroke-width="2.5" stroke-linecap="round"><path d="M6 19v4h1"/><path d="M10 19v4h1"/></g><path fill="var(--silk)" stroke="#533223" stroke-width=".6" d="M5 9h6l4 7-3 1 2 4H2l2-5-3-1Z"/><path fill="none" stroke="#ffdfac" d="M5 10l6 5M4 15h8"/><circle cx="8" cy="7" r="4.6" fill="#f3bf8c"/><path fill="#302019" d="M4 10C-1 4 8 0 12 4L13 7 9 6 6 9Z"/><circle fill="#332018" cx="6" cy="2.3" r="2.3"/></svg><b hidden></b>'
+ actor.innerHTML=baby?babyThumb(c)+'<b hidden></b>':'<svg viewBox="0 0 16 26" aria-hidden="true"><ellipse cx="8" cy="24" rx="7" ry="1.6" fill="#49261555"/><g stroke="#402c26" stroke-width="2.5" stroke-linecap="round"><path d="M6 19v4h1"/><path d="M10 19v4h1"/></g><path fill="var(--silk)" stroke="#533223" stroke-width=".6" d="M5 9h6l4 7-3 1 2 4H2l2-5-3-1Z"/><path fill="none" stroke="#ffdfac" d="M5 10l6 5M4 15h8"/><circle cx="8" cy="7" r="4.6" fill="#f3bf8c"/><path fill="#302019" d="M4 10C-1 4 8 0 12 4L13 7 9 6 6 9Z"/><circle fill="#332018" cx="6" cy="2.3" r="2.3"/></svg><b hidden></b>'
  const tag=actor.querySelector('b')
  actor.onclick=()=>target||guest?gardenPage('school','',target,back):gardenPage('child',c.key)
  let phase=guest?1:play?0:(j%3===0?.16:.78)
@@ -1322,6 +1349,7 @@ function roam(target='',back=()=>view()){
  actor.style.top=y+(v-y)*phase+'%'
  }
  place();map.append(actor)
+ if(baby)paintBabyThumbs(actor)
  const reflow=()=>{
   if(!actor.isConnected)return
   actor.style.transition='none';place();void actor.offsetWidth;actor.style.transition=''
@@ -1345,33 +1373,104 @@ function roam(target='',back=()=>view()){
  })
  }).catch(warn)
 }
+// Keep unfinished casts separate from the life save. Only the third blessing submits 'pray'.
+const cupKey=()=> 'fsl.garden.cups.'+owner
+const pendingCups=new Map()
+function readCups(){
+ const key=cupKey()
+ let raw
+ try{raw=localStorage.getItem(key)}catch{}
+ const value=pendingCups.has(key)?pendingCups.get(key):raw
+ return value!=null&&/^[0-3]$/.test(value)?Number(value):null
+}
+function saveCups(count){
+ const key=cupKey()
+ try{
+  if(count===null)localStorage.removeItem(key)
+  else localStorage.setItem(key,String(count))
+  pendingCups.delete(key)
+ }catch{pendingCups.set(key,count)}
+}
+function withPrayerLock(action){
+ return navigator.locks?navigator.locks.request(cupKey(),action):action()
+}
+function prayerPage(w,children){
+ frame('<section class="gardenRoom"><button id="guestBack">回廟宇</button>'+templeArt('註生娘娘祠')+box('祈願簿','<div id="prayerBook"></div>')+'</section>')
+ find('#guestBack').onclick=templeCourt
+ const book=find('#prayerBook'),full=children>=w.limit
+ function paint(result='',faces=''){
+  const count=readCups()
+  if(count===null){
+   book.innerHTML='<p>焚香許願後，擲筊累計三個聖筊。娘娘應願後，請回家等候。</p><small>現實時間十二小時 · 家中養育 '+children+'／'+w.limit+' 人</small>'+gardenBtn('焚香祈願','wish','',full)
+  }else{
+   book.innerHTML='<div class="cupTray" aria-live="polite">'+faces+'<strong>'+result+'</strong><p>聖筊　'+count+'／3</p></div>'+
+    (count===3?'<p>已得三個聖筊，請確認祈願是否已送達。</p>':'<p>一平一凸為聖筊。笑筊、陰筊都可再擲，已得的聖筊仍算數。</p>')+
+    gardenBtn(count===3?'確認祈願':'擲筊',count===3?'submitWish':'toss','',full)
+  }
+ }
+ if(w.prayer){
+  saveCups(null)
+  book.innerHTML=w.prayer.waiting?'<p>娘娘已應了你的心願。且安心歸家，半日後留意主宅門前的動靜。</p><small>自應願起算，現實時間十二小時。</small>':'<p>祈願已有回音，且回主宅門前看看。</p>'
+  return
+ }
+ paint()
+ book.onclick=async e=>{
+  e.stopPropagation()
+  const button=e.target.closest('button')
+  if(!button||locking||button.disabled)return
+  locking=true
+  button.disabled=true
+  try{
+   await withPrayerLock(async()=>{
+    if(!book.isConnected||owner!==auth.id())return
+    const count=readCups(),action=button.dataset.grow
+    if(action==='wish'){
+     if(count===null)saveCups(0)
+     return paint('香煙裊裊，請擲筊。')
+    }
+    if(count===null||action==='submitWish'&&count!==3)return paint()
+    if(count<3){
+     const a=Math.random()<.5,b=Math.random()<.5
+     const next=count+Number(a!==b)
+     saveCups(next)
+     const cup=flat=>'<i aria-hidden="true" class="'+(flat?'flat':'round')+'"></i>'
+     paint(a!==b?'聖筊':a?'笑筊':'陰筊',cup(a)+cup(b))
+     if(next<3)return
+    }
+    book.innerHTML='<p role="status">三度聖筊，正將心願寫入祈願簿……</p>'
+    const current=await gardenAPI('view')
+    if(!book.isConnected||owner!==auth.id())return
+    if(current.prayer)return prayerPage(current,children)
+    await gardenAPI('pray')
+    saveCups(null)
+    if(book.isConnected)book.innerHTML='<p role="status">三度聖筊，娘娘已應了你的心願。且安心歸家，半日後留意主宅門前的動靜。</p><small>現實時間十二小時</small>'
+   })
+  }catch(err){
+   if(book.isConnected){paint();warn(err)}
+  }finally{locking=false}
+ }
+}
 async function gardenPage(page='room',key='',target='',back=()=>view(),note=''){
  if(local())return worldPage('home')
  const mark=++requestNo
  frame('<section>推開院門……</section>')
  try{
  const w=await gardenAPI('view',{target,kitchen:page==='plan'})
- if(mark!==requestNo||!d.open)return
+ if(mark!==requestNo||!d.open||owner!==auth.id())return
  const btn=gardenBtn,live=w.mine.filter(x=>!x.away),c=w.mine.find(x=>x.key===key),school=page==='school',am=w.myHouse
  const bond=w.links.find(l=>l.key===key&&l.planning)
  if(page==='plan'&&!bond)return gardenPage('vows','','',back,'兩家確認結親後，才能各自備喜。')
  const nav=page==='vows'||page==='plan'?templeNav('vows'):''
- const kname=c=>esc(c.name)+' · '+(c.age?c.age+' 歲':'襁褓')
- const title={room:'童房',temple:'註生娘娘祠',child:c?.name,school:'書齋',vows:'兩姓之約',call:'家中稱謂',plan:'備喜',receive:'門前襁褓'}[page]
+ const title={room:'童房',child:c?.name,school:'書齋',vows:'兩姓之約',call:'家中稱謂',plan:'備喜',receive:'主宅門前'}[page]
  let h='',react,menu=c?.menu?.slice()||[],robe=c?.robe||0
  if(page==='call')h=box('孩子平日喚您「'+esc(w.title)+'」',btn('爹爹','title','爹爹')+btn('娘親','title','娘親')+'<details><summary>ⓘ　自訂家稱</summary><p>家傳漸厚，堂中也有了自家的稱謂。門第達書香世家後，可為孩子添一句專屬的家常稱呼。換季仍會沿用。</p></details>'+(w.tier>=3?'<input id="customCall" placeholder="題下家稱">'+btn('沿用此稱','title'):''))
- if(page==='temple'){
-  const prayer=w.prayer
-  h=templeArt('註生娘娘祠')+box('祈願簿',
-   prayer?'<p>'+(prayer.waiting?'廟祝收妥了祈願。可先回莊園，待半日後再留意家門。':'祈願已有回音，且回主宅看看。')+'</p>':
-    '<p>在案前焚一炷香，將心願留於此處。現實滿十二小時後，再回主宅看看。家中養育 '+live.length+'／'+w.limit+' 人。</p>'+btn('焚香祈子','pray','',live.length>=w.limit))
- }
+ if(page==='temple')return prayerPage(w,live.length)
  if(page==='receive'){
   if(!w.prayer||w.prayer.waiting)return view()
-  h='<img class="foundlingArt" src="./foundling317.webp" alt="錦被中安睡的嬰兒">'+box('門前襁褓','<p>叩門聲響了兩下。開門時，石階上只留一方錦被。被角繡著幾朵桃花，裡頭的孩子睡得正熟。你望向巷口，已看不見送孩子來的人。</p><label for="babyName">為孩子取名</label><input id="babyName" value="'+esc(state.profile.surname)+'">'+btn('抱進家門','receiveChild','',live.length>=w.limit))
+  h='<img class="foundlingArt" src="./foundling317.webp" alt="錦被中安睡的嬰兒">'+box('門前襁褓','<p>叩門聲響了兩下。開門時，石階上只留一方錦被。被角繡著幾朵桃花，裡頭的小嬰兒睡得正熟。你望向巷口，已看不見送孩子來的人。</p><label for="babyName">為孩子取名</label><input id="babyName" value="'+esc(state.profile.surname)+'">'+btn('迎入家門','receiveChild','',live.length>=w.limit))
  }
  if(page==='room'){
- h='<p>在家 '+live.length+' 人 · 當季可養育 '+w.limit+' 人</p><div class="sprouts">'+live.map(k=>'<button data-grow="child" data-key="'+k.key+'">'+(k.age<3?babyThumb(k):gardenArt(k))+kname(k)+(w.seated.includes(k.key)?' · 讀書中':'')+'</button>').join('')+'</div>'+(!live.length?empty('檐前風鈴輕響。去註生娘娘祠迎個孩子回家吧。'):'')
+ h='<p>在家 '+live.length+' 人 · 當季可養育 '+w.limit+' 人</p><div class="sprouts">'+live.map(k=>'<button data-grow="child" data-key="'+k.key+'">'+(k.age<3?babyThumb(k):gardenArt(k))+childLabel(k)+(w.seated.includes(k.key)?' · 讀書中':'')+'</button>').join('')+'</div>'+(!live.length?empty(w.prayer?(w.prayer.waiting?'娘娘已應願，請靜候主宅門前的叩門聲。':'主宅門前有人叩門，快回莊園看看。'):'檐前風鈴輕響。可到廟宇的註生娘娘祠祈願擲筊。'):'')
  h+=box('家書',w.letters.map(l=>'<details><summary>'+esc(l.writer)+' 親筆</summary><p>'+esc(l.body)+'</p></details>').join('')||'暫無新信。')
  h+=box('家譜',w.mine.filter(k=>k.away).map(k=>btn(k.name+' · '+k.place,'child',k.key)).join('')||'孩子尚未出門。')
  h+='<div id="patBook"></div>'
@@ -1383,7 +1482,7 @@ async function gardenPage(page='room',key='',target='',back=()=>view(),note=''){
  const training='<small>每天首次教養所選能力加一，其後可繼續陪伴。</small>'
  const actions=baby?['聽童謠','扶著學步','認花草','藏貓貓','拍小鼓','抱一抱']:['讀詩','習武','辨藥','弈棋','撫琴','看圖說書']
  const stats='<dl class="childStats">'+Object.entries(skillNames).map(([k,n])=>'<div><dt>'+n+'</dt><dd>'+esc(c[k])+'</dd></div>').join('')+'</dl>'
- h+='<p>'+kname(c)+' · '+esc(c.nature)+'</p><div class="childTabs" role="group" aria-label="孩子資料"><button type="button" data-child-tab="care" aria-pressed="true" aria-controls="childCare">培養</button><button type="button" data-child-tab="stats" aria-pressed="false" aria-controls="childStats">六維</button></div>'
+ h+='<p>'+childLabel(c)+' · '+esc(c.nature)+'</p><div class="childTabs" role="group" aria-label="孩子資料"><button type="button" data-child-tab="care" aria-pressed="true" aria-controls="childCare">培養</button><button type="button" data-child-tab="stats" aria-pressed="false" aria-controls="childStats">六維</button></div>'
  h+='<div id="childCare" data-child-panel="care">'+box('培養',c.away?'孩子已離家，無法再在童房培養。':training+'<p>'+Object.keys(skillNames).map((k,i)=>btn(actions[i],'nurture',k)).join('')+'</p>')+'</div>'
  h+='<div id="childStats" data-child-panel="stats" hidden>'+box('六維','<p>天資所長 · '+skillNames[c.giftKey]+'　容貌 '+esc(c.looks)+'</p>'+stats+(c.trained?'<p>已受教於'+esc(c.trained.name)+' · '+esc(c.trained.label)+'</p>':''))+'</div>'
  h+=box('經年',[c.memory,...c.notes,c.place].filter(Boolean).map(t=>'<p>'+esc(t)+'</p>').join(''))
@@ -1391,7 +1490,7 @@ async function gardenPage(page='room',key='',target='',back=()=>view(),note=''){
  if(school){
  const reserved=w.keep&&!w.guests.some(x=>x.resident)
  const full=w.guests.length>=2||(!am&&reserved&&w.guests.length===1)
- h='<div class="seats">'+[0,1].map(i=>{const k=w.guests[i];return k?'<div>'+reader(k)+kname(k)+(am?btn('送出書齋','clear',k.key):'')+'</div>':'<div class="vacant">'+(reserved&&i===1?'家中陪讀席':'虛席以待')+'</div>'}).join('')+'</div>'
+ h='<div class="seats">'+[0,1].map(i=>{const k=w.guests[i];return k?'<div>'+reader(k)+childLabel(k)+(am?btn('送出書齋','clear',k.key):'')+'</div>':'<div class="vacant">'+(reserved&&i===1?'家中陪讀席':'虛席以待')+'</div>'}).join('')+'</div>'
  h+=am?btn(w.keep?'改為兩席迎客':'預留一席陪讀','reserve')+'<p>兩席滿座便不再收客。預留一席後，下一個空位會先留給自家孩子。當日已入座者不受影響。</p>':'<p>'+(!w.teacher?'此處未有手札，可與同窗相識。':'研讀'+esc(w.teacher.name)+'的手札，'+w.teacher.label+'加三。每人一生僅能向好友受教一次。')+'</p>'
  h+='<p>同窗相逢可結交朋友，交情隨重逢增長。讀畢即得所學，身影留至臺灣午夜或屋主送別。</p>'+live.map(k=>btn(k.name+(w.seated.includes(k.key)?' · 已入座':full?' · 席滿':k.trained?' · 陪讀':' · 入座'),'study',k.key,full||w.seated.includes(k.key))).join('')
  }
@@ -1416,28 +1515,17 @@ async function gardenPage(page='room',key='',target='',back=()=>view(),note=''){
  h+=box('添禮 · 已付 '+(c.paid||0)+' 點','<p>素席也可成婚。兩家各自決定，添禮計入後代家境。自願贈予孩子的點數不退還。</p><input type="number" min="1" id="amount">'+btn('添輪迴點','fund'))
  }
  if(page==='plan')h+=btn('回兩姓之約','vows')
- frame('<section class="gardenRoom"><button id="guestBack">回莊園</button><h2>'+esc(title)+'</h2>'+(am?nav:'')+'<p role="status">'+esc(note)+'</p>'+h+'</section>',target?'好友書齋':state.profile.house)
- find('#guestBack').onclick=['temple','vows','plan'].includes(page)?templeCourt:back
+ const fromTemple=page==='vows'||page==='plan'
+ frame('<section class="gardenRoom"><button id="guestBack">'+(fromTemple?'回廟宇':'回莊園')+'</button><h2>'+esc(title)+'</h2>'+(am?nav:'')+'<p role="status">'+esc(note)+'</p>'+h+'</section>',target?'好友書齋':state.profile.house)
+ find('#guestBack').onclick=fromTemple?templeCourt:back
  const node=find('.gardenRoom')
- for(const thumb of node.querySelectorAll('[data-baby-row]')){
-  const art=window.childArt?.babies
-  if(!art)continue
-  const row=Number(thumb.dataset.babyRow)
-  const canvas=document.createElement('canvas')
-  canvas.width=204;canvas.height=257
-  canvas.style.cssText='display:block;width:100%;height:auto'
-  thumb.append(canvas)
-  art.decode().then(()=>{
-   if(thumb.isConnected)canvas.getContext('2d').drawImage(art,544,[0,258,514,769,1024,1279][row],204,257,0,0,204,257)
-  }).catch(()=>{})
- }
-
+ paintBabyThumbs(node)
  if(school)setTimeout(()=>{if(node.isConnected)gardenPage(page,key,target,back)},w.until+350)
  if(page==='room')api('nurseryRead').then(r=>{
  if(!node.isConnected)return
  find('#patBook').innerHTML=box('今日來訪',esc(r.pats.join('、')||'尚無人來訪')+'<p>每位好友首次摸摸寶寶，家主得一點，每天至多五點。</p>'+btn('領取 '+r.due+' 點','collectGarden','',!r.due))
  }).catch(warn)
- if(find('.hRoom'))react=animate({row:c.g==='f'?5:1,room:Math.min(8,w.tier)})
+ if(find('.hRoom'))react=animate({row:babyRow(c),room:Math.min(8,w.tier)})
  const plate=()=>{if(find('#plated'))find('#plated').innerHTML=tableArt(menu)}
  plate()
  node.onclick=async e=>{
@@ -1469,7 +1557,6 @@ async function gardenPage(page='room',key='',target='',back=()=>view(),note=''){
  let task=k,args={own:key},text='已記下。'
  if(k==='collectGarden'){const r=await api('nurseryRead');await window.fslVault.collect(r.earned,r.due);return redraw('已收下。')}
  if(k==='title')args.title=v||find('#customCall').value
- if(k==='pray')text='祈願已記下。現實滿十二小時後，請回主宅查看。'
  if(k==='receiveChild'){args.name=find('#babyName').value.trim();text='你將錦被裡的孩子抱進了家門。'}
  if(k==='study'||k==='clear'){args.own=v;args.target=target;text=k==='study'?'孩子坐到窗邊，輕輕翻開了書。':'已送孩子出門。'}
  if(k==='reserve')args.keep=!w.keep
@@ -1499,7 +1586,13 @@ async function gardenPage(page='room',key='',target='',back=()=>view(),note=''){
  for(const item of node.querySelectorAll('[data-grow=robe]')){const i=+item.dataset.key;item.lastChild.textContent=i===robe?'已選':w.robes.includes(i)?'試穿':w.prices[i]+' 輪迴點'}
  return
  }
- const r=await gardenAPI(task,args);if(k==='nurture'&&!r.text)text='今日所學已記在經年。'
+ const r=k==='receiveChild'?await withPrayerLock(async()=>{
+  const current=await gardenAPI('view')
+  if(!node.isConnected||owner!==auth.id()||!current.prayer||current.prayer.waiting||current.prayer.readyAt!==w.prayer.readyAt)return null
+  return gardenAPI('receiveChild',args)
+ }):await gardenAPI(task,args)
+ if(k==='receiveChild'&&!r)return node.isConnected&&view()
+ if(k==='nurture'&&!r.text)text='今日所學已記在經年。'
  if(!node.isConnected)return
  if(k==='nurture'){
  const hint=node.querySelector('[role=status]')
@@ -1550,11 +1643,11 @@ d.addEventListener('click',async e=>{
   }
   const menu=templeNav(tab)
   if(tab==='feast')return menu+empty('成婚當天可來敬酒，每場每位賓客得一輪迴點，至童房領取。')+weddingList(w)
-  if(tab==='home')return '<p>月老祠旁是註生娘娘祠。求子、育兒，待孩子長成，再到喜堂結親。</p>'+menu+'<p>往來與傳承</p>'+group(['friends','mail','treasure','fair','market','trade','news'])+
+  if(tab==='home')return '<p>求子請從莊園進廟宇，至註生娘娘祠祈願擲筊。待孩子長成，可到月老祠議親。</p>'+menu+'<p>往來與傳承</p>'+group(['friends','mail','treasure','fair','market','trade','news'])+
    box("莊園來信",'<p>待回庚帖 '+w.offers.filter(x=>self(x.b)?.owner===w.id).length+' · 合傳 '+w.books.filter(x=>x.book).length+' · 可用投生帖 '+w.tickets.filter(x=>x.owner===w.id&&!x.used&&!x.held).length+'</p>'+
     (w.reward?.due?wbutton('領取 '+w.reward.due+' 輪迴點','collect')+'<small> 含童房、合傳與商號所得，於封面領取。</small>':'暫無待領點數。'))+
    box("畫像長廊",wbutton('閱歷代人物與傳家寶','visitHall',w.id))
-  if(tab==='match')return menu+empty('滿十八歲可掛帖。兩家確認結親後，請到「兩姓之約」各自備喜，再入喜堂。')+box('自家婚帖',mine.map(x=>desc(x.p)+'<small>'+(x.expires>w.now?'已掛帖':x.bound?'已有婚約':'未掛帖')+'</small> '+(x.expires>w.now?wbutton('撤帖','hide',x.id):x.bound?'':wbutton('掛帖','post',x.id))).join('')||'尚無適婚子女。請至註生娘娘祠迎子。')+
+  if(tab==='match')return menu+empty('滿十八歲可掛帖。兩家確認結親後，請到「兩姓之約」各自備喜，再入喜堂。')+box('自家婚帖',mine.map(x=>desc(x.p)+'<small>'+(x.expires>w.now?'已掛帖':x.bound?'已有婚約':'未掛帖')+'</small> '+(x.expires>w.now?wbutton('撤帖','hide',x.id):x.bound?'':wbutton('掛帖','post',x.id))).join('')||'家中尚無適婚子女。')+
    box('百家姻緣',kin.filter(x=>x.owner!==w.id).map(x=>desc(x.p)+'<p>'+esc(x.p.memory)+'</p><p>住宅 '+x.p.home+' 兩 · 妝聘 '+x.p.gift+' 兩</p>'+ (available.map(y=>wbutton('替'+y.p.name+'遞帖','offer',y.id+':'+x.id)).join('')||'尚無合適的自家婚帖。')).join('')||'今日尚無其他人家掛帖。')
   if(tab==='offers')return menu+(w.offers.map(o=>box('庚帖 · '+left(o.expires-w.now),'<p>'+esc(self(o.a)?.p.name)+' 向 '+esc(self(o.b)?.p.name)+' 遞帖</p>'+(self(o.b)?.owner===w.id?wbutton('確認結親','accept',o.b+':'+o.a,'main'):'已遞出，靜候回音。')+wbutton('取消此帖','decline',o.id))).join('')||empty("暫無往來庚帖。"))
   const weddingLetter=b=>{
@@ -1659,7 +1752,7 @@ d.addEventListener('click',async e=>{
    if(!d.open||requestNo!==n||owner!==auth.id())return
    worldData=w
    if(['match','offers','feast','book','birth','adopt'].includes(page)){
-    frame('<section class="templeCourt"><button id="mapBack">回廟院</button>'+templeArt('月老祠')+'<h2>'+pages[tab]+'</h2>'+content(w)+'</section>','月老祠')
+    frame('<section class="templeCourt"><button id="mapBack">回廟宇</button>'+templeArt('月老祠')+'<h2>'+pages[tab]+'</h2>'+content(w)+'</section>','月老祠')
     find('#mapBack').onclick=templeCourt
    }else frame(banner(state.profile)+'<section><footer>'+wbutton('回莊園','back')+'</footer><h2>'+pages[tab]+'</h2>'+content(w)+'</section>')
    if(tab==='birth')find('#lookupTicket').onclick=()=>{
@@ -1861,7 +1954,7 @@ d.addEventListener('click',async e=>{
   const b=document.querySelector('#familyGate')
   if(!b)return
   const current=auth.id()
-  const update=(p,n)=>{if(p&&b.isConnected&&auth.id()===current)b.innerHTML=game.banner(0)+'莊園 · '+esc(p.name)+' ›<small>'+esc(p.house)+(n?' · 新庚帖與合傳 '+n+' 件':' · 童房 · 月老祠')+'</small>'}
+  const update=(p,n)=>{if(p&&b.isConnected&&auth.id()===current)b.innerHTML=game.banner(0)+'莊園 · '+esc(p.name)+' ›<small>'+esc(p.house)+(n?' · 新庚帖與合傳 '+n+' 件':' · 童房 · 廟宇')+'</small>'}
   b.disabled=!current
   if(!current){b.innerHTML=game.banner(0)+'線上莊園<small>登入 Google 後開放</small>';return}
   api('hallRead').then(r=>{if(r.profile){update(r.profile);updateNotices().then(x=>{if(x)update(r.profile,x.n)}).catch(()=>{})}}).catch(()=>{})
@@ -2009,15 +2102,25 @@ html:not(.lt) #familyHall{
 #familyHall .templeDoors,#familyHall .templeActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 18px}
 #familyHall :is(.templeDoors,.templeActions) button,#familyHall .foundlingNotice{margin:0;min-height:48px;background:linear-gradient(145deg,#943f33,#652b22);color:#fff2dc;border:3px double #d7ad72;font-weight:600;border-radius:7px}
 #familyHall .templeActions button.main{background:#28534b}
+#familyHall>.courtyard .estateMap .runner .gardenBabyThumb{width:clamp(14px,1.65cqh,22px);padding:0;background:none;border:none;box-shadow:none;margin:0;pointer-events:none}
+#familyHall .cupTray{text-align:center;color:var(--room-title);font-family:var(--hall-heading);font-size:1.15em}
+#familyHall .cupTray strong{display:block;letter-spacing:.15em}
+#familyHall .cupTray i{display:inline-block;margin:8px;width:28px;height:56px;border-radius:90% 16% 16% 90% / 50% 35% 35% 50%;transform:rotate(-22deg);background:radial-gradient(ellipse at 32% 44%,#ed8553,#ad3924 45%,#631e17 78%);box-shadow:0 3px 4px #48261244}
+#familyHall .cupTray i+i{transform:scaleX(-1) rotate(-16deg)}
+#familyHall .cupTray i.flat{background:#bf4932;box-shadow:inset 0 0 0 2px #822a1b,inset 0 0 0 3px #e99764,0 3px 4px #48261244}
+@media(prefers-reduced-motion:no-preference){
+ #familyHall .cupTray i{animation:castCup .4s ease-out}
+ @keyframes castCup{from{translate:0 -18px;rotate:160deg}70%{translate:0 3px}85%{translate:0 -3px}}
+}
 #familyHall .foundlingArt{width:min(100%,640px);border:1px solid #c49b67;border-radius:9px}
-#familyHall>.courtyard .estateMap button.foundlingNotice{position:absolute;left:45%;bottom:8%;z-index:5;transform:translateX(-50%);display:block;width:max-content;max-width:90%;height:auto;padding:7px 12px}
+#familyHall>.courtyard .estateMap button.foundlingNotice{position:absolute;left:50%;top:46%;z-index:5;transform:translateX(-50%);display:block;width:max-content;max-width:90%;height:auto;padding:7px 12px}
 #familyGate:disabled,#bloodBirth:disabled{filter:grayscale(.92);opacity:.66;cursor:default}
 
 `
  function onlineAttach(){
   const home=document.querySelector('#stoneCover')
   if(home&&!document.querySelector('#familyGate')){
-   const b=tile('莊園',null,'註生祠求子 · 月老祠結親')
+   const b=tile('莊園',null,'註生娘娘祠求子 · 月老祠結親')
    b.id='familyGate';home.parentElement.before(b);announcement(b);refreshGate()
   }
   const again=document.querySelector('#again2')
