@@ -1301,7 +1301,8 @@ function showArrival(place,w){
  if(!place.isConnected||owner!==auth.id()||!w.prayer)return
  saveCups(null)
  if(w.prayer.waiting){
-  const delay=w.prayer.readyAt-(w.now||Date.now())
+  const serverTime=w.now??((w.stamp+1)*86400000-28800000-w.until)
+  const delay=w.prayer.readyAt-(serverTime||Date.now())
   if(Number.isFinite(delay))setTimeout(()=>{
    if(place.isConnected&&owner===auth.id())gardenAPI('view').then(next=>showArrival(place,next)).catch(warn)
   },delay>0?delay+300:60000)
@@ -1373,7 +1374,7 @@ function roam(target='',back=()=>view()){
  })
  }).catch(warn)
 }
-// Keep unfinished casts separate from the life save. Only the third blessing submits 'pray'.
+// Keep 318 progress outside the life save until the server can take it over.
 const cupKey=()=> 'fsl.garden.cups.'+owner
 const pendingCups=new Map()
 function readCups(){
@@ -1398,21 +1399,30 @@ function prayerPage(w,children){
  frame('<section class="gardenRoom"><button id="guestBack">回廟宇</button>'+templeArt('註生娘娘祠')+box('祈願簿','<div id="prayerBook"></div>')+'</section>')
  find('#guestBack').onclick=templeCourt
  const book=find('#prayerBook'),full=children>=w.limit
+ const online='ritual' in w
+ let ritual=w.ritual
+ const progress=()=>ritual?.blessings??readCups()
  function paint(result='',faces=''){
-  const count=readCups()
+  const count=progress()
   if(count===null){
    book.innerHTML='<p>焚香許願後，擲筊累計三個聖筊。娘娘應願後，請回家等候。</p><small>現實時間十二小時 · 家中養育 '+children+'／'+w.limit+' 人</small>'+gardenBtn('焚香祈願','wish','',full)
   }else{
    book.innerHTML='<div class="cupTray" aria-live="polite">'+faces+'<strong>'+result+'</strong><p>聖筊　'+count+'／3</p></div>'+
     (count===3?'<p>已得三個聖筊，請確認祈願是否已送達。</p>':'<p>一平一凸為聖筊。笑筊、陰筊都可再擲，已得的聖筊仍算數。</p>')+
     gardenBtn(count===3?'確認祈願':'擲筊',count===3?'submitWish':'toss','',full)
+   if(full)book.innerHTML+='<p>家中養育 '+children+'／'+w.limit+' 人，已達當季門第可養育人數。</p>'
   }
  }
+ if(ritual||w.prayer)saveCups(null)
  if(w.prayer){
-  saveCups(null)
   book.innerHTML=w.prayer.waiting?'<p>娘娘已應了你的心願。且安心歸家，半日後留意主宅門前的動靜。</p><small>自應願起算，現實時間十二小時。</small>':'<p>祈願已有回音，且回主宅門前看看。</p>'
   return
  }
+ const showCast=(a,b)=>{
+  const cup=flat=>'<i aria-hidden="true" class="'+(flat?'flat':'round')+'"></i>'
+  paint(a!==b?'聖筊':a?'笑筊':'陰筊',cup(a)+cup(b))
+ }
+ const refresh=()=>book.isConnected&&gardenPage('temple')
  paint()
  book.onclick=async e=>{
   e.stopPropagation()
@@ -1423,27 +1433,45 @@ function prayerPage(w,children){
   try{
    await withPrayerLock(async()=>{
     if(!book.isConnected||owner!==auth.id())return
-    const count=readCups(),action=button.dataset.grow
-    if(action==='wish'){
-     if(count===null)saveCups(0)
-     return paint('香煙裊裊，請擲筊。')
+    const count=progress(),action=button.dataset.grow
+    if(online&&count!==3){
+     if(!ritual){
+      const start=await gardenAPI('wish',{carry:count})
+      if(!book.isConnected||owner!==auth.id())return
+      if(start.refresh)return refresh()
+      ritual=start.ritual
+      saveCups(null)
+      if(action==='wish')return paint('香煙裊裊，請擲筊。')
+     }
+     const cast=await gardenAPI('toss',{tokenId:ritual.token})
+     if(!book.isConnected||owner!==auth.id())return
+     if(cast.refresh)return refresh()
+     if(!cast.answered){
+      ritual=cast.ritual
+      return showCast(...cast.faces)
+     }
+    }else{
+     if(action==='wish'){
+      if(count===null)saveCups(0)
+      return paint('香煙裊裊，請擲筊。')
+     }
+     if(count===null||action==='submitWish'&&count!==3)return paint()
+     if(count<3){
+      const a=Math.random()<.5,b=Math.random()<.5
+      const next=count+Number(a!==b)
+      saveCups(next)
+      if(next<3)return showCast(a,b)
+     }
+     book.innerHTML='<p role="status">三度聖筊，正將心願寫入祈願簿……</p>'
+     const current=await gardenAPI('view')
+     if(!book.isConnected||owner!==auth.id())return
+     if(current.prayer||current.ritual)return prayerPage(current,children)
+     const recorded=await gardenAPI('pray',{completed:3})
+     if(recorded.refresh)return refresh()
     }
-    if(count===null||action==='submitWish'&&count!==3)return paint()
-    if(count<3){
-     const a=Math.random()<.5,b=Math.random()<.5
-     const next=count+Number(a!==b)
-     saveCups(next)
-     const cup=flat=>'<i aria-hidden="true" class="'+(flat?'flat':'round')+'"></i>'
-     paint(a!==b?'聖筊':a?'笑筊':'陰筊',cup(a)+cup(b))
-     if(next<3)return
-    }
-    book.innerHTML='<p role="status">三度聖筊，正將心願寫入祈願簿……</p>'
-    const current=await gardenAPI('view')
     if(!book.isConnected||owner!==auth.id())return
-    if(current.prayer)return prayerPage(current,children)
-    await gardenAPI('pray')
     saveCups(null)
-    if(book.isConnected)book.innerHTML='<p role="status">三度聖筊，娘娘已應了你的心願。且安心歸家，半日後留意主宅門前的動靜。</p><small>現實時間十二小時</small>'
+    book.innerHTML='<p role="status">三度聖筊，娘娘已應了你的心願。且安心歸家，半日後留意主宅門前的動靜。</p><small>現實時間十二小時</small>'
    })
   }catch(err){
    if(book.isConnected){paint();warn(err)}
