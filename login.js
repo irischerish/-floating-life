@@ -1365,16 +1365,102 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
  let worldData,tab='home',requestNo=0
  const getWorld=(act,args={})=>api("world",{act,...args},auth.token())
  css.textContent+="#familyHall .gardenRoom{max-width:840px;margin:auto;text-align:center;padding-bottom:72px}\n#familyHall .gardenRoom .kinbox,#familyHall .gardenRoom details{background:#fffbf0aa;border:1px solid #ad935f66;border-radius:15px;padding:14px;margin:14px auto}\n#familyHall .gardenRoom input:not([type=checkbox]){max-width:65%;padding:10px;background:#fff9eb;border:1px solid #c6af80;color:#564538;font:inherit}\n#familyHall .gardenRoom button{margin:3px}\n#familyHall .sprouts,#familyHall .robes,#familyHall .newPair,#familyHall .roundMeal{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}\n#familyHall .gardenFig{display:block;background:url(./spring-kids.webp) calc(var(--col)*100%/3) calc(var(--row)*100%)/400% 200%;aspect-ratio:3/4;height:100%;margin:auto}\n#familyHall .sprouts .gardenFig{height:135px}\n#familyHall .sapling{display:grid;place-items:center;height:240px;background:linear-gradient(#eceddb66,#cdd6c899);border-radius:48% 48% 6px 6px}\n#familyHall .sapling .gardenFig{height:230px;animation:childBreath 3s infinite ease-in-out;transform-origin:center bottom}\n#familyHall>.courtyard .estateMap button.runner{position:absolute;z-index:3;display:flex;align-items:flex-end;justify-content:center;width:30px;height:30px;min-height:0;padding:0;border:0;background:none;box-shadow:none;overflow:visible;transform:translate(-50%,-100%);transition:left 4s linear,top 4s linear}\n#familyHall .runner svg{display:block;height:clamp(12px,var(--size),26px);width:auto;transform:scaleX(var(--turn,1));pointer-events:none}\n#familyHall .runner.walking svg{animation:tinyStep .32s alternate infinite}\n#familyHall .runner.walking g path{animation:tinyFeet .32s alternate infinite}\n#familyHall .runner.walking g path+path{animation-direction:alternate-reverse}\n@keyframes tinyFeet{from{translate:-2px}to{translate:2px}}\n@keyframes tinyStep{to{translate:0 -1px}}\n#familyHall .runner b{position:absolute;bottom:103%;background:#fff8e5ed;font-size:13px;white-space:nowrap;padding:4px 9px;border-radius:16px;color:#624733}\n#familyHall .estateMap [data-spot=\"6\"]{--x:35%;--y:83%}\n#familyHall .estateMap [data-spot=\"5\"]{width:26%}\n#familyHall .seats{display:grid;grid-template-columns:1fr 1fr;gap:9px}\n#familyHall .reader,#familyHall .vacant{aspect-ratio:1;max-width:360px;margin:auto;width:100%;position:relative;overflow:hidden;border-radius:48% 48% 3px 3px;background:url(./reading.webp) var(--x) var(--y)/200% 200%}\n#familyHall .vacant{display:grid;place-items:center;border:4px double #b39962;background:#ebe4d5;color:#88754e;writing-mode:vertical-rl;letter-spacing:.35em}\n.reader:after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#fff3bb38,transparent 60%);animation:bookGlow 6s infinite}\n.reader i{position:absolute;top:var(--bookY,68%);left:var(--bookX,56%);width:24%;height:6%;background:linear-gradient(#fff5db,#ca9b70);clip-path:polygon(0 100%,20% 23%,65% 0,100% 0,84% 32%,25% 55%);transform-origin:0 100%;animation:leafTurn 5s infinite}\n#familyHall .newPair{font-size:34px;color:#963828;gap:12px}\n#familyHall .robe1{border-color:#b04d3c}\n#familyHall .robe2{border:5px double #d6ad54;box-shadow:0 0 15px #d69c5066}\n#familyHall .roundMeal:not(:empty){padding:18px 12px;background:#674335;border:5px double #dab87a;color:#fff5d8;border-radius:55px;margin:14px auto;max-width:440px}\n#familyHall .roundMeal>div{font-size:13px;padding:5px}\n#familyHall .altar{position:relative;overflow:hidden;border-radius:8px}\n#familyHall .altar p{position:absolute;inset:40% 0 auto;color:#fff6d1;text-shadow:1px 2px 3px #312419;letter-spacing:.14em}\n@keyframes leafTurn{0%,62%,100%{opacity:0;transform:rotateY(0deg)}65%{opacity:1}84%{transform:rotateY(120deg) rotate(-16deg);opacity:1}95%{transform:rotateY(180deg);opacity:0}}\n@keyframes bookGlow{from{transform:translateX(-90%)}to{transform:translateX(90%)}}\n@keyframes stepChild{to{translate:0 -5px;rotate:3deg}}\n@keyframes childBreath{50%{transform:translateY(-3px) rotate(1deg)}}\n@media(prefers-reduced-motion:reduce){#familyHall .gardenFig,#familyHall .reader i,#familyHall .reader:after{animation:none!important}}\n\n#familyHall .gardenBabyThumb{display:block;position:relative;width:86px;aspect-ratio:204/257;overflow:hidden;margin:0 auto .3rem}\n\n#familyHall .studyLayout{display:grid;align-items:center;gap:18px;margin:14px auto;grid-template-columns:minmax(0,1fr)}\n#familyHall .studyHall p{margin:8px auto;line-height:1.65}\n#familyHall .gardenRoom [role=status]:empty{display:none}\n#familyHall .studyHall{font-family:\"Songti TC\",\"Noto Serif TC\",\"Noto Serif CJK TC\",serif;line-height:1.65}\n#familyHall .studyHall>h2{letter-spacing:.45em;text-indent:.45em;margin:8px 0;color:var(--room-title)}\n#familyHall .studyView{background:linear-gradient(135deg,#294c45,#142e2b);border:4px double #d4b57e;padding:12px 10px 0;color:#ffedc6;border-radius:5px;box-shadow:0 5px 14px #3f301d28}\n#familyHall .studyHall .studyView p{color:#ffedc6;font-size:.9em}\n#familyHall .studyView figure{margin:0;min-width:0}\n#familyHall .studyView figcaption{margin-top:6px;color:#ffefcd}\n#familyHall .studyView .reader,#familyHall .studyWindow{border:1px solid #d5b678;box-sizing:border-box}\n#familyHall .studyWindow{aspect-ratio:1;background-size:454% 304%;background-position:93% 0;display:grid;place-items:center;border-radius:50% 50% 2px 2px}\n#familyHall .studyWindow span{writing-mode:vertical-rl;letter-spacing:.2em;font-size:.9em;background:#fff3d9ef;padding:9px 4px;color:#49301f;border:3px double #967447}\n#familyHall .studyScroll{background:linear-gradient(90deg,#e8cea1,#fff4d9 6%,#f9ebcd 94%,#e8cea1);border-block:7px ridge #a47348;box-shadow:0 5px 8px #41291426;position:relative;padding:10px 18px}\n#familyHall .studyHall .studyScroll :is(p,small,span),#familyHall .studyScroll{color:#543820}\n#familyHall .studyScroll h3{margin:0;color:#783723;letter-spacing:.24em}\n#familyHall .studyScroll small{display:block;line-height:1.6;margin-top:8px;font-size:.88em}\n#familyHall .studyScroll .pupil{display:flex;align-items:center;justify-content:space-between;gap:6px;border-block:1px solid #a47b485e}\n#familyHall>section.studyHall .studyScroll button[data-grow=study]{background:#22574c;color:#fff6df;border:3px double #dec28e;border-radius:5px;min-height:42px;min-width:5em;flex:none;font:inherit}\n#familyHall>section.studyHall .studyScroll button:disabled{background:#615442;opacity:1}\n#familyHall .underage{margin-top:8px;color:#82391e}\n#familyHall .studyMenu{display:flex;gap:8px;flex-wrap:wrap;align-items:start}\n#familyHall>section.studyHall .studyMenu details{flex:1 1 auto;margin:0;padding:10px 6px;border-radius:4px}\n#familyHall .studyMenu details[open]{flex-basis:100%}\n#familyHall .studyMenu summary{cursor:pointer;color:var(--room-title)}\n#familyHall .studyMenu article{padding:15px 20px;text-align:left;margin:12px auto;background:#fff6e0;border:4px double #b19767;color:#38473c}\n#familyHall .studyMenu article :is(b,p,small){color:#423221;display:block}\n#familyHall .studyMenu .studyLetter{background:repeating-linear-gradient(#fff5dc 0 1.93em,#dec8a3 1.93em 2em);line-height:2}\n#familyHall .studyLetter p{margin:0;line-height:2;white-space:pre-line}\n#familyHall .callingCard b{border-left:5px solid #9c392b;padding-left:10px}\n@media(min-width:800px){\n #familyHall .studyLayout{grid-template-columns:minmax(0,1.32fr) minmax(0,1fr)}\n}\n#familyHall .curioMoon canvas{width:84%;height:auto;filter:drop-shadow(0 4px 3px #13231c80)}\n#familyHall>section.studyHall .studyScroll,#familyHall>section.studyHall .studyMenu article{--room-title:#74321c;--room-sub:#58432d;--room-text:#433825;--sub:#58432d;--jade:#763a24}\n#familyHall>section.studyHall .studyScroll h3{color:#74321c!important;margin:2px auto 8px}\n#familyHall>section.studyHall .studyScroll small,#familyHall>section.studyHall .studyMenu article :is(b,p,small){color:#513b26!important;opacity:1}\n#familyHall>section.studyHall .callingCard button[data-cmd]{color:#fff6dc!important;background:#235247;border:1px solid #ad8555;padding:8px 16px}\n\n/* 童房 */\n#familyHall>section.gardenRoom.nurseryHall:not(#baz){\n --song:var(--hall-heading);--paperInk:#422e20;--thread:#b69052;\n font-family:var(--song);padding:10px 8px 36px;max-width:1050px;border:none;box-shadow:none;border-radius:0;\n background:linear-gradient(130deg,var(--room-inset),var(--room-card) 50%,var(--room-inset))\n}\n#familyHall .nurseryHall:has(#nurseryFocus)>h2{display:none}\n#familyHall .nurseryGrid{display:grid;align-items:start;gap:12px;grid-template-columns:minmax(0,1fr)}\n#familyHall .nurseryGrid>*{min-width:0;overflow-wrap:anywhere}\n#familyHall .nurseryHall [role=status]{color:var(--room-title);font-size:15px;margin:0 auto 10px}\n#familyHall .cotStage{position:relative}\n#familyHall .cotView{position:relative;isolation:isolate;background:#6d482e;box-shadow:0 5px 12px #25150829}\n#familyHall .cotView .hRoom{position:relative;aspect-ratio:1.54!important;border:0!important;border-radius:0!important;background-size:304% 304%;overflow:hidden}\n#familyHall .cotView .hRoom canvas{width:86%!important;max-height:100%;object-fit:contain;filter:drop-shadow(1px 3px 2px #43231033)}\n#familyHall .cotView:after{content:\"\";pointer-events:none;position:absolute;inset:0;border:2px solid #90633d;box-shadow:inset 0 0 0 1px #ffe0a1,inset 0 1px 15px #34180060}\n#familyHall .emptyCot{display:grid;align-items:end;justify-items:center}\n#familyHall .emptyCot span{width:100%;padding:38px 0 24px;font-size:17px;letter-spacing:.1em;background:linear-gradient(transparent,#241609df);color:#fff4da}\n#familyHall>section.nurseryHall .nurseryGrid button:not(.main){\n font:500 16px/1.55 var(--song);background:none;color:var(--room-text);border:0;border-radius:0;box-shadow:none;min-height:44px;min-width:0;padding:0;margin:0;cursor:pointer;letter-spacing:.06em\n}\n#familyHall>section.nurseryHall .cotView button.matToy{position:absolute;bottom:9%;left:3%;width:17%;display:grid;justify-items:center}\n#familyHall .matToy svg{width:84%;filter:drop-shadow(0 1px 3px #fff1b8)}\n#familyHall .matToy span{background:#362215c9;color:#fff1ca;padding:0 8px;font-size:13px;border:1px solid #e8c589;border-radius:16px}\n#familyHall>section.nurseryHall .cotStage .childCard{\n position:relative;width:93%;margin:-13px auto 0;padding:0;border-radius:0;border:0;background:linear-gradient(105deg,#ead2a4,#fff4d9 38%,#f7e9ca 85%,#ddc495);\n box-shadow:0 4px 7px #40281425,inset 0 0 0 1px #b68d52,inset 0 0 0 4px #f7e7c5,inset 0 0 0 5px #c7a776;color:var(--paperInk)\n}\n#familyHall .nurseryHall .childCard>summary,#familyHall .childCard>div:not(.roster){position:relative;min-height:62px;display:flex;align-items:center;justify-content:center;gap:10px;list-style:none;cursor:pointer;padding:8px 13px 8px 46px;font:16px/1.5 var(--song);overflow:hidden}\n#familyHall .childCard summary::-webkit-details-marker{display:none}\n#familyHall .childCard summary:after{content:'';width:8px;height:8px;border:solid #885a34;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-4px 0 0 1px;flex:none}\n#familyHall .childCard[open] summary:after{transform:rotate(225deg);margin-top:4px}\n#familyHall .plumSprig{position:absolute;left:-4px;bottom:2px;width:59px}\n#familyHall .childCard b{font:700 22px/1.4 var(--song);color:#2c4c43;letter-spacing:.07em}\n#familyHall .childCard span{white-space:nowrap;color:#68492f;font:15px var(--song)}\n#familyHall .childCard i{font:normal 13px/1.35 var(--song);letter-spacing:.12em;writing-mode:vertical-rl;white-space:nowrap;background:#973b2d;color:#fff2cf;border:1px solid #96301c;box-shadow:inset 0 0 0 1px #f7cc9d;padding:4px 2px;transform:rotate(3deg)}\n#familyHall .roster{display:flex;flex-direction:column;margin:auto;padding:0 14px 9px}\n#familyHall>section.nurseryHall .roster button[data-grow]{border-top:1px solid #b99a68;color:#443722}\n#familyHall>section.nurseryHall .roster button[aria-pressed=true]{color:#993e30;font-weight:bold}\n#familyHall .nurseryHall .childTabs{display:flex;justify-content:space-evenly;border-bottom:1px solid var(--thread);margin-bottom:14px}\n#familyHall>section.nurseryHall .lessonBook button[data-child-tab]{flex:auto;color:var(--room-sub);letter-spacing:.19em;font-size:17px;position:relative;min-height:45px;padding-bottom:4px}\n#familyHall>section.nurseryHall .lessonBook button[data-child-tab][aria-pressed=true]{color:var(--room-title);font-weight:700}\n#familyHall .lessonBook button[data-child-tab][aria-pressed=true]:after{content:'';position:absolute;bottom:-5px;left:calc(50% - 6px);width:9px;height:9px;transform:rotate(45deg);background:var(--thread);outline:2px solid var(--room-card)}\n#familyHall .lessonBook [hidden]{display:none!important}\n#familyHall .careShelf{display:flex;background:linear-gradient(transparent 58%,#c3955644 58%,#a4734222 67%,#ab8055 68%,#603c26 71%,transparent 72%);margin-top:3px}\n#familyHall>section.nurseryHall .careShelf button[data-grow]{flex:1;display:flex;flex-direction:column;align-items:center;gap:9px;letter-spacing:.12em;font-size:17px}\n#familyHall .careShelf svg{width:80px;max-width:100%;filter:drop-shadow(0 3px 2px #4f291a40)}\n#familyHall .nurseryGrid button svg{transition:transform .22s}\n#familyHall .nurseryGrid button:is(:hover,:focus-visible) svg{transform:translateY(-4px)}\n#familyHall>section.nurseryHall details.otherCare{text-align:center;background:none;border:0;padding:0;margin:12px auto 4px}\n#familyHall>section.nurseryHall .otherCare summary{display:inline-block;list-style:none;padding:9px 20px;color:var(--room-title);font:16px/1.6 var(--song);letter-spacing:.12em;cursor:pointer}\n#familyHall .otherCare summary:after{content:' ﹢'}\n#familyHall .otherCare[open] summary:after{content:' ﹣'}\n#familyHall .otherCare div{display:flex;justify-content:space-evenly;flex-wrap:wrap}\n#familyHall>section.nurseryHall .otherCare button[data-grow]{padding:0 6px;text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--thread)}\n#familyHall>section.nurseryHall #child-care small,#familyHall .nurseryHall .cotCount{font:14px/1.75 var(--song);color:var(--room-sub);margin:12px auto 8px}\n#familyHall .talentRoll{position:relative;padding:16px 21px 14px;margin:21px 6px 18px;color:var(--paperInk);background:linear-gradient(90deg,#dcb880,#f6e4bc 5%,#fff4d8 36%,#faeccd 77%,#f5e0b3 95%,#d7b47b);box-shadow:inset 0 0 18px #6e471b36,0 3px 9px #34241129}\n#familyHall .talentRoll:before,#familyHall .talentRoll:after{content:'';position:absolute;left:-6px;right:-6px;height:12px;top:-6px;background:linear-gradient(90deg,#6d391e 2%,#e2b667 2% 4%,transparent 4% 96%,#e2b667 96% 98%,#6d391e 98%),linear-gradient(#503222,#bb8149 28%,#87502c 56%,#4c271b);border-radius:3px;box-shadow:0 2px 3px #341b0b44}\n#familyHall .talentRoll:after{top:auto;bottom:-6px}\n#familyHall .talentRoll header{display:flex;justify-content:space-between;gap:6px;font-size:14px;color:#724222;border-bottom:1px solid #af865e66;padding-bottom:6px}\n#familyHall .childStats{margin:7px 0 0}\n#familyHall .childStats div{display:grid;grid-template-columns:68px 1fr;align-items:center;line-height:33px;text-align:left}\n#familyHall .childStats i{display:inline-block;vertical-align:middle;font:600 12px/17px var(--song);text-align:center;width:17px;background:#a27527;color:#fff7db;outline:1px solid #a27527;outline-offset:1px;margin:0 6px;transform:rotate(-5deg)}\n#familyHall .childStats dd{display:flex;align-items:center;margin:0;gap:6px}\n#familyHall .childStats span{width:2.2em;text-align:right;font-weight:bold;font-variant-numeric:tabular-nums}\n#familyHall .childStats progress{appearance:none;flex:1;min-width:0;width:0;height:14px;background:#d9c49e;border:0;border-radius:2px;overflow:hidden}\n#familyHall .childStats progress::-webkit-progress-bar{background:#d9c49e;box-shadow:inset 0 1px 2px #7f531c65}\n#familyHall .childStats progress::-webkit-progress-value{background:linear-gradient(#52796e,#345e57)}\n#familyHall .childStats progress::-moz-progress-bar{background:#41685e}\n#familyHall .lessonBook .chlog{height:184px;max-height:none;text-align:left;mask-image:none;padding:5px 2px;min-height:0;gap:10px}\n#familyHall .lessonBook .chlog .chm{flex-shrink:0;font:16px/1.55 var(--song);padding:8px 14px;max-width:86%}\n#familyHall .lessonBook .chm.me{background:#355d55;color:#fff5d9;border:0}\n#familyHall .lessonBook .chm.she{background:#f4e5c4;color:#463523;border:1px solid #d8b67f}\n#familyHall .lessonBook .chm.she em{color:#864524}\n#familyHall .lessonBook .chchips{display:flex;gap:5px;flex-wrap:wrap;justify-content:start;margin:5px 0}\n#familyHall>section.nurseryHall .lessonBook .chchips .chc{padding:0 10px;font-size:14px;color:var(--room-title);text-decoration:underline;text-decoration-color:var(--thread);text-underline-offset:5px}\n#familyHall .lessonBook .chinp{border:1px solid var(--thread);background:var(--room-card);border-radius:24px;overflow:hidden;align-items:center;padding:2px 3px 2px 14px}\n#familyHall>section.nurseryHall .lessonBook .chinp input{min-width:0;max-width:none;width:0;font:16px var(--song);background:none;border:0;box-shadow:none;color:var(--room-text);padding:6px 0}\n#familyHall>section.nurseryHall .lessonBook .chinp input::placeholder{color:var(--room-text);opacity:.78}\n#familyHall>section.nurseryHall .lessonBook .chinp button.main{flex:0 0 40px!important;max-width:40px;border-radius:50%;width:40px;min-width:40px;padding:0;height:40px;margin:0;font:17px var(--song);background:#8f3c30;color:#fff1d0;border:1px solid #d6af6c}\n#familyHall .familyScrolls{display:flex;align-items:start;gap:6px;flex-wrap:wrap;border-block:1px solid var(--room-line)}\n#familyHall>section.nurseryHall .familyScrolls details{flex:1 1 auto;margin:0;padding:0 4px;background:none;border:none;min-width:0}\n#familyHall>section.nurseryHall .familyScrolls details[open]{flex-basis:100%;max-height:52vh;overflow:auto}\n#familyHall>section.nurseryHall .familyScrolls summary{text-align:center;font:15px/46px var(--song);cursor:pointer}\n#familyHall .familyLetter,#familyHall .yearBook{line-height:1.85;text-align:left;overflow-wrap:anywhere;padding:12px}\n#familyHall .yearBook{max-height:310px;overflow:auto;background:repeating-linear-gradient(transparent 0 1.95em,#b69b652b 1.95em 2em)}\n#familyHall .yearBook p{line-height:2;margin:0}\n@media(min-width:800px){\n #familyHall>section.gardenRoom.nurseryHall:not(#baz){padding:26px 24px 40px}\n #familyHall .nurseryGrid{grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:28px}\n #familyHall .lessonBook{min-height:390px}\n #familyHall .careShelf svg{width:102px}\n}\n@media(max-width:365px){\n #familyHall .nurseryHall .childCard>summary{gap:6px;padding-left:27px}\n #familyHall .plumSprig{width:37px}\n #familyHall .childCard b{font-size:18px}\n #familyHall .talentRoll{padding-inline:12px}\n}\n";
+const wedDate=n=>new Date(n*86400000).toISOString().slice(0,10)
 function templeArt(label){
- return '<div class="templeArt"><img src="./temple317.webp" alt=""><h2>'+esc(label)+'</h2></div>'
+ if(label.includes('註生'))return '<div class="sanDian zhu"><button class="altar incense"><span class="altarTag">焚香</span></button><button class="altar blocks cupTray" hidden></button><button class="altar ledger"><span class="altarTag">祈願簿</span></button></div>'
+ return '<div class="sanDian yue"><button class="altar incense" data-incense><span class="altarTag">上香</span></button><button class="altar ledger" data-cmd="go" data-val="match"><span class="altarTag">婚帖</span></button><div class="verse" aria-live="polite"></div></div>'
 }
 function templeNav(active){
- return '<div class="templeActions">'+[['match','天下婚帖'],['offers','往來庚帖'],['vows','兩姓之約'],['feast','喜堂'],['book','伴侶合傳'],['birth','投生帖'],['adopt','慈幼堂']].map(([key,label])=>key==='vows'?gardenBtn(label,key):wbutton(label,'go',key,active===key?'main':'')).join('')+'</div>'
+ const items=[['match','天下婚帖'],['offers','往來庚帖'],['vows','兩姓之約'],['feast','喜堂'],['book','伴侶合傳'],['birth','投生帖'],['adopt','慈幼堂']]
+ const link=([key,label])=>key==='vows'?gardenBtn(label,key):wbutton(label,'go',key,active===key?'main':'')
+ return '<nav class="threadNav">'+items.slice(0,4).map(link).join('')+'<details '+(['book','birth','adopt'].includes(active)?'open':'')+'><summary>合傳與後人</summary>'+items.slice(4).map(link).join('')+'</details></nav>'
 }
 function templeCourt(){
  if(!auth.id())return
- frame('<section class="templeCourt"><button id="mapBack">回莊園</button>'+templeArt('廟宇')+'<div class="templeDoors">'+gardenBtn('註生娘娘','temple')+wbutton('月老','go','match')+'</div></section>','廟宇')
+ ++requestNo
+ const doors=[['月老殿','data-cmd="go" data-val="match"'],['註生娘娘殿','data-grow="temple"'],['喜堂','data-cmd="go" data-val="feast"']]
+ frame('<section class="templeCourt"><button id="mapBack">回莊園</button><h2>三殿同堂</h2><div class="sanDian">'+doors.map(([name,attr],i)=>'<button class="door" style="--x:'+(23+27*i)+'%" '+attr+'><b>'+name+'</b></button>').join('')+'<div class="verse">桃花照影　香火綿長</div></div><div class="wScroll">循階入殿，點選殿門。<br>左繫紅絲　中求子嗣　右赴喜筵</div></section>','廟宇')
  find('#mapBack').onclick=()=>view()
+}
+d.addEventListener('click',e=>{
+ const incense=e.target.closest('[data-incense]')
+ if(!incense)return
+ const altar=incense.parentElement
+ altar.classList.add('lit')
+ altar.querySelector('.verse').textContent='一縷清香，願有情人終成眷屬。'
+})
+function dateSlip(l,i,w){
+ const mine=l.ourDate,other=l.theirDate
+ const picked=[other,mine].find(n=>n>=w.stamp)??w.stamp
+ return '<div class="wScroll"><strong>兩家擇日</strong><br>我家 '+(mine?wedDate(mine):'未定')+'　對方 '+(other?wedDate(other):'未定')+
+ '<br>'+(mine&&mine===other?(mine<w.stamp?'婚期已過，請重新擇日。':'婚期已定，當日兩家備妥即自動成婚。'):'兩家各自選定同一天，即可定期。')+
+ '<br><input aria-label="臺灣婚期" type="date" min="'+wedDate(w.stamp)+'" max="'+wedDate(l.ends-1)+'" value="'+wedDate(picked)+'">'+gardenBtn('落款定日','date',i)+'<br><small>臺灣時間 · 兩人離家前，最晚 '+wedDate(l.ends-1)+'</small></div>'
+}
+const riteNames=['迎賓','拜堂','開席','祝酒','禮成']
+const riteStory=['紅燈初上，兩家在門前迎客。','一拜天地，二拜高堂，新人交拜。','兩家合席，熱菜一道道送上桌。','新人共飲合巹酒，向滿堂賓客致謝。','紅燭成雙，今日良緣記入合傳。']
+async function feastPage(focus='',note=''){
+ const n=++requestNo,owner=auth.id()
+ tab='feast'
+ try{
+  const w=await gardenAPI('hall')
+  if(!d.open||n!==requestNo||owner!==auth.id())return
+  const today=w.parties.filter(x=>x.day===w.stamp),past=w.parties.filter(x=>x.day<w.stamp)
+  const name=x=>esc(x.first.name)+'　與　'+esc(x.second.name)
+  const list=arr=>arr.map(x=>'<button class="wedSlip" data-banquet="'+x.id+'">'+wedDate(x.day)+'　'+name(x)+'</button>').join('')
+  const current=w.parties.find(x=>x.id===focus)||today[0]
+  const calendar=w.calendar.map(x=>'<p>'+wedDate(x.day)+' · '+(x.open?'邀全服':'家宴')+'<br>'+esc(x.a)+' · '+(x.pa?'已備妥':'待備喜')+'　'+esc(x.b)+' · '+(x.pb?'已備妥':'待備喜')+'</p>').join('')
+  let stage='',receptionHtml=''
+  if(current){
+   const x=current,old=x.day<w.stamp,self=x.guests.find(g=>g.mine),menu=[...(x.first.menu||[]),...(x.second.menu||[])]
+   const reception=x.guests.map(g=>'<li><b>'+esc(g.name)+'</b><span>'+(g.wine?'已敬酒':old?'曾赴宴':'在席')+'</span>'+(g.text?'<div>「'+esc(g.text)+'」</div>':'')+'</li>').join('')
+   const service=old?'':(self?'':'<button class="altar stool" data-seat><span class="altarTag">入座</span></button>')+
+    (x.host||x.done?'':'<button class="altar wineSeat" data-wine><span class="altarTag">敬酒</span></button>')
+   const actions=old?'':(x.host?'主家':x.done?'已敬酒 · 喜禮一輪迴點，至童房查收':'點右席敬酒，喜禮一輪迴點。')+
+    '<form class="wishCard"><input aria-label="祝福新人" placeholder="寫下一句祝福" value="'+esc(self?.text||'')+'"><button>落款</button></form><div class="kindWords">'+['百年好合','琴瑟和鳴','永結同心'].map(s=>'<button data-bless>'+s+'</button>').join('')+'</div>'
+   stage='<div class="sanDian happy">'+service+'<div class="bridal">'+weddingPic(x.first)+weddingPic(x.second)+'</div><div class="riteProp" aria-hidden="true"></div><div class="verse">'+name(x)+'</div></div>'+
+    '<div class="wScroll"><strong>'+wedDate(x.day)+' · '+(old?'婚禮紀念':riteNames[x.phase])+'</strong><div class="ritePath">'+riteNames.map((s,i)=>i<=x.phase?'<button data-rite="'+i+'">'+s+'</button>':'<span>'+s+'</span>').join('')+'</div><div class="story"></div><small>臺灣時間 · 零時迎賓，九時拜堂，午時開席<br>十七時祝酒，二十一時禮成，當日皆可赴宴</small></div>'
+   receptionHtml='<div role="status">'+esc(note)+'</div><div class="guestRoll">'+actions+'<h3>賓席 · '+x.guests.length+' 人</h3>'+(old?'':'<button data-refresh>再閱賓簿</button>')+'<ul>'+reception+'</ul></div><h3>兩家合席</h3>'+tableArt(menu)+(menu.length?'':'素席 · 清茶待客')
+  }else stage='<div class="sanDian quiet"><div class="verse">堂前風靜，待一雙有情人。</div></div>'
+  frame('<section class="templeCourt banquetHall"><button id="mapBack">回廟宇</button><h2>'+(current?(current.day<w.stamp?'花燭舊影':current.first.g!==current.second.g?'花燭喜宴':current.first.g==='m'?'金蘭宴':'並蒂宴'):'堂前候喜')+'</h2>'+(today.length>1||current&&current.day<w.stamp?list(today):'')+'<div class="feastGrid"><div>'+stage+'</div><div>'+receptionHtml+'</div></div><div class="wScroll"><strong>吉日名帖</strong>'+(calendar||'<br>尚無待辦婚宴')+'</div><details><summary>婚禮紀念 · '+past.length+'</summary>'+list(past)+'</details>'+templeNav('feast')+'</section>','喜堂')
+  find('#mapBack').onclick=templeCourt
+  const room=find('.banquetHall')
+  const show=i=>{
+   room.querySelector('.happy').dataset.phase=i
+   const cup='<svg viewBox="0 0 70 54" width="54" height="44"><path d="M7 9H63Q58 34 39 35L45 45H53V50H17V45H25L31 35Q11 34 7 9" fill="#ffefbf" stroke="#b4823e" stroke-width="3"/><ellipse cx="35" cy="10" rx="27" ry="6" fill="#983622" stroke="#efbb60" stroke-width="3"/><path d="M14 22Q35 35 56 22" stroke="#447462" fill="none" stroke-width="3"/></svg>'
+   const dishes=[...(current.first.menu||[]),...(current.second.menu||[])]
+   room.querySelector('.riteProp').innerHTML=['<b>迎</b>　<b>賓</b>','<b>拜</b>',dishes.length?dishes.slice(0,3).map(m=>'<i style="background:var(--dishes) '+mealTile(m)%6*20+'% '+Math.floor(mealTile(m)/6)*20+'%/600% 600%"></i>').join(''):cup,cup+cup,'<b>囍</b>'][i]
+   room.querySelector('.story').textContent=(i<current.phase||current.day<w.stamp?'回看'+riteNames[i]+' · ':'')+riteStory[i]
+   for(const btn of room.querySelectorAll('[data-rite]'))btn.setAttribute('aria-pressed',String(+btn.dataset.rite===i))
+  }
+  if(current)show(current.phase)
+  let sending=false
+  async function sign(message='',wine=false){
+   if(sending)return
+   sending=true
+   try{
+    const target=current.id
+    await gardenAPI('seat',{target,message})
+    if(wine)await gardenAPI('wine',{target})
+    if(room.isConnected)await feastPage(target,wine?'敬酒禮成，喜禮已記下。':message?'祝福已留在賓簿。':'請入席。')
+   }catch(err){if(room.isConnected)warn(err)}finally{sending=false}
+  }
+  room.onsubmit=e=>{e.preventDefault();sign(e.target.querySelector('input').value)}
+  room.onclick=e=>{
+   const b=e.target.closest('button')
+   if(!b)return
+   if(b.dataset.banquet)return feastPage(b.dataset.banquet)
+   if(b.hasAttribute('data-rite'))show(+b.dataset.rite)
+   if(b.hasAttribute('data-seat'))sign()
+   if(b.hasAttribute('data-refresh'))feastPage(current.id)
+   if(b.hasAttribute('data-wine'))sign('',true)
+   if(b.hasAttribute('data-bless'))sign(b.textContent)
+  }
+  const update=()=>{if(room.isConnected&&d.open&&owner===auth.id()&&n===requestNo)feastPage(current?.id)}
+  const hour=(w.now+28800000)%86400000
+  const timer=setTimeout(update,[9,12,17,21,24].map(h=>h*3600000).find(t=>t>hour)-hour+1000)
+  const observer=new MutationObserver(()=>{if(!room.isConnected){clearTimeout(timer);observer.disconnect()}})
+  observer.observe(d,{childList:true,subtree:true})
+ }catch(err){if(n===requestNo)warn(err)}
 }
 const gardenAPI=(task,opts={})=>getWorld('garden',{task,...opts})
 const gardenBtn=(label,k,v='',disabled=false)=>'<button type="button" data-grow="'+k+'" data-key="'+esc(v)+'" '+(disabled?'disabled':'')+'>'+esc(label)+'</button>'
@@ -1404,13 +1490,12 @@ const mealTile=m=>{
  const n="蒸蛋羹 清蒸魚 蒜香蝦仁 清炒時蔬 爆炒雞丁 紅燒肉 燉羊肉 炸魚塊 涼拌豆腐 魚頭豆腐湯 冬瓜排骨湯 麻婆豆腐 素齋雜燴 八寶鴨 紅燒魚肉 山珍燉盅 肉包子 桂花糕 核桃酥 老母雞湯 冰糖燕窩 寶寶粥 小米粥 梨泥 南瓜泥 山藥糊 乳汁 湯圓 小餛飩 湯麵 紅豆湯 蓮藕片 粽子 蔥油餅 鮮桃片 白飯".split(' ').findIndex(x=>m.endsWith(x))
  return n>=0?n:/蛋羹/.test(m)?0:/湯|燉/.test(m)?15:35
 }
-const tableArt=menu=>'<div class="roundMeal">'+menu.map((m,i)=>'<div><i style="display:block;margin:auto;width:46px;height:46px;background:var(--dishes) '+mealTile(m)%6*20+'% '+Math.floor(mealTile(m)/6)*20+'%/600% 600%"></i>'+esc(m)+'</div>').join('')+'</div>'
-function weddingList(w){
- return (w.parties||[]).map(x=>{
- const a=JSON.parse(x.first),b=JSON.parse(x.second)
- return box((a.g!==b.g?'喜宴':a.g==='m'?'金蘭宴':'並蒂宴')+' · '+esc(a.name)+' 與 '+esc(b.name),'<div class="newPair">'+weddingPic(a)+'囍'+weddingPic(b)+'</div>'+tableArt([...(a.menu||[]),...(b.menu||[])])+(x.done?'已敬過喜酒':w.id===x.leftId||w.id===x.rightId?'今日主家':gardenBtn('敬喜酒 · 得一輪迴點','wine',x.id)))
- }).join('')||empty('今日喜堂還未開席。')
-}
+const tableArt=menu=>'<div class="roundMeal">'+menu.map((m,i)=>{
+ const outer=Math.min(menu.length,8),inner=i>=outer
+ const angle=(inner?i-outer:i)*2*Math.PI/(inner?menu.length-outer:outer)
+ const r=inner?(menu.length===9?0:16):menu.length===1?0:menu.length>6?36:31
+ return '<div style="left:'+(50+r*Math.sin(angle))+'%;top:'+(50-r*Math.cos(angle))+'%"><i style="background:var(--dishes) '+mealTile(m)%6*20+'% '+Math.floor(mealTile(m)/6)*20+'%/600% 600%"></i>'+esc(m.replace('家廚 · ',''))+'</div>'
+}).join('')+'</div>'
 // The server owns the deadline, including prayers made before the cup ritual.
 let shownArrival
 function showArrival(place,w){
@@ -1520,15 +1605,28 @@ function prayerPage(w,children){
  frame('<section class="gardenRoom"><button id="guestBack">回廟宇</button>'+templeArt('註生娘娘祠')+box('祈願簿','<div id="prayerBook"></div>')+'</section>')
  find('#guestBack').onclick=templeCourt
  const book=find('#prayerBook'),full=children>=w.limit
+ const scene=find('.sanDian.zhu'),burner=scene.querySelector('.incense'),cups=scene.querySelector('.blocks')
+ scene.querySelector('.ledger').onclick=()=>book.scrollIntoView({block:'center',behavior:'smooth'})
+ burner.onclick=()=>book.querySelector('[data-grow=wish]')?.click()
+ cups.onclick=()=>book.querySelector('button')?.click()
+ function castArt(faces,action){
+  burner.hidden=true
+  scene.classList.add('lit')
+  cups.hidden=false
+  cups.disabled=full
+  cups.innerHTML=(faces||'<i class="flat"></i><i></i>')+'<span class="altarTag">'+action+'</span>'
+ }
+ burner.disabled=full
  const online='ritual' in w
  let ritual=w.ritual
  const progress=()=>ritual?.blessings??readCups()
  function paint(result='',faces=''){
   const count=progress()
   if(count===null){
-   book.innerHTML='<p>焚香許願後，擲筊累計三個聖筊。娘娘應願後，請回家等候。</p><small>現實時間十二小時 · 家中養育 '+children+'／'+w.limit+' 人</small>'+gardenBtn('焚香祈願','wish','',full)
+   book.innerHTML='<p>焚香許願後，擲筊累計三個聖筊。娘娘應願後，請回家等候。</p><small>現實時間十二小時 · 家中養育 '+children+'／'+w.limit+' 人</small>'+(full?' · 已達當季門第可養育人數。':'')+gardenBtn('焚香祈願','wish','',full)
   }else{
-   book.innerHTML='<div class="cupTray" aria-live="polite">'+faces+'<strong>'+result+'</strong><p>聖筊　'+count+'／3</p></div>'+
+   castArt(faces,count===3?'確認祈願':'擲筊')
+   book.innerHTML='<div class="cupTray" aria-live="polite">'+'<strong>'+result+'</strong><p>聖筊　'+count+'／3</p></div>'+
     (count===3?'<p>已得三個聖筊，請確認祈願是否已送達。</p>':'<p>一平一凸為聖筊。笑筊、陰筊都可再擲，已得的聖筊仍算數。</p>')+
     gardenBtn(count===3?'確認祈願':'擲筊',count===3?'submitWish':'toss','',full)
    if(full)book.innerHTML+='<p>家中養育 '+children+'／'+w.limit+' 人，已達當季門第可養育人數。</p>'
@@ -1536,6 +1634,7 @@ function prayerPage(w,children){
  }
  if(ritual||w.prayer)saveCups(null)
  if(w.prayer){
+  burner.hidden=true
   book.innerHTML=w.prayer.waiting?'<p>娘娘已應了你的心願。且安心歸家，半日後留意主宅門前的動靜。</p><small>自應願起算，現實時間十二小時。</small>':'<p>祈願已有回音，且回主宅門前看看。</p>'
   return
  }
@@ -1567,6 +1666,7 @@ function prayerPage(w,children){
      const cast=await gardenAPI('toss',{tokenId:ritual.token})
      if(!book.isConnected||owner!==auth.id())return
      if(cast.refresh)return refresh()
+     if(cast.answered)showCast(...(cast.faces||[true,false]))
      if(!cast.answered){
       ritual=cast.ritual
       return showCast(...cast.faces)
@@ -1591,6 +1691,8 @@ function prayerPage(w,children){
      if(recorded.refresh)return refresh()
     }
     if(!book.isConnected||owner!==auth.id())return
+    cups.disabled=true
+    cups.querySelector('span').textContent='聖筊'
     saveCups(null)
     book.innerHTML='<p role="status">三度聖筊，娘娘已應了你的心願。且安心歸家，半日後留意主宅門前的動靜。</p><small>現實時間十二小時</small>'
    })
@@ -1723,7 +1825,7 @@ async function gardenPage(page='room',key='',target='',back=()=>view(),note=''){
   return '<div class="nurseryGrid"><div class="cotStage"><div class="cotView">'+scene+hotspot+'</div>'+plaque+'</div><div class="lessonBook"><div class="childTabs" role="group" aria-label="孩子資料">'+tabs+'</div>'+body+'</div></div>'
  }
  const bond=w.links.find(l=>l.key===key&&l.planning)
- if(page==='plan'&&!bond)return gardenPage('vows','','',back,'兩家確認結親後，才能各自備喜。')
+ if(page==='plan'&&!bond)return worldPage('feast')
  const nav=page==='vows'||page==='plan'?templeNav('vows'):''
  const title={room:'童房',child:c?.name,school:'書齋',vows:'兩姓之約',call:'家中稱謂',plan:'備喜',receive:'主宅門前'}[page]
  let h='',react,menu=c?.menu?.slice()||[],robe=c?.robe||0
@@ -1764,7 +1866,7 @@ async function gardenPage(page='room',key='',target='',back=()=>view(),note=''){
  '<div class="studyMenu"><details><summary>同窗名帖 · '+w.links.length+'</summary>'+(peers||'尚無同窗名帖。')+'</details><details><summary>家書 · '+w.letters.length+'</summary>'+(letters||'暫無新信。')+'</details>'+
  (am?'<details><summary>席位安排</summary>'+btn(w.keep?'改為兩席迎客':'預留一席陪讀','reserve')+'<p>預留後，下一個空位會先留給自家孩子。當日已入座者不受影響。</p>'+w.guests.map(k=>btn('送'+k.name+'出書齋','clear',k.key)).join('')+'</details>':'')+'</div>'
  }
- if(page==='vows')h=w.links.map((l,i)=>{
+ if(page==='vows')h=w.links.map((l,i)=>({l,i})).sort((a,b)=>Number(!!b.l.planning)-Number(!!a.l.planning)).map(({l,i})=>{
  const x=w.mine.find(k=>k.key===l.key)
  let controls
  if(x.away||l.away)controls='已各奔前程'
@@ -1773,12 +1875,12 @@ async function gardenPage(page='room',key='',target='',back=()=>view(),note=''){
  else if(l.stage===0)controls=(l.asked?'等候回音':btn('應允','agree',i))+btn('撤回或婉謝','release',i)
  else if(l.stage===2)controls=l.asked?'已請對方商議解約':btn('同意解約','release',i)
  else if(l.planning){
-  controls='<p>已結親 · 自家'+(l.ours?'已備妥':'待備喜')+'，對方'+(l.theirs?'已備妥':'待備喜')+'</p><p>自家添禮 '+(x.paid||0)+' 點 · 對方添禮 '+(l.peer.paid||0)+' 點</p>'+btn(l.ours?'更改喜服與席面':'備喜服與席面','plan',x.key)+(l.ours&&l.theirs?btn('入喜堂成婚','wed',i):btn('查看最新進度','vows'))
+  controls=dateSlip(l,i,w)+'<p>已結親 · 自家'+(l.ours?'已備妥':'待備喜')+'，對方'+(l.theirs?'已備妥':'待備喜')+'</p><p>自家添禮 '+(x.paid||0)+' 點 · 對方添禮 '+(l.peer.paid||0)+' 點</p>'+btn(l.ours?'更改喜服與席面':'備喜服與席面','plan',x.key)+btn('查看最新進度','vows')
  }else controls=(Math.min(x.age,l.peer.age)<18?'已有婚約，待兩人年滿十八歲再議。':l.hesitate?'婚事待議。':l.stage===4&&l.asked?'等待對方確認結親。':btn(l.stage===4?'同意結親':'向對方確認結親','confirm',i))+btn('商量解約','ask',i)
  return box(esc(x.name)+' 與 '+esc(l.peer.name),'<p>'+esc(l.meeting)+'　交情 '+l.liked+'</p>'+(l.hesitate?'<p>「'+esc(w.title)+'，我願同這位故人做一輩子朋友，卻不願結為伴侶。還請您替我保密。」</p>':'')+controls+wbutton('致信'+l.house,'compose',l.player))
  }).join('')||empty('讓孩子到好友書齋同讀。彼此投緣，兩家便可互遞定親帖。')
  if(page==='plan'&&c){
- h='<p>為'+esc(c.name)+'備喜 · 另一家替'+esc(bond.peer.name)+'置辦。</p><p>選好後請按「記下衣裳與席面」，兩家都備妥再回兩姓之約拜堂。免費喜服與素席也可確認。</p>'+box('擇衣 · 全家共用','<div class="robes">'+robeNames.map((name,i)=>'<button data-grow="robe" data-key="'+i+'">'+weddingPic(c,i)+name+'<br><small>'+['素錦 · 無加成','幸福＋5<br>波折少 12.5%','幸福＋10<br>波折少 25%'][i]+'</small><br>'+(w.robes.includes(i)?(i===robe?'已選':'試穿'):w.prices[i]+' 輪迴點')+'</button>').join('')+'</div>')
+ h='<div class="sanDian fitting"><div id="bronzeMirror">'+weddingPic(c,robe)+'</div><button id="hanger" class="altar"><span class="altarTag">換衣</span></button><div class="verse" id="tryName">'+robeNames[robe]+'</div></div><div class="wScroll">自家'+(bond.ours?'已備妥':'待備喜')+'　對方'+(bond.theirs?'已備妥':'待備喜')+'</div><p>為'+esc(c.name)+'備喜 · 另一家替'+esc(bond.peer.name)+'置辦。</p><p>選好後請按「記下衣裳與席面」，兩家擇定的婚期當日，備妥即自動成婚。免費喜服與素席也可確認。</p>'+box('擇衣 · 全家共用','<div class="robes">'+robeNames.map((name,i)=>'<button data-grow="robe" data-key="'+i+'">'+weddingPic(c,i)+name+'<br><small>'+['素錦 · 無加成','幸福＋5<br>波折少 12.5%','幸福＋10<br>波折少 25%'][i]+'</small><br>'+(w.robes.includes(i)?(i===robe?'已選':'試穿'):w.prices[i]+' 輪迴點')+'</button>').join('')+'</div>')
  h+='<p>兩家所穿喜服的加成相加，婚後越少波折，越有機會圓滿。若原有兩成波折，兩人皆穿金繡便降為一成。金蘭宴、並蒂宴原已圓滿，只加幸福值。</p>'
  const stock=[...new Set([...(w.kitchen||[]).map(n=>'家廚 · '+n),...menu.filter(n=>n.startsWith('家廚 · '))])]
  h+=box('置辦酒席','<p>家廚上菜</p>'+(stock.map(n=>btn(n,'homeDish',n)).join('')||'先在本局廚房做好菜，放進行囊，再來這裡選。')+'<p>每家最多六道。點桌上的菜可撤回。記下席面才從行囊取菜，婚前撤菜再儲存即退回。兩家菜色合席，成婚後不退。</p><p>莊園備菜 · 不耗行囊食材</p>每道依次點三回，備料、下鍋、裝盤。<br>'+w.dishes.map(m=>btn(m,'cook',m)).join('')+'<div id="plated"></div><label><input type="checkbox" id="wineOpen" '+(c.publicFeast?'checked':'')+'> 大辦喜宴，當日邀全服入喜堂</label><p>'+btn('記下衣裳與席面','planSave')+'</p>')
@@ -1845,7 +1947,18 @@ async function gardenPage(page='room',key='',target='',back=()=>view(),note=''){
  }
  node.onsubmit=e=>{if(e.target.matches('.chinp')){e.preventDefault();talk(e.target.elements[0].value)}}
  if(school)for(const pane of node.querySelectorAll('.studyWindow'))pane.style.backgroundImage=window.cotArt[0]
+ let preview=robe
+ function tryRobe(i){
+  preview=i
+  find('#bronzeMirror').innerHTML=weddingPic(c,i)
+  find('#tryName').textContent='試穿 · '+robeNames[i]
+ }
+ if(find('#hanger'))find('#hanger').onclick=()=>tryRobe((preview+1)%robeNames.length)
  const plate=()=>{if(find('#plated'))find('#plated').innerHTML=tableArt(menu)}
+ for(const food of node.querySelectorAll('[data-grow=cook],[data-grow=homeDish]')){
+  const n=mealTile(food.dataset.key)
+  food.style.setProperty('--dishPos',n%6*20+'% '+Math.floor(n/6)*20+'%')
+ }
  plate()
  node.onclick=async e=>{
  const toy=e.target.closest('[data-play]')
@@ -1865,7 +1978,7 @@ async function gardenPage(page='room',key='',target='',back=()=>view(),note=''){
   if(matchMedia('(max-width:799px)').matches)node.querySelector('.lessonBook').scrollIntoView({block:'nearest'})
   return
  }
- const plateDish=e.target.closest('.roundMeal>div')
+ const plateDish=e.target.closest('#plated .roundMeal>div')
  if(plateDish&&!locking){menu.splice([...plateDish.parentNode.children].indexOf(plateDish),1);plate();return}
  const b=e.target.closest('[data-grow]')
  if(!b||locking)return
@@ -1900,7 +2013,11 @@ async function gardenPage(page='room',key='',target='',back=()=>view(),note=''){
  if(page==='vows'){
  const l=w.links[+v];args={own:l.key,peer:l.peer.key}
  if(k==='confirm'&&!await window.fslConfirm('兩家都確認後，婚約即定，雙方可各自備喜。要確認結親嗎？'))return
- if(k==='wed'&&!await window.fslConfirm('兩家婚服與酒席都已備妥？行禮後兩人即另立門戶。'))return
+ if(k==='date'){
+  const date=b.closest('.wScroll').querySelector('input').valueAsNumber/86400000
+  if(!Number.isInteger(date))return warn(new Error('請選婚期。'))
+  Object.assign(args,{date,matchToken:l.matchToken})
+ }
  }
  try{
  locking=true;b.disabled=true
@@ -1909,6 +2026,7 @@ async function gardenPage(page='room',key='',target='',back=()=>view(),note=''){
  return redraw('婚服與席面已記下，行囊已同步。','plan',key)
  }
  if(k==='robe'||k==='fund'){
+ if(k==='robe')tryRobe(+v)
  const amount=k==='fund'?Number(find('#amount').value):w.prices[+v]
  if(k==='fund'||!w.robes.includes(+v)){
  if(!Number.isSafeInteger(amount)||amount<=0)return warn(Error('請填入正整數。'))
@@ -1948,7 +2066,11 @@ async function gardenPage(page='room',key='',target='',back=()=>view(),note=''){
  }
  return
  }
- if(k==='wed')return worldPage('feast')
+ if(k==='date'){
+  const l=w.links[+v]
+  if(args.date===w.stamp&&args.date===l.theirDate&&l.ours&&l.theirs)return worldPage('feast')
+  return redraw('已落款，請核對兩家所選的婚期。')
+ }
  if(k==='receiveChild')return gardenPage('child',r.child,'',back,text)
  return redraw(k==='planSave'?'已記下婚服與席面。':text,page,k==='planSave'||page==='child'||page==='room'?key:'')
  }catch(err){warn(err)}finally{locking=false;b.disabled=false}
@@ -1990,12 +2112,12 @@ d.addEventListener('click',async e=>{
     (t.owner===w.id?t.used?'已投生':t.held?'市集保管中':'<small>帖號 '+esc(t.id)+'</small><br>'+(s.canBirth?wbutton("以此帖投生","birth",t.id,"main"):'已收入莊園，待此生收卷再投生。'):t.owner?'已由別家迎回':had?'本家已迎回一人':wbutton(family?'迎入莊園':'認養此人','claim',t.id,'main'))+'</p>')
   }
   const menu=templeNav(tab)
-  if(tab==='feast')return menu+empty('成婚當天可來敬酒，每場每位賓客得一輪迴點，至童房領取。')+weddingList(w)
+  if(tab==='feast')return menu
   if(tab==='home')return '<p>求子請從莊園進廟宇，至註生娘娘祠祈願擲筊。待孩子長成，可到月老祠議親。</p>'+menu+'<p>往來與傳承</p>'+group(['friends','mail','treasure','fair','market','trade','news'])+
    box("莊園來信",'<p>待回庚帖 '+w.offers.filter(x=>self(x.b)?.owner===w.id).length+' · 合傳 '+w.books.filter(x=>x.book).length+' · 可用投生帖 '+w.tickets.filter(x=>x.owner===w.id&&!x.used&&!x.held).length+'</p>'+
     (w.reward?.due?wbutton('領取 '+w.reward.due+' 輪迴點','collect')+'<small> 含童房、合傳與商號所得，於封面領取。</small>':'暫無待領點數。'))+
    box("畫像長廊",wbutton('閱歷代人物與傳家寶','visitHall',w.id))
-  if(tab==='match')return menu+empty('滿十八歲可掛帖。兩家確認結親後，請到「兩姓之約」各自備喜，再入喜堂。')+box('自家婚帖',mine.map(x=>desc(x.p)+'<small>'+(x.expires>w.now?'已掛帖':x.bound?'已有婚約':'未掛帖')+'</small> '+(x.expires>w.now?wbutton('撤帖','hide',x.id):x.bound?'':wbutton('掛帖','post',x.id))).join('')||'家中尚無適婚子女。')+
+  if(tab==='match')return menu+empty('滿十八歲可掛帖。兩家確認結親後，請到「兩姓之約」各自擇日備喜，婚期當日自動入喜堂。')+box('自家婚帖',mine.map(x=>desc(x.p)+'<small>'+(x.expires>w.now?'已掛帖':x.bound?'已有婚約':'未掛帖')+'</small> '+(x.expires>w.now?wbutton('撤帖','hide',x.id):x.bound?'':wbutton('掛帖','post',x.id))).join('')||'家中尚無適婚子女。')+
    box('百家姻緣',kin.filter(x=>x.owner!==w.id).map(x=>desc(x.p)+'<p>'+esc(x.p.memory)+'</p><p>住宅 '+x.p.home+' 兩 · 妝聘 '+x.p.gift+' 兩</p>'+ (available.map(y=>wbutton('替'+y.p.name+'遞帖','offer',y.id+':'+x.id)).join('')||'尚無合適的自家婚帖。')).join('')||'今日尚無其他人家掛帖。')
   if(tab==='offers')return menu+(w.offers.map(o=>box('庚帖 · '+left(o.expires-w.now),'<p>'+esc(self(o.a)?.p.name)+' 向 '+esc(self(o.b)?.p.name)+' 遞帖</p>'+(self(o.b)?.owner===w.id?wbutton('確認結親','accept',o.b+':'+o.a,'main'):'已遞出，靜候回音。')+wbutton('取消此帖','decline',o.id))).join('')||empty("暫無往來庚帖。"))
   const weddingLetter=b=>{
@@ -2079,6 +2201,7 @@ d.addEventListener('click',async e=>{
  }
  async function worldPage(page='home'){
   if(!auth.id())return
+  if(page==='feast'&&!local())return feastPage()
   if(page==='treasure')return treasureRoom()
   if(page==='friends'&&!local())return friendsPage('list')
   if(page==='market'&&!local()){marketMode='sell';marketOffset=0;marketQuery='';return marketPage()}
@@ -2164,7 +2287,7 @@ d.addEventListener('click',async e=>{
     await getWorld('visit',{target:first,kind:second,detail,invite:val.split(':')[2]})
     tab='mail'
    }else{
-    if(cmd==='accept'&&!await window.fslConfirm("確認兩家結親？婚約確定後，兩家各自準備喜服與菜色，待雙方備妥再拜堂。"))return
+    if(cmd==='accept'&&!await window.fslConfirm("確認兩家結親？婚約確定後，兩家各自擇日、記下喜服與菜色，婚期當日備妥即自動成婚。"))return
     if(cmd==='claim'&&!await window.fslConfirm('同一段婚約只能迎回一人，確定認領？'))return
     await getWorld(cmd,cmd==='accept'||cmd==='offer'?{own:first,target:second}:{target:val,own:val,index:+val})
     if(cmd==='accept')return gardenPage('vows')
@@ -2464,6 +2587,102 @@ html:not(.lt) #familyHall{
 #familyHall>.courtyard .estateMap button.foundlingNotice{position:absolute;left:50%;top:46%;z-index:5;transform:translateX(-50%);display:block;width:max-content;max-width:90%;height:auto;padding:7px 12px}
 #familyGate:disabled,#bloodBirth:disabled{filter:grayscale(.92);opacity:.66;cursor:default}
 
+#familyHall .sanDian{width:min(100%,560px);margin:10px auto;position:relative;isolation:isolate;aspect-ratio:1;background:url(./temple325.webp) 0 0/201% 201%;box-shadow:0 4px 12px #33180f45,inset 0 0 0 2px #80512d,inset 0 0 0 4px #ecc887;color:#fff2ce;font-family:var(--song,serif);text-align:center}
+#familyHall .sanDian.happy{background-position:100% 0}
+#familyHall .sanDian.yue{background-position:0 100%}
+#familyHall .sanDian.zhu{background-position:100% 100%}
+#familyHall .sanDian button.door{position:absolute;top:36%;left:var(--x);transform:translateX(-50%);width:24%;height:36%;padding:0;margin:0;display:flex;justify-content:center;align-items:flex-start;background:none;border:none;box-shadow:none}
+#familyHall .sanDian .door b,#familyHall .altarTag{display:block;white-space:nowrap;padding:3px 6px;background:linear-gradient(120deg,#553124,#30160e);border:3px double #efc683;color:#ffe1a0;font:600 clamp(14px,3.9vw,21px)/1.45 var(--song,serif);box-shadow:0 3px 7px #2d1612}
+#familyHall .sanDian .door:hover b{filter:brightness(1.35)}
+#familyHall .sanDian .verse{position:absolute;inset:auto 0 0;padding:13% 3% 5%;background:linear-gradient(transparent,#260f09ec);font-size:17px;letter-spacing:.13em;color:#ffeace;pointer-events:none}
+#familyHall .wScroll{margin:12px auto;padding:14px 10px;max-width:560px;text-align:center;background:linear-gradient(90deg,#ce9c63,#f6e5bd 5%,#fff2d7 50%,#f6e5bd 95%,#ce9c63);border-block:5px ridge #945332;color:#583320;line-height:1.9;font-family:var(--song,serif)}
+#familyHall .wScroll strong{color:#952e22;letter-spacing:.14em;font-size:19px}
+#familyHall .sanDian .bridal{position:absolute;inset:37% 15% 11%;display:flex;justify-content:center;align-items:end;filter:drop-shadow(0 4px 4px #391006a8)}
+#familyHall .bridal .portrait{width:48%;height:100%;display:grid;place-items:center}
+#familyHall .templeCourt{text-align:center;max-width:1100px;margin:auto;padding:8px 12px 36px;overflow-wrap:anywhere}
+#familyHall .templeCourt h2{margin:10px auto;font-size:21px;letter-spacing:.18em}
+#familyHall .sanDian.quiet,#familyHall .sanDian.fitting{background-image:url(./bridal325.webp);background-size:201% 100%}
+#familyHall .sanDian.fitting{background-position:100% 0}
+#familyHall .sanDian button.altar{position:absolute;display:flex;align-items:end;justify-content:center;z-index:2;margin:0;padding:0;background:none;color:#ffe8b5;border:0;box-shadow:none;min-width:0}
+#familyHall .sanDian button.altar[hidden],#familyHall #prayerBook button{display:none}
+#familyHall .sanDian .altarTag{font-size:15px;letter-spacing:.08em}
+#familyHall .sanDian .incense{inset:58% 35% 9%}
+#familyHall .sanDian .ledger{inset:64% 70% 7% 3%}
+#familyHall .sanDian .blocks{inset:60% 2% 5% 67%;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;align-content:end}
+#familyHall .sanDian .blocks i{width:26%;height:50%;margin:0 6% 7%;border:1px solid #f7c789;box-shadow:2px 5px 6px #360d02a6}
+#familyHall .sanDian.lit:before{content:'';position:absolute;left:49%;bottom:39%;width:5%;height:26%;background:linear-gradient(90deg,transparent,#fff8e1ce,transparent);filter:blur(3px);border-radius:80%;animation:smoke325 3s infinite ease-out}
+@keyframes smoke325{from{transform:scale(.4);opacity:0}40%{opacity:1}to{transform:translate(60%,-45%) rotate(18deg);opacity:0}}
+@keyframes castCup{0%{translate:0 0}40%{translate:0 -95%;rotate:y 300deg}78%{translate:0 6%;rotate:y 680deg}90%{translate:0 -12%}100%{rotate:y 720deg}}
+#familyHall .sanDian .blocks i{animation-duration:.86s}
+#familyHall .sanDian .blocks i+i{animation-delay:.09s}
+#familyHall .sanDian button#hanger{inset:20% 1% 27% 62%}
+#familyHall #bronzeMirror{position:absolute;inset:16% 48% 32% 16%;overflow:hidden;border-radius:50%}
+#familyHall #bronzeMirror .portrait,#familyHall .bridal .portrait{width:100%;height:100%;min-width:0;max-width:none;margin:0;overflow:hidden;border:0;background:#f3dab0;border-radius:50%;display:grid;place-items:center}
+#familyHall .sanDian .bridal{inset:40% 14% 22%;gap:5%}
+#familyHall .bridal .portrait{width:47%;border:4px double #ffc675;box-shadow:0 0 0 2px #821f17}
+#familyHall :is(.bridal,#bronzeMirror) .portrait>*{width:100%!important;height:auto!important;max-width:none}
+#familyHall .sanDian[data-phase="1"] .portrait{animation:bow325 1.7s ease-in-out}
+@keyframes bow325{50%{transform:translateY(10%) rotateX(26deg)}}
+#familyHall .happy[data-phase="0"] .bridal{animation:enter325 1.3s ease-out}
+@keyframes enter325{from{opacity:.1;translate:0 -12%}}
+#familyHall .happy[data-phase="4"] .verse{color:#ffde80}
+#familyHall .threadNav,#familyHall .ritePath,#familyHall .wishCard{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:3px;max-width:580px;margin:8px auto}
+#familyHall section .threadNav button,#familyHall section .ritePath button,#familyHall section .kindWords button{padding:0 5px;font:16px var(--song);min-height:42px;min-width:0;border:0;border-radius:0;box-shadow:none;background:none;color:var(--room-title);margin:0}
+#familyHall .threadNav details{flex-basis:100%;text-align:center;background:none;border-block:1px solid #b68e58;padding:6px}
+#familyHall .threadNav summary{cursor:pointer}
+#familyHall section .threadNav .main{border-bottom:2px solid #bd8446}
+#familyHall section .ritePath>*{flex:1;color:#785d48;font-size:16px}
+#familyHall section .ritePath button{color:#902f1d;border-bottom:1px solid #af7450}
+#familyHall section .ritePath button[aria-pressed=true],#familyHall .guestRoll>button,#familyHall .wishCard button,#familyHall .wedSlip{background:#862e22;color:#fff3cb;border:3px double #eec38c;border-radius:0;font:16px var(--song);padding:7px}
+#familyHall .wScroll input{background:#fff7df;color:#522515;width:10em;padding:6px;font:16px var(--song)}
+#familyHall .wScroll p,#familyHall .wScroll small{color:#664327;opacity:1}
+#familyHall .guestRoll{margin:10px auto;max-width:520px}
+#familyHall .guestRoll ul{list-style:none;padding:0;line-height:2}
+#familyHall .guestRoll li{border-bottom:1px solid #c5a57377}
+#familyHall .wishCard input{flex:1;min-width:0;font-size:16px}
+#familyHall :is(.banquetHall,#plated) .roundMeal{position:relative;container-type:inline-size;border-radius:50%;width:min(100%,365px);aspect-ratio:1;display:grid;place-items:center;box-sizing:border-box;background:repeating-radial-gradient(ellipse at 40% 75%,#5f241219 1%,transparent 3%),radial-gradient(#a75436,#702e21 66%,#c79759 67%,#692d20 69%);border:6px double #dbac69;margin:12px auto;padding:0;box-shadow:0 4px 0 #502c20,0 7px 10px #24100648}
+#familyHall .roundMeal:empty:before{content:'素　席';color:#ffe9c1;font-size:21px}
+#familyHall .roundMeal>div{position:absolute;transform:translate(-50%,-50%);line-height:1.35;text-align:center;padding:0;color:#fff3dc;font:clamp(12px,4cqw,15px) var(--song);white-space:nowrap}
+#familyHall .roundMeal>div i,#familyHall .riteProp i{display:block;width:17cqw;aspect-ratio:1;margin:auto;border-radius:50%;box-shadow:0 3px 5px #24090399}
+#familyHall .roundMeal:has(>div:nth-child(9))>div i{width:13cqw}
+#familyHall #plated .roundMeal>div{cursor:pointer}
+#familyHall .gardenRoom button:is([data-grow="cook"],[data-grow="homeDish"]):before{content:'';display:block;margin:auto;width:46px;height:46px;background:var(--dishes) var(--dishPos)/600% 600%}
+@media(min-width:840px){#familyHall .feastGrid:has(.happy){display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:start}#familyHall .feastGrid>div{min-width:0}}
+@media(prefers-reduced-motion:reduce){#familyHall .sanDian *{animation:none!important}}
+
+#familyHall>section.gardenRoom .sanDian button.altar{background:none!important;border:none!important;box-shadow:none!important;margin:0}
+#familyHall .sanDian.yue .verse{padding:3% 1% 1%;font-size:15px;letter-spacing:.04em}
+#familyHall .sanDian.yue .altar{bottom:12%}
+#familyHall .sanDian .altarTag{pointer-events:none}
+#familyHall .sanDian .blocks i{background-color:#aa2c1c}
+#familyHall .sanDian .blocks i.flat{background:#dd5536;box-shadow:inset 0 0 0 3px #922711,0 5px 5px #33120799}
+#familyHall .wScroll small{font-size:14px;color:#623a20!important;opacity:1!important}
+#familyHall .wScroll input{color-scheme:light}
+#familyHall .banquetHall .guestRoll{display:block;text-align:center}
+#familyHall .banquetHall .guestRoll ul{margin:4px auto}
+#familyHall .banquetHall .guestRoll [data-refresh]{background:none;border:none;box-shadow:none;color:var(--room-title);text-decoration:underline;margin:0;font-size:15px}
+#familyHall .sanDian.happy{container-type:inline-size}
+#familyHall .sanDian .bridal{inset:39% 15% 24%}
+#familyHall .riteProp{position:absolute;bottom:13%;left:25%;width:50%;display:flex;align-items:center;justify-content:center;z-index:1;filter:drop-shadow(0 2px 3px #441408)}
+#familyHall .riteProp b{background:#9d2819;border:3px double #eebb65;border-radius:50%;font:600 6cqw/1.4 var(--song);width:10cqw;color:#ffe4a4}
+#familyHall .riteProp i{width:12cqw;margin:0 1%}
+#familyHall .riteProp svg{width:15cqw;height:auto}
+#familyHall .sanDian.happy .verse{padding-bottom:3%;font-size:clamp(16px,5cqw,22px)}
+#familyHall .story{color:#522517}
+#familyHall .banquetHall .wishCard{display:flex}
+#familyHall .banquetHall .wishCard input{width:0;flex:1 1 0}
+#familyHall>section.gardenRoom .threadNav button:not(.main){background:none;border:0;color:var(--room-title)}
+#familyHall>section.gardenRoom .threadNav details{background:none;border:0;border-block:1px solid #b68e58;text-align:center;padding:5px}
+#familyHall .gardenRoom .wScroll input[type=date]{max-width:100%;display:block;margin:6px auto;color:#522517}
+#familyHall .guestRoll li{padding:8px 0;line-height:1.75}
+#familyHall .guestRoll li b{display:inline-block;letter-spacing:.12em;background:linear-gradient(100deg,#862716,#a24231);border:3px double #ebca83;color:#fff1c6;padding:2px 10px;margin:0 10px 4px}
+#familyHall .guestRoll li span{font-size:15px}
+#familyHall .sanDian.happy .altar{bottom:14%;width:17%;height:30%;align-items:end}
+#familyHall .sanDian.happy .stool{left:2%}
+#familyHall .sanDian.happy .wineSeat{right:2%}
+#familyHall .sanDian.happy .altarTag{font-size:clamp(14px,4.3cqw,19px);padding:3px 5px}
+#familyHall .banquetHall .guestRoll h3{text-align:center}
+#familyHall .banquetHall .guestRoll li div{overflow-wrap:anywhere;white-space:pre-wrap}
 `
  function onlineAttach(){
   const home=document.querySelector('#stoneCover')
