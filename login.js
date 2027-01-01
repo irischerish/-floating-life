@@ -925,32 +925,99 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
  }
  function babyArt(a,visit=false){
   if(!a)return visit?'<p>好友宅中此刻沒有稚兒在童房，改日再來探望吧。</p>':'<p>尚未選定迎客的孩子。若家中有未滿三歲的稚兒，可在下方挑選一位。</p>'
-  return '<div class="hRoom" style="display:grid;align-items:end;justify-items:center;aspect-ratio:1.6;border:4px double #b69c63;overflow:hidden;border-radius:7px"><canvas width="300" height="265" style="width:50%;pointer-events:none"></canvas></div><p style="text-align:center">'+esc(a.name)+' · '+(a.age?a.age+' 歲':'0 歲 · 襁褓')+'</p>'
+  return '<div class="hRoom" style="display:grid;align-items:end;justify-items:center;aspect-ratio:1.6;border:4px double #b69c63;overflow:hidden;border-radius:7px"><canvas width="300" height="265" style="width:50%;pointer-events:none"></canvas></div>'+(visit?'<p style="text-align:center">'+esc(a.name)+' · '+(a.age?a.age+' 歲':'0 歲 · 襁褓')+'</p>':'')
  }
  function animate(a){
   if(!a)return
-  const box=find(".hRoom"),cv=find("canvas"),art=window.childArt.babies,r=a.room
-  box.style.backgroundImage=window.cotArt[r===9?1:0]
-  box.style.backgroundPosition=r===9?"center":(r%3*50)+"% "+(Math.floor(r/3)*50)+"%"
-  box.style.backgroundSize=r===9?"cover":"304% 304%"
-  const g=cv.getContext("2d"),xs=[0,263,544,748],ys=[0,258,514,769,1024,1279,1536],still=matchMedia("(prefers-reduced-motion:reduce)").matches
-  let stop=0,last=-100,start=performance.now()
+  const room=find('.hRoom'),cv=room.querySelector('canvas'),r=a.room,baby=a.age<3
+  room.style.backgroundImage=window.cotArt[r===9?1:0]
+  room.style.backgroundPosition=r===9?'center':(r%3*50)+'% '+Math.floor(r/3)*50+'%'
+  room.style.backgroundSize=r===9?'cover':'304% 304%'
+  cv.width=460;cv.height=300;cv.style.width='78%'
+  const g=cv.getContext('2d'),art=window.childArt[baby?'babies':'kids'],still=matchMedia('(prefers-reduced-motion:reduce)').matches
+  let start=performance.now(),last=-100,action='',frameId
+  function oval(x,y,w,h,c){
+   g.fillStyle=c;g.beginPath();g.ellipse(x,y,w,h,0,0,7);g.fill()
+  }
+  function line(color,w,...pts){
+   g.strokeStyle=color;g.lineWidth=w;g.lineCap='round';g.beginPath()
+   for(let i=0;i<pts.length;i+=2)g.lineTo(pts[i],pts[i+1])
+   g.stroke()
+  }
   function paint(now){
    if(!cv.isConnected||!d.open)return
-   if(!document.hidden&&art.naturalWidth&&now-last>=30){
-    last=now
-    g.clearRect(0,0,300,265)
-    if(now<stop){
-     const y=ys[a.row],w=xs[3]-xs[2],h=ys[a.row+1]-y
-     g.drawImage(art,xs[2],y,w,h,(300-w)/2,265-h,w,h)
-    }else window.fslCrawl(g,art,a.row,still?0:(now-start)/1000)
+   if(!still||!art.naturalWidth)frameId=requestAnimationFrame(paint)
+   if(!art.naturalWidth||document.hidden&&!still||now-last<32)return
+   last=now
+   if(now-start>=3500)action=''
+   const t=still ? .65 : (now-start)/1000,s=Math.sin(t*5),beat=Math.abs(s),p=Math.sin(Math.min(1,t/1.4)*Math.PI/2)
+   const act=action||(a.age===0?'crawl':a.age===1?'ball':a.age===2?'med':a.age<5?'wit':a.age<11?'mind':'write')
+   g.clearRect(0,0,460,300)
+   if(act==='crawl'){window.fslCrawl(g,art,a.row,t);return}
+   const sleep=baby&&act==='mind',step=baby&&act==='wu',hug=baby&&act==='tal'
+   const xs=baby?[0,263,544,748,1024]:[0,229,438,647,855,1064,1254],ys=baby?[0,258,514,769,1024,1279,1536]:[0,234,469,680,893,1082,1254]
+   const row=baby?a.row:(a.g==='m'?1:0)+(act==='write'?4:['mind','med','tal'].includes(act)?2:0)
+   const col=baby?(sleep?3:['ball','art','med'].includes(act)?1:2):(a.g==='m'?2:3)
+   const w=xs[col+1]-xs[col],h=ys[row+1]-ys[row],scale=baby ? .88 : Math.min(235/h,245/w)
+   const x=step?177+95*p+6*s:col===1&&baby ? .88 : 230,y=273-(hug?40*p:step?14*beat:2*s)
+   oval(x,267,105,12,'#54351d40')
+   g.save();g.translate(x,y);g.rotate(hug?s*.065:step?s*.05:0)
+   g.drawImage(art,xs[col],ys[row],w,h,-w*scale/2,-h*scale,w*scale,h*scale)
+   g.restore()
+   const red='#a63726',gold='#efbe68',ink='#314d47',paper='#fff2cc'
+   if(sleep){
+    g.font='32px serif';g.fillStyle=paper;g.shadowColor=ink;g.shadowBlur=6
+    for(let i=0;i<3;i++)g.fillText('♪',80+i*46,83-22*Math.sin(t*3+i))
+    g.shadowBlur=0
+   }else if(step||hug){
+    for(const side of [-1,1]){
+     g.save();g.translate(x+side*(hug?61:58),y-(hug?55:86));g.scale(side,1)
+     line('#476e68',50,140,70,30,13);line(gold,6,45,0,26,36)
+     line('#f6c799',23,23,10,-7,-2);line('#f6c799',10,6,4,-3,-15)
+     g.restore()
+    }
+   }else if(act==='feed'){
+    oval(350,241,48,31,ink);oval(350,229,48,17,paper);oval(350,229,40,11,'#efcc94')
+    const dx=320-91*beat,dy=208-68*beat
+    line('#a36537',8,dx,dy,dx+95,dy-24);oval(dx,dy,23,9,'#a36537');oval(dx,dy-5,17,7,paper)
+   }else if(act==='med'){
+    g.save();g.translate(baby ? .88 : 337,212);g.rotate(-.54+.33*s)
+    line(ink,4,0,0,0,-87)
+    for(let i=0;i<4;i++){
+     g.save();g.translate(0,-25-16*i);g.rotate(i%2?.95:-.95)
+     oval(0,-19,12,23,i%2?'#478054':'#72934a');line('#c9db91',2,0,0,0,-38);g.restore()
+    }g.restore()
+   }else if(act==='wit'&&baby){
+    const top=68+156*(1-Math.cos(4*t))/2
+    g.fillStyle='#97bcb1';g.fillRect(127,top,206,275-top)
+    line(paper,5,130,top+6,330,top+6);oval(230,top+20,8,8,red)
+   }else if(act==='art'&&a.age<5){
+    const dy=215+beat*5
+    g.fillStyle=red;g.fillRect(268,dy,100,48);oval(318,dy+48,50,15,red);oval(318,dy,51,17,gold);oval(318,dy,46,14,paper)
+    for(let i=0;i<5;i++)oval(278+i*20,dy+25,3,3,gold)
+    line('#76422d',6,256,180,324,dy-45*beat);oval(324,dy-45*beat,10,10,red)
+   }else if(act==='ball'||act==='wu'&&a.age<5){
+    const bx=342+56*Math.sin(t*3),by=239-(baby?0:99*beat)
+    oval(bx,by,35,35,red);oval(bx,by,22,22,gold);oval(bx+15*s,by,10,17,ink)
+   }else if(act==='wit'){
+    g.fillStyle='#c89051';g.fillRect(105,228,250,54)
+    for(let i=0;i<5;i++){line('#754222',1,132+48*i,230,132+48*i,279);oval(132+48*i,253-22*Math.max(0,Math.sin(t*4-i)),17,14,i%2?paper:ink)}
+   }else if(act==='art'){
+    g.fillStyle='#53271e';g.fillRect(79,220,302,53)
+    for(let i=0;i<7;i++)line(gold,1,90,225+i*7,231,225+i*7+3*Math.sin(t*24+i),370,225+i*7)
+   }else if(act==='wu'||act==='write'){
+    const dx=act==='wu'?155+65*s:210+20*s
+    line('#603822',8,dx,240,dx-25,139);line(ink,5,dx,240,dx+5,257)
+    if(act==='wu')line('#d8e3db',10,dx-25,139,dx-56,33)
+   }else if(act!=='pat'){
+    g.fillStyle=paper;g.fillRect(315,98+5*s,64,108);g.fillStyle=ink;g.font='42px serif';g.fillText(act==='tal'?'畫':a.age<5?'山':'詩',326,165+5*s)
+    line('#956334',6,310,98+5*s,384,98+5*s);line('#956334',6,310,206+5*s,384,206+5*s)
    }
-   if(!still||!art.naturalWidth)requestAnimationFrame(paint)
   }
-  requestAnimationFrame(paint)
-  return ()=>{
-   stop=performance.now()+1800
-   if(still){last=-100;requestAnimationFrame(paint);setTimeout(()=>requestAnimationFrame(paint),1820)}
+  frameId=requestAnimationFrame(paint)
+  return (name='pat')=>{
+   action=name;start=performance.now();last=-100
+   if(still){cancelAnimationFrame(frameId);frameId=requestAnimationFrame(paint);setTimeout(()=>{if(performance.now()-start>=3500)requestAnimationFrame(paint)},3550)}
   }
  }
  async function seeBaby(b,f,run,back){
@@ -1201,8 +1268,36 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
    report(e)
   }}
  }
+ // Render only the cabinet's sprites on transparent canvas. Keep the original atlas for the inventory.
+ let curioPending=false
+ const curioAtlas=new Image()
+ function mountCurios(root){
+  const icons=root.querySelectorAll('.curioMoon svg')
+  if(!icons.length)return
+  if(!curioAtlas.src)curioAtlas.src='./heir311.webp'
+  curioAtlas.decode().then(()=>{
+   for(const icon of icons){
+    if(!icon.isConnected)continue
+    const {x,y,width:w,height:h}=icon.viewBox.baseVal
+    const cv=document.createElement('canvas')
+    cv.width=w;cv.height=h
+    const ctx=cv.getContext('2d')
+    ctx.drawImage(curioAtlas,x,y,w,h,0,0,w,h)
+    const pixels=ctx.getImageData(0,0,w,h),rgba=pixels.data
+    // The paper is warm ivory. Feather its edges while retaining coloured ink.
+    for(let i=0;i<rgba.length;i+=4){
+     const a=Math.min(1,Math.max(0,(Math.max(250-rgba[i],236-rgba[i+1],217-rgba[i+2])-8)/26))
+     rgba[i+3]*=a
+     if(a>0&&a<1)for(let j=0;j<3;j++)rgba[i+j]=(rgba[i+j]-[250,236,217][j]*(1-a))/a
+    }
+    ctx.putImageData(pixels,0,0)
+    icon.replaceWith(cv)
+   }
+  }).catch(()=>{}) // Original SVG remains available if the atlas cannot be decoded.
+ }
  const shelf=rows=>'<div class="curioGrid">'+rows+'</div>'
  const showTreasure=(name,foot)=>{
+  if(!curioPending){curioPending=true;queueMicrotask(()=>{curioPending=false;mountCurios(d)})}
   const h=window.familyGame.curio?.(name)
   if(!h)return window.familyGame.exhibit(name)?'<div>'+window.familyGame.exhibit(name)+foot+'</div>':''
   return '<div class="curioPiece"><button type="button" data-curio="'+esc(name)+'" aria-label="鑑賞'+esc(name)+'"><span class="curioMoon">'+h.art+'</span><small class="curioRank">'+esc(h.rank)+'</small><b>'+esc(name)+'</b></button><div class="curioFoot">'+foot+'</div></div>'
@@ -1238,7 +1333,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
   panel.onclose=()=>{panel.remove();btn.focus({preventScroll:true})}
   panel.querySelector('button').onclick=()=>panel.close()
   panel.onclick=ev=>{if(ev.target===panel){const r=panel.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)panel.close()}}
-  panel.showModal()
+  panel.showModal();mountCurios(panel)
  })
  const pages={home:"廟宇",feast:"喜堂",match:"天下婚帖",offers:"往來庚帖",book:"伴侶合傳",birth:"投生帖",adopt:"慈幼堂",friends:"世交",mail:"驛站",treasure:"珍寶閣",fair:"天下盛會",market:"全服市集",trade:"商號",news:"天下風聞"}
  const route={post:"mail",tea:"news",school:"friends",market:"market",orphan:"adopt",temple:"adopt",dojo:"fair",lib:"friends",pawn:"treasure"}
@@ -1249,7 +1344,7 @@ const houseValue=score=>60+5*(houseMarks.filter(m=>score>=m).length-1)
  const desc=a=>'<div class="hr owner">'+weddingPic(a)+'<div><h2>'+esc(a.name)+'</h2>'+esc(a.job)+' · '+a.age+' 歲<br><small>'+esc(a.nature)+' · '+esc(a.origin)+'<br>容貌 '+a.looks+'　資質 '+a.tal+'　才藝 '+a.art+'</small></div></div>'
  let worldData,tab='home',requestNo=0
  const getWorld=(act,args={})=>api("world",{act,...args},auth.token())
- css.textContent+="#familyHall .gardenRoom{max-width:840px;margin:auto;text-align:center;padding-bottom:72px}\n#familyHall .gardenRoom .kinbox,#familyHall .gardenRoom details{background:#fffbf0aa;border:1px solid #ad935f66;border-radius:15px;padding:14px;margin:14px auto}\n#familyHall .gardenRoom input:not([type=checkbox]){max-width:65%;padding:10px;background:#fff9eb;border:1px solid #c6af80;color:#564538;font:inherit}\n#familyHall .gardenRoom button{margin:3px}\n#familyHall .sprouts,#familyHall .robes,#familyHall .newPair,#familyHall .roundMeal{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}\n#familyHall .gardenFig{display:block;background:url(./spring-kids.webp) calc(var(--col)*100%/3) calc(var(--row)*100%)/400% 200%;aspect-ratio:3/4;height:100%;margin:auto}\n#familyHall .sprouts .gardenFig{height:135px}\n#familyHall .sapling{display:grid;place-items:center;height:240px;background:linear-gradient(#eceddb66,#cdd6c899);border-radius:48% 48% 6px 6px}\n#familyHall .sapling .gardenFig{height:230px;animation:childBreath 3s infinite ease-in-out;transform-origin:center bottom}\n#familyHall>.courtyard .estateMap button.runner{position:absolute;z-index:3;display:flex;align-items:flex-end;justify-content:center;width:30px;height:30px;min-height:0;padding:0;border:0;background:none;box-shadow:none;overflow:visible;transform:translate(-50%,-100%);transition:left 4s linear,top 4s linear}\n#familyHall .runner svg{display:block;height:clamp(12px,var(--size),26px);width:auto;transform:scaleX(var(--turn,1));pointer-events:none}\n#familyHall .runner.walking svg{animation:tinyStep .32s alternate infinite}\n#familyHall .runner.walking g path{animation:tinyFeet .32s alternate infinite}\n#familyHall .runner.walking g path+path{animation-direction:alternate-reverse}\n@keyframes tinyFeet{from{translate:-2px}to{translate:2px}}\n@keyframes tinyStep{to{translate:0 -1px}}\n#familyHall .runner b{position:absolute;bottom:103%;background:#fff8e5ed;font-size:13px;white-space:nowrap;padding:4px 9px;border-radius:16px;color:#624733}\n#familyHall .estateMap [data-spot=\"6\"]{--x:35%;--y:83%}\n#familyHall .estateMap [data-spot=\"5\"]{width:26%}\n#familyHall .seats{display:grid;grid-template-columns:1fr 1fr;gap:9px}\n#familyHall .reader,#familyHall .vacant{aspect-ratio:1;max-width:360px;margin:auto;width:100%;position:relative;overflow:hidden;border-radius:48% 48% 3px 3px;background:url(./reading.webp) var(--x) var(--y)/200% 200%}\n#familyHall .vacant{display:grid;place-items:center;border:4px double #b39962;background:#ebe4d5;color:#88754e;writing-mode:vertical-rl;letter-spacing:.35em}\n.reader:after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#fff3bb38,transparent 60%);animation:bookGlow 6s infinite}\n.reader i{position:absolute;top:var(--bookY,68%);left:var(--bookX,56%);width:24%;height:6%;background:linear-gradient(#fff5db,#ca9b70);clip-path:polygon(0 100%,20% 23%,65% 0,100% 0,84% 32%,25% 55%);transform-origin:0 100%;animation:leafTurn 5s infinite}\n#familyHall .newPair{font-size:34px;color:#963828;gap:12px}\n#familyHall .robe1{border-color:#b04d3c}\n#familyHall .robe2{border:5px double #d6ad54;box-shadow:0 0 15px #d69c5066}\n#familyHall .roundMeal:not(:empty){padding:18px 12px;background:#674335;border:5px double #dab87a;color:#fff5d8;border-radius:55px;margin:14px auto;max-width:440px}\n#familyHall .roundMeal>div{font-size:13px;padding:5px}\n#familyHall .altar{position:relative;overflow:hidden;border-radius:8px}\n#familyHall .altar p{position:absolute;inset:40% 0 auto;color:#fff6d1;text-shadow:1px 2px 3px #312419;letter-spacing:.14em}\n@keyframes leafTurn{0%,62%,100%{opacity:0;transform:rotateY(0deg)}65%{opacity:1}84%{transform:rotateY(120deg) rotate(-16deg);opacity:1}95%{transform:rotateY(180deg);opacity:0}}\n@keyframes bookGlow{from{transform:translateX(-90%)}to{transform:translateX(90%)}}\n@keyframes stepChild{to{translate:0 -5px;rotate:3deg}}\n@keyframes childBreath{50%{transform:translateY(-3px) rotate(1deg)}}\n@media(prefers-reduced-motion:reduce){#familyHall .gardenFig,#familyHall .reader i,#familyHall .reader:after{animation:none!important}}\n\n#familyHall .childTabs{display:flex;justify-content:center;gap:.5rem}\n#familyHall .gardenRoom .childTabs button[aria-pressed=\"true\"]{background:#315e55;color:#fff8e7;border-color:#a28858}\n#familyHall .childStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6em;margin:.5em 0}\n#familyHall .childStats div{padding:.55em;background:var(--room-inset);text-align:center;border-radius:6px}\n#familyHall .childStats dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}\n#familyHall .gardenBabyThumb{display:block;position:relative;width:86px;aspect-ratio:204/257;overflow:hidden;margin:0 auto .3rem}\n";
+ css.textContent+="#familyHall .gardenRoom{max-width:840px;margin:auto;text-align:center;padding-bottom:72px}\n#familyHall .gardenRoom .kinbox,#familyHall .gardenRoom details{background:#fffbf0aa;border:1px solid #ad935f66;border-radius:15px;padding:14px;margin:14px auto}\n#familyHall .gardenRoom input:not([type=checkbox]){max-width:65%;padding:10px;background:#fff9eb;border:1px solid #c6af80;color:#564538;font:inherit}\n#familyHall .gardenRoom button{margin:3px}\n#familyHall .sprouts,#familyHall .robes,#familyHall .newPair,#familyHall .roundMeal{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}\n#familyHall .gardenFig{display:block;background:url(./spring-kids.webp) calc(var(--col)*100%/3) calc(var(--row)*100%)/400% 200%;aspect-ratio:3/4;height:100%;margin:auto}\n#familyHall .sprouts .gardenFig{height:135px}\n#familyHall .sapling{display:grid;place-items:center;height:240px;background:linear-gradient(#eceddb66,#cdd6c899);border-radius:48% 48% 6px 6px}\n#familyHall .sapling .gardenFig{height:230px;animation:childBreath 3s infinite ease-in-out;transform-origin:center bottom}\n#familyHall>.courtyard .estateMap button.runner{position:absolute;z-index:3;display:flex;align-items:flex-end;justify-content:center;width:30px;height:30px;min-height:0;padding:0;border:0;background:none;box-shadow:none;overflow:visible;transform:translate(-50%,-100%);transition:left 4s linear,top 4s linear}\n#familyHall .runner svg{display:block;height:clamp(12px,var(--size),26px);width:auto;transform:scaleX(var(--turn,1));pointer-events:none}\n#familyHall .runner.walking svg{animation:tinyStep .32s alternate infinite}\n#familyHall .runner.walking g path{animation:tinyFeet .32s alternate infinite}\n#familyHall .runner.walking g path+path{animation-direction:alternate-reverse}\n@keyframes tinyFeet{from{translate:-2px}to{translate:2px}}\n@keyframes tinyStep{to{translate:0 -1px}}\n#familyHall .runner b{position:absolute;bottom:103%;background:#fff8e5ed;font-size:13px;white-space:nowrap;padding:4px 9px;border-radius:16px;color:#624733}\n#familyHall .estateMap [data-spot=\"6\"]{--x:35%;--y:83%}\n#familyHall .estateMap [data-spot=\"5\"]{width:26%}\n#familyHall .seats{display:grid;grid-template-columns:1fr 1fr;gap:9px}\n#familyHall .reader,#familyHall .vacant{aspect-ratio:1;max-width:360px;margin:auto;width:100%;position:relative;overflow:hidden;border-radius:48% 48% 3px 3px;background:url(./reading.webp) var(--x) var(--y)/200% 200%}\n#familyHall .vacant{display:grid;place-items:center;border:4px double #b39962;background:#ebe4d5;color:#88754e;writing-mode:vertical-rl;letter-spacing:.35em}\n.reader:after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#fff3bb38,transparent 60%);animation:bookGlow 6s infinite}\n.reader i{position:absolute;top:var(--bookY,68%);left:var(--bookX,56%);width:24%;height:6%;background:linear-gradient(#fff5db,#ca9b70);clip-path:polygon(0 100%,20% 23%,65% 0,100% 0,84% 32%,25% 55%);transform-origin:0 100%;animation:leafTurn 5s infinite}\n#familyHall .newPair{font-size:34px;color:#963828;gap:12px}\n#familyHall .robe1{border-color:#b04d3c}\n#familyHall .robe2{border:5px double #d6ad54;box-shadow:0 0 15px #d69c5066}\n#familyHall .roundMeal:not(:empty){padding:18px 12px;background:#674335;border:5px double #dab87a;color:#fff5d8;border-radius:55px;margin:14px auto;max-width:440px}\n#familyHall .roundMeal>div{font-size:13px;padding:5px}\n#familyHall .altar{position:relative;overflow:hidden;border-radius:8px}\n#familyHall .altar p{position:absolute;inset:40% 0 auto;color:#fff6d1;text-shadow:1px 2px 3px #312419;letter-spacing:.14em}\n@keyframes leafTurn{0%,62%,100%{opacity:0;transform:rotateY(0deg)}65%{opacity:1}84%{transform:rotateY(120deg) rotate(-16deg);opacity:1}95%{transform:rotateY(180deg);opacity:0}}\n@keyframes bookGlow{from{transform:translateX(-90%)}to{transform:translateX(90%)}}\n@keyframes stepChild{to{translate:0 -5px;rotate:3deg}}\n@keyframes childBreath{50%{transform:translateY(-3px) rotate(1deg)}}\n@media(prefers-reduced-motion:reduce){#familyHall .gardenFig,#familyHall .reader i,#familyHall .reader:after{animation:none!important}}\n\n#familyHall .childTabs{display:flex;justify-content:center;gap:.5rem}\n#familyHall .gardenRoom .childTabs button[aria-pressed=\"true\"]{background:#315e55;color:#fff8e7;border-color:#a28858}\n#familyHall .childStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6em;margin:.5em 0}\n#familyHall .childStats div{padding:.55em;background:var(--room-inset);text-align:center;border-radius:6px}\n#familyHall .childStats dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}\n#familyHall .gardenBabyThumb{display:block;position:relative;width:86px;aspect-ratio:204/257;overflow:hidden;margin:0 auto .3rem}\n\n#familyHall .roster{flex-wrap:wrap}\n#familyHall .nurseryGrid,#familyHall .studyLayout{display:grid;align-items:center;gap:18px;margin:14px auto;grid-template-columns:minmax(0,1fr)}\n#familyHall .nurseryGrid .hRoom{max-width:510px;margin:auto}\n#familyHall .lessonBook p,#familyHall .studyHall p{margin:8px auto;line-height:1.65}\n#familyHall .lessonBook #childCare p{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}\n#familyHall .lessonBook #childCare button{padding:9px 1px}\n#familyHall .lessonBook #childCare h3{display:none}\n#familyHall .gardenRoom [role=status]:empty{display:none}\n#familyHall .studyHall{font-family:\"Songti TC\",\"Noto Serif TC\",\"Noto Serif CJK TC\",serif;line-height:1.65}\n#familyHall .studyHall>h2{letter-spacing:.45em;text-indent:.45em;margin:8px 0;color:var(--room-title)}\n#familyHall .studyView{background:linear-gradient(135deg,#294c45,#142e2b);border:4px double #d4b57e;padding:12px 10px 0;color:#ffedc6;border-radius:5px;box-shadow:0 5px 14px #3f301d28}\n#familyHall .studyHall .studyView p{color:#ffedc6;font-size:.9em}\n#familyHall .studyView figure{margin:0;min-width:0}\n#familyHall .studyView figcaption{margin-top:6px;color:#ffefcd}\n#familyHall .studyView .reader,#familyHall .studyWindow{border:1px solid #d5b678;box-sizing:border-box}\n#familyHall .studyWindow{aspect-ratio:1;background-size:454% 304%;background-position:93% 0;display:grid;place-items:center;border-radius:50% 50% 2px 2px}\n#familyHall .studyWindow span{writing-mode:vertical-rl;letter-spacing:.2em;font-size:.9em;background:#fff3d9ef;padding:9px 4px;color:#49301f;border:3px double #967447}\n#familyHall .studyScroll{background:linear-gradient(90deg,#e8cea1,#fff4d9 6%,#f9ebcd 94%,#e8cea1);border-block:7px ridge #a47348;box-shadow:0 5px 8px #41291426;position:relative;padding:10px 18px}\n#familyHall .studyHall .studyScroll :is(p,small,span),#familyHall .studyScroll{color:#543820}\n#familyHall .studyScroll h3{margin:0;color:#783723;letter-spacing:.24em}\n#familyHall .studyScroll small{display:block;line-height:1.6;margin-top:8px;font-size:.88em}\n#familyHall .studyScroll .pupil{display:flex;align-items:center;justify-content:space-between;gap:6px;border-block:1px solid #a47b485e}\n#familyHall>section.studyHall .studyScroll button[data-grow=study]{background:#22574c;color:#fff6df;border:3px double #dec28e;border-radius:5px;min-height:42px;min-width:5em;flex:none;font:inherit}\n#familyHall>section.studyHall .studyScroll button:disabled{background:#615442;opacity:1}\n#familyHall .underage{margin-top:8px;color:#82391e}\n#familyHall .studyMenu{display:flex;gap:8px;flex-wrap:wrap;align-items:start}\n#familyHall>section.studyHall .studyMenu details{flex:1 1 auto;margin:0;padding:10px 6px;border-radius:4px}\n#familyHall .studyMenu details[open]{flex-basis:100%}\n#familyHall .studyMenu summary{cursor:pointer;color:var(--room-title)}\n#familyHall .studyMenu article{padding:15px 20px;text-align:left;margin:12px auto;background:#fff6e0;border:4px double #b19767;color:#38473c}\n#familyHall .studyMenu article :is(b,p,small){color:#423221;display:block}\n#familyHall .studyMenu .studyLetter{background:repeating-linear-gradient(#fff5dc 0 1.93em,#dec8a3 1.93em 2em);line-height:2}\n#familyHall .studyLetter p{margin:0;line-height:2;white-space:pre-line}\n#familyHall .callingCard b{border-left:5px solid #9c392b;padding-left:10px}\n@media(min-width:800px){\n #familyHall .studyLayout,#familyHall .nurseryGrid{grid-template-columns:minmax(0,1.32fr) minmax(0,1fr)}\n}\n#familyHall .curioMoon canvas{width:84%;height:auto;filter:drop-shadow(0 4px 3px #13231c80)}\n#familyHall>section.studyHall .studyScroll,#familyHall>section.studyHall .studyMenu article{--room-title:#74321c;--room-sub:#58432d;--room-text:#433825;--sub:#58432d;--jade:#763a24}\n#familyHall>section.studyHall .studyScroll h3{color:#74321c!important;margin:2px auto 8px}\n#familyHall>section.studyHall .studyScroll small,#familyHall>section.studyHall .studyMenu article :is(b,p,small){color:#513b26!important;opacity:1}\n#familyHall>section.studyHall .callingCard button[data-cmd]{color:#fff6dc!important;background:#235247;border:1px solid #ad8555;padding:8px 16px}\n";
 function templeArt(label){
  return '<div class="templeArt"><img src="./temple317.webp" alt=""><h2>'+esc(label)+'</h2></div>'
 }
@@ -1486,6 +1581,18 @@ async function gardenPage(page='room',key='',target='',back=()=>view(),note=''){
  const w=await gardenAPI('view',{target,kitchen:page==='plan'})
  if(mark!==requestNo||!d.open||owner!==auth.id())return
  const btn=gardenBtn,live=w.mine.filter(x=>!x.away),c=w.mine.find(x=>x.key===key),school=page==='school',am=w.myHouse
+ if(page==='child'&&c&&!c.away)page='room'
+ function childPanel(c){
+ const scene=c.away?'<div class="sapling">'+gardenArt(c)+'</div>':babyArt(c)
+ let h='<div class="nurseryGrid"><div>'+scene+'</div><div class="lessonBook">'
+ const training='<small>每天首次教養所選能力加一，其後可繼續陪伴。</small>'
+ const actions=c.age<3?['童謠哄睡','扶著學步','聞薄荷','藏貓貓','拍小鼓','抱一抱']:c.age<5?['認字','拍球','認花草','數數','拍小鼓','看圖說話']:['讀詩','習武','辨藥','弈棋','撫琴','看圖說書']
+ const stats='<dl class="childStats">'+Object.entries(skillNames).map(([k,n])=>'<div><dt>'+n+'</dt><dd>'+esc(c[k])+'</dd></div>').join('')+'</dl>'
+ h+='<p>'+childLabel(c)+' · '+esc(c.nature)+'</p><div class="childTabs" role="group" aria-label="孩子資料"><button type="button" data-child-tab="care" aria-pressed="true" aria-controls="childCare">培養</button><button type="button" data-child-tab="stats" aria-pressed="false" aria-controls="childStats">六維</button></div>'
+ h+='<div id="childCare" data-child-panel="care">'+box('培養',c.away?'孩子已離家，無法再在童房培養。':training+'<p>'+Object.keys(skillNames).map((k,i)=>btn(actions[i],'nurture',k)).join('')+(c.age<3?btn('餵米糊','nurture','feed'):'')+'</p>')+'</div>'
+ h+='<div id="childStats" data-child-panel="stats" hidden>'+box('六維','<p>天資所長 · '+skillNames[c.giftKey]+'　容貌 '+esc(c.looks)+'</p>'+stats+(c.trained?'<p>已受教於'+esc(c.trained.name)+' · '+esc(c.trained.label)+'</p>':''))+'</div>'
+ return h+'</div></div><div class="yearBook">'+box('經年',[c.memory,...c.notes,c.place].filter(Boolean).map(t=>'<p>'+esc(t)+'</p>').join(''))+'</div>'
+ }
  const bond=w.links.find(l=>l.key===key&&l.planning)
  if(page==='plan'&&!bond)return gardenPage('vows','','',back,'兩家確認結親後，才能各自備喜。')
  const nav=page==='vows'||page==='plan'?templeNav('vows'):''
@@ -1498,29 +1605,35 @@ async function gardenPage(page='room',key='',target='',back=()=>view(),note=''){
   h='<img class="foundlingArt" src="./foundling317.webp" alt="錦被中安睡的嬰兒">'+box('門前襁褓','<p>叩門聲響了兩下。開門時，石階上只留一方錦被。被角繡著幾朵桃花，裡頭的小嬰兒睡得正熟。你望向巷口，已看不見送孩子來的人。</p><label for="babyName">為孩子取名</label><input id="babyName" value="'+esc(state.profile.surname)+'">'+btn('迎入家門','receiveChild','',live.length>=w.limit))
  }
  if(page==='room'){
- h='<p>在家 '+live.length+' 人 · 當季可養育 '+w.limit+' 人</p><div class="sprouts">'+live.map(k=>'<button data-grow="child" data-key="'+k.key+'">'+(k.age<3?babyThumb(k):gardenArt(k))+childLabel(k)+(w.seated.includes(k.key)?' · 讀書中':'')+'</button>').join('')+'</div>'+(!live.length?empty(w.prayer?(w.prayer.waiting?'娘娘已應願，請靜候主宅門前的叩門聲。':'主宅門前有人叩門，快回莊園看看。'):'檐前風鈴輕響。可到廟宇的註生娘娘祠祈願擲筊。'):'')
+ h='<p>在家 '+live.length+' 人 · 當季可養育 '+w.limit+' 人</p><div class="childTabs roster">'+live.map(k=>btn(k.name+' · '+k.age+' 歲'+(w.seated.includes(k.key)?' · 讀書中':''),'child',k.key)).join('')+'</div><div id="nurseryFocus"></div>'+(!live.length?empty(w.prayer?(w.prayer.waiting?'娘娘已應願，請靜候主宅門前的叩門聲。':'主宅門前有人叩門，快回莊園看看。'):'檐前風鈴輕響。可到廟宇的註生娘娘祠祈願擲筊。'):'')
  h+=box('家書',w.letters.map(l=>'<details><summary>'+esc(l.writer)+' 親筆</summary><p>'+esc(l.body)+'</p></details>').join('')||'暫無新信。')
  h+=box('家譜',w.mine.filter(k=>k.away).map(k=>btn(k.name+' · '+k.place,'child',k.key)).join('')||'孩子尚未出門。')
  h+='<div id="patBook"></div>'
  }
- if(page==='child'&&c){
- const baby=c.age<3?{name:c.name,age:c.age,row:babyRow(c),room:Math.min(8,w.tier)}:null
- h=c.away?'<p>'+esc(c.place)+'</p>':baby?babyArt(baby):w.seated.includes(key)?reader(c):''
- if(c.away||!baby&&!w.seated.includes(key))h+='<div class="sapling">'+gardenArt(c)+'</div>'
- const training='<small>每天首次教養所選能力加一，其後可繼續陪伴。</small>'
- const actions=baby?['聽童謠','扶著學步','認花草','藏貓貓','拍小鼓','抱一抱']:['讀詩','習武','辨藥','弈棋','撫琴','看圖說書']
- const stats='<dl class="childStats">'+Object.entries(skillNames).map(([k,n])=>'<div><dt>'+n+'</dt><dd>'+esc(c[k])+'</dd></div>').join('')+'</dl>'
- h+='<p>'+childLabel(c)+' · '+esc(c.nature)+'</p><div class="childTabs" role="group" aria-label="孩子資料"><button type="button" data-child-tab="care" aria-pressed="true" aria-controls="childCare">培養</button><button type="button" data-child-tab="stats" aria-pressed="false" aria-controls="childStats">六維</button></div>'
- h+='<div id="childCare" data-child-panel="care">'+box('培養',c.away?'孩子已離家，無法再在童房培養。':training+'<p>'+Object.keys(skillNames).map((k,i)=>btn(actions[i],'nurture',k)).join('')+'</p>')+'</div>'
- h+='<div id="childStats" data-child-panel="stats" hidden>'+box('六維','<p>天資所長 · '+skillNames[c.giftKey]+'　容貌 '+esc(c.looks)+'</p>'+stats+(c.trained?'<p>已受教於'+esc(c.trained.name)+' · '+esc(c.trained.label)+'</p>':''))+'</div>'
- h+=box('經年',[c.memory,...c.notes,c.place].filter(Boolean).map(t=>'<p>'+esc(t)+'</p>').join(''))
- }
+ if(page==='child'&&c)h=childPanel(c)
  if(school){
  const reserved=w.keep&&!w.guests.some(x=>x.resident)
  const full=w.guests.length>=2||(!am&&reserved&&w.guests.length===1)
- h='<div class="seats">'+[0,1].map(i=>{const k=w.guests[i];return k?'<div>'+reader(k)+childLabel(k)+(am?btn('送出書齋','clear',k.key):'')+'</div>':'<div class="vacant">'+(reserved&&i===1?'家中陪讀席':'虛席以待')+'</div>'}).join('')+'</div>'
- h+=am?btn(w.keep?'改為兩席迎客':'預留一席陪讀','reserve')+'<p>兩席滿座便不再收客。預留一席後，下一個空位會先留給自家孩子。當日已入座者不受影響。</p>':'<p>'+(!w.teacher?'此處未有手札，可與同窗相識。':'研讀'+esc(w.teacher.name)+'的手札，'+w.teacher.label+'加三。每人一生僅能向好友受教一次。')+'</p>'
- h+='<p>同窗相逢可結交朋友，交情隨重逢增長。讀畢即得所學，身影留至臺灣午夜或屋主送別。</p>'+live.map(k=>btn(k.name+(w.seated.includes(k.key)?' · 已入座':full?' · 席滿':k.trained?' · 陪讀':' · 入座'),'study',k.key,full||w.seated.includes(k.key))).join('')
+ const young='孩子尚幼，年滿五歲便可入學'
+ const seats=[0,1].map(i=>{
+  const k=w.guests[i]
+  return k?'<figure>'+reader(k)+'<figcaption>'+childLabel(k)+'</figcaption></figure>':'<figure><div class="studyWindow"><span>'+(reserved&&i===1?'家中陪讀席':'虛席以待')+'</span></div></figure>'
+ }).join('')
+ const roll=live.map(k=>{
+  if(k.age<5)return ''
+  const here=w.seated.includes(k.key)
+  return '<div class="pupil"><span>'+childLabel(k)+'</span>'+btn(here?'已入座':full?'席滿':k.trained?'陪讀':'入座','study',k.key,full||here)+'</div>'
+ })
+ const peers=w.links.map(l=>'<article class="callingCard"><b>'+esc(l.peer.name)+' · '+esc(l.house)+'</b><small>與'+esc(w.mine.find(x=>x.key===l.key)?.name)+'　交情 '+l.liked+'</small><p>'+esc(l.meeting)+'</p>'+wbutton('致信'+l.house,'compose',l.player)+'</article>').join('')
+ const letters=w.letters.map(l=>'<article class="studyLetter"><b>'+esc(l.writer)+' 親筆</b><p>'+esc(l.body)+'</p></article>').join('')
+ const minor=live.filter(k=>k.age<5)
+ const course=am?'自家展卷 · 陪同窗共讀':w.teacher?'研讀'+esc(w.teacher.name)+'的手札，'+esc(w.teacher.label)+'加三。每人一生僅能向好友受教一次。':'此處未有手札，可與同窗相識。'
+ h='<div class="studyLayout"><div class="studyView"><div class="seats">'+seats+'</div><p>同窗相逢可結交朋友，重逢增長交情。</p></div><article class="studyScroll"><h3>今日課業</h3><p>'+course+'</p>'+
+ (roll.join('')||(!minor.length?'家中尚無孩子。':''))+
+ (minor.length?'<div class="underage">'+minor.map(childLabel).join('、')+'<br>'+young+'</div>':'')+
+ '<small>讀畢即得所學，身影留至臺灣午夜或屋主送別。'+(w.keep?'已預留一席陪讀。':'兩席滿座便不再收客。')+'</small></article></div>'+
+ '<div class="studyMenu"><details><summary>同窗名帖 · '+w.links.length+'</summary>'+(peers||'尚無同窗名帖。')+'</details><details><summary>家書 · '+w.letters.length+'</summary>'+(letters||'暫無新信。')+'</details>'+
+ (am?'<details><summary>席位安排</summary>'+btn(w.keep?'改為兩席迎客':'預留一席陪讀','reserve')+'<p>預留後，下一個空位會先留給自家孩子。當日已入座者不受影響。</p>'+w.guests.map(k=>btn('送'+k.name+'出書齋','clear',k.key)).join('')+'</details>':'')+'</div>'
  }
  if(page==='vows')h=w.links.map((l,i)=>{
  const x=w.mine.find(k=>k.key===l.key)
@@ -1544,7 +1657,7 @@ async function gardenPage(page='room',key='',target='',back=()=>view(),note=''){
  }
  if(page==='plan')h+=btn('回兩姓之約','vows')
  const fromTemple=page==='vows'||page==='plan'
- frame('<section class="gardenRoom"><button id="guestBack">'+(fromTemple?'回廟宇':'回莊園')+'</button><h2>'+esc(title)+'</h2>'+(am?nav:'')+'<p role="status">'+esc(note)+'</p>'+h+'</section>',target?'好友書齋':state.profile.house)
+ frame('<section class="gardenRoom'+(school?' studyHall':'')+'"><button id="guestBack">'+(fromTemple?'回廟宇':'回莊園')+'</button><h2>'+esc(title)+'</h2>'+(am?nav:'')+'<p role="status">'+esc(note)+'</p>'+h+'</section>',target?'好友書齋':state.profile.house)
  find('#guestBack').onclick=fromTemple?templeCourt:back
  const node=find('.gardenRoom')
  paintBabyThumbs(node)
@@ -1553,7 +1666,14 @@ async function gardenPage(page='room',key='',target='',back=()=>view(),note=''){
  if(!node.isConnected)return
  find('#patBook').innerHTML=box('今日來訪',esc(r.pats.join('、')||'尚無人來訪')+'<p>每位好友首次摸摸寶寶，家主得一點，每天至多五點。</p>'+btn('領取 '+r.due+' 點','collectGarden','',!r.due))
  }).catch(warn)
- if(find('.hRoom'))react=animate({row:babyRow(c),room:Math.min(8,w.tier)})
+ function focusChild(k){
+  key=k.key
+  node.querySelectorAll('.roster button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.key===key)))
+  node.querySelector('#nurseryFocus').innerHTML=childPanel(k)
+  react=animate({...k,row:babyRow(k),room:Math.min(8,w.tier)})
+ }
+ if(page==='room'&&live.length)focusChild(live.find(x=>x.key===key)||live[0])
+ if(school)for(const pane of node.querySelectorAll('.studyWindow'))pane.style.backgroundImage=window.cotArt[0]
  const plate=()=>{if(find('#plated'))find('#plated').innerHTML=tableArt(menu)}
  plate()
  node.onclick=async e=>{
@@ -1569,6 +1689,11 @@ async function gardenPage(page='room',key='',target='',back=()=>view(),note=''){
  const b=e.target.closest('[data-grow]')
  if(!b||locking)return
  const {grow:k,key:v}=b.dataset
+ if(k==='study'&&!live.some(x=>x.key===v&&x.age>=5)){node.querySelector('[role=status]').textContent='孩子尚幼，年滿五歲便可入學';return}
+ if(page==='room'&&k==='child'&&live.some(x=>x.key===v)){
+  node.querySelector('[role=status]').textContent=''
+  return focusChild(live.find(x=>x.key===v))
+ }
  if(['child','room','school','temple','vows','plan'].includes(k))return gardenPage(k,v)
  if(k==='cook'||k==='homeDish'){
  if(menu.length>=6||menu.includes(v)){find('[role=status]').textContent=menu.includes(v)?'這道菜已上桌。':'六道已齊，請先撤下一道。';return}
@@ -1588,7 +1713,7 @@ async function gardenPage(page='room',key='',target='',back=()=>view(),note=''){
  if(k==='receiveChild'){args.name=find('#babyName').value.trim();text='你將錦被裡的孩子抱進了家門。'}
  if(k==='study'||k==='clear'){args.own=v;args.target=target;text=k==='study'?'孩子坐到窗邊，輕輕翻開了書。':'已送孩子出門。'}
  if(k==='reserve')args.keep=!w.keep
- if(k==='nurture'){react?.();args.skill=v}
+ if(k==='nurture'){react?.(v);args.skill=v==='feed'?'tal':v;if(v==='feed')args.feed=true}
  if(k==='planSave'){task='plan';Object.assign(args,{matchToken:bond.matchToken,robe,menu,open:find('#wineOpen').checked})}
  if(page==='vows'){
  const l=w.links[+v];args={own:l.key,peer:l.peer.key}
@@ -1624,8 +1749,17 @@ async function gardenPage(page='room',key='',target='',back=()=>view(),note=''){
  if(!node.isConnected)return
  if(k==='nurture'){
  const hint=node.querySelector('[role=status]')
- hint.textContent=r.text||'今日'+skillNames[v]+'已有長進。'
- if(!r.text)return redraw(hint.textContent)
+ hint.textContent=r.text||'今日'+skillNames[args.skill]+'已有長進。'
+ if(!r.text){
+  const fresh=await gardenAPI('view'),updated=fresh.mine.find(x=>x.key===key)
+  if(updated&&node.isConnected){
+   Object.assign(live.find(x=>x.key===key),updated)
+   const tmp=document.createElement('div')
+   tmp.innerHTML=childPanel(updated)
+   for(const sel of ['#childStats','.yearBook'])node.querySelector(sel).innerHTML=tmp.querySelector(sel).innerHTML
+   hint.textContent=updated.notes.at(-1)||hint.textContent
+  }
+ }
  return
  }
  if(k==='wed')return worldPage('feast')
