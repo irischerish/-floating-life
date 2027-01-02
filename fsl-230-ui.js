@@ -6486,105 +6486,25 @@ window.seasonNews=()=>{
 setInterval(()=>{if(!document.hidden)window.seasonNews()},1000)
 addEventListener('pageshow',window.seasonNews)
 document.addEventListener('visibilitychange',window.seasonNews)
-function openSeason(done){
- if(document.querySelector('#springBook'))return
- const F=q.fate,el=document.createElement('dialog')
- el.id='springBook';el.setAttribute('aria-label','三生石四季緣')
- document.body.append(el)
- let a=F.seasonAt(),wish=Ee().quarters?.wish,inspect=null,mode=a?'pool':'book',confirmId=null
- const life=()=>done?p:fe(me)
- const btn=(op,label)=>'<button data-spring="'+op+'">'+label+'</button>'
- const index=g=>a.ids[g==='m'?0:1]
- const stamp=()=>a?'<time>'+seasonLeft(a)+'</time>':''
- function render(note=''){
-  const s=life(),m=Ee(),d=m.quarters||{},ready=s&&!s.dead&&!s.pending?.length
-  let html=''
-  if(mode==='pool'&&a){
-   const focus=F.all[inspect??index(wish||'m')]
-   const end=new Date(a.end+28800000-1)
-   html=`<div class="sprDates">台灣時間 · 至 ${end.getUTCMonth()+1} 月 ${end.getUTCDate()} 日 23:59　${stamp()}</div>
-   <div class="sprDuo">${a.ids.map(i=>{
-    const z=F.all[i],chosen=wish===z.gender
-    return `<button data-spring="see${i}" aria-pressed="${chosen}" style="--art:url('${a.art}');--side:${z.side*100}%"><span>${chosen?'心願':d.owned?.[i]?'藏':'天品'}</span><strong>${z.name}</strong><small>${z.job}</small></button>`
-   }).join('')}</div>
-   <div class="sprVoice">${focus.quote}</div>
-   <details><summary>${focus.name} · ${focus.loc}　閱小傳</summary>${focus.bio}<br>子女血脈 · ${focus.gene}（${focus.effect}）</details>
-   <div class="sprPity">${d.wish?'願繫'+F.all[index(d.wish)].name:wish?'許願 · '+F.all[index(wish)].name:'輕觸立繪許願'}<span>距限定至多 ${50-(d.since||0)} 籤</span></div>
-   <div class="sprMeter"><i style="width:${100*(d.since||0)/50}%"></i></div>
-   <div class="sprHint">${d.missed?'下位限定必應願':'限定應願機會 50%'} · 已積 ${d.since||0}／50 籤</div>
-   ${ready?'<div class="sprActions">'+btn('1','求一籤 · 5 點')+btn('10','求十籤 · 45 點')+'</div>':s?.pending?.length?'請先處理眼前事件。':'開始或接續人生後，可在三生石求籤。'}`
-  }else if(mode==='book'){
-   html='<h3>四季圖鑑 · 再續前緣</h3><p>每世免費續緣一人。十八歲後，循舊地相逢，情分從初識寫起。</p>'
-   html+='<div class="sprGrid">'+Object.keys(d.owned||{}).filter(i=>d.owned[i]&&F.all[i]?.art).map(i=>{
-    const z=F.all[i],here=s?.destiny?.stars[i]
-    return '<div>'+seasonCard(+i)+'<p>'+z.loc+'</p>'+(here?M(F.info(s,+i)):!ready?'待此生安定再邀':s.destiny?.recalled!=null?'此生已續緣':btn('invite'+i,confirmId===+i?'確認今生邀約':'再續前緣'))+'</div>'
-   }).join('')+'</div>'
-   if(!Object.keys(d.owned||{}).length)html+='<p>尚無收藏。限定入籤，即入此冊。</p>'
-   if(!a)html+='<p>四季休籤 · 已積 '+(d.since||0)+'／50 籤'+(d.wish?' · 下期承願（'+(d.wish==='m'?'男':'女')+'）':'')+(d.missed?' · 下位限定必應願':'')+'</p>'
-  }else{
-   const hits=d.last.filter(r=>F.all[r.card-60]?.art)
-   html=(hits.length?'<div class="sprBloom">'+hits.map(r=>{
-    const z=F.all[r.card-60]
-    return '<strong>'+z.name+' · '+(r.hit?'心願得償':'四季相逢')+'</strong><br>'+z.quote
-   }).join('<br>')+'</div>':'')+'<h3>籤落花開 · 依次入冊</h3><div class="sprGrid sprReveal">'+d.last.map(({card,refund,hit},j)=>{
-    const i=card-60,z=F.all[i],t=F.talents[card]
-    return '<div style="--delay:'+j*.12+'s">'+(z?.art?seasonCard(i):'<div class="sprOrd">'+(z?ssFace(i):ssArt(card))+'</div><b>'+(z?.name||t[1])+'</b>')+'<p>'+(j+1)+' · '+(z?.art?hit?'心願得償':'四季限定':ssRank(z?.rank||t[0]))+(refund?' · 返 3 點':'')+'</p></div>'
-   }).join('')+'</div>'
-  }
-  el.innerHTML=`<header>${btn('exit','‹ 返回')}<b>${mode==='pool'?a.name:'四季緣'}</b><span>${m.pts} 點</span></header><section>${html}
-  <div role="status">${M(note)}</div>
-  <nav>${mode!=='pool'&&a?btn('pool','回到許願'):''}${mode!=='book'?btn('book','四季圖鑑'):''}${d.last?.length&&mode!=='last'?btn('last','上回籤錄'):''}</nav>
-  <details><summary>籤例 · 機率與跨季保底</summary>每季前兩月開放，第三月休籤。限定基礎合計 0.5%，男女各 0.25%。小保底至多 50 籤得一位限定，50% 機會應願。若未應願，下位限定必應願，提前遇見亦同。大保底至多 100 籤，從零開始全用十連，最多花 450 輪迴點。<p>落籤即鎖定心願。遇限定重新計數，應願後可另許。十連依序沿用本次心願。未竟之願依性別、籤數與保底一併承至下期。</p>其餘按常駐籤例抽取，保底另計。重複返 3 點。限定初得即入今生，永久留藏。每世可另邀一位未入今生的收藏人物。</details></section>`
-  el.scrollTop=0
- }
- function tick(){
-  const next=F.seasonAt()
-  if(next?.key!==a?.key){a=next;inspect=null;wish=Ee().quarters?.wish;mode=a?'pool':'book';render();return true}
-  const t=el.querySelector('time');if(t&&a)t.textContent=seasonLeft(a)
- }
- el.onclick=e=>{
-  const op=e.target.closest('[data-spring]')?.dataset.spring
-  if(!op)return
-  if(op==='exit')return el.close()
-  if(tick())return
-  if(['pool','book','last'].includes(op)){mode=op;confirmId=null;return render()}
-  if(op.startsWith('see')){
-   inspect=+op.slice(3)
-   if(!Ee().quarters?.wish)wish=F.all[inspect].gender
-   return render()
-  }
-  const invite=op.startsWith('invite'),i=+op.slice(6)
-  if(invite&&confirmId!==i){confirmId=i;return render('每世一次，再點確認邀約。')}
-  if(!invite&&!wish){el.querySelector('[role=status]').textContent='請先點選一位心願人物。';return}
-  Zt()
-  try{
-   const s=JSON.parse(JSON.stringify(life())),m=JSON.parse(JSON.stringify(Ee()))
-   if(invite)F.recall(s,m,i);else F.drawSeason(s,m,+op,wish,a.key)
-   if(!jadeWrite(s,m,false))return render('未能儲存，未扣點。')
-   if(done)Object.assign(p,s)
-   wish=m.quarters.wish;inspect=confirmId=null
-   if(!invite)mode='last'
-   render(invite?'緣約已定。':'')
-  }catch(err){render(err.message)}
- }
- const timer=setInterval(tick,1000)
- document.addEventListener('visibilitychange',tick)
- el.onclose=()=>{clearInterval(timer);document.removeEventListener('visibilitychange',tick);el.remove();done?.()}
- render();el.showModal()
-}
-
+function openSeason(){ssOpen('seasons')}
 function ssOpen(tab){
- if(!p||xe!=='play'||p.dead||p.pending?.length||document.querySelector('#ssDialog'))return;
- const F=q.fate;F.start(p);
- const el=document.createElement('dialog');
- el.id='ssDialog';el.setAttribute('aria-label','三生石');
- el.innerHTML=`<header><button data-op="back">‹ 返回</button><div class="ssBal">${ssCoin} 輪迴點 <b>${Ee().pts}</b></div><button data-op="rules">結緣說明</button></header><div id="ssStage"></div><canvas></canvas>`;
- document.body.append(el);el.showModal();
- const stage=el.querySelector('#ssStage'),bal=el.querySelector('.ssBal'),num=bal.querySelector('b'),cv=el.querySelector('canvas'),ctx=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
- const fitJade=()=>{const foot=stage.querySelector('.ssFoot');if(foot&&!stage.querySelector('.ssCast'))stage.style.setProperty('--footH',Math.max(0,el.getBoundingClientRect().bottom-foot.getBoundingClientRect().top+8)+'px')};
- const fitObserver=new ResizeObserver(fitJade);fitObserver.observe(el);
- let castTime=0,page='home',timer,ani,burst=[],clock=0;
- const dots=Array.from({length:21},()=>[Math.random(),Math.random(),.3+Math.random()]);
+ if(document.querySelector('#ssDialog'))return
+ const live=xe==='play',F=q.fate
+ if(live&&(!p||p.dead||p.pending?.length))return
+ Zt()
+ const life=()=>live?p:fe(me),meta=()=>Ee(),ready=()=>life()&&!life().dead&&!life().pending?.length
+ if(live)F.start(p)
+ const el=document.createElement('dialog')
+ el.id='ssDialog';el.className='moonHall';el.setAttribute('aria-label','三生石')
+ const btn=(op,t,c='',off=false)=>`<button type="button" data-op="${op}" class="${c}" ${off?'disabled':''}>${t}</button>`
+ const button=btn
+ el.innerHTML=`<div class="mhTop">${btn('back','‹ 返回')}<div class="mhBalance">${ssCoin}輪迴點 <b></b></div><div>${btn('pool','籤譜')}${btn('rules','說明')}</div></div>
+ <nav class="mhTabs">${btn('regular','常駐籤')}<i>◆</i>${btn('seasons','四季緣')}</nav><main id="ssStage"></main><canvas aria-hidden="true"></canvas>`
+ document.body.append(el);el.showModal()
+ const stage=el.querySelector('main'),cv=el.querySelector('canvas'),ctx=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches
+ let season=tab==='seasons',active=F.seasonAt(),wish=meta().quarters?.wish,section='people',filter='all',source='home',scroll=0,selected,confirm=false
+ let castTime=0,page='home',timer,ani,burst=[],clock=0,paused=false,cursor=-1,auto
+  const dots=Array.from({length:21},()=>[Math.random(),Math.random(),.3+Math.random()]);
  function paint(t){
  ani=requestAnimationFrame(paint);if(t-clock<28)return;clock=t;
  const w=cv.width=el.clientWidth,h=cv.height=el.clientHeight;
@@ -6599,8 +6519,8 @@ function ssOpen(tab){
  ctx.translate(w*(w>h?.67:.5)+Math.sin(phase*2)*radius,h*(w>h?.49:.54)+Math.cos(phase*2)*radius);
  }else ctx.translate(w/2+(x-.5)*bw+Math.sin(phase)*23,h*f);
  ctx.rotate(phase*1.5);ctx.scale(.9+.4*Math.cos(phase),.8);
- ctx.globalAlpha=casting?.87:.68*Math.sin(Math.PI*f);
- ctx.fillStyle=i%2?"#c36959":"#e8967a";
+ ctx.globalAlpha=casting?.78:.68*Math.sin(Math.PI*f);
+ ctx.fillStyle=season?"#fff6da":i%2?"#c36959":"#e8967a";
  ctx.beginPath();ctx.moveTo(-5,0);ctx.bezierCurveTo(-1,-5,6,-4,5,0);ctx.bezierCurveTo(4,3,1,4,-5,0);ctx.fill();ctx.restore();
  }
  }else for(const [x,y,v] of dots){ctx.fillStyle='rgba(190,91,73,'+(.4+.35*Math.sin(t*.002+x*20))+')';ctx.beginPath();ctx.arc(x*w+10*Math.sin(t*.0007+y*16),((y+1-(t*.000035*v)%1)%1)*h,v*1.4,0,7);ctx.fill()}
@@ -6608,50 +6528,10 @@ function ssOpen(tab){
  }
  if(!still)ani=requestAnimationFrame(paint);
  function pop(rank){if(still||rank==='R')return;const c={SR:'#b45937ac',SSR:'#824385aa',UR:'#df9902cc'}[rank];burst.push(...Array.from({length:rank==='UR'?50:18},()=>[(Math.random()-.5)*650,(Math.random()-.74)*800,performance.now(),c]))}
- function button(op,label,c='',off=false){return `<button data-op="${op}" class="${c}" ${off?'disabled':''}>${label}</button>`}
- function home(msg=''){
- clearTimeout(timer);page='home';el.classList.add('plum');num.textContent=Ee().pts;
- stage.innerHTML=`<div class="ssShrine"><div class="ssTitle">三生石<small>常駐籤 · 一籤一遇</small></div><div class="ssPetals">${Array.from({length:15},(_,i)=>'<i style="--x:'+i*6+'%;--t:-'+(i*1.39)+'s"></i><b style="--x:'+(25+i*17%50)+'%;--y:'+(60+i*7%11)+'%;--t:-'+i*.73+'s"></b>').join('')}</div><div class="plumLight"></div></div><div class="ssFoot"><p role="status">${msg|| (jadeState()==='held'?'結緣玉限定 · 重複每籤返 3 點':Ee().pts<5?'輪迴點不足五點，可於人生結局獲得。':'天賦與人物同池 · 重複每籤返 3 點')}</p>${Ee().pairTickets>0?button('coupon','十連券 × '+Ee().pairTickets+' · 求十籤','pairUse'):''}${jadeState()==='held'?button('jade','<i class="pairIcon"></i>以玉求十籤 · 免費','pairUse'):''}<div class="ssControls">${button('1','求一籤<small>'+ssCoin+' 5</small>','ssGold',Ee().pts<5)}${button('10','求十籤<small>'+ssCoin+' 45</small>','ssRed',Ee().pts<45)}</div><div class="ssLinks">${button("seasons","四季緣")}${button('mine','此生所得')}${button('pool','籤譜')}${p.destiny.last?button('last','上次求籤'):''}</div></div>`;fitObserver.disconnect();fitObserver.observe(el);fitObserver.observe(stage.querySelector('.ssFoot'));fitJade()
- }
- function board(id,s){el.classList.remove('plum');page=id;stage.innerHTML='<section class="ssBoard">'+s+'</section>'}
- function item(k){
- const i=k-60,s=F.all[i],d=p.destiny,t=F.talents[k],own=s?d.stars[i]:F.has(p,k);
- return s?{rank:s.rank,title:s.name,art:ssFace(i),tag:own?.name?M(own.name):s.loc,txt:s.quote+'<br>'+ (own?F.info(p,i):s.loc+' · '+s.intro)+'<br>子女血脈 · '+s.gene+'（'+s.effect+'）'}:{rank:t[0],title:t[1],art:ssArt(k),tag:'天賦',txt:t[2]+(d.hits[k]?.y===p.year?' · 本年已觸發':'')}
- }
- function card({card:k,refund:r},op){let z=item(k);return button(op,`<span class="ssWash">${z.art}${['UR','SSR'].includes(z.rank)?'<span class="ssGlints">'+Array.from({length:z.rank==='UR'?13:6},(_,i)=>'<i style="--x:'+(3+i*37%87)+'%;--y:'+(4+i*23%86)+'%;--t:-'+i*.41+'s"></i>').join('')+'</span>':''}<span class="ssInk"><b>${z.title.replace("，",'<span class="ssBreak"></span><br>')}</b><em>${ssRank(z.rank)}</em></span></span><small>${r?'返還 '+r+' 點':z.tag}</small>`,'ssUnit '+z.rank+' ssCard')}
- function book(all){
- const f=p.destiny;
- function rows(title,ids){
- return '<h3>'+title+'</h3>'+ (ids.map(k=>{let z=item(k);return button('look'+k,(k>=60?z.art:'')+'<div><strong>'+ssRank(z.rank)+'　'+z.title+(k>=60?' · '+z.tag:'')+'</strong><small>'+(k>=60?F.info(p,k-60):z.txt)+'</small></div>','ssRow ssUnit '+z.rank)}).join('')||'尚未抽得')}
- board(all?'pool':'mine','<div><h2>'+(all?'籤譜':'此生所得')+'</h2>'+(all?rows('有緣人',F.people.map((_,i)=>60+i))+rows('天賦',F.talents.map((_,i)=>i)):rows('緣分',Object.keys(f.stars).map(i=>60+Number(i)))+rows('天生',f.born)+(f.blood.length?'<h3>血脈</h3>'+f.blood.join('、'):'')+rows('求得',f.extra)+(p.kids?.length?'<h3>兒女天賦</h3>'+p.kids.filter(k=>k.destiny).map(k=>'<p>'+M(k.name)+' · '+k.destiny.born.map(i=>F.talents[i][1]).join('、')+(k.destiny.blood.length?' ＋ '+k.destiny.blood.join('、'):'')+'</p>').join(''):''))+'</div>')
- }
- function rules(){
- const d=Ee().sanshi||{};
- board('rules',`<div class="jadeGuide"><h2>結緣說明</h2><h3>距保底最多還需</h3>
- <div class="jadeSteps">${[['上品',10,d.ten],['絕品',30,d.ss],['天品',100,d.ur]].map(([name,n,v])=>'<div>'+name+'<strong>'+Math.max(1,n-(v||0))+' 籤</strong><progress max="'+n+'" value="'+(v||0)+'"></progress></div>').join('')}</div>
- <p>每 10 籤至少一張上品以上，30 籤至少一張絕品以上，100 籤必得天品。各品級分別計數，跨世保留。</p>
- <h3>結緣花費</h3><p>一籤 5 點，十籤 45 點。結緣玉或十連券可抵十籤，與一般求籤共用保底。重複的天賦或人物，每張返還 3 輪迴點。無須付費。</p>
- <h3>每籤機率</h3><table><thead><tr><th>品級</th><th>合計</th><th>天賦</th><th>人物</th></tr></thead><tbody>${[['天品',1.5,1,0.5],['絕品',8,6,2],['上品',28,22,6],['良品',62.5,62.5,0]].map(([k,...v])=>'<tr><th>'+k+'</th>'+v.map(x=>'<td>'+x+'%</td>').join('')+'</tr>').join('')}</tbody></table>
- <p>連續 50 籤未得新人物、200 籤未得新天品人物時，優先補齊未遇者。若與品級保底衝突，先保品級。</p>
- <h3>此生所得</h3><p>每生自帶三項天賦。新天賦全數生效，已過的年歲不追補。人物與天賦只留此生，子女另承血脈。正堂族譜櫃的家族名冊另藏歷世所得的有緣人卡面，僅供留念。</p><h3>有緣相逢</h3><p>十八歲起，照「此生所得」指引外出。來年再訪，彼此有意、情分滿六十且可自由婚配，再隔年便能在自家議親。也可長作知己。</p>${button('home','知曉了','ssGold')}</div>`)
- }
- function last(){
- const a=p.destiny.last;
- board('last',`<div><h2>此番所得</h2><p>${p.destiny.lastCoupon?'十連券一張':p.destiny.lastJade?'結緣玉一枚':'花費 '+(a.length===1?5:45)+' 點'}　返還 ${a.reduce((s,b)=>s+b.refund,0)} 點</p><div class="ssCards">${a.map((z,j)=>card(z,'view'+j)).join('')}</div>${a.filter(o=>o.card>=60&&!o.refund).map(o=>'<p>'+item(o.card).title+' · 緣分已開啟<br>'+F.info(p,o.card-60)+'</p>').join('')}<div class="ssControls">${button('mine','此生所得')}${button('home','收籤','ssGold')}</div></div>`)
- }
- let origin='home',paused=false,turn,advance;
- function queuePage(){
- clearTimeout(turn);
- if(advance&&!paused&&!document.hidden&&el.open){
-  const a=advance;turn=setTimeout(()=>{if(advance===a&&el.open&&!paused&&!document.hidden)route(a.op)},a.delay)
- }
- }
- document.addEventListener('visibilitychange',queuePage);
- function stopPages(){clearTimeout(turn);advance=null}
   function illuminate(rank){
   const count={SR:7,SSR:14,UR:24}[rank];
   if(!count||still)return;
-  const wash=stage.querySelector('.ssWash');
+  const wash=stage.querySelector('.mhImage');
   const layer=document.createElement('span');
   layer.className='ssGilt';layer.setAttribute('aria-hidden','true');
   const corner='<path pathLength="100" d="M2 17V5H8V8H5V2H17 M2 3V2H3"/>';
@@ -6659,52 +6539,202 @@ function ssOpen(tab){
   layer.innerHTML='<svg viewBox="0 0 100 100" preserveAspectRatio="none">'+moon+['','translate(100 0) scale(-.52 .48)','translate(0 100) scale(1 -1)','translate(100 100) scale(-.52 -.48)'].map(t=>'<g transform="'+t+'">'+corner+'</g>').join('')+'</svg>';
   for(let j=0;j<count;j++){
    const dot=document.createElement('i'),petal=rank!=='SR'&&j%3===1;
-   const y=6+j*37%89,x=y>16&&y<72?(j%2?61:4)+j*7%14:6+j*31%69;
+   const y=6+j*37%89,x=j%2?94:2;
    if(petal)dot.className='fall';
    dot.style.cssText='--x:'+x+'%;--y:'+y+'%;--w:'+(petal?2.6:2+j*13%4)+'cqw;--t:'+(280+j*173%760)+'ms';
    layer.append(dot)
   }
   wash.append(layer)
  }
-function focus(z,j=-1){
- stopPages();
- const r=item(z.card),seq=j>=0,n=p.destiny.last?.length,next=seq&&j<n-1?'next'+(j+1):seq?'last':origin;
- board('focus',`<div class="ssFocus ssUnit ${r.rank}">${card(z,next)}<div class="ssNote">${seq&&!z.refund&&z.card>=60?'緣分已開啟<br>':''}${r.txt}</div><div class="ssControls">${seq&&n>1?button('pause',paused?'繼續':'暫停')+button('last','總覽'):''}${button(next,seq?(j<n-1?'下一幅　'+(j+1)+' / '+n:'收籤總覽'):'返回','ssGold')}</div></div>`);burst=[];if(seq&&!still){stage.querySelector('.ssFocus').classList.add('ssRoll');illuminate(r.rank);pop(r.rank)}
- if(seq&&n>1){advance={op:next,delay:Math.max(z.card>=60?4800:z.refund?1850:2950,({SSR:3200,UR:3900})[r.rank]||0)};queuePage()}
+
+ const record=()=>season?meta().quarters?.last:life()?.destiny?.last
+ const ranks=['R','SR','SSR','UR']
+ const labels={pool:'籤譜',mine:'此生所得',album:'四季圖鑑',last:'上回籤錄'}
+ function show(id,html){
+  clearTimeout(timer);clearTimeout(auto);page=id;el.dataset.view=id;el.dataset.kind=season?'spring':'stone'
+  el.querySelector('.mhBalance b').textContent=meta().pts
+  el.querySelectorAll('.mhTabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.op===(season?'seasons':'regular'))))
+  stage.innerHTML=html;stage.scrollTop=0
  }
- function cast(count,use=false){
- if(page!=='home')return;
- const coupon=use==="coupon";if(coupon&&!(Ee().pairTickets>0))return home("十連券已用。");if(use&&!coupon&&jadeState()!=="held")return home("結緣玉已使用。");Zt();let s,m,a,from;
- try{
- s=JSON.parse(JSON.stringify(p));m=JSON.parse(JSON.stringify(Ee()));from=m.pts;if(coupon)m.pairTickets--;a=F.draw(s,m,count,Math.random,!!use);s.destiny.lastCoupon=coupon;if(coupon&&s.log.length)s.log[s.log.length-1].t=s.log[s.log.length-1].t.replace("結緣玉","十連券");
- if(!jadeWrite(s,m,use&&!coupon))return home('本機空間不足或無法儲存，未扣點。')
- }catch(e){return home(e.message||'未能求籤。')}
- Object.assign(p,s);
- castTime=performance.now();page='cast';stage.querySelector('.ssShrine').classList.add('ssCast');stage.querySelector('.ssFoot').innerHTML='<p>籤落有聲，且看今生。</p>';bal.classList.add('pay');
- let start=performance.now();
- function tick(t){if(!el.open||page!=='cast')return;
- const pct=Math.min(1,(t-start)/750);num.textContent=from-Math.round(pct*(count===1?5:45));if(pct<1)requestAnimationFrame(tick)}
- if(!still&&!use)requestAnimationFrame(tick);
- timer=setTimeout(()=>{bal.classList.remove('pay');num.textContent=m.pts;origin='last';paused=false;focus(a[0],0)},still?1:1350)
+ function full(i){
+  const z=F.all[i]
+  return `<svg class="mhFull" viewBox="${500*z.side} 0 500 1000" role="img" aria-label="${z.name}"><image href="${z.art}" width="1000" height="1000"/></svg>`
  }
- function back(){stopPages();if(page==='home')el.close();else if(page==='focus')route(origin);else if(page!=='cast')home()}
+ function meter(t,left,max){
+  return `<div class="mhLine"><span>${t}</span><b>至多 ${left} 籤</b><progress value="${max-left}" max="${max}"></progress></div>`
+ }
+ function progress(){
+  const d=meta().quarters||{},n=d.since||0
+  return '<div class="mhMeters">'+meter('下位限定',50-n,50)+meter(d.missed?'下位必應願':'心願必得',(d.missed?50:100)-n,100)+'</div>'
+ }
+ function wishButton(i){
+  const z=F.all[i],locked=meta().quarters?.wish
+  if(wish===z.gender)return btn('wish'+i,locked?'朱印 · 心願已定':'已許此願','mhSeal',true)
+  return locked?'':btn('wish'+i,'許此人之願','vow')
+ }
+ function actor(i){
+  const z=F.all[i]
+  return `<article class="mhActor">${btn('look'+(60+i),full(i),'mhPose')}<div class="mhVerse">${btn('look'+(60+i),'<strong>'+z.name+'</strong><small>'+z.job+' · 小傳 ›</small>','mhName')}<p>${z.quote}</p>${wishButton(i)}</div></article>`
+ }
+ function home(msg=''){
+  const m=meta(),d=m.quarters||{},a=active
+  if(season&&!a)return shelf('album')
+  const links=['mine','album',...(record()?.length?['last']:[])].map(k=>btn(k,labels[k])).join('')
+  const actions=ready()?'<div class="mhPull">'+btn('1','求一籤 <small>5 點</small>','',m.pts<5)+btn('10','求十籤 <small>45 點</small>','ink',m.pts<45)+'</div>':'<p>請先'+(life()?.pending?.length?'處理眼前事件':'開始或接續人生')+'，再來求籤。</p>'
+  const gifts=!season&&ready()?((m.pairTickets>0?btn('coupon','十連券 × '+m.pairTickets+' · 求十籤'):'')+(jadeState()==='held'?btn('jade','結緣玉 · 免費十籤'):'')):''
+  const headline=season?`<div class="mhHeading"><h2>${a.name}</h2><time>${seasonLeft(a)}</time></div><div class="mhPair">${a.ids.map(actor).join('')}</div>`:'<div class="mhStone"><h2>三生石</h2><p>一籤一遇　只在今生</p></div>'
+  const note=season?(wish?'願繫'+F.all[a.ids[wish==='m'?0:1]].name+' · '+(d.missed?'下位限定必應願':d.wish?'心願已鎖定':'落籤後鎖定'):'點立繪閱小傳 · 請先許願'):'天賦與有緣人同池 · 重複每籤返 3 點'
+  show('home',`<div class="mhScene">${headline}<div class="mhDock">${season?progress():''}<div role="status">${M(msg||(ready()&&m.pts<5?'輪迴點不足 5 點':note))}</div>${gifts}${actions}<nav>${links}</nav></div></div>`)
+ }
+ function entry(k){
+  const i=k-60,z=F.all[i],t=F.talents[k]
+  return z?{rank:z.rank,title:z.name,job:z.job,art:z.art?full(i):ssFace(i),limited:!!z.art}:{rank:t[0],title:t[1],job:'天賦',art:ssArt(k)}
+ }
+ function card(k,op,tag='',blank=false){
+  const z=entry(k)
+  return btn(op,`<span class="mhImage">${blank?'<span class="mhBlank">梅</span>':z.art}<em>${z.limited?'四季 · ':''}${ssRank(z.rank)}</em></span><strong>${z.title.replace('，','，<wbr>')}</strong><small>${tag||z.job}</small>`,'mhCard '+z.rank+(z.limited?' limited':'')+(blank?' blank':''))
+ }
+ function collection(){
+  const owned=meta().quarters?.owned||{},f=life()?.destiny
+  const tw=new Date(Date.now()+28800000),current=tw.getUTCFullYear()+'Q'+(1+Math.floor(tw.getUTCMonth()/3))
+  const released=new Set(Object.entries(F.seasons).filter(([key])=>key<=current).flatMap(([,a])=>a.ids))
+  const ids=F.all.flatMap((z,i)=>z.art&&(owned[i]||released.has(i))?[i]:[])
+  return '<p>歷世永久收藏 · 每世可免費再續一人</p>'+(season&&!active?'<p>本季休籤 · 進度留至下期'+(meta().quarters?.wish?' · 心願'+(meta().quarters.wish==='m'?'男':'女'):'')+'</p>'+progress():'')+
+  '<div class="mhGrid memories">'+ids.map(i=>card(60+i,'look'+(60+i),!owned[i]?'未收藏 · 待相逢':f?.stars[i]?(f.recalled===i?'本世已續緣':'此生已結緣'):f?.recalled!=null?'本世已用邀約':'再續前緣 ›',!owned[i])).join('')+'</div>'
+ }
+ function shelf(id){
+  const f=life()?.destiny,mine=id==='mine'
+  let body=''
+  if(id==='album')body=collection()
+  else{
+   const groups={people:'有緣人',gifts:'天賦',...(mine?{family:'血脈與子女'}:{})}
+   const nav=opts=>Object.entries(opts).map(([k,v])=>btn(k,v,(section===k||filter===k)?'chosen':'')).join('')
+   body='<nav>'+nav(groups)+'</nav>'
+   const grid=(ids,cap='')=>ids.length?(cap?'<h3>'+cap+'</h3>':'')+'<div class="mhGrid">'+ids.map(k=>card(k,'look'+k)).join('')+'</div>':''
+   if(section==='people'){
+    body+=grid(mine?Object.keys(f?.stars||{}).map(i=>60+Number(i)):F.people.map((_,i)=>60+i))||'<p>此生尚未結緣。歷世收藏可在四季圖鑑查閱。</p>'
+   }else if(section==='gifts'){
+    body+='<nav class="mhRanks">'+nav({all:'全部',...Object.fromEntries(ranks.map(r=>[r,ssRank(r)]))})+'</nav>'
+    const pick=ids=>(ids||[]).filter(i=>filter==='all'||F.talents[i][0]===filter)
+    body+=(mine?grid(pick(f?.born),'天生')+grid(pick(f?.extra),'此生求得'):grid(pick(F.talents.map((_,i)=>i))))||'<p>此生尚無此品階的天賦。</p>'
+   }else body+='<h3>承襲血脈</h3><p>'+M(f?.blood?.join('、')||'尚無')+'</p>'+ (life()?.kids||[]).filter(k=>k.destiny).map(k=>grid(k.destiny.born,M(k.name)+' · '+M(k.destiny.blood.join('、')||'天生'))).join('')
+  }
+  show(id,'<section class="mhBook"><h2>'+labels[id]+'</h2>'+body+'</section>')
+ }
+ function last(){
+  const a=record(),f=life()?.destiny
+  if(!a?.length)return home()
+  const cost=!season&&f.lastCoupon?'十連券一張':!season&&f.lastJade?'結緣玉一枚':'花費 '+(a.length===1?5:45)+' 點'
+  show('last','<section class="mhBook mhResults"><h2>籤落有聲</h2><p>'+cost+'　返還 '+a.reduce((n,r)=>n+r.refund,0)+' 點</p><div class="mhGrid">'+a.map((r,j)=>card(r.card,'view'+j,(j+1)+' · '+(r.hit?'心願得償':r.hit===false?'四季限定':entry(r.card).job)+(r.refund?' · 返 3 點':''))).join('')+'</div><nav>'+btn('mine','此生所得')+btn('home','收籤','chosen')+'</nav></section>')
+ }
+ function detail(k,j=-1,msg=''){
+  selected=k;cursor=j
+  const i=k-60,z=F.all[i],s=life(),f=s?.destiny,own=f?.stars?.[i],r=j>=0?record()[j]:null,seq=j>=0&&record().length>1,item=entry(k)
+  const w=season&&active?.ids.includes(i)&&source==='home'
+  const invite=z?.art&&source==='album'&&meta().quarters?.owned?.[i]&&!own&&f?.recalled==null
+  const text=z?`<h3>${own?.name?M(own.name)+' · ':''}${z.job}</h3><p>${z.quote}</p><p>${z.bio||z.intro}</p><p>${own?M(F.info(s,i)):z.loc+' · '+z.intro}</p><small>子女血脈 · ${z.gene}（${z.effect}）</small>`:F.talents[k][2]+(f?.hits?.[k]?.y===s?.year&&s?' · 本年已觸發':'')
+  const controls=seq?btn('pause',paused?'繼續':'暫停')+btn('last','十連總覽','chosen')+btn('next','下一籤'):w?wishButton(i):invite?(ready()?btn('invite',confirm?'確認本世邀約':'再續前緣','chosen'):'開始或接續人生後可邀約'):''
+  show('focus',`<section class="mhDetail ${r?'reveal':''}"><div class="mhPresent">${card(k,seq?'next':'back')}</div><div><h2>${r?.hit?'心願得償':r?.hit===false?'四季相逢':ssRank(item.rank)}</h2><div>${text}</div><p role="status">${M(msg||(r?.refund?'重複返還 3 點':r&&z?'緣分已開啟':''))}</p><nav>${controls}${seq?'':btn('back',r?'查看所得':'返回')}</nav></div></section>`)
+  if(r){pop(item.rank);illuminate(item.rank)}
+  if(seq&&!paused&&!document.hidden)auto=setTimeout(()=>route('next'),z?4800:r.refund?1850:2950)
+ }
+  function rules(){
+ const d=Ee().sanshi||{};
+ show('rules',`<div class="jadeGuide"><h2>結緣說明</h2><h3>距保底最多還需</h3>
+ <div class="jadeSteps">${[['上品',10,d.ten],['絕品',30,d.ss],['天品',100,d.ur]].map(([name,n,v])=>'<div>'+name+'<strong>'+Math.max(1,n-(v||0))+' 籤</strong><progress max="'+n+'" value="'+(v||0)+'"></progress></div>').join('')}</div>
+ <p>每 10 籤至少一張上品以上，30 籤至少一張絕品以上，100 籤必得天品。各品級分別計數，跨世保留。</p>
+ <h3>結緣花費</h3><p>一籤 5 點，十籤 45 點。結緣玉或十連券可抵十籤，與一般求籤共用保底。重複的天賦或人物，每張返還 3 輪迴點。無須付費。</p>
+ <h3>每籤機率</h3><table><thead><tr><th>品級</th><th>合計</th><th>天賦</th><th>人物</th></tr></thead><tbody>${[['天品',1.5,1,0.5],['絕品',8,6,2],['上品',28,22,6],['良品',62.5,62.5,0]].map(([k,...v])=>'<tr><th>'+k+'</th>'+v.map(x=>'<td>'+x+'%</td>').join('')+'</tr>').join('')}</tbody></table>
+ <p>連續 50 籤未得新人物、200 籤未得新天品人物時，優先補齊未遇者。若與品級保底衝突，先保品級。</p>
+ <h3>此生所得</h3><p>每生自帶三項天賦。新天賦全數生效，已過的年歲不追補。人物與天賦只留此生，子女另承血脈。正堂族譜櫃的家族名冊另藏歷世所得的有緣人卡面，僅供留念。</p><h3>有緣相逢</h3><p>十八歲起，照「此生所得」指引外出。來年再訪，彼此有意、情分滿六十且可自由婚配，再隔年便能在自家議親。也可長作知己。</p>${button('home','知曉了','ssGold')}</div>`)
+ }
+
+ function guide(){
+  if(!season)return rules()
+  const end=active&&new Date(active.end+28800000-1)
+  show('rules','<section class="jadeGuide"><h2>四季籤例</h2><p>台灣時間每季前兩個月開籤，末月休籤。'+(end?'本期至 '+end.getUTCFullYear()+' 年 '+(end.getUTCMonth()+1)+' 月 '+end.getUTCDate()+' 日 23:59。':'')+'</p>'+progress()+'<h3>一願相承</h3><p>限定基礎機率 0.5%，男女各 0.25%。最多 50 籤遇一位限定，50% 機會應願。若非所願，下一位限定必應願，最遲 100 籤。提前遇見亦同。</p><p>每遇限定重新積籤。落籤即鎖願，應願後可另許。十連依序沿用本次心願。未竟心願依性別、籤數及必應願進度跨季保留。</p><h3>花費與收藏</h3><p>一籤 5 點，十籤 45 點。其餘按常駐籤例抽取，保底另計。重複返 3 點。初得限定入今生，永久留藏。每世可免費邀一位未入今生的收藏人物，十八歲起赴約。</p></section>')
+ }
+ function commit(op){
+  const invite=op==='invite',coupon=op==='coupon',jade=op==='jade'
+  if(invite&&!confirm){confirm=true;return detail(selected,-1,'每世一次，確認邀約後從初識開始。')}
+  if(!invite&&season&&!wish){stage.querySelector('[role=status]').textContent='請先選擇「許此人之願」。';return}
+  Zt()
+  try{
+   const s=JSON.parse(JSON.stringify(life())),m=JSON.parse(JSON.stringify(meta())),n=jade||coupon?10:+op
+   if(invite)F.recall(s,m,selected-60)
+   else if(season)F.drawSeason(s,m,n,wish,active.key)
+   else{
+    if(coupon&&!(m.pairTickets>0)||jade&&jadeState()!=='held')throw Error('信物已使用。')
+    if(coupon)m.pairTickets--
+    F.draw(s,m,n,Math.random,coupon||jade);s.destiny.lastCoupon=coupon
+    if(coupon)s.log[s.log.length-1].t=s.log[s.log.length-1].t.replace('結緣玉','十連券')
+   }
+   if(!jadeWrite(s,m,jade))throw Error('未能儲存，未扣點。')
+   if(live)Object.assign(p,s)
+  }catch(e){return invite?detail(selected,-1,e.message):home(e.message)}
+  if(invite){confirm=false;return shelf('album')}
+  if(season)wish=meta().quarters?.wish
+  source='last';paused=false;scroll=0;castTime=performance.now()
+  show('cast','<div class="mhCast"><div class="plumLight"></div><h2>籤落有聲</h2>'+btn('last',record().length>1?'十連總覽':'揭籤')+'</div>')
+  timer=setTimeout(()=>detail(record()[0].card,0),still?1:1350)
+ }
  function route(op){
- if(op==='seasons'){openSeason(()=>{num.textContent=Ee().pts;home()});return}
- if(page==='cast')return;
- if(op==='pause'&&advance){
- paused=!paused;stage.querySelector('[data-op=pause]').textContent=paused?'繼續':'暫停';queuePage();return}
- stopPages();
- if(op==='coupon'){cast(10,'coupon');return}if(op==='jade'){cast(10,true);return}if(op==='back')back();else if(op==='1'||op==='10')cast(+op);else if(op==='rules')rules();else if(op==='last')last();else if(op==='mine'||op==='pool')book(op==='pool');
- else if(op.startsWith('look')){origin=page;focus({card:+op.slice(4)})}
- else if(op.startsWith('view')){origin='last';focus(p.destiny.last[+op.slice(4)])}
- else if(op.startsWith('next')){let j=+op.slice(4);focus(p.destiny.last[j],j)}
- else home()
+  if(op==='back'){
+   if(page==='home'||page==='album'&&season&&!active)return el.close()
+   if(page==='focus'){confirm=false;route(source);stage.scrollTop=scroll;return}
+   if(page==='cast')return last()
+   return home()
+  }
+  if(op==='regular'||op==='seasons'){season=op==='seasons';confirm=false;return home()}
+  if(op==='rules')return guide()
+  if(op==='last')return last()
+  if(['mine','pool','album'].includes(op)){
+   if(page!=='focus'||op!==source){section='people';filter='all'}
+   return shelf(op)
+  }
+  if(['people','gifts','family'].includes(op)){section=op;return shelf(page)}
+  if([...ranks,'all'].includes(op)){filter=op;return shelf(page)}
+  if(op.startsWith('look')||op.startsWith('view')){
+   source=page;scroll=stage.scrollTop;confirm=false
+   return detail(op.startsWith('look')?+op.slice(4):record()[+op.slice(4)].card)
+  }
+  if(op.startsWith('wish')){
+   if(!checkSeason()&&!meta().quarters?.wish){wish=F.all[+op.slice(4)].gender;home()}
+   return
+  }
+  if(op==='next'){const r=record()[cursor+1];return r?detail(r.card,cursor+1):last()}
+  if(op==='pause'){paused=!paused;clearTimeout(auto);stage.querySelector('[data-op=pause]').textContent=paused?'繼續':'暫停';if(!paused)auto=setTimeout(()=>route('next'),2500);return}
+  if(op==='invite'||['jade','coupon','10','1'].includes(op)&&page==='home'){
+   if(!checkSeason())commit(op)
+   return
+  }
+  home()
  }
- el.onclick=e=>{let op=e.target.closest('[data-op]')?.dataset.op;if(op)route(op)};
- el.oncancel=e=>{e.preventDefault();back()};
- el.onclose=()=>{fitObserver.disconnect();stopPages();document.removeEventListener('visibilitychange',queuePage);cancelAnimationFrame(ani);clearTimeout(timer);el.remove();if(xe==='play'&&!p.pending.length)Dt(true)};
+ function checkSeason(){
+  const next=F.seasonAt()
+  if(next?.key!==active?.key){
+   active=next;wish=meta().quarters?.wish
+   if(season&&page!=='cast'&&page!=='last'&&!(page==='focus'&&source==='last')){home();return true}
+  }
+  const t=stage.querySelector('time');if(t&&active)t.textContent=seasonLeft(active)
+ }
+ function visible(){
+  checkSeason()
+  if(document.hidden)clearTimeout(auto)
+  else if(page==='focus'&&cursor>=0&&!paused&&record().length>1)auto=setTimeout(()=>route('next'),4000)
+ }
+ const cycle=setInterval(checkSeason,1000)
+ document.addEventListener('visibilitychange',visible)
+ el.onclick=e=>{const op=e.target.closest('[data-op]')?.dataset.op;if(op)route(op)}
+ el.oncancel=e=>{e.preventDefault();route('back')}
+ el.onclose=()=>{
+  clearTimeout(timer);clearTimeout(auto);clearInterval(cycle);cancelAnimationFrame(ani)
+  document.removeEventListener('visibilitychange',visible);el.remove()
+  if(live&&xe==='play'&&!p.pending.length)Dt(true)
+ }
  route(tab)
 }
+
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ss]');if(b)ssOpen(b.dataset.ss)});
 document.addEventListener('keydown',e=>{if(document.querySelector('#ssDialog[open]'))e.stopImmediatePropagation()},true);
 
@@ -6889,6 +6919,10 @@ window.rollUpdate={v:"v2.4.12",d:"百貨相通",t:"雁字往來",s:[
 const lettersEdition=window.rollUpdate;
 window.rollUpdate={v:"v2.4.13",d:"百貨相通",t:"塵世銘碑",s:[["碑上留名",["走完一生後，可用當世角色的姓名刻碑。從前以雅號留下的成績仍在，旁邊會標明「舊碑」。"]],["循碑訪友",["想邀讀碑人登門，可在留名時勾選「附上宅邸」。客人可入正堂看家主小像與家訓，也可到珍寶閣賞玩。若想清靜，在好友名帖開啟請勿打擾即可暫閉宅門。"]],["浮生攻略",["封面上的遊戲介紹與攻略已合為一冊。初次遊玩可先看開局三步，遇到疑問也能輸入關鍵字查找。"]]]};
 const UPD = [
+ {v:"v344",d:"2027/01/03",t:"三生石・月下尋緣",s:[
+ ["一湖月色，兩卷緣書",["三生石前，常駐籤與四季緣可隨時換看。輕觸春水有信的立繪細讀小傳，另按「許此人之願」選定心願，落籤後鎖定。"]],
+ ["翻開籤譜",["人物與天賦各自成冊。此生所得記下今生緣分，四季圖鑑長留歷世收藏。十連可一覽全卷。籤例、保底與舊願一如往昔。"]]]},
+
  {v:"v343",d:"2027/01/03",t:"春水有信・春溪白梅",s:[["白梅入衣",["沈知澗衣上水紋映著黛藍，江照棠杏白袖間也開了一枝梅。兩人的新裝已收入四季緣、圖鑑與莊園家譜。","再赴驛站碼頭，且聽沈知澗說說，那張河圖上為何少畫了一條近路。四季緣籤例不變，已積籤數與心願照舊保留。"]]]},
  {v:"v342",d:"2027/01/03",t:"四季緣・一願跨春秋",s:[
  ["五十籤遇緣，百籤遂願",["四季緣小保底由 30 籤調整為 50 籤，大保底由 60 籤調整為 100 籤。限定基礎機率仍為 0.5%，男女各 0.25%。抽得限定時有 50% 機會應願，若未如願，下一位限定必是心願人物。提前抽得亦同。","從零起籤，十連每回 45 點，至多十回、共 450 輪迴點便可遂願。"]],

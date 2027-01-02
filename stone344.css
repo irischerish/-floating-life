@@ -1,0 +1,212 @@
+html body #app .inkStart #springGate{display:grid;text-align:left;align-content:center;min-height:66px;border:1px solid #ccad75;border-radius:5px;padding:6px 16px;width:100%;background:linear-gradient(105deg,#163d3a 33%,transparent 68%),var(--spring) right 7% top/44% auto no-repeat,linear-gradient(120deg,#346463,#e6c9aa);color:#ffefd1;box-shadow:0 3px 8px #182c313d}
+#springGate strong{font:600 18px/1.5 var(--serif);letter-spacing:.06em}
+#springGate time{font:14px/1.5 sans-serif;font-variant-numeric:tabular-nums}
+#ssDialog.moonHall[open]{--pine:#153f43;--gold:#a6864b;--page:#fff7e6;--red:#963e2d;--top:calc(68px + env(safe-area-inset-top));display:grid;grid-template-rows:var(--top) minmax(0,1fr);text-align:center;font:16px/1.6 var(--serif);color:var(--pine);padding:0}
+#ssDialog.moonHall:before{background:var(--lake)}
+#ssDialog.moonHall[data-kind=spring]:before{background:linear-gradient(#fff6e24a,#e4f0ec22 48%,#2a626e4a),url(./moon.png) center 64%/cover no-repeat}
+#ssDialog.moonHall:not([data-view=home]):after{display:block;content:"";position:absolute;inset:0;z-index:-1;max-width:none;mask:none;background:linear-gradient(#f8f0dded,#f5ecd9dd 50%,#c1d3c9b8);backdrop-filter:blur(5px)}
+#ssDialog.moonHall canvas{z-index:0}
+#ssDialog.moonHall #ssStage{position:relative;z-index:1;inset:auto;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:0;margin:0;width:100%;max-width:none}
+#ssDialog:where(.moonHall) button{font:600 16px/1.4 var(--serif);background:none;border:0;box-shadow:none;color:inherit;padding:6px 13px;min-height:44px;border-radius:0}
+#ssDialog.moonHall button:enabled:hover{filter:none;color:var(--red);text-shadow:0 0 10px #fff5d988}
+#ssDialog.moonHall button:focus-visible{outline:2px solid #ba8848;outline-offset:-3px}
+#ssDialog.moonHall :is(h2,h3,p){color:inherit;margin:0;font-family:var(--serif)}
+#ssDialog.moonHall h2{font-size:clamp(26px,3.9dvh,40px);font-weight:600;line-height:1.35;letter-spacing:.21em;text-indent:.21em}
+#ssDialog .mhTop,#ssDialog .mhTabs,#ssDialog .mhBalance,#ssDialog.moonHall nav{display:flex;align-items:center;justify-content:center}
+#ssDialog .mhTop{position:relative;z-index:3;justify-content:flex-start;gap:1vw;padding:env(safe-area-inset-top) 3vw 0;background:linear-gradient(90deg,#0b3036f5,#1d4747f5,#0b3036f5);color:#fff2d5;border-bottom:3px double #c6a466}
+#ssDialog .mhTop>div:last-child{margin-left:auto}
+#ssDialog .mhBalance{font:14px var(--sans);gap:5px}
+#ssDialog .mhBalance b{font-size:18px;color:#ffdf98;margin-left:3px}
+#ssDialog .mhTabs{position:absolute;width:max-content;flex-wrap:nowrap;top:env(safe-area-inset-top);left:50%;transform:translateX(-50%);z-index:5;height:calc(var(--top) - env(safe-area-inset-top));color:#f6e7c7;gap:12px;white-space:nowrap}
+#ssDialog .mhTabs button{font-size:20px;letter-spacing:.16em;padding-inline:20px;position:relative;height:100%;font-weight:500}
+#ssDialog .mhTabs button[aria-pressed=true]{color:#ffe5a9;background:linear-gradient(transparent,#d1b36c30);box-shadow:inset 0 -3px #e7be73}
+#ssDialog .mhTabs button[aria-pressed=true]:after{content:"";position:absolute;bottom:-4px;left:calc(50% - 5px);width:9px;height:9px;background:#fde2a0;transform:rotate(45deg)}
+#ssDialog .mhTabs i{font-size:10px;font-style:normal;color:#cdac72}
+#ssDialog.moonHall :is(.mhTop,.mhTabs,.mhDock) button:enabled:hover{color:#ffdb97}
+#ssDialog .mhScene{min-height:100%;display:flex;flex-direction:column;justify-content:space-between;position:relative}
+#ssDialog .mhStone{margin:clamp(28px,10dvh,112px) auto 0;width:100%}
+#ssDialog .mhStone h2{font-size:clamp(38px,6dvh,76px);letter-spacing:.34em;text-indent:.34em;font-weight:500;text-shadow:0 1px 6px #fff3d8}
+#ssDialog .mhStone p{letter-spacing:.24em;margin-top:14px;font-size:clamp(14px,1.3vw,20px);color:#684626}
+#ssDialog .mhStone p:before,#ssDialog .mhStone p:after,#ssDialog .mhHeading h2:before,#ssDialog .mhHeading h2:after{display:inline-block;content:"";vertical-align:middle;width:1.6em;height:1px;background:#a77536;margin:0 .55em}
+#ssDialog .mhHeading{padding:1.7dvh 0 .6dvh;color:#102f37;text-shadow:0 0 9px #fff8df,0 1px 3px #fff}
+#ssDialog .mhHeading h2{font-size:clamp(31px,5.2dvh,64px);font-weight:500;letter-spacing:.25em}
+#ssDialog .mhHeading time{font:14px var(--sans);font-variant-numeric:tabular-nums;letter-spacing:.09em}
+#ssDialog .mhPair{display:flex;width:min(100%,1380px);align-items:end;margin:auto auto 0;justify-content:center;gap:1vw;flex:1}
+#ssDialog .mhActor{display:flex;align-items:center;justify-content:flex-start;width:48%;gap:1vw;min-width:0}
+#ssDialog .mhActor:first-child{flex-direction:row-reverse}
+#ssDialog .mhPose{padding:0;width:min(24vw,max(178px,calc((100dvh - 361px)/2)));display:block;flex:none;position:relative}
+#ssDialog .mhFull{display:block;width:100%;aspect-ratio:1/2;overflow:hidden}
+#ssDialog .mhPose .mhFull{filter:drop-shadow(2px 8px 12px #143a4036);transition:transform .4s;mask-image:linear-gradient(#000 92%,#0009)}
+#ssDialog .mhPose:hover .mhFull{transform:translateY(-4px)}
+#ssDialog .mhVerse{flex:1;max-width:280px;position:relative;isolation:isolate;text-shadow:0 1px 4px white}
+#ssDialog .mhVerse:before{content:"";position:absolute;z-index:-1;inset:-20% -6%;background:radial-gradient(ellipse,#fff9eafc 12%,#fff8e8cf 48%,transparent 72%)}
+#ssDialog .mhName{width:100%;padding:0}
+#ssDialog .mhName strong{display:block;letter-spacing:.22em;text-indent:.22em;font-size:clamp(24px,2.55vw,40px);font-weight:600}
+#ssDialog .mhName small{display:block;font-size:15px;letter-spacing:.12em;margin-top:7px}
+#ssDialog .mhVerse p{margin:18px auto;padding:16px 0 0;border-top:1px solid #987537a6;max-width:13em;line-height:1.9;font-size:clamp(16px,1.3vw,20px)}
+#ssDialog .mhVerse button.vow,#ssDialog .mhDetail button.vow,#ssDialog.moonHall .mhSeal{border:3px double #ad894e;background:#fffae9ed;padding:7px 21px;border-radius:16px 3px;color:#663b25;letter-spacing:.1em}
+#ssDialog.moonHall button.mhSeal{background:#8b3529;color:#fff2c5;border-color:#ebc790;opacity:1;filter:none}
+#ssDialog .mhDock{width:100%;background:linear-gradient(#163c43f5,#0b2d35f9);color:#fff0ce;padding:12px 10px calc(5px + env(safe-area-inset-bottom));border-top:3px double #d9bc85}
+#ssDialog .mhDock [role=status]{font:14px/1.6 var(--sans);margin:5px auto 9px}
+#ssDialog .mhPull{display:grid;grid-template-columns:1fr 1fr;width:min(100%,480px);gap:14px;margin:0 auto 2px}
+#ssDialog .mhPull button,#ssDialog.moonHall button.chosen{border:3px double #b79356;background:linear-gradient(130deg,#fffae9,#efd4a0);color:#493320;font-size:19px;min-height:51px;border-radius:16px 3px;letter-spacing:.07em;box-shadow:0 4px 8px #07181620}
+#ssDialog .mhPull button.ink,#ssDialog.moonHall button.chosen{background:linear-gradient(135deg,#356964,#0d3840);color:#ffedc4;border-color:#dfbf83}
+#ssDialog.moonHall .mhPull button:enabled:hover{color:#9c351b;filter:brightness(1.06)}
+#ssDialog.moonHall .mhPull .ink:enabled:hover,#ssDialog.moonHall button.chosen:hover{color:white}
+#ssDialog .mhPull small{font:14px var(--sans);letter-spacing:0}
+#ssDialog .mhDock nav button+button,#ssDialog .mhTop button+button{position:relative}
+#ssDialog .mhDock nav button+button:before,#ssDialog .mhTop button+button:before{content:"";position:absolute;height:15px;top:50%;left:0;transform:translateY(-50%);border-left:1px solid #bf9c60}
+#ssDialog .mhMeters{display:flex;justify-content:center;width:min(100%,660px);margin:0 auto;gap:5%}
+#ssDialog .mhLine{flex:1;text-align:left;font-size:15px}
+#ssDialog .mhLine b{float:right;font:14px/1.7 var(--sans);font-variant-numeric:tabular-nums}
+#ssDialog .mhLine progress{display:block;width:100%;appearance:none;border:none;border-radius:20px;overflow:hidden;height:6px;margin:5px auto;background:#9985686e}
+#ssDialog .mhLine progress::-webkit-progress-bar{background:#a8987470}
+#ssDialog .mhLine progress::-webkit-progress-value{background:#e8bb70}
+#ssDialog .mhLine:last-child progress::-webkit-progress-value{background:#e88974}
+@media(min-width:880px) and (orientation:landscape){
+ #ssDialog[data-kind=stone] .mhScene{width:48%;justify-content:center;gap:6dvh;padding-bottom:6dvh}
+ #ssDialog[data-kind=stone] .mhDock{background:none;border:none;color:#2b443e}
+ #ssDialog[data-kind=stone] .mhDock nav button:hover,#ssDialog[data-kind=stone] .mhDock>button:hover{color:#863720}
+ #ssDialog[data-kind=stone] .mhStone{margin:0}
+ #ssDialog[data-kind=stone] .mhPull{width:min(85%,450px)}
+ #ssDialog.moonHall[data-kind=spring]:before{background:linear-gradient(#fff5dc55,#ffeed933 60%,#1d4742a8),url(./moon.png) 50% 61%/cover no-repeat}
+}
+#ssDialog .mhBook,#ssDialog .jadeGuide,#ssDialog .mhDetail{padding:20px clamp(12px,3vw,50px) 42px;width:min(100%,1280px);margin:auto}
+#ssDialog.moonHall nav:not(.mhTabs){flex-wrap:wrap}
+#ssDialog.moonHall button.chosen{font-size:16px;min-height:44px}
+#ssDialog .mhBook>nav{margin:10px auto;gap:4px}
+#ssDialog .mhBook .mhRanks{gap:0}
+#ssDialog .mhRanks button{padding-inline:10px;font-size:15px}
+#ssDialog .mhBook h3{letter-spacing:.2em;font-size:20px;margin:18px auto 8px}
+#ssDialog .mhBook p{margin:8px auto 14px}
+#ssDialog .mhGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(12px,1.65vw,24px);margin:16px auto}
+#ssDialog .mhGrid.memories{display:flex;justify-content:center;align-items:stretch;flex-wrap:wrap}
+#ssDialog .memories .mhCard{width:min(270px,46%)}
+#ssDialog .mhCard{--seal:#635e4e;--rim:#9b8a66;position:relative;display:flex;flex-direction:column;align-items:stretch;container-type:inline-size;min-width:0;background:linear-gradient(#fffbed,#fff3d6);border:1px solid var(--rim);box-shadow:0 5px 13px #6c512324,inset 0 0 0 3px #fff8ea,inset 0 0 0 4px var(--rim);padding:9px 9px 12px;transition:transform .24s;color:#31281b}
+#ssDialog .mhCard.SR{--seal:#205951;--rim:#649485}
+#ssDialog .mhCard.SSR{--seal:#703b59;--rim:#a76c85}
+#ssDialog .mhCard.UR{--seal:#8c421f;--rim:#b98438}
+#ssDialog .mhCard.limited{--seal:#973724;--rim:#dbb77e;background:linear-gradient(#173e45,#0a3036);color:#ffebbd;box-shadow:0 6px 18px #14272942,inset 0 0 0 3px #153a3a,inset 0 0 0 4px var(--rim)}
+#ssDialog .mhCard:enabled:hover{transform:translateY(-3px)}
+#ssDialog.moonHall .mhCard.limited:enabled:hover{color:#fff6db}
+#ssDialog .mhImage{width:100%;position:relative;display:block;background:linear-gradient(120deg,#ead5b1,#fff9ec);overflow:hidden;border-bottom:1px solid var(--rim)}
+#ssDialog .mhImage .ssFace,#ssDialog .mhImage .ssPainting{display:block;width:100%;border:none;border-radius:0;aspect-ratio:1}
+#ssDialog .mhImage .ssPainting{background-size:500% 400%;aspect-ratio:4/5}
+#ssDialog .mhImage em{position:absolute;right:4%;top:0;writing-mode:vertical-rl;letter-spacing:.13em;background:var(--seal);color:#fff3cb;font:500 14px/1.6 var(--serif);padding:6px 1px;border-bottom:2px solid #e2b873}
+#ssDialog .mhCard strong{margin:auto 0 4px;padding-top:9px;font-size:clamp(15px,8.75cqw,21px);line-height:1.55;text-wrap:balance;overflow-wrap:anywhere}
+#ssDialog .mhCard small{color:var(--seal);font:14px/1.45 var(--sans)}
+#ssDialog .mhCard.limited small{color:#fadfa4}
+#ssDialog .mhCard.limited .mhImage{background:linear-gradient(#fff8e033,#29505355),url(./moon.png) center/cover}
+#ssDialog .mhBlank{font:500 34px var(--serif);display:grid;place-items:center;color:transparent;width:100%;aspect-ratio:1/2;background:radial-gradient(circle,#fff7df9e,transparent 52%)}
+#ssDialog .mhBlank:before{content:"✿";position:absolute;color:#8e5234;font-size:clamp(30px,22cqw,70px);border-radius:50%;border:4px double #a67f48;line-height:1.42;width:1.42em;background:#fff7e5d9}
+#ssDialog .mhDetail{display:flex;align-items:center;justify-content:center;gap:5%;min-height:100%}
+#ssDialog .mhDetail>div+div{max-width:470px;text-align:left;line-height:1.85}
+#ssDialog .mhPresent{width:min(34vw,41dvh,360px);flex:none}
+#ssDialog .mhPresent:has(.limited){width:min(34vw,calc(50dvh - 105px),320px)}
+#ssDialog .mhPresent button{width:100%}
+#ssDialog .mhDetail p,#ssDialog .jadeGuide p{margin:12px auto;font-size:17px}
+#ssDialog .mhDetail small{color:#775332;font-size:14px}
+#ssDialog .mhDetail nav{margin-top:16px}
+#ssDialog .jadeGuide{max-width:690px;background:#fff8eae8}
+#ssDialog .jadeGuide h3{margin-top:22px}
+#ssDialog .mhCast{position:relative;display:grid;align-content:center;justify-items:center;height:100%;gap:25px}
+#ssDialog .mhCast button{border-bottom:1px solid #966734}
+#ssDialog .mhCast .plumLight{position:absolute;left:50%;top:40%;animation:mhRipple 1.35s both;pointer-events:none;border:1px solid #a57833;border-radius:100%;width:120px;height:80px;translate:-50% -50%}
+@keyframes mhRipple{from{scale:.3;opacity:.9}to{scale:4;opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+ #ssDialog .reveal .mhCard,#ssDialog .mhResults .mhCard{animation:mhTurn .6s both}
+ @keyframes mhTurn{from{opacity:0;transform:perspective(900px) rotateY(-40deg) translateY(12px)}}
+}
+@media(max-width:1040px){#ssDialog .mhGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:879px){
+ #ssDialog.moonHall[open]{--top:calc(100px + env(safe-area-inset-top))}
+ #ssDialog .mhTop{align-items:start;justify-content:space-between;padding:calc(4px + env(safe-area-inset-top)) 2vw 0;gap:0}
+ #ssDialog .mhBalance{min-height:44px}
+ #ssDialog .mhTop>div:last-child{margin:0}
+ #ssDialog .mhTop button{padding:6px 9px;font-size:15px}
+ #ssDialog .mhTabs{top:calc(52px + env(safe-area-inset-top));height:48px;gap:3px}
+ #ssDialog .mhTabs button{font-size:18px;padding-inline:24px}
+ #ssDialog .mhGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #ssDialog .mhPair{align-items:center;gap:0;padding:0 2%;background:linear-gradient(transparent 50%,#fffaeddf 81%,#fff6de)}
+ #ssDialog .mhPair .mhActor{width:50%;flex-direction:column;gap:0}
+ #ssDialog .mhPose{width:min(99%,max(105px,calc((100dvh - 520px)/2)));padding:0}
+ #ssDialog .mhVerse{padding:0 0 9px;width:100%}
+ #ssDialog .mhVerse:before,#ssDialog .mhVerse p{display:none}
+ #ssDialog .mhName strong{font-size:23px;line-height:1.3}
+ #ssDialog .mhName small{font-size:14px;letter-spacing:.03em;margin:0}
+ #ssDialog .mhVerse .mhName{margin-bottom:6px}
+ #ssDialog .mhHeading h2{font-size:29px}
+ #ssDialog .mhHeading{padding:8px 0 4px}
+ #ssDialog .mhVerse button.vow,#ssDialog .mhVerse button.mhSeal{padding:4px 12px;font-size:15px;letter-spacing:.04em}
+ #ssDialog .mhDock{padding-top:9px}
+ #ssDialog .mhLine,#ssDialog .mhLine b{font-size:14px}
+ #ssDialog .mhDock [role=status]{margin:2px 0 7px}
+ #ssDialog .mhStone{margin-top:4dvh}
+ #ssDialog .mhDetail{flex-direction:column;gap:18px}
+ #ssDialog .mhPresent,#ssDialog .mhPresent:has(.limited){width:min(65vw,260px)}
+ #ssDialog .mhPresent:has(.limited){max-width:185px}
+ #ssDialog .mhDetail>div+div{padding:0 8px}
+ #ssDialog .mhDetail>div+div h2,#ssDialog .mhDetail>div+div h3{text-align:center}
+}
+@media(max-width:600px){
+ #ssDialog .mhGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #ssDialog .mhBook{padding-top:14px}
+ #ssDialog .mhDock nav button{font-size:15px;padding:5px 10px}
+ #ssDialog .mhGrid.memories .mhCard{width:calc(50% - 6px)}
+ #ssDialog .mhPull button{font-size:18px;padding:4px}
+ #ssDialog .mhCard strong{font-size:15px}
+ #ssDialog .mhLine{font-size:13px}
+ #ssDialog .mhMeters{gap:4%}
+ #ssDialog .mhImage em{font-size:13px}
+ #ssDialog .mhDock nav{min-height:44px}
+}
+@media(max-width:360px){
+ #ssDialog .mhTop button,#ssDialog .mhRanks button{padding-inline:6px;font-size:14px}
+ #ssDialog .mhLine b{float:none;display:block}
+ #ssDialog .mhVerse button.vow{padding-inline:6px}
+}
+#ssDialog.moonHall .mhStone p{display:inline-block;padding:4px 10px;margin-top:8px;background:linear-gradient(90deg,transparent,#fff7e5ed 12% 88%,transparent);text-shadow:0 1px 2px #fff}
+#ssDialog.moonHall .mhVerse p{text-wrap:balance;line-break:strict}
+#ssDialog.moonHall .mhResults .mhGrid{max-width:1000px;margin:9px auto}
+#ssDialog .mhResults .mhCard{padding:7px 7px 9px}
+#ssDialog .mhResults .mhImage{height:clamp(106px,calc((100dvh - 480px)/2),220px);display:grid;place-items:center}
+#ssDialog .mhResults .mhImage>*:first-child{width:auto;max-width:100%;height:100%;max-height:inherit;min-height:0}
+#ssDialog .mhResults .mhImage{grid-template:100% / 100%}
+#ssDialog .mhResults .mhCard strong{margin:0;padding-top:4px;font-size:15px;line-height:1.4}
+#ssDialog .mhResults .mhImage em{font-size:12px}
+#ssDialog .mhResults{padding:12px 10px 10px}
+#ssDialog .mhResults p{margin:3px auto}
+#ssDialog .mhResults .mhGrid:has(>:only-child){display:flex;justify-content:center}
+#ssDialog .mhResults .mhGrid>:only-child{width:min(280px,82vw)}
+#ssDialog .mhResults .mhGrid>:only-child .mhImage{height:min(43dvh,350px)}
+#ssDialog .mhResults .mhImage :is(.ssFace,.ssPainting){max-height:100%;height:auto;width:100%;max-width:clamp(106px,calc((100dvh - 480px)/2),220px)}
+#ssDialog .mhResults .mhImage .ssPainting{max-width:clamp(85px,calc((100dvh - 480px)*.4),176px)}
+#ssDialog .mhResults .mhCard:only-child .mhImage :is(.ssFace,.ssPainting){max-width:100%}
+#ssDialog .mhGrid.memories .mhCard{max-width:max(170px,calc((100dvh - 292px)/2))}
+#ssDialog .mhCast .plumLight{opacity:.6;inset:50% auto auto 50%;background:radial-gradient(ellipse,#ffe1894a,transparent)}
+#ssDialog.moonHall .mhCard.limited .mhImage em{right:auto;left:0;top:0;font-size:13px}
+@media(max-width:600px){
+ #ssDialog .mhResults .mhGrid{gap:7px}
+ #ssDialog .mhResults .mhGrid>.mhCard:not(:only-child){display:grid;grid-template-columns:32% 1fr;grid-template-rows:1fr auto;align-items:center;gap:2px;height:clamp(103px,calc((100dvh - 290px)/5),136px)}
+ #ssDialog .mhResults .mhGrid>.mhCard:not(:only-child) .mhImage{grid-row:span 2;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;border:none;background:none}
+ #ssDialog .mhResults .mhCard:not(:only-child) .mhImage em{position:static;font-size:12px;line-height:1.4;writing-mode:horizontal-tb;padding:0 2px;letter-spacing:0;white-space:nowrap}
+ #ssDialog .mhResults .mhCard:not(:only-child) .mhImage .mhFull{height:calc(100% - 21px);max-width:100%;flex:none}
+ #ssDialog .mhResults .mhCard:not(:only-child) .mhImage :is(.ssFace,.ssPainting){width:100%;height:auto;flex:none}
+ #ssDialog .mhResults .mhCard:not(:only-child) strong{font-size:14px;line-height:1.35;margin:auto;padding:0}
+ #ssDialog .mhResults .mhCard:not(:only-child) small{font-size:13px;line-height:1.3;margin:auto}
+ #ssDialog .mhResults .mhCard:not(:only-child) small:empty{display:none}
+}
+#ssDialog .mhCard .ssGilt{--foil:#f6d698;--shine:#ffe6ae;--aura:#f3cc792e}
+#ssDialog .mhCard .ssGilt:before,#ssDialog .mhCard .moonArc{display:none}
+#ssDialog .mhResults .mhGrid{margin-block:6px}
+#ssDialog .mhResults .mhCard:not(:only-child) .mhImage .ssFace{height:auto;width:100%;max-width:clamp(106px,calc((100dvh - 480px)/2),220px)}
+#ssDialog .mhResults .mhCard:not(:only-child) .mhImage .ssPainting{height:auto;width:100%;max-width:clamp(85px,calc((100dvh - 480px)*.4),176px)}
+#ssDialog .mhResults .mhCard:only-child .mhImage :is(.ssFace,.ssPainting){height:auto;width:100%}
+@media(max-width:600px){
+ #ssDialog .mhResults .mhGrid>.mhCard:not(:only-child){height:clamp(103px,calc((100dvh - 304px)/5),136px)}
+ #ssDialog .mhResults .mhCard:not(:only-child) small{font-size:13px;text-wrap:balance}
+ #ssDialog .mhResults .mhCard:not(:only-child) .mhImage em{letter-spacing:0;font-size:12px;line-height:1.55}
+ #ssDialog .mhResults .mhCard.limited:not(:only-child) .mhImage em{writing-mode:vertical-rl;position:absolute;top:1px;left:0;line-height:1.1;letter-spacing:0}
+ #ssDialog .mhResults .mhCard.limited:not(:only-child) .mhImage{align-items:end}
+ #ssDialog .mhResults .mhCard.limited:not(:only-child) .mhImage .mhFull{width:calc(100% - 12px);height:auto}
+}
