@@ -1,4 +1,4 @@
-/* 湖畔告示與歸家小引 */
+/* 湖畔告示與遊戲入口 */
 #app .inkStart .lakeLeaf{display:contents}
 html body #app .inkStart .stack :is(#reborn,#cont){font:600 var(--fs-h)/1.5 var(--serif)!important;letter-spacing:.18em}
 #app .inkStart .stack #cont small{font:400 var(--fs-s)/1.5 var(--sans)!important}
@@ -7,27 +7,25 @@ html body #app .inkStart .stack :is(#reborn,#cont){font:600 var(--fs-h)/1.5 var(
 #app .lakeNews>h2:before,#app .lakeNews>h2:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,currentColor)}
 #app .lakeNews>h2:after{transform:rotate(180deg)}
 #app .newsCards{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(154px,calc(var(--fs-xs)*9.45))),1fr))}
-html body #app .inkStart .lakeNews :is(#weeklyFair,.festivalGate,#familyGate){
+html body #app .inkStart :is(.lakeNews,.row2) :is(#weeklyFair,.festivalGate,#familyGate){
  position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:start;
  min-height:78px;height:auto;margin:0;width:100%;border:1px solid #bf9d64;border-radius:5px;box-shadow:inset 0 0 0 3px #ffedb927,0 3px 9px #061e251f;
  padding:6px 10px;gap:1px;overflow:hidden;box-sizing:border-box;text-align:left;text-shadow:0 1px 3px #091b23;color:#fff4d9
 }
-html body #app .inkStart .lakeNews button:is(#weeklyFair,.festivalGate,#familyGate)>strong{font:600 var(--fs-h)/1.32 var(--serif)!important;letter-spacing:.08em;color:#fff6df}
-html body #app .inkStart .lakeNews button:is(#weeklyFair,.festivalGate,#familyGate)>:is(small,span){
+html body #app .inkStart :is(.lakeNews,.row2) button:is(#weeklyFair,.festivalGate,#familyGate)>strong{font:600 var(--fs-h)/1.32 var(--serif)!important;letter-spacing:.08em;color:#fff6df}
+html body #app .inkStart :is(.lakeNews,.row2) button:is(#weeklyFair,.festivalGate,#familyGate)>:is(small,span){
  font:400 var(--fs-xs)/1.36 var(--sans)!important;color:#f7da9f;letter-spacing:.025em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere
 }
 html body #app .inkStart .lakeNews :is(#weeklyFair,.festivalGate)>span{letter-spacing:0;color:#fff3d9}
 #app .inkStart .lakeNews #weeklyFair:before{width:62%}
 #app .inkStart .lakeNews #weeklyFair:after{background:linear-gradient(90deg,#113831 38%,#133833eb 48%,#14333318 80%)}
-#app .inkStart .lakeNews .familyRoll .inkBand{position:absolute;inset:0 0 0 auto;width:64%;height:100%;aspect-ratio:auto;transform:none}
+#app .inkStart :is(.lakeNews,.row2) .familyRoll .inkBand{position:absolute;inset:0 0 0 auto;width:64%;height:100%;aspect-ratio:auto;transform:none}
 #app .inkStart .lakeNews .festivalGate{background:#632937}
 #app .inkStart .lakeNews .festivalGate:after{background:linear-gradient(90deg,#652530 38%,#672839df 48%,#62212e35 84%)}
-#app .lakeNews .homeSlip{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;margin-top:3px}
-#app .lakeNews .homeSlip h2{writing-mode:vertical-rl;font-size:var(--fs-s);letter-spacing:.2em;border-inline:1px solid;padding:5px 0}
-html body #app .inkStart .lakeNews #familyGate{min-height:55px;padding:6px 12px;opacity:1}
-html body #app .inkStart .lakeNews #familyGate strong{font-size:var(--fs-name)!important}
-#app .inkStart .lakeNews #familyGate:after{background:linear-gradient(90deg,#193536 36%,#193536bd 60%,transparent)}
-#app .inkStart .lakeNews #familyGate small{max-width:85%;white-space:normal}
+html body #app .inkStart .row2 #familyGate{min-height:54px;padding:5px 14px;opacity:1}
+html body #app .inkStart .row2 #familyGate strong{font-size:var(--fs-name)!important}
+#app .inkStart .row2 #familyGate:after{background:linear-gradient(90deg,#193536 36%,#193536bd 60%,transparent)}
+#app .inkStart .row2 #familyGate small{max-width:85%;white-space:normal}
 #app .lakeNews button:enabled:hover,#app .lakeNews button:focus-visible{outline:2px solid var(--accentInk);outline-offset:2px}
 html:not(.dk) #app .inkStart .lakeNews .newsCards button:after{background:linear-gradient(90deg,#0d302e 39%,#0d302ec9 59%,transparent 93%)}
 html:not(.dk) #app .inkStart .lakeNews .newsCards .festivalGate:after{background:linear-gradient(90deg,#642632 39%,#642632cd 60%,transparent 94%)}
@@ -37,7 +35,7 @@ html.dk #app .inkStart .lakeLeaf{
 html.dk #app .inkStart .lakeLeaf .hero{min-height:0;padding:0;flex:none;align-self:center;gap:24px}
 html.dk #app .inkStart .lakeLeaf .title{font-size:clamp(82px,11.7vh,126px)!important;line-height:1.04}
 html.dk #app .inkStart .lakeNews{width:clamp(280px,23vw,320px);margin:0;align-self:flex-end;gap:11px;--accentInk:#f5d698}
-html.dk #app .inkStart .lakeNews>h2,html.dk #app .homeSlip h2{text-shadow:0 1px 5px #081e21,0 0 3px #081e21}
+html.dk #app .inkStart .lakeNews>h2{text-shadow:0 1px 5px #081e21,0 0 3px #081e21}
 html.dk #app .newsCards{grid-template-columns:minmax(0,1fr);gap:12px}
 html.dk body #app .inkStart .lakeNews .newsCards button{padding-inline:16px}
 html.dk #app .inkStart .stack{gap:clamp(12px,2vh,24px)}
@@ -75,3 +73,5 @@ html body #app .inkStart .lakeNews .newsCards .festivalGate>b{background:#762331
 #familyGate .gateLock{display:inline-block;position:relative;vertical-align:baseline;width:.8em;height:.6em;border:1.3px solid currentColor;border-radius:2px;margin-right:.46em}
 #familyGate .gateLock:before{content:"";position:absolute;bottom:100%;left:13%;right:13%;height:85%;border:1.3px solid currentColor;border-bottom:0;border-radius:1em 1em 0 0}
 #fslLogin .moon .loginBack{position:absolute;inset:6px auto auto 6px;width:auto;min-height:44px;padding:0 9px;margin:0;font:500 15px/1.4 var(--sans);background:#153536bb;color:#fff3ce;border:1px solid #edd8ac88}
+#app .inkStart .row2 #familyGate:is(:hover,:focus-visible){outline:2px solid var(--brass);outline-offset:2px}
+html body #app .inkStart .stack .row2 :is(#cont,#reborn){min-height:58px}

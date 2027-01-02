@@ -3338,9 +3338,9 @@ html:not(.lt) #familyHall{
    const cover=home.closest('.inkStart'),hero=cover.querySelector('.hero')
    const leaf=document.createElement('div'),board=document.createElement('section')
    leaf.className='lakeLeaf';hero.before(leaf);leaf.append(hero)
-   board.className='lakeNews';board.setAttribute('aria-label','人間新訊與歸家')
-   board.innerHTML='<h2>人間新訊</h2><div class="newsCards"></div><div class="homeSlip"><h2>歸家</h2></div>'
-   board.querySelector('.homeSlip').append(b)
+   board.className='lakeNews';board.setAttribute('aria-label','人間新訊')
+   board.innerHTML='<h2>人間新訊</h2><div class="newsCards"></div>'
+   cover.querySelector('.stack > .row2').append(b)
    leaf.append(board);arrangeNews()
    const anchor=document.createElement('span')
    board.querySelector('.newsCards').append(anchor)
