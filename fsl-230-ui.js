@@ -6509,9 +6509,9 @@ function openSeason(done){
    }).join('')}</div>
    <div class="sprVoice">${focus.quote}</div>
    <details><summary>${focus.name} · ${focus.loc}　閱小傳</summary>${focus.bio}<br>子女血脈 · ${focus.gene}（${focus.effect}）</details>
-   <div class="sprPity">${d.wish?'願繫'+F.all[index(d.wish)].name:wish?'許願 · '+F.all[index(wish)].name:'輕觸立繪許願'}<span>距限定至多 ${30-(d.since||0)} 籤</span></div>
-   <div class="sprMeter"><i style="width:${100*(d.since||0)/30}%"></i></div>
-   <div class="sprHint">${d.missed?'下位限定必應願':'限定應願機會 50%'} · 已積 ${d.since||0}／30 籤</div>
+   <div class="sprPity">${d.wish?'願繫'+F.all[index(d.wish)].name:wish?'許願 · '+F.all[index(wish)].name:'輕觸立繪許願'}<span>距限定至多 ${50-(d.since||0)} 籤</span></div>
+   <div class="sprMeter"><i style="width:${100*(d.since||0)/50}%"></i></div>
+   <div class="sprHint">${d.missed?'下位限定必應願':'限定應願機會 50%'} · 已積 ${d.since||0}／50 籤</div>
    ${ready?'<div class="sprActions">'+btn('1','求一籤 · 5 點')+btn('10','求十籤 · 45 點')+'</div>':s?.pending?.length?'請先處理眼前事件。':'開始或接續人生後，可在三生石求籤。'}`
   }else if(mode==='book'){
    html='<h3>四季圖鑑 · 再續前緣</h3><p>每世免費續緣一人。十八歲後，循舊地相逢，情分從初識寫起。</p>'
@@ -6520,7 +6520,7 @@ function openSeason(done){
     return '<div>'+seasonCard(+i)+'<p>'+z.loc+'</p>'+(here?M(F.info(s,+i)):!ready?'待此生安定再邀':s.destiny?.recalled!=null?'此生已續緣':btn('invite'+i,confirmId===+i?'確認今生邀約':'再續前緣'))+'</div>'
    }).join('')+'</div>'
    if(!Object.keys(d.owned||{}).length)html+='<p>尚無收藏。限定入籤，即入此冊。</p>'
-   if(!a)html+='<p>四季休籤 · 已積 '+(d.since||0)+'／30 籤'+(d.wish?' · 下期承願（'+(d.wish==='m'?'男':'女')+'）':'')+(d.missed?' · 下位限定必應願':'')+'</p>'
+   if(!a)html+='<p>四季休籤 · 已積 '+(d.since||0)+'／50 籤'+(d.wish?' · 下期承願（'+(d.wish==='m'?'男':'女')+'）':'')+(d.missed?' · 下位限定必應願':'')+'</p>'
   }else{
    const hits=d.last.filter(r=>F.all[r.card-60]?.art)
    html=(hits.length?'<div class="sprBloom">'+hits.map(r=>{
@@ -6534,7 +6534,7 @@ function openSeason(done){
   el.innerHTML=`<header>${btn('exit','‹ 返回')}<b>${mode==='pool'?a.name:'四季緣'}</b><span>${m.pts} 點</span></header><section>${html}
   <div role="status">${M(note)}</div>
   <nav>${mode!=='pool'&&a?btn('pool','回到許願'):''}${mode!=='book'?btn('book','四季圖鑑'):''}${d.last?.length&&mode!=='last'?btn('last','上回籤錄'):''}</nav>
-  <details><summary>籤例 · 機率與跨季保底</summary>每季前兩月開放，第三月休籤。限定基礎合計 0.5%，男女各 0.25%。至多 30 籤得一位限定，應願機會各半。若未應願，下位限定必應願，最遲 60 籤。提前遇見亦同。<p>落籤即鎖定心願。遇限定重新計數，應願後可另許。十連依序沿用本次心願。未竟之願依性別、籤數與保底一併承至下期。</p>其餘按常駐籤例抽取，保底另計。重複返 3 點。限定初得即入今生，永久留藏。每世可另邀一位未入今生的收藏人物。</details></section>`
+  <details><summary>籤例 · 機率與跨季保底</summary>每季前兩月開放，第三月休籤。限定基礎合計 0.5%，男女各 0.25%。小保底至多 50 籤得一位限定，50% 機會應願。若未應願，下位限定必應願，提前遇見亦同。大保底至多 100 籤，從零開始全用十連，最多花 450 輪迴點。<p>落籤即鎖定心願。遇限定重新計數，應願後可另許。十連依序沿用本次心願。未竟之願依性別、籤數與保底一併承至下期。</p>其餘按常駐籤例抽取，保底另計。重複返 3 點。限定初得即入今生，永久留藏。每世可另邀一位未入今生的收藏人物。</details></section>`
   el.scrollTop=0
  }
  function tick(){
@@ -6889,9 +6889,12 @@ window.rollUpdate={v:"v2.4.12",d:"百貨相通",t:"雁字往來",s:[
 const lettersEdition=window.rollUpdate;
 window.rollUpdate={v:"v2.4.13",d:"百貨相通",t:"塵世銘碑",s:[["碑上留名",["走完一生後，可用當世角色的姓名刻碑。從前以雅號留下的成績仍在，旁邊會標明「舊碑」。"]],["循碑訪友",["想邀讀碑人登門，可在留名時勾選「附上宅邸」。客人可入正堂看家主小像與家訓，也可到珍寶閣賞玩。若想清靜，在好友名帖開啟請勿打擾即可暫閉宅門。"]],["浮生攻略",["封面上的遊戲介紹與攻略已合為一冊。初次遊玩可先看開局三步，遇到疑問也能輸入關鍵字查找。"]]]};
 const UPD = [
+ {v:"v342",d:"2027/01/03",t:"四季緣・一願跨春秋",s:[
+ ["五十籤遇緣，百籤遂願",["四季緣小保底由 30 籤調整為 50 籤，大保底由 60 籤調整為 100 籤。限定基礎機率仍為 0.5%，男女各 0.25%。抽得限定時有 50% 機會應願，若未如願，下一位限定必是心願人物。提前抽得亦同。","從零起籤，十連每回 45 點，至多十回、共 450 輪迴點便可遂願。"]],
+ ["舊願仍在",["已積籤數原數保留。未竟心願、籤數與下位必應願的進度，皆可帶往下期。常駐三生石籤例不變。"]]]},
  {v:"v341",d:"2027/01/02",t:"三生石・春水有信",s:[
  ["春來兩封信",["冰河初解，沈知澗在驛站碼頭量水。梅梢帶雪，江照棠在琴棋書畫齋繪花。一月與二月，來三生石「四季緣」許一心願，聽他們說一段故鄉的故事。","本期至台灣時間二月二十八日夜盡。每季前兩個月開籤，末月休池。"]],
- ["一願相承",["一籤五點，十籤四十五點。限定合計 0.5%，各 0.25%。至多三十籤遇一位，若非所願，下位限定必應願。未竟心願與籤數留至下期，常駐籤另計。"]],
+ ["一願相承",["一籤五點，十籤四十五點。限定合計 0.5%，各 0.25%。當期初版至多三十籤遇一位（現行籤例見 v342），若非所願，下位限定必應願。未竟心願與籤數留至下期，常駐籤另計。"]],
  ["再續前緣",["限定人物永存圖鑑與莊園家譜。每世可免費邀一位已收藏的故人重逢。舊日情分從頭寫起，做知己，或攜手成家，皆由此生。"]]]},
 
  {v:"v335",d:"2027/01/02",t:"庭院有新意・童房與書齋",s:[
