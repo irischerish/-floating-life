@@ -3356,7 +3356,7 @@ html:not(.lt) #familyHall{
    board.className='lakeNews';board.setAttribute('aria-label','人間新訊')
    board.innerHTML='<h2>人間新訊</h2><div class="newsCards"></div>'
    cover.querySelector('.stack > .row2').append(b)
-   leaf.append(board);arrangeNews()
+   leaf.append(board);window.seasonNews?.();arrangeNews()
    const anchor=document.createElement('span')
    board.querySelector('.newsCards').append(anchor)
    weeklyNotice(anchor);announcement(anchor);anchor.remove()

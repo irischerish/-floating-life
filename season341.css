@@ -1,0 +1,49 @@
+html body #app .inkStart #springGate{display:grid;text-align:left;align-content:center;min-height:66px;border:1px solid #ccad75;border-radius:5px;padding:6px 16px;width:100%;background:linear-gradient(105deg,#163d3a 33%,transparent 68%),var(--spring) right 7% top/44% auto no-repeat,linear-gradient(120deg,#346463,#e6c9aa);color:#ffefd1;box-shadow:0 3px 8px #182c313d}
+#springGate strong{font:600 18px/1.5 var(--serif);letter-spacing:.06em}
+#springGate time,#springBook time{font:14px/1.5 sans-serif;font-variant-numeric:tabular-nums}
+#springBook{margin:auto;padding:0;width:min(96vw,512px);max-width:96vw;max-height:96dvh;overflow:auto;background:radial-gradient(ellipse at 100% 32%,#f6d6c4,transparent 52%),linear-gradient(141deg,#c0d9cf,#fff6e2 47%,#f3e3c4);color:#38291f;border:1px solid #c7a16b;border-radius:6px;box-shadow:0 16px 60px #1119;font:16px/1.65 var(--serif);text-align:center}
+#springBook::backdrop{background:#091d20ba}
+#springBook *{box-sizing:border-box}
+#springBook button,#springBook summary{cursor:pointer;border:none;border-radius:0;box-shadow:none;background:none;font:600 16px/1.4 var(--serif);color:#70422f;min-height:44px;padding:6px 10px}
+#springBook header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:#183e3c;color:#ffebbf;border-bottom:3px double #dfb874;padding:4px 0}
+#springBook header button{color:inherit}
+#springBook header b{font:600 24px/1.4 var(--serif);letter-spacing:.14em}
+#springBook header span{font:14px sans-serif}
+#springBook section{padding:10px 4% 14px}
+#springBook .sprDates,#springBook .sprHint{font:14px/1.65 sans-serif;color:#514237}
+#springBook .sprDuo,#springBook .sprGrid,#springBook .sprActions{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0}
+#springBook .sprDuo button{position:relative;height:clamp(213px,33dvh,315px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 12px;color:#fff0cf;background:linear-gradient(0deg,#103633 2%,#173935ee 16%,transparent 41%),var(--art) var(--side) 4px/200% auto no-repeat,radial-gradient(circle at 50% 32%,#fff9db 29%,transparent 29.6%),linear-gradient(147deg,#97bdb0,#fff2da 63%,#719996);border:1px solid #8a7045;outline:1px solid #f4d597;outline-offset:-5px;border-radius:48% 48% 4px 4px/24% 24% 4px 4px;box-shadow:0 4px 9px #37251938}
+#springBook .sprDuo button+button{background-color:#f0bea5;background-blend-mode:normal,normal,normal,luminosity}
+#springBook .sprDuo button[aria-pressed=true]{box-shadow:0 0 0 3px #ac452b,0 0 16px #edbd52}
+#springBook .sprDuo span{position:absolute;top:27%;right:8px;writing-mode:vertical-rl;background:#8e3225;color:#fff2ce;border:1px solid #ffdca4;padding:5px 2px;font-size:14px;letter-spacing:.14em}
+#springBook .sprDuo strong{font:600 23px/1.45 var(--serif);letter-spacing:.15em;text-shadow:0 1px 4px #101d1b}
+#springBook .sprDuo small{color:inherit;font-size:14px}
+#springBook .sprVoice{font-size:16px;color:#214e49;margin-top:16px}
+#springBook details{font-size:15px;text-align:left}
+#springBook summary{text-align:center;font-size:15px;line-height:32px}
+#springBook .sprPity{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #bb9557;padding:12px 0 6px;font-weight:600}
+#springBook .sprPity span{font:14px sans-serif}
+#springBook .sprMeter{background:#d7c6a7;height:7px;border-radius:8px;overflow:hidden;margin-bottom:5px}
+#springBook .sprMeter i{display:block;height:100%;background:#2c665e}
+#springBook .sprActions button,#springBook .sprGrid button{background:#225651;color:#fff0c9;border:3px double #e5c188;min-height:50px;border-radius:4px;font-size:17px}
+#springBook .sprActions button+button{background:#8c372a}
+#springBook nav{display:flex;justify-content:center;gap:10px;border-block:1px solid #c29c604d}
+#springBook [role=status]{color:#982d20}
+#springBook .sprOrd{width:80%;margin:0 auto 6px}
+#springBook .sprGrid p{margin:3px 0;font-size:14px}
+#springBook .sprOrd>*{width:100%;display:block;aspect-ratio:1}
+#springBook .sprCard{background:#234c49;border:4px double #ddbb7d;color:#fff1ce}
+#springBook .sprCard .ssInk{display:flex;justify-content:space-around;padding:5px}
+#springBook .sprCard .ssFace{background-color:#f9e2bf!important;aspect-ratio:4/5}
+#ssDialog.plum .ssLinks{flex-wrap:wrap;gap:4px!important}
+#ssDialog.plum .ssLinks button{padding-inline:6px!important}
+@media(prefers-reduced-motion:no-preference){
+ #springBook .sprReveal>div{animation:sprUnfold .66s var(--delay) both}
+ @keyframes sprUnfold{from{opacity:0;transform:translateY(15px) scale(.87);filter:brightness(1.8)}}
+}
+#springBook .sprBloom{color:#fff2cf;background:radial-gradient(ellipse at top,#407369,#153633);padding:16px 8px;border:4px double #d1b073;margin-top:8px}
+#springBook .sprBloom strong{font:600 21px/2 var(--serif);letter-spacing:.1em}
+@media(prefers-reduced-motion:no-preference){
+ #springBook .sprBloom{animation:sprSilk .9s ease-out both}
+ @keyframes sprSilk{from{clip-path:inset(0 50%);filter:brightness(2)}to{clip-path:inset(0)}}
+}

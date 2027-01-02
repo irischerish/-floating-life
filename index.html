@@ -6375,7 +6375,7 @@ if(boundReg(n))return;
 			(n.spouse = begin331(n,i)),
  personYear(i,n.year,"與"+n.name+"結為夫妻。"),
 (/^redeem/.test(t)&&(i.regCode=2)),
- (i.starId!=null&&n.destiny?.stars?.[i.starId]&&(n.destiny.stars[i.starId].closed="已議親",i.blood=[fate.people[i.starId].gene],n.net=(n.net||[]).filter(z=>z.starId!==i.starId))),
+ (i.starId!=null&&n.destiny?.stars?.[i.starId]&&(n.destiny.stars[i.starId].closed="已議親",i.blood=[fate.all[i.starId].gene],n.net=(n.net||[]).filter(z=>z.starId!==i.starId))),
 			(n.widowed = !1),
 			(n.divorced = !1),
 			(n.fling = null),
@@ -58630,7 +58630,7 @@ function Ci(e) {
 	Bi.use(yO).use(kO);
 	function Bi(...e) {
  if(nfPeople[e[0]?.rel])return nfPeople[e[0].rel][0];
-		if(e[0]?.starId!=null)return fate.people[e[0].starId].job;return (Bi._f || fM).apply(this, e);
+		if(e[0]?.starId!=null)return fate.all[e[0].starId].job;return (Bi._f || fM).apply(this, e);
 	}
 	// 身分、初遇年齡範圍、開場白。年齡以相識年為準，之後由 Xn 逐年推算。
 const innPeople=new Map([
@@ -245448,6 +245448,69 @@ if(entryBan(...e))return {ok:false,why:entryBan(...e)};
 	}
 const fate=(()=>{
 const talents=[["SR","聰穎","6 至 15 歲，每年學識＋2。","十年最多＋20，與是否入學無關。"],["R","早慧","滿 3 歲時，學識＋4、謀略＋2。","一生一次。"],["R","手巧","每年第一次靠練習提升才藝，額外＋1。","只算主動練習，排除裝備。"],["R","好動","每年首次完成強身或習武行動，體魄＋1。","切磋落敗也算。"],["R","好問","每年首次讀書識字、請教或教養子女，學識＋1。"],["SR","耳聰目明","同年學識與才藝均有練習紀錄，歲末謀略＋2。"],["SR","厚積薄發","16 至 25 歲，每年學識、謀略、才藝、體魄中最低者＋2。"],["SSR","舉一反三","每年首次四藝練習提升至少 2 點時，學識與謀略、才藝與體魄互補，另一項＋2。"],["SSR","大器晚成","30 至 49 歲，每年首次四藝練習時額外獲得相同成長，最多＋3。"],["UR","過目不忘","記下每年首次學識練習的成長，歲末再得一次，最多＋5。"],["R","懶散","滿 6 歲後，全年行動不超過三次，心情＋1、康健＋2，超過則心情－1。"],["R","嘴甜","每年首次寄信附禮，對方好感額外＋2。"],["R","認生","結交新朋友時好感－3，首次寫信給該人時好感＋6。"],["R","愛漂亮","每年首次換上行囊中的衣裳，心情＋1。"],["SR","倔強","每年首次行動淨支出後反省得失，謀略＋1。"],["SR","知足","歲末現銀 0 至 20 兩，心情＋1、福緣＋1。福緣一生最多＋8。"],["SR","好勝","每年首次比武、狩獵或參加師門修行，體魄＋1。"],["SR","心軟","每年首次行動助人或施捨，品德＋2、心情＋1。"],["SSR","豁達","每年首次心情由非負跌至負值時，改為平靜。"],["UR","逆水行舟","歲末康健不足 40，體魄＋3，心情至少回到平靜。"],["R","好胃口","每年首次休息時，康健額外＋2。"],["R","耐寒","歲末仍帶病，康健＋3。不消除病症。"],["R","安眠","每年首次主動休息時若仍心情低落，回復 1 點心情。"],["SR","筋骨強健","獲得時根骨＋10、康健＋5，每世一次。"],["SR","出落","滿 12、15、18 歲，容貌各＋3。"],["SR","藥到病除","每年首次求醫問藥，康健額外＋5。"],["SR","皮實","每年首次單次扣除至少 4 康健時減傷一半，最多減免 6 點。"],["SSR","歲寒松柏","50 歲起每年體魄＋1。"],["SSR","玉骨冰肌","獲得時容貌至少 80，每年首次扣減容貌時少扣 2 點。"],["UR","逢凶化吉","首次因一般康健扣減致命，保留 10 點康健、心情－2。無法抵擋直接死亡事件。"],["R","節儉","歲末現銀未滿 20 兩，省下 2 兩。"],["R","眼尖","每年首次做工、小買賣或賣貨有淨收入，額外＋2 兩。"],["R","精打細算","每年首次單次行動淨支出達 10 兩，取回 2 兩。"],["SR","熟能生巧","每年首次做工或完成本業行動，現職進境＋1，升職條件照舊。"],["SR","生財有道","每年首次小買賣獲利，額外獲淨利兩成，捨去小數，上限 8 兩。"],["SR","惜物","每年首次才藝練習有成，用邊角料換得 2 兩。"],["SR","東山再起","每年首次小買賣虧損，取回淨損四分之一，捨去小數，上限 6 兩。"],["SSR","門庭若市","歲末每間自有鋪面＋4 兩，合計上限 20 兩。"],["SSR","良禽擇木","每個職業首次過年時進境＋2，心情＋1。同職不重發。"],["UR","白手起家","年滿 16 歲且有職業，首次過年得 30 兩本錢。"],["R","念家","每年首次走訪親友或向長輩問安，在世父母好感各＋3。"],["R","筆下有情","每年首封自付信資的家書免 3 兩，附禮費照付。"],["R","長情","每年替交情最疏的在世朋友增加 3 點好感。"],["SR","好客","每年首次結交友人、走訪或設宴，名望＋2。"],["SR","患難知己","每年首次走訪或求醫後心情＋1。"],["SR","琴瑟和鳴","每年首次陪伴配偶、促膝長談或共度專屬事件，夫妻情分＋3、心情＋1。"],["SR","循循善誘","每年首次教養子女，一名在家的適齡孩子資質＋1，每名最多＋5。"],["SSR","桃李滿門","每年首次教養子女，自己名望＋2。"],["SSR","家學淵源","子女五歲這一年，若你任一四藝達 70，歲末孩子資質＋4。"],["UR","一家之主","歲末負債且有好感 80 以上的成年近親在世，獲援助填補欠款，最多 80 兩，一世一次。"],["R","臨場不亂","每年首次行動後若心情低落，回復 1 點心情。"],["R","勤記","每年首次練習學識成功，謀略＋1。"],["R","辨草","每年首次採藥、求醫或醫事行動，康健＋2。"],["SR","抽絲剝繭","每年首次練習謀略有成，學識＋1。"],["SR","仁心","每年首次問診或求醫行動，品德＋2。"],["SR","識人","每年首次結識新朋友，知其性情並多得 3 點好感。"],["SR","借力打力","每年首次練習體魄有成，康健＋2。"],["SSR","劍心通明","每年首次比武、狩獵或師門修行，謀略＋2。"],["SSR","鐵面無私","歲末品德達 80，名望＋2。"],["UR","一念清明","歲末若心情為負，回到平靜。"]],people=[{"name":"陌上人如玉，公子世無雙","place":"lib","loc":"書院藏書樓","job":"書坊少東","intro":"書架間掉出一張殘頁，末行赫然寫著「新娘翻牆跑了」。一隻沾了墨的手慌忙來拾。","a":"替他藏好殘稿","b":"問新娘跑去哪兒","title":"空白的末頁","past":"他遞來兩本結局。一冊寫女主角高中，一冊卻讓她回鄉開了間小書坊。","c":"再添一頁，讓她自己選","d":"和他試刻第一塊書版","finish":"你們的名字並排刻在版角。","vow":"「若你願意，餘下的頁數，我們合寫。」","line1":"替你磨了墨，倒忘了自己那篇文章。","line2":"今日讀到一個好句子，方才念給小貓聽，牠不懂。還是念給你罷。","homeTitle":"無名的暢銷書","home":"書坊催著再版，條件是刪去扉頁上母親的名字。","e":"替他另尋刻工","f":"把母親的名字刻在書脊","end":"第一本新書寄給了母親，回信裡夾著一朵乾桂花。","tr":"聰慧","rank":"SR","gene":"書香","effect":"資質＋6","quote":"「這一頁留著。你若不喜歡結局，便由你來寫。」","chat":"這一頁留著。你若不喜歡結局，便由你來寫。","bio":"家裡靠刻印科舉範文為生，他卻把自己的話本署了女名，因為全城只有母親肯讀他的初稿。"},{"name":"銀鞍照白馬，颯沓如流星","place":"dojo","loc":"武館演武場","job":"騎都尉","intro":"他在替一個小徒弟綁護腕，身後十步外的箭靶，三箭穿在同一個孔裡。","a":"請教那一箭","b":"替孩子扶靶架","title":"未寄的軍餉","past":"他展開一張皺巴巴的名冊。有戶人家搬了三回，他怕最後一袋撫銀再也送不到。","c":"一起挨戶查訪","d":"陪他重畫村圖","finish":"最後一盞燈下，有人認出了那枚舊腰牌。","vow":"「這次回來沒有軍令。我想求一個家。」","line1":"刀留在院外了。今夜我只聽你說。","line2":"風向變了。早些睡，明日要下雨，我去收衣裳。","homeTitle":"雪夜歸騎","home":"舊部邀他連夜出關練兵。他已備妥馬鞍，卻坐在門前等你醒。","e":"一同送行到城外","f":"請他先留下家書","end":"馬蹄聲遠去前，他第一次回頭喊了歸期。","tr":"剛毅","rank":"SSR","gene":"將門","effect":"資質至少 80","quote":"「這次回京，沒有軍令。是我自己想回來。」","chat":"這次回京，沒有軍令。是我自己想回來。","bio":"父親守城失利，他從運糧小卒做起。如今領著一隊輕騎，仍記得每個沒回來的同袍欠了多少軍餉。"},{"name":"月落琴聲歇，微茫見故人","place":"arts","loc":"琴棋書畫齋","job":"琴師","intro":"眾人都盯著琴師的臉。你卻聽見最後一段少了一音。他忽然按住了弦。","a":"輕哼缺失的那一音","b":"遞上斷弦","title":"殘譜背面","past":"舊譜上的名字遭人刮去。他對著燈照了許久，紙背竟還壓著淺淺的筆痕。","c":"拓下字跡","d":"請他閉眼彈回憶裡的曲子","finish":"他喚了一聲「娘」。那是母親落款的小名。","vow":"「滿座聽客，我只想等你開口。」","line1":"今天不接客。這支小調，連曲名都只給你聽。","line2":"我剛才彈錯了。噓，留著吧，你一聽錯音就肯抬頭看我了。","homeTitle":"故人曲","home":"宮中來人重金求譜，卻堅持把作者寫成宮廷樂正。","e":"讓他署上母親的名字","f":"只在家裡彈","end":"他收好了銀票的封套，裡面只裝著那張寫了名字的紙。","tr":"風流","rank":"UR","gene":"天人","effect":"容貌至少 90","quote":"「滿座都在看我。你倒好，聽出我漏了一個音。」","chat":"滿座都在看我。你倒好，聽出我漏了一個音。","bio":"寄養在江南琴師家，靠一曲殘譜名滿京城。人人爭看他的臉，他卻想查清曲譜上被人刮去的作曲者姓名。"},{"name":"袖中藏山海，眉間一點春","place":"tea","loc":"茶樓酒肆","job":"戶部侍郎","intro":"玄衣公子借來掌櫃的帳冊，算出了三條押糧船的去向。茶早涼了，他一口也沒喝。","a":"指出多付的船錢","b":"替他換盞熱茶","title":"兩條退路","past":"一封匿名信牽出漕糧舊案。他替你備好兩條離京的路，連沿途客棧都訂好了。","c":"退回路引，自己決定","d":"坐下陪他核帳","finish":"他第一次把筆交給你，等你畫出第三條路。","vow":"「今日沒有替你做主。這封聘書，請你親自答覆。」","line1":"有人送了三千兩。我沒收。倒想知道，他為何覺得三千兩就夠了。","line2":"今日沒備車，也沒訂席。想去哪裡？我陪你走。","homeTitle":"一盤殘棋","home":"夜深了，棋盤旁兩盞茶俱已涼透。「若有一日，我做了你不能原諒的事，你會走嗎？」","e":"請他先說實話","f":"把白子放回他掌心","end":"他攤開了翻案的證詞。紙上最後一個名字，是他的恩師。","tr":"沉穩","rank":"UR","gene":"慧極","effect":"資質至少 90","quote":"「今日沒備車，也沒訂席。想去哪裡？我陪你走。」","chat":"今日沒備車，也沒訂席。想去哪裡？我陪你走。","bio":"母親掌船行，父親因漕糧案罷官。他靠一本舊帳翻案，也因此年少得勢。朝堂上最難應付的是他那句「不急」。"},{"name":"一帆江上月，長笑過千山","place":"post","loc":"驛站碼頭","job":"渡船人","intro":"一人扛著船槳從霧裡鑽出來，笑著指向岸上的木牌：「往東？那塊牌子昨夜讓風轉了半圈。」","a":"幫他釘牢路牌","b":"請他掌舵","title":"四十里順路","past":"他說順路送你，卻在轉身時掉出一張水圖。紅線繞了整整四十里。","c":"替他在圖上添個落腳處","d":"問他可願明日再繞一次","finish":"他耳尖紅得像岸邊那串燈籠。","vow":"「這回真不順路。我是專程來的。」","line1":"今晚哪兒都不去。把手給我，帶你認兩顆星。","line2":"今天的風很好，曬被子可惜，該拿來放船。","homeTitle":"霧中燈","home":"大霧封江。小船擱淺，他找出了那張畫著紅線的水圖。","e":"沿岸掛起燈籠","f":"敲鑼替船指路","end":"天亮時小船靠岸，他把那一處叫作歸家灣。","tr":"豪爽","rank":"SR","gene":"靈秀","effect":"容貌＋6","quote":"「送你回去罷。這條路，我認得星星。」","chat":"送你回去罷。這條路，我認得星星。","bio":"白日渡客，夜裡跟鏢師學刀。攢下的錢全用來畫水路圖，想讓下一個在霧裡迷路的人找得到家。"},{"name":"一襲春風暖，杏花開滿衣","place":"clinic","loc":"藥鋪醫館","job":"女醫","intro":"她將價昂的藥方折起，另寫一張交給窮人。「少一味人參，他家就有半個月的米。」","a":"幫她抄藥方","b":"問她替換的道理","title":"無名醫案","past":"她帶來半本醫案，扉頁留白。家裡不許女子署名，她便想把穩婆們的名字都寫上去。","c":"逐戶詢問她們的名字","d":"陪她校對病案","finish":"扉頁寫滿了，最後一行是她自己的名字。","vow":"「你的庚帖我收了。我的醫箱，也得跟著我。」","line1":"來，手給我。不診脈，今日只想牽一牽。","line2":"藥是順手煎的。坐在這裡等你，倒是我自己願意。","homeTitle":"夜半叩門","home":"雨裡一個少年捧著母親的舊藥方求診。她著急出門，鞋子都穿反了。","e":"替她提燈","f":"在家煮一鍋熱粥","end":"她天明才回家。醫案上添了兩行字，其中一行是記你的。","tr":"溫厚","rank":"SSR","gene":"蘭心","effect":"資質至少 80","quote":"「藥是順手送的。坐一會兒，是我自己想的。」","chat":"藥是順手送的。坐一會兒，是我自己想的。","bio":"家學只傳男嗣，她便把母親與鄉間穩婆的經驗一頁頁錄下，立志編一本婦人自己也讀得懂的醫書。"},{"name":"雲想衣裳花想容，春風拂檻露華濃","place":"needle","loc":"繡坊","job":"織坊東家","intro":"她用一條素色絲帶鬆鬆挽著長髮。織工們圍著她看樣，誰也沒留意門口等候的侯府馬車。","a":"挑一匹沒人要的素錦","b":"問她髮帶上的暗紋是怎麼織的","title":"坊契上的手印","past":"族叔要用母親的織坊替她添妝。她把一疊織娘按過手印的工契推到你面前。","c":"幫她算清每個人的份額","d":"陪她去見族叔","finish":"她保住了織坊。回來時，掌心還攥著一隻繡歪了的小荷包。","vow":"「聘禮我不稀罕。這荷包只做過一個，你收好。」","line1":"別動，領口歪了。我可不能讓旁人以為我家缺個好裁縫。","line2":"人人都誇我的新錦。我想聽實話，你是不是還穿著那件舊的？","homeTitle":"一匹素緞","home":"京中爭買新樣，她卻把最好的素緞留在床頭。那是母親親手織的最後一匹。","e":"縫一床共用的被面","f":"留一半給織坊的徒弟","end":"她量了兩遍尺寸，第一次下剪時，讓你握住了她的手。","tr":"爽直","rank":"UR","gene":"天人","effect":"容貌至少 90","quote":"「這個不值錢。可我只做過一個，你收好。」","chat":"這個不值錢。可我只做過一個，你收好。","bio":"她接手母親留下的織坊，令京中貴女爭穿同一匹錦。族中想借她攀一門好親，她只想拿回被族叔扣下的坊契。"},{"name":"隔牆花影動，知是玉人來","place":"street","loc":"街坊巷弄","job":"糕餅鋪掌櫃","intro":"她端著熱糕追過半條巷子。「別跑！我只是想問你，桂花放得夠不夠？」","a":"認真嚐一口","b":"幫她看爐火","title":"三文錢的欠條","past":"你在她的食譜裡翻到一張欠條。上頭連那日的天氣都寫著，獨獨沒有還款日期。","c":"問她能不能再欠一年","d":"把欠條折成一朵花","finish":"她把欠條收得好好的。「還清了，我明兒拿什麼藉口去找你？」","vow":"「說好了，聘餅要用我家的。算你便宜些。」","line1":"新出爐的第一塊，誰都沒給。快吃，涼了我可要收錢。","line2":"今日少賣了兩塊。嗯，一塊給你，一塊給想你的我。","homeTitle":"外縣第一單","home":"有人要訂百盒糕。她盤算了一夜，只怕運到外縣時早沒了香氣。","e":"一起試做封盒","f":"天未亮就陪她出發","end":"第三天送來了空盒，盒底壓著下一張訂單。","tr":"活潑","rank":"SR","gene":"巧思","effect":"資質＋6","quote":"「你要是還清了，明兒我拿什麼藉口去找你？」","chat":"你要是還清了，明兒我拿什麼藉口去找你？","bio":"爹娘守著一間老鋪，她一心想把自家的桂花糕賣到外縣。做生意從不短斤少兩，算盤打得比街口賬房還快。"},{"name":"劍氣寒秋水，清光映雪顏","place":"dojo","loc":"武館演武場","job":"女劍師","intro":"演武場上劍光未落，她先喊了一聲停。片刻後，劍身裂成兩截。","a":"替她攔下圍觀的人","b":"拾起刻有爐號的斷刃","title":"第七把劍","past":"同爐最後一把劍找到了，主人卻是她的授業恩師。她一夜沒睡，把劍穗拆了又結。","c":"陪她去說明原委","d":"替她備一把練習用的木劍","finish":"恩師親手折了劍。她走下山時第一次沒有佩劍。","vow":"「我不懂暗示。今日你若是來下聘，我便說願意。」","line1":"你說路難走，我還以為你要借馬。現在懂了，我留下。","line2":"劍收好了。今夜誰來討教，我都說打不過你。","homeTitle":"空劍鞘","home":"一個孩子來求劍，她卻拿出一把掃帚。孩子站在庭中，眼看就要哭了。","e":"拿起另一把陪練","f":"問她第一課是什麼","end":"她揚起一片落葉，掃帚恰好接住。「先學接住，再學斬斷。」","tr":"剛毅","rank":"UR","gene":"劍骨","effect":"資質至少 90","quote":"「你說山路難行，我以為你要借馬。原來是想我留下。」","chat":"你說山路難行，我以為你要借馬。原來是想我留下。","bio":"年少時曾一劍折斷父親引以為傲的名劍。她此後走遍各地，想找齊同爐鑄出的另外七把，免得再傷及旁人。"},{"name":"丹青難寫意，一笑遠山青","place":"arts","loc":"琴棋書畫齋","job":"畫師","intro":"她替人題畫，卻把自己的名字藏在遠山一間小店的招牌上。","a":"認出那兩個小字","b":"買下那幅小畫","title":"橋上的空白","past":"她畫遍了故鄉的舊街，唯獨一座橋始終空著。「你肯在那裡站一會兒嗎？」","c":"站到橋中央","d":"邀她也畫上自己","finish":"畫上多了並肩的兩點墨。她鄭重地鈐了印。","vow":"「庚帖我另畫了一份。這回，兩個名字都寫在正面。」","line1":"別回頭，這樣正好。嗯，今日的光比昨日更偏愛你。","line2":"有件事想跟你商量。往後的畫裡，可否都留一盞家裡的燈？","homeTitle":"舊街重逢","home":"鹽商帶來故鄉重修的消息，老橋要拆了。她抱著畫冊坐到日落。","e":"陪她補畫橋下的水紋","f":"把舊畫抄送鄉里","end":"春日寄來新橋圖。橋頭小店的招牌，竟仍是她的名字。","tr":"溫婉","rank":"SSR","gene":"畫中人","effect":"容貌至少 80","quote":"「這幅畫少個人。你願意在橋上站一會兒嗎？」","chat":"這幅畫少個人。你願意在橋上站一會兒嗎？","bio":"家道中落後靠替人題畫度日。賣出去的畫都不署名，唯獨那本記著家鄉舊街的畫冊，每頁都有自己的小印。"}],places={lib:'書院藏書樓',dojo:'武館演武場',arts:'琴棋書畫齋',tea:'茶樓酒肆',post:'驛站碼頭',clinic:'藥鋪醫館',needle:'繡坊',street:'街坊巷弄'};
+const regular=people.slice()
+const seasons={'2027Q1':{name:'春水有信',ids:[10,11],art:'./spring341.webp'}}
+function seasonAt(now=Date.now()){
+ const local=new Date(now+28800000),month=local.getUTCMonth(),year=local.getUTCFullYear(),q=Math.floor(month/3)
+ const key=year+'Q'+(q+1),a=seasons[key]
+ if(month%3===2||!a?.art||!a.name||a.ids?.length!==2||!a.ids.every((i,k)=>people[i]?.gender===['m','f'][k]&&people[i].art===a.art))return null
+ return {...a,key,end:Date.UTC(year,q*3+2,1)-28800000}
+}
+function drawSeason(s,m,count,wish,key,rnd=Math.random){
+ const a=seasonAt()
+ if(!a||a.key!==key)throw Error('此期已收籤。')
+ const price=count===10?45:5
+ if(![1,10].includes(count)||!s||s.dead||s.pending?.length||!(m.pts>=price))throw Error('輪迴點不足，或此刻有事未了。')
+ const d=m.quarters??={since:0,owned:{},fallback:{ten:0,ss:0,ur:0,person:0,rare:0}}
+ if(!['m','f'].includes(wish)||d.wish&&wish!==d.wish)throw Error('請依原願求籤。')
+ start(s);m.pts-=price;d.wish=wish;d.last=[];d.key=key
+ for(let j=0;j<count;j++){
+  if(++d.since<30&&rnd()>=.005){
+   d.last.push(ordinary(s,m,d.fallback,rnd));continue
+  }
+  const g=d.missed?wish:rnd()<.5?'m':'f',id=a.ids[g==='m'?0:1]
+  d.since=0;d.missed=g!==wish;d.wish=d.missed?wish:null
+  const refund=d.owned[id]?3:0
+  if(!refund){d.owned[id]=true;s.destiny.stars[id]??={id,stage:0}}
+  m.pts+=refund;d.last.push({card:60+id,refund,hit:!d.missed})
+ }
+ start(s);remember(s,m)
+ s.log.push({a:s.age,y:s.year,k:'m',t:a.name+'求籤，消耗 '+price+' 點，返還 '+d.last.reduce((x,r)=>x+r.refund,0)+' 點。'+d.last.map(r=>r.card<60?talents[r.card][1]:people[r.card-60].name).join('、')})
+ return d.last
+}
+function recall(s,m,i){
+ if(!s||s.dead||s.pending?.length||!Number.isInteger(i)||!people[i]?.art||m.quarters?.owned?.[i]!==true)throw Error('此刻無法續緣。')
+ start(s)
+ const f=s.destiny
+ if(f.recalled!=null||f.stars[i])throw Error('此生已有緣約。')
+ f.recalled=i;f.stars[i]={id:i,stage:0}
+ s.log.push({a:s.age,y:s.year,k:'m',t:'三生石前，再續與'+people[i].name+'的緣分。'})
+}
+
+function ordinary(s,m,d,rnd){const f=s.destiny;
+ for(const key of ['ten','ss','ur','person','rare'])d[key]++;
+ const roll=rnd()*100;
+ let tier=roll<1.5?3:roll<9.5?2:roll<37.5?1:0;
+ let actor=roll<.5||roll>=1.5&&roll<3.5||roll>=9.5&&roll<15.5;
+ const unknown=regular.map((_,i)=>i+60).filter(i=>!f.stars[i-60]);
+ const needRare=d.rare>=200&&unknown.some(i=>grade(i)==='UR');
+ const needPerson=d.person>=50&&unknown.length>0;
+ const min=needRare||d.ur>=100?3:d.ss>=30?2:d.ten>=10?1:0;
+ tier=Math.max(tier,min);
+ let list=[];
+ if(needPerson||needRare)list=unknown.filter(i=>ranks.indexOf(grade(i))>=min);
+ if(!list.length)list=Array.from({length:actor?10:60},(_,i)=>i+(actor?60:0)).filter(i=>grade(i)===ranks[tier]);
+ const card=list[Math.floor(rnd()*list.length)],id=card-60;
+ tier=ranks.indexOf(grade(card));actor=id>=0;
+ const dup=actor?!!f.stars[id]:has(s,card);
+ const refund=dup?3:0;m.pts+=refund;
+ if(!dup){
+ if(actor)f.stars[id]={id,stage:0};else f.extra.push(card)
+ }
+ if(tier>=1)d.ten=0;if(tier>=2)d.ss=0;if(tier===3)d.ur=0;
+ if(actor&&!dup){d.person=0;if(tier===3)d.rare=0}
+ return {card,refund}
+}
 const ranks=['R','SR','SSR','UR'],grade=i=>i<60?talents[i][0]:people[i-60]?.rank;
 function init(s){
  if(!s||s.destiny||s.dead)return s;
@@ -245483,7 +245546,7 @@ function birth(s,k,sp){
 function child(s,k){if(!k)return; k.rs??=v_(k.name+s.year);init(k)}
 function inherit(s,k){
  if(!s||!k)return s;
- child(s,k);s.destiny=JSON.parse(JSON.stringify(k.destiny));s.destiny.extra=[];s.destiny.stars={};
+ child(s,k);s.destiny=JSON.parse(JSON.stringify(k.destiny));s.destiny.extra=[];s.destiny.stars={};delete s.destiny.recalled;
  start(s);return s
 }
 function draw(s,m,count,rnd=Math.random,jade=false){
@@ -245493,28 +245556,7 @@ function draw(s,m,count,rnd=Math.random,jade=false){
  const d=m.sanshi??={ten:0,ss:0,ur:0,person:0,rare:0},results=[];
  if(!jade)m.pts-=price;
  for(let j=0;j<count;j++){
- for(const key of ['ten','ss','ur','person','rare'])d[key]++;
- const roll=rnd()*100;
- let tier=roll<1.5?3:roll<9.5?2:roll<37.5?1:0;
- let actor=roll<.5||roll>=1.5&&roll<3.5||roll>=9.5&&roll<15.5;
- const unknown=people.map((_,i)=>i+60).filter(i=>!f.stars[i-60]);
- const needRare=d.rare>=200&&unknown.some(i=>grade(i)==='UR');
- const needPerson=d.person>=50&&unknown.length>0;
- const min=needRare||d.ur>=100?3:d.ss>=30?2:d.ten>=10?1:0;
- tier=Math.max(tier,min);
- let list=[];
- if(needPerson||needRare)list=unknown.filter(i=>ranks.indexOf(grade(i))>=min);
- if(!list.length)list=Array.from({length:actor?10:60},(_,i)=>i+(actor?60:0)).filter(i=>grade(i)===ranks[tier]);
- const card=list[Math.floor(rnd()*list.length)],id=card-60;
- tier=ranks.indexOf(grade(card));actor=id>=0;
- const dup=actor?!!f.stars[id]:has(s,card);
- const refund=dup?3:0;m.pts+=refund;
- if(!dup){
- if(actor)f.stars[id]={id,stage:0};else f.extra.push(card)
- }
- if(tier>=1)d.ten=0;if(tier>=2)d.ss=0;if(tier===3)d.ur=0;
- if(actor&&!dup){d.person=0;if(tier===3)d.rare=0}
- results.push({card,refund})
+ results.push(ordinary(s,m,d,rnd))
  }
  start(s);f.lastJade=jade;f.last=results;remember(s,m);f.draws=(f.draws||0)+count;
  const back=results.reduce((a,b)=>a+b.refund,0);
@@ -245636,14 +245678,15 @@ function info(s,i){
  return (o.loved?'戀人 · ':'')+'自家宅院 · '+(s.gender==='f'?'候人叩門':'登門下聘')+' · 情分 '+Math.round(o.aff)+'/60'+(f.y===s.year?'（來年）':'')
 }
 function meet(i){
- let f=star(i),p=people[i],g=i<5?'m':'f';
+ let f=star(i),p=people[i],g=p.gender||(i<5?'m':'f');
  if(!f||f.stage)return;
  const taken=new Set([n.name,n.spouse?.name,...[n.fam.mother,n.fam.father,...n.fam.sibs,...n.kids,...(n.net||[])].map(o=>o?.name),...(n.flags.nDec||[])]);
- let nm;do{nm=ne(g)}while(taken.has(nm)||nm[0]===n.surname);
+ let nm=p.gender?p.name:null;
+ if(nm){while(taken.has(nm))nm+='卿'}else do{nm=ne(g)}while(taken.has(nm)||nm[0]===n.surname);
  f.name=nm;
- const o=uM(nm,g,p.job,["lit","mil","ord","off","ord","ord","biz","biz","mil","lit"][i],0);
+ const o=uM(nm,g,p.job,p.path||["lit","mil","ord","off","ord","ord","biz","biz","mil","lit"][i],0);
  Object.assign(o,{starId:i,mar:0,looks:y(p.rank==='UR'?95:p.rank==='SSR'?90:84,99),tradeJob:p.job,tr:p.tr,aff:48,job:p.job});
- netInit(n,o,true,{age:Math.max([20,21,20,24,18,20,18,18,19,18][i],n.age+y(-2,3))});
+ netInit(n,o,true,{age:Math.max(p.age||[20,21,20,24,18,20,18,18,19,18][i],n.age+y(-2,3))});
  met(o);f.stage=1;f.y=n.year;x('在'+p.loc+'結識'+nm+'。','m',1)
 }
 function engage(i){
@@ -245798,7 +245841,7 @@ function remember(s,m,history=false){
  if(!m||!s)return false;
  let changed=false;
  function add(i,name){
-  if(!Number.isInteger(i)||!people[i])return;
+  if(!Number.isInteger(i)||!regular[i])return;
   const book=m.starAlbum??={};
   if(!Object.hasOwn(book,i)||(!book[i]&&name)){book[i]=name||'';changed=true}
  }
@@ -245847,9 +245890,10 @@ function reconcile(s){
   }
  }
  s.pending=s.pending.filter(t=>{
-  const key=/^ssF([0-9])([a-z])$/.exec(t.id||'');
+  const key=/^ssF([0-9]+)([a-z])$/.exec(t.id||'');
   if(!key&&!(t.t==='match'&&Number.isInteger(t.starId)))return true;
   const i=key?+key[1]:t.starId,f=own[i];
+  if(key?.[2]==='z')return lateReady(s,i);
   if(key?.[2]==='d')return s.spouse?.alive&&s.spouse.starId===i&&!s.spouse.starStory;
   if(!f||f.closed||s.dead)return false;
   const ok=s.net?.some(o=>o.starId===i&&o.name===f.name&&!o.dead&&!o.gone&&!o.ghost&&o.alive!==false);
@@ -245909,8 +245953,85 @@ const byHearth=[
  ['院裡又落葉了。你拿哪一把掃帚？','今日那孩子先說想歇歇。我說好，咱們就看一會兒雲。'],
  ['你替我托著紙的地方，還有一個淡淡的指印。','你看，新橋圖裡那扇亮著的窗，是照咱家畫的。']
 ];
+function addPair(key,pair){
+ const {art,ids}=seasons[key]
+ pair.forEach(({person,tale,visit,hearth},k)=>{
+  const i=ids[k]
+  people[i]={...person,art,side:k,gender:k?'f':'m',rank:'UR',chat:person.quote.slice(1,-1)}
+  tales[i]=tale;visits[i]=visit;byHearth[i]=hearth
+ })
+}
+addPair('2027Q1',[
+ {person:{
+ name:'沈知澗',age:26,tr:'沉穩',place:'post',loc:'驛站碼頭',job:'河道測繪師',path:'off',gene:'慧極',effect:'資質至少 90',
+ quote:'「你說想留下的地方，我再量一遍。」',
+ bio:'生在擺渡人家，少年時一場春汛沖走了老屋。他學會丈量河床，卻總怕自己在圖上落錯一筆，便替別人決定了去留。',
+ intro:'冰剛開，碼頭上有人倒懸著半個身子，正拿竹尺去夠橋孔裡一道白痕。細繩一滑，你趕緊踩住繩尾。',
+ a:'拉他上岸，遞過濕透的圖',b:'俯身替他讀出水痕',title:'圖上少了一條街',
+ past:'新堤的墨線筆直穿過渡街。他摸著圖邊一個小洞。「這兒原是我家。上頭說已無人住，可昨晚我聞見了蔥油香。」',
+ c:'挨戶去敲門',d:'趁退潮走一趟舊河床',finish:'天色微明，兩雙濕鞋並排擱在渡口。',
+ vow:'「我總算敢在圖上畫自己的家了。你肯同我選個地方麼？」',
+ homeTitle:'門後的水尺',home:'夜雨打瓦，知澗已起身看了三回水尺。雨歇了，他還穿著靴子坐在門檻上。「一閉眼，就聽見那年屋梁斷的聲音。」',
+ e:'陪他坐到第一班渡船來',f:'同他定下輪看水尺的時辰',
+ line1:'你把手給我。唔，這麼涼，難怪總往我袖裡鑽。',line2:'河灣那頭多了一窩水鳥。明早去看，得輕點走。',
+ lateOpts:['留下那柄竹尺','循圖再走一遭'],late:['老堤退後三丈，渡街成了汛期蓄水的淺塘。岸邊新立的石碑上，竟刻著從前每戶門牌。他指給你看那個小洞的位置。','分渠的水車已換過四回木輪。知澗領你踏上小橋，底下有人喊著賣蔥餅，還是當年的腔調。'],
+ farewell:['他把竹尺交給來測水的後輩。臨走倒回去囑咐了一句，先聽人說完，再下筆。','你們沿著舊圖慢慢走回去。圖上那段一刻鐘的路，這回走了整整一個春日。']
+ },tale:{
+ hello:'「別鬆腳！……我不重，這條河的帳可重得很。」',
+ first:['他拿袖子吸乾墨水。紙上留了半枚你的鞋印，他卻不肯裁掉。','「七尺二寸。」他在數字旁記了你的聲音，說隔著水聽得格外清楚。'],
+ recall:['「認得這個鞋印嗎？我拿它當了指北的記號。」','「上回你讀的七尺二寸，剛好跟老水簿對上。」'],
+ near:['他把筆遞給你，自己蹲下來聽屋裡人說話。圖上第一次有了人名。','他扶你過滑石，到了平地，兩人都忘了鬆手。'],
+ title:'朱線往哪裡走',turn:'勘期只餘一日。退堤能保住下游，渡街的人願搬，卻怕散了。一旁的乾渠也能復通，代價是年年清淤。「我想保住那扇門，怕的也是我只想保住它。」',
+ opts:['退堤，替整條街另選新址','復通乾渠，與街坊立清淤約'],
+ result:['他剪下圖上的街巷，原樣移到高地。頭一家開張的蔥餅攤，仍挨著舊日的茶棚。','他在輪值簿上先簽了自己。開渠那天水走得極慢，你們看著一片葉子，直到它漂出灣口。'],
+ token:['剪下來的渡街紙樣','那本沾滿泥指印的輪值簿'],ask:'「明年水落，我還想同你走一遍。能不能別只在有公事時見面？」',
+ pal:'你們約好一人記水勢，一人記人家。兩冊合在一起，才是一本完整的河志。',love:'他試著牽你的手。「這一段不用量了。我想走慢些。」',later:'知澗捎來一張河圖。你常坐的那塊石頭，也有了自己的名字。',
+ home:['天亮了，他靠著你的肩睡著，靴尖沾著一點朝露。','他端端正正寫下兩個名字。輪到你時，他終於肯解衣睡下。']
+ },visit:['「新街的餅，還是得趁熱吃。給你捎了一個。」','「今年頭一回清渠，我抽到了最短的一段！」'],hearth:['昨夜聽見第一聲船槳，我就知道天快亮了。','今晚歸我看水。你安心睡。']},
+ {person:{
+ name:'江照棠',age:24,tr:'聰慧',place:'arts',loc:'琴棋書畫齋',job:'花木圖譜畫師',path:'lit',gene:'天人',effect:'容貌至少 90',
+ quote:'「花有小名，人也有不肯寫進譜裡的事。」',
+ bio:'長在城南苗圃，替花行繪譜養家。母親留下的嫁接簿只記了花農的乳名，她想尋回每一株梅的來處，卻得先違背自己簽過的畫契。',
+ intro:'畫齋裡，一枝綠萼梅被人畫了七遍。執筆的女子忽然用掌心遮去花朵，只露出一段虯曲的疤。',
+ a:'問起枝上的接痕',b:'認出紙角一行小字',title:'兩朵同名的梅',
+ past:'她攤開兩枝都叫「小雪」的梅花，一枝先葉，一枝晚香。花行只收一幅，另一幅得刮掉。「這名字是我娘取的。她從不記錯花。」',
+ c:'一起翻看嫁接簿',d:'把兩枝分瓶，等到入夜',finish:'黎明，兩張畫上都添了細細一行花期。',
+ vow:'「往後畫上的印，我還是蓋自己的。家門口的名牌，想和你並排寫。」',
+ homeTitle:'一屋子春天',home:'照棠帶回一排快要凍傷的梅砧，唯一朝南的窗下卻是你的書案。她抱著花盆站了良久。「我原本打算先搬再說。這回想先問問你。」',
+ e:'把案子橫過來，一人一半',f:'一同糊個透光的小暖棚',
+ line1:'袖上是胭脂，剛才試花色時蹭的。洗不掉就添兩瓣。',line2:'新開的那朵我留著沒畫，等你來替它起小名。',
+ lateOpts:['替花譜添一頁','請她今日歇筆'],late:['當年送去各地的接穗，如今寄回了十幾張花箋。同一枝梅，竟開出了十幾種深淺。照棠攤開發黃的原稿，笑說這回可畫不完了。','社圃牆上掛滿木牌。照棠踮腳去找自己的名字，卻看見一行小字寫著「教我認花的江先生」。她背過身，拿袖口按了按眼睛。'],
+ farewell:['她把空白頁裝訂在最前面。後來翻開這冊花譜的人，頭一幅便能畫自己的花。','她合了畫匣，與你坐到花落滿襟。這一回，春天一筆也沒少，紙上卻是空的。']
+ },tale:{
+ hello:'「若是你來買花，肯為這道疤多看一眼麼？」',
+ first:['她用筆尾沿著裂口慢慢比畫。「兩株樹活成了一株。這裡最難畫。」','「阿雪。是個人名。」她笑出了聲，把藏在袖中的舊簿拿給你看。'],
+ recall:['「上回你問的接痕，我學著用枯筆勾了。你摸摸。」','「你認出的阿雪，是當年替我娘接梅的姑娘。」'],
+ near:['簿頁黏在一起，你們一點點呵開。原來師徒兩人都叫阿雪。照棠把最怕人碰的舊簿放進你手裡。','夜半香氣忽濃。她在你掌心寫下「晚」字，指尖停了好一會兒。'],
+ title:'最後一枚花押',turn:'老圃將改作貨棧，買主肯留下梅樹，卻要獨占新譜。照棠割下畫契上的花押，退回潤筆。餘錢只夠送走接穗，或短租一方小圃。',
+ opts:['分寄接穗，請各地花農續譜','租下小圃，以授畫養梅'],
+ result:['她把圖剪成一張張枝籤。最後一包封口時，她哭了。「我捨不得。明年這裡一朵都看不到了。」','頭一堂課只有一人。她照樣磨足一硯墨，教來人畫疤。次日門口多了三張自帶的矮凳。'],
+ token:['分寄春色的枝籤','小圃門口三張矮凳'],ask:'「花的事有著落了。你總來幫我，是為了花，還是也有一點為了我？」',
+ pal:'「那就做一輩子能挑錯的朋友。」她在新譜上替你留出一欄，題作勘誤。',love:'「我也是。」她飛快地說完，才發覺自己還捏著你的衣角。',later:'照棠寄來一張沒落款的畫。那道熟悉的接痕，便是她的署名。',
+ home:['兩人的手肘總撞在一起。後來她學會了用左手勾葉脈。','第一個晴日，棚頂全是霧。照棠伸手在霧上畫了你們兩個。']
+ },visit:['「北邊的枝條活了！來信說，葉子像我的眉。」','「今日收的束脩是兩筐好泥，快來搭把手。」'],hearth:['你今夜用案子麼？左邊那半我給你擦乾淨了。','棚上那兩個小人，我照樣描進了畫裡。']}
+])
+
+function lateReady(s,i){
+ const f=s.destiny?.stars?.[i]
+ if(!people[i]?.late||s.age<60||s.dead||f?.turn==null||f.late!=null||f.route==null)return false
+ if(s.spouse?.alive&&s.spouse.starId===i)return true
+ return (f.closed==='只作知己'||!f.closed)&&s.net.some(o=>o.starId===i&&o.name===f.name&&!o.dead&&!o.gone&&!o.ghost&&o.alive!==false)
+}
 people.forEach((p,i)=>{
  const t=tales[i];
+ if(p.late)p.lastMeeting=event(i,'z',p.name+' · 又一春',()=>{
+  const f=star(i)
+  return (spouse(i)?'飯後，你們相攜出門。':f.closed==='只作知己'?'故交捎來舊日的信物，邀你赴約。':'故地重遊，你們並肩走了一程。')+'\n'+p.late[f.turn]
+ },p.lateOpts,j=>{
+  if(!lateReady(n,i))return '春日已遠。'
+  star(i).late=j;return p.farewell[j]
+ })
+
  const before=()=>friend(i)&&!star(i).closed&&!spouse(i);
  const opening=()=>p.intro+'\n'+t.hello+'\n'+p.job+' · '+star(i).name;
  const first=event(i,'a',p.name,opening,[p.a,p.b],j=>{
@@ -245980,10 +246101,11 @@ function afterYear(){
  reconcile(n);
  const sp=n.spouse;
  if(sp?.alive&&sp.starId!=null&&!sp.starStory&&!mm()&&n.year>n.marriedYear){people[sp.starId].married();return}
+ for(const f of Object.values(n.destiny.stars))if(lateReady(n,f.id)){people[f.id].lastMeeting();return}
  if(!V()||sp)return;
  for(const f of Object.values(n.destiny.stars))if(f.stage===2&&!f.closed&&f.y<n.year&&!matchWhy(f.id)){people[f.id].propose();return}
 }
-return {remember,status,separate,reconcile,visit,talents,people,init,start,inherit,birth,child,draw,annual,work,train,damage,met,once,has,info,voice,afterYear}
+return {remember,status,separate,reconcile,visit,talents,people:regular,all:people,seasons,seasonAt,drawSeason,recall,init,start,inherit,birth,child,draw,annual,work,train,damage,met,once,has,info,voice,afterYear}
 })();
 
 
@@ -246939,7 +247061,7 @@ body:has(#ssDialog[open]){overflow:hidden}
 #cotRoom .cotMenu:has([data-do^=old-]){max-height:31dvh;overflow:auto;grid-template-columns:repeat(2,1fr)}
 #cotRoom .cotActions{position:sticky;bottom:0;background:#faf1dd}
 @media(prefers-reduced-motion:reduce){#cotRoom *{animation:none!important}}
-</style><link rel="stylesheet" href="./ink229.css"><link rel="stylesheet" href="./faces336.css"><link rel="stylesheet" href="./press336.css"><link rel="stylesheet" href="./cover337.css?v=339"><style>html body .paper.lwstack p,html body .paper.lwstack p *{color:#3d291b!important;opacity:1!important;-webkit-text-fill-color:#3d291b!important}.letterRoute{margin:14px 0;padding:10px 12px;border-left:2px solid #bb9657;background:rgba(174,148,80,.11);line-height:1.8}</style><script src="./paint230.js?v=255"></script><script defer src="./vault.js?v=305"></script><script defer src="./login.js?v=340"></script><script src="./fsl-230-ui.js?v=340"></script>
+</style><link rel="stylesheet" href="./ink229.css"><link rel="stylesheet" href="./faces336.css"><link rel="stylesheet" href="./press336.css"><link rel="stylesheet" href="./cover337.css?v=339"><link rel="stylesheet" href="./season341.css"><style>html body .paper.lwstack p,html body .paper.lwstack p *{color:#3d291b!important;opacity:1!important;-webkit-text-fill-color:#3d291b!important}.letterRoute{margin:14px 0;padding:10px 12px;border-left:2px solid #bb9657;background:rgba(174,148,80,.11);line-height:1.8}</style><script src="./paint230.js?v=255"></script><script defer src="./vault.js?v=305"></script><script defer src="./login.js?v=341"></script><script src="./fsl-230-ui.js?v=341"></script>
 <script>
 /* 數字鍵：1 本年、2 外出、3 自身、4 名冊、5 年表、6 過年；面板開著時改選選項 */
 document.addEventListener("keydown", function (ev) {
