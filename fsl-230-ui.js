@@ -6174,7 +6174,15 @@ function bagK(a) {
 				}
 			}, i);
 		}
-		function ta() {
+		/* star340 */
+function saveStars340(life,history=false){
+ if(!life||!history&&!Object.keys(life.destiny?.stars||{}).length)return;
+ const m=fe(Qe)||{};
+ if(q.fate.remember(life,m,history))oe(Qe,m);
+ return m.starAlbum
+}
+function ta() {
+            saveStars340(p);
 			if (!p || !p.coll) return;
 			const a = Ee();
 			a.coll = a.coll || {};
@@ -6506,7 +6514,7 @@ function ssOpen(tab){
  <h3>結緣花費</h3><p>一籤 5 點，十籤 45 點。結緣玉或十連券可抵十籤，與一般求籤共用保底。重複的天賦或人物，每張返還 3 輪迴點。無須付費。</p>
  <h3>每籤機率</h3><table><thead><tr><th>品級</th><th>合計</th><th>天賦</th><th>人物</th></tr></thead><tbody>${[['天品',1.5,1,0.5],['絕品',8,6,2],['上品',28,22,6],['良品',62.5,62.5,0]].map(([k,...v])=>'<tr><th>'+k+'</th>'+v.map(x=>'<td>'+x+'%</td>').join('')+'</tr>').join('')}</tbody></table>
  <p>連續 50 籤未得新人物、200 籤未得新天品人物時，優先補齊未遇者。若與品級保底衝突，先保品級。</p>
- <h3>此生所得</h3><p>每生自帶三項天賦。新天賦全數生效，已過的年歲不追補。人物與天賦只留此生，子女另承血脈。</p><h3>有緣相逢</h3><p>十八歲起，照「此生所得」指引外出。來年再訪，彼此有意、情分滿六十且可自由婚配，再隔年便能在自家議親。也可長作知己。</p>${button('home','知曉了','ssGold')}</div>`)
+ <h3>此生所得</h3><p>每生自帶三項天賦。新天賦全數生效，已過的年歲不追補。人物與天賦只留此生，子女另承血脈。正堂族譜櫃的家族名冊另藏歷世所得的有緣人卡面，僅供留念。</p><h3>有緣相逢</h3><p>十八歲起，照「此生所得」指引外出。來年再訪，彼此有意、情分滿六十且可自由婚配，再隔年便能在自家議親。也可長作知己。</p>${button('home','知曉了','ssGold')}</div>`)
  }
  function last(){
  const a=p.destiny.last;
@@ -7329,7 +7337,7 @@ function showNotice(){
 			return d < 0 ? "還沒備份過，建議現在下載一份" : d === 0 ? "今天備份過" : d >= 3 ? `上次備份是 ${d} 天前，該再下載一份了` : `上次備份是 ${d} 天前`;
 		}
 		let clAuto = 0;
-		function Ha() {refundAtHome();window.SND?.mood("calm");
+		function Ha() {refundAtHome();saveStars340(fe(me),true);window.SND?.mood("calm");
 			xe = "start";
 			const a = fe(me),
 				f = fe(He) || {},
@@ -7535,6 +7543,15 @@ function farewell(step=0){
  }
 }
 window.hallGame={
+ album(){
+  const book=saveStars340(fe(me),true)||fe(Qe)?.starAlbum||{};
+  const cards=q.fate.people.map((person,i)=>{
+   if(!Object.hasOwn(book,i)||typeof book[i]!=='string')return '';
+   const title=book[i]?M(book[i]):M(person.name).replace('，','<br>');
+   return '<div class="ssCard '+person.rank+'"><div class="ssWash">'+ssFace(i)+'<div class="ssInk"><b>'+title+'</b><em>'+ssRank(person.rank)+'</em></div></div></div>'
+  }).join('');
+  return '<section class="starShelf"><h3>三生有緣</h3>'+(cards?'<div class="starPrints">'+cards+'</div>':'<p>尚未抽得有緣人。</p>')+'</section>'
+ },
  events:()=>openEvents(null,true),
  banner:i=>ribbon(["home","estate","ryYh","hdTh"][Math.floor(i/2)]),
  past:()=>Object.values(fe(He)||{}).map(a=>({title:a.title,n:a.n,best:a.best})),
@@ -13981,7 +13998,7 @@ ${g.w && g.w.length ? `<div style="font-size:12px;color:#a8977a;margin-top:4px">
 				if (c.length) {
 					const u = c.map((m) => {
 						const x = ke(m.name, m.g, m.age, (q.six(p, "net", m.i) || {}).looks, { dress: q.dress(p, "net", m.i) }),
-							g = `${M(m.rel)}・${m.age}歲${m.job&&m.job!==m.rel?"・"+M(m.job):""}${m.tr ? "・" + M(q.traitLabel(m.tr,m.g)) : ""}${m.kin ? "・同族" : `・相識 ${m.yrs} 年`}${m.spn ? `・與${M(m.spn)}成親` : m.mar ? "・已婚" : ""}${m.foe ? `・與${M(m.foe)}不和` : ""}${m.loved ? "・傾心" : ""}`;
+							starLabel=q.fate.status(p,p.net[m.i]),g = `${starLabel?starLabel+' · ':''}${M(m.rel)}・${m.age}歲${m.job&&m.job!==m.rel?"・"+M(m.job):""}${m.tr ? "・" + M(q.traitLabel(m.tr,m.g)) : ""}${m.kin ? "・同族" : `・相識 ${m.yrs} 年`}${m.spn ? `・與${M(m.spn)}成親` : m.mar ? "・已婚" : ""}${m.foe ? `・與${M(m.foe)}不和` : ""}${m.loved&&!starLabel ? "・傾心" : ""}`;
 						Ya["net:" + m.i] = () =>
 							yn(
 								x,
@@ -32566,6 +32583,7 @@ const o = it("#book2");
 				window.scrollTo(0, 0));
 		}
 		function Nn(a, f) {
+            saveStars340(fe(me),true);
 			((!Je || !Je.dead) && (Je = p), (dn = a), (qn = f ?? -1));
 			const e = Ee(),
 				t = Object.keys(e.coll || {}),

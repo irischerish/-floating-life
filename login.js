@@ -2288,9 +2288,10 @@ async function gardenPage(page='room',key='',target='',back=()=>view(),note=''){
  const nav=page==='ties'?templeNav('ties'):''
  const title={lineage:'家族名冊',room:'童房',child:c?.name,school:'書齋',ties:'確認姻緣',vows:'喜堂 · 登記婚事',call:'家中稱謂',plan:'備喜',receive:'主宅門前'}[page]
  let h='',react,menu=c?.menu?.slice()||[],robe=c?.robe||0
+ /* star340 */
  if(page==='lineage'){
   back=()=>view(true)
-  h=box('家主',esc(state.profile.surname+state.profile.name))+box('子女',w.mine.map(k=>'<p>'+childLabel(k)+'　'+esc(k.place||(w.seated.includes(k.key)?'正在書齋讀書':'在家'))+'</p>').join('')||'膝下尚無子女。')
+  h=box('家主',esc(state.profile.surname+state.profile.name))+box('子女',w.mine.map(k=>'<p>'+childLabel(k)+'　'+esc(k.place||(w.seated.includes(k.key)?'正在書齋讀書':'在家'))+'</p>').join('')||'膝下尚無子女。')+game.album()
  }
  if(page==='call')h=box('孩子平日喚您「'+esc(w.title)+'」',btn('爹爹','title','爹爹')+btn('娘親','title','娘親')+'<details><summary>ⓘ　自訂家稱</summary><p>家傳漸厚，堂中也有了自家的稱謂。門第達書香世家後，可為孩子添一句專屬的家常稱呼。換季仍會沿用。</p></details>'+(w.tier>=3?'<input id="customCall" placeholder="題下家稱">'+btn('沿用此稱','title'):''))
  if(page==='temple')return prayerPage(w,live.length)
@@ -2301,7 +2302,7 @@ async function gardenPage(page='room',key='',target='',back=()=>view(),note=''){
  if(page==='room'){
  h='<div id="nurseryFocus"></div>'+(!live.length?empty(w.prayer?(w.prayer.waiting?'娘娘已應願，請靜候主宅門前的叩門聲。':'主宅門前傳來啼哭聲，快回莊園看看。'):'檐前風鈴輕響。可到廟宇的註生娘娘祠祈願擲筊。'):'')
  h+='<p class="cotCount">養育中 '+live.length+' 人　·　當季可養育 '+w.limit+' 人</p><div class="familyScrolls"><details><summary>家書 · '+w.letters.length+'</summary>'+ (w.letters.map(l=>'<article class="familyLetter"><b>'+esc(l.writer)+' 親筆</b><p>'+esc(l.body)+'</p></article>').join('')||'暫無新信。')+'</details>'
- h+='<details><summary>家譜</summary>'+(w.mine.filter(k=>k.away).map(k=>btn(k.name+' · '+k.place,'child',k.key)).join('')||'孩子尚未出門。')+'</details>'
+ h+='<details><summary>家譜</summary>'+(w.mine.filter(k=>k.away).map(k=>btn(k.name+' · '+k.place,'child',k.key)).join('')||'孩子尚未出門。')+game.album()+'</details>'
  h+='<details><summary>今日來訪</summary><div id="patBook"></div></details></div>'
  }
  if(page==='child'&&c)h=childPanel(c)
@@ -3022,6 +3023,20 @@ d.addEventListener('click',async e=>{
  d.addEventListener('close',refreshGate)
  css.textContent+=`
 /* 莊園 · 青瓦、月白、舊金 */
+#familyHall .starShelf{margin:22px auto;padding:10px 0;border-top:1px solid #ac875f85;container-type:inline-size;text-align:center}
+#familyHall .starShelf h3{font:600 var(--fs-h)/1.6 var(--serif);letter-spacing:.22em;margin:5px auto 12px;color:var(--writing)}
+#familyHall .starPrints{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px;padding:0 4px}
+@container(min-width:370px){#familyHall .starPrints{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container(min-width:610px){#familyHall .starPrints{grid-template-columns:repeat(5,minmax(0,1fr))}}
+#familyHall .starShelf .ssCard{--sealInk:#33645f;min-width:0;display:block;container-type:inline-size}
+#familyHall .starShelf .SSR{--sealInk:#683d50}
+#familyHall .starShelf .UR{--sealInk:#895023}
+#familyHall .starShelf .ssWash{position:relative;display:block;padding:4px;background:#fff7e4;border:1px solid #c2ad81;box-shadow:0 4px 10px #48331523;border-radius:3px}
+#familyHall .starShelf .ssFace{display:block;aspect-ratio:1;width:100%;height:auto;mask-image:none;clip-path:inset(1.1%);border:0;background-size:500% 200%;background-position-x:calc(var(--portraitX) * 1.05 - 2.5%)!important;cursor:zoom-in}
+#familyHall .starShelf .ssInk{position:static;display:block;padding:0;width:auto}
+#familyHall .starShelf .ssInk b{display:grid;align-content:center;min-height:2.85em;font:500 clamp(13px,10cqw,17px)/1.36 var(--serif);color:var(--sealInk);letter-spacing:.025em;writing-mode:horizontal-tb;overflow-wrap:anywhere}
+#familyHall .starShelf .ssInk em{position:absolute;top:0;right:6%;font:500 13px/1.2 var(--serif);writing-mode:vertical-rl;color:#fff4d7;background:var(--sealInk);padding:6px 3px;letter-spacing:.08em;border-bottom:2px solid #d5ac6c;pointer-events:none}
+
 #familyHall{
  --jade:#28554f;--brass:#94713d;--mist:#e5ece2;--edge:#beab83;
  --page:var(--paper,#fbf7ee);--writing:var(--ink,#392f23);--sub:var(--ink2,#675945);
