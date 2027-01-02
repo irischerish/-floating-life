@@ -822,7 +822,7 @@ function fairContent(w){
  const report=(w.past||[]).map(r=>'<p>'+fairInfo(r.week).period+' '+fairInfo(r.week).title+' · 第 '+r.place+' 名<br>完賽 1 點　名次 '+r.bonus+' 點</p>').join('')
  const playing=w.play&&!w.entered
  return (playing?matchPanel(w):townRoom(i,objectLink('callers',w.entered?'已赴會':'赴會名帖')+objectLink('laurels','題名榜')))+
-  '<div class="teaSlip"><b>'+title+' · 本週比'+skill+'</b><br>'+period+'　'+(w.entered?'本週已赴會':playing?'已入席':'尚未報名')+'</div>'+
+  '<div class="teaSlip"><b>'+title+' · 本週比'+skill+'</b>'+'<span class="fairRange">'+wedDate(w.week*7).replaceAll('-','/')+' 至 '+wedDate(w.week*7+6).replaceAll('-','/')+'　臺灣時間</span>'+(w.entered?'本週已赴會':playing?'已入席':'尚未報名')+'</div>'+
   (w.entered&&w.play?matchPanel(w):'')+
   (playing?'':'<details class="familyPaper" id="callers" ><summary>赴會名帖</summary>'+cards+'</details>')+
   '<details class="familyPaper" id="laurels"><summary>本週題名榜</summary>'+(w.fair.map((x,j)=>'<p class="hr"><span>'+(j+1)+'　'+esc(x.entry)+'</span><b>'+x.score+' 分</b></p>').join('')||'首席虛位以待。')+'</details>'+
@@ -1792,10 +1792,17 @@ d.addEventListener('click',e=>{
  altar.classList.add('lit')
  altar.querySelector('.verse').textContent='一縷清香，願有情人終成眷屬。'
 })
+/* press336 */
+function calendarLine(day,label,clock=''){
+ const iso=wedDate(day),[,m,d]=iso.split('-').map(Number)
+ const chinese=n=>n<=10?'零一二三四五六七八九十'[n]:(n<20?'':chinese(Math.floor(n/10)))+'十'+(n%10?chinese(n%10):'')
+ const hour=clock?'T'+clock+'+08:00':''
+ return '<time class="calendarLine" datetime="'+iso+hour+'"><strong>'+chinese(m)+'月'+chinese(d)+'日・'+label+'</strong><span>'+iso.replaceAll('-','/')+(clock?' '+clock:'')+'　臺灣時間</span></time>'
+}
 function dateSlip(l,i,w){
  const mine=l.ourDate,other=l.theirDate
  const picked=[other,mine].find(n=>n>=w.stamp)??w.stamp
- return '<div class="wScroll"><strong>兩家擇日</strong><br>我家 '+(mine?wedDate(mine):'未定')+'　對方 '+(other?wedDate(other):'未定')+
+ return '<div class="wScroll"><strong>兩家擇日</strong>'+(mine&&mine===other?calendarLine(mine,'吉日'):'<br>')+'我家 '+(mine?wedDate(mine):'未定')+'　對方 '+(other?wedDate(other):'未定')+
  '<br>'+(mine&&mine===other?(mine<w.stamp?'婚期已過，請重新擇日。':'婚期已定，當日兩家備妥即自動成婚。'):'兩家各自選定同一天，即可定期。')+
  '<br><input aria-label="臺灣婚期" type="date" min="'+wedDate(w.stamp)+'" max="'+wedDate(l.ends-1)+'" value="'+wedDate(picked)+'">'+gardenBtn('落款定日','date',i)+'<br><small>臺灣時間 · 兩人離家前，最晚 '+wedDate(l.ends-1)+'</small></div>'
 }
@@ -1809,9 +1816,9 @@ async function feastPage(focus='',note=''){
   if(!d.open||n!==requestNo||owner!==auth.id())return
   const today=w.parties.filter(x=>x.day===w.stamp),past=w.parties.filter(x=>x.day<w.stamp)
   const name=x=>esc(x.first.name)+'　與　'+esc(x.second.name)
-  const list=arr=>arr.map(x=>'<button class="wedSlip" data-banquet="'+x.id+'">'+wedDate(x.day)+'　'+name(x)+'</button>').join('')
+  const list=arr=>arr.map(x=>'<button class="wedSlip" data-banquet="'+x.id+'">'+calendarLine(x.day,'吉日')+name(x)+'</button>').join('')
   const current=w.parties.find(x=>x.id===focus)||today[0]
-  const calendar=w.calendar.map(x=>'<p>'+wedDate(x.day)+' · '+(x.open?'邀全服':'家宴')+'<br>'+esc(x.a)+' · '+(x.pa?'已備妥':'待備喜')+'　'+esc(x.b)+' · '+(x.pb?'已備妥':'待備喜')+'</p>').join('')
+  const calendar=w.calendar.map(x=>'<p>'+calendarLine(x.day,x.open?'邀全服':'家宴')+'<br>'+esc(x.a)+' · '+(x.pa?'已備妥':'待備喜')+'　'+esc(x.b)+' · '+(x.pb?'已備妥':'待備喜')+'</p>').join('')
   let stage='',receptionHtml=''
   if(current){
    const x=current,old=x.day<w.stamp,self=x.guests.find(g=>g.mine),menu=[...(x.first.menu||[]),...(x.second.menu||[])]
@@ -1839,7 +1846,7 @@ async function feastPage(focus='',note=''){
     '<details id="menu"><summary>兩家合席</summary>'+tableArt(menu)+'</details>'
   }else stage='<div class="sanDian quiet"><button class="altar silkTag" data-open="dates">婚期</button><button class="altar silkTag right" data-grow="vows">登記</button><div class="verse">堂前風靜，待一雙有情人。</div></div>'
   const invitations='<details id="dates"><summary>婚期 · 吉日名帖</summary>'+list(today)+(calendar||(!today.length?'尚無待辦婚宴':''))+'</details>'
-  frame('<section class="templeCourt banquetHall"><button id="mapBack">回廟宇</button><div class="feastGrid"><div>'+stage+'</div><div class="wedBook">'+receptionHtml+
+  frame('<section class="templeCourt banquetHall"><button id="mapBack">回廟宇</button><div class="feastGrid"><div>'+stage+'</div><div class="wedBook">'+(current?calendarLine(current.day,'吉日'):'')+receptionHtml+
    '<button class="register" data-grow="vows">登記婚事 · 擇日備喜</button>'+invitations+
    '<details><summary>婚禮紀念 · '+past.length+'</summary>'+list(past)+'</details></div></div></section>','喜堂')
   find('#mapBack').onclick=templeCourt
@@ -2064,7 +2071,11 @@ function prayerPage(w,children){
   book.innerHTML=w.prayer.waiting?'<p>娘娘已應了你的心願。且安心歸家，半日後留意主宅門前的動靜。</p><small>自應願起算，現實時間十二小時。</small>':'<p>祈願已有回音，且回主宅門前看看。</p>'
   if(w.prayer.waiting&&Number.isFinite(w.prayer.readyAt-w.now)){
    const end=performance.now()+w.prayer.readyAt-w.now
-   const remaining=document.createElement('p');book.prepend(remaining)
+   const remaining=document.createElement('p')
+   remaining.className='countdown'
+   const due=new Date(Number(w.prayer.readyAt)+taipeiOffset)
+   book.insertAdjacentHTML('afterbegin',calendarLine(Math.floor(due.getTime()/86400000),'迎嬰',due.toISOString().slice(11,19)))
+   book.querySelector('time').after(remaining)
    function tick(){
     if(!book.isConnected)return
     const t=Math.ceil((end-performance.now())/1000)
@@ -3091,10 +3102,10 @@ html:not(.lt) #familyHall{
  #familyHall>.courtyard .estateMap{width:clamp(100cqw,66.67cqh,118cqw)}
 }
 
-/* 莊園閱讀頁：正文用黑體，題字用宋體。 */
+/* 操作與提示用黑體，題字與敘事依共用字級。 */
 #familyHall{
- --hall-heading:"Noto Serif TC","Songti TC","Source Han Serif TC","PMingLiU",serif;
- --hall-text:"PingFang TC","Noto Sans TC","Microsoft JhengHei","Noto Sans CJK TC",system-ui,sans-serif;
+ --hall-heading:var(--serif);
+ --hall-text:var(--sans);
  --room-card:#fffaf0;--room-text:#393327;--room-sub:#675841;--room-line:#d7c8a7;
  --room-title:#28534b;--room-button:#e6eee5;--room-inset:#f6efdf;
  font-family:var(--hall-text);font-size:max(16px,var(--fs,16px));line-height:1.82

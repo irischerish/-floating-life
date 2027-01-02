@@ -1,0 +1,120 @@
+/* Shared reading styles. The game's text-size control scales --fs-* once. */
+html:root{
+ --serif:FushengSong,"Noto Serif TC","Noto Serif CJK TC","Source Han Serif TC","Songti TC",PMingLiU,"MingLiU-ExtB","HanaMinB",serif;
+ --sans:FushengHei,"PingFang TC","Microsoft JhengHei","Noto Sans TC","Noto Sans CJK TC",system-ui,"MingLiU-ExtB",sans-serif;
+ --kai:"Kaiti TC",BiauKai,DFKai-SB,"LXGW WenKai TC",var(--serif);
+ --title:var(--serif);--hand:var(--kai);--song:var(--serif);
+ --fs-xs:13px;--fs-s:14px;--fs-b:16px;--fs-n:16px;--fs-h:20px;--fs-t:27px;
+ --fs-control:15px;--fs-name:18px;--fs-year:29px;
+ --rule-ink:#c19b5f;
+}
+@media(min-width:960px){
+ html:root{--fs-n:17px;--fs-h:22px;--fs-t:30px;--fs-year:32px;--fs-control:16px;--fs-name:20px}
+}
+html body{font-family:var(--sans);line-break:strict}
+html body :is(button,select,input,textarea,[role=tab],.small,.chip,.kicker,.meta,.deltas,.kv,.tags,.originTag,.countdown,.fairRange){
+ font-family:var(--sans)!important;font-variant-numeric:tabular-nums;letter-spacing:.02em
+}
+html body :is(button,summary,input,textarea,select){font-weight:500}
+html body :is(button,summary){overflow-wrap:anywhere;text-wrap:pretty}
+html body :is(.btn,.opt,.act,.inkTool,.bbtile,.chc,.ftab,.fbtn){line-height:1.5;font-size:var(--fs-control);font-weight:500}
+html body :is(.small,.meta,.kicker,.muted,small,.originTag){line-height:1.55}
+html body :is(.small,small){font-size:var(--fs-s)}
+html body :is(.stat,.stat b,.stat .val,.dkst,.hp,.hpl,.num,.points,.ssBal,.childStats,.hPrice,.balance,.deltas,.hGold,.yearBook,.loglist .hot){
+ font-family:var(--sans);font-variant-numeric:tabular-nums
+}
+html body :is(h1,h2,h3,h4,.serif,.wnm b,.chwho b,.mehero b,.endhead b,.bbtitle,.vtitle,.fname,.fri b,.pn,.placename,.act .an){
+ font-family:var(--serif)!important;font-weight:600;line-height:1.42;letter-spacing:.055em;overflow-wrap:anywhere;text-wrap:balance
+}
+html body :is(h2,.bbtitle){font-size:var(--fs-t)}
+html body :is(h3,.sec h3,.yr h2,.sheet .panel h3){font-size:var(--fs-h)}
+html body :is(.narr,.story,.rtx,.digest,.epi,.loglist li,.intro,.handbook p,.inkSection p,.letter,.fslRibbon p,.lwbox .lwq){
+ font-family:var(--serif)!important;line-height:1.94;letter-spacing:.025em;overflow-wrap:anywhere;line-break:strict;font-weight:400
+}
+html body :is(.story,.narr,.rtx,.digest,.epi,.letter,.handbook p,.inkSection p,.fslRibbon p,.loglist li){font-size:var(--fs-n)!important}
+html body .sheet .panel .narr,html body .rtx p,html body .story{line-height:1.96;white-space:pre-line}
+html body :is(.rtx,.inkSection,.handbook,.story,.ribbonText) p:not(:last-child){margin-block:0 .78em}
+html body :is(.narr,.rtx,.loglist,.story) .quotedLine{
+ color:var(--jade,var(--ink));color:color-mix(in srgb,currentColor 74%,#409885);
+ font-weight:500;text-decoration:underline;text-decoration-color:#599c884d;text-underline-offset:.26em
+}
+html body .shell .card .loglist li{line-height:1.92;margin-block:0 .74em;letter-spacing:.015em}
+html body .shell .card .loglist li.a{font:400 var(--fs-s)/1.76 var(--sans)!important}
+html body .shell .card .loglist li.yearMark{
+ display:flex;align-items:center;gap:.7em;margin:1.3em 0 .55em;padding:0!important;
+ font:600 var(--fs-name)/1.5 var(--serif)!important;letter-spacing:.12em
+}
+html body .shell .card .loglist li.yearMark:first-child{margin-top:.18em}
+html body .shell .card .loglist li.yearMark:before{content:"";position:static;display:block;width:.35em;height:.35em;border:1px solid currentColor;transform:rotate(45deg);background:none}
+html body .shell .card .loglist li.yearMark:after{content:"";flex:1;height:1px;background:linear-gradient(to right,var(--rule-ink),transparent);opacity:.6}
+.endAge{display:inline-block;margin-right:.65em;font:600 var(--fs-s)/1.55 var(--serif);color:var(--seal-lite)}
+html body .shell .leaf>.yrbig{padding:12px 17px!important;min-height:92px}
+html body .shell .yrbig h2.annal{
+ display:flex;align-items:baseline;flex-wrap:wrap;gap:3px .5em;margin:0;max-width:100%;
+ font:600 var(--fs-year)/1.38 var(--serif)!important;letter-spacing:.09em;overflow:visible
+}
+html body .shell .annal small{flex-basis:100%;font:400 var(--fs-xs)/1.6 var(--sans);color:#fff0d1;letter-spacing:.18em}
+html body .shell .annal em{font:400 var(--fs-name)/1.4 var(--serif);color:#ffe7b5;border-left:1px solid #e7c47b99;padding-left:.72em}
+html body .shell .who .wnm b,html.dk body .spine .who .wnm b{
+ font:600 var(--fs-name)/1.38 var(--serif)!important;letter-spacing:.04em;white-space:normal;overflow:visible;overflow-wrap:anywhere
+}
+html body .shell .who .wnm,html body .shell .meta{min-width:0;max-width:100%}
+html body .shell .who{height:auto;align-items:center}
+html body .shell .meta{display:flex;flex-wrap:wrap;row-gap:.32em;font-size:var(--fs-xs);font-variant-numeric:tabular-nums}
+html body .shell .tq span{font-family:var(--serif);font-weight:600;line-height:1.58;letter-spacing:.14em}
+html body :is(.chlog,.chinfo) :is(.chm,.chwho){min-width:0;overflow-wrap:anywhere}
+html body .chlog .chm{font:400 var(--fs-n)/1.8 var(--serif);letter-spacing:.02em}
+html body .chlog .chm.me{font-family:var(--sans)}
+html body .chlog .chm.sys{font:400 var(--fs-s)/1.72 var(--sans);letter-spacing:.06em;padding-block:.6em}
+html body .chlog .chm.she em{display:block;font:600 var(--fs-control)/1.65 var(--serif);margin-bottom:.2em;letter-spacing:.065em}
+html body .chwho b{font-size:var(--fs-name)}
+html body :is(.chinp,.wishCard) input{min-width:0;font-size:max(16px,var(--fs-control))}
+/* Cover, event banners and handbook */
+#app .inkStart :is(.title,.sub,.intro){font-family:var(--serif)!important}
+#app .inkStart .intro{font-size:var(--fs-n);line-height:1.84;letter-spacing:.055em}
+#app .inkStart .inkTool{font-size:var(--fs-xs);font-weight:500}
+#app .inkStart .stack :is(#cont,#reborn){font:500 var(--fs-name)/1.55 var(--sans)!important;letter-spacing:.14em;min-height:48px;height:auto}
+#app .inkStart #cont small{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+html body #app .stack :is(#weeklyFair,.festivalGate){height:max(104px,calc(var(--fs-h)*5.15));min-height:104px}
+html body #app .stack :is(#weeklyFair,.festivalGate) strong{font:600 var(--fs-h)/1.45 var(--serif)!important}
+html body #app .stack :is(#weeklyFair,.festivalGate) :is(small,em,b,span){font-family:var(--sans)!important;font-size:var(--fs-xs);line-height:1.45}
+html body #app .stack #weeklyFair span{font-variant-numeric:tabular-nums;letter-spacing:0}
+html body .inkJournal #inkTitle{font-size:var(--fs-t);font-weight:600}
+html body .inkJournal :is(.inkSection h3,.jHeading h3){font-size:var(--fs-h);line-height:1.5;letter-spacing:.06em}
+html body .inkJournal .jHeading small{font:400 var(--fs-xs)/1.6 var(--sans);font-variant-numeric:tabular-nums}
+html body .inkJournal .inkSection p{font:400 var(--fs-n)/1.98 var(--serif);letter-spacing:.025em}
+html body .inkJournal .inkSection{margin-block:1.35em}
+html body .inkJournal :is(nav button,footer button){min-height:44px;font-size:var(--fs-control)}
+html body .inkJournal header{flex-wrap:wrap;row-gap:0}
+html body #ssDialog :is(.ssTitle,.ssBoard h2,.ssInk b,.ssInk em){font-family:var(--serif)!important;font-weight:600}
+html body #ssDialog .ssBoard .ssNote{font:400 var(--fs-n)/1.85 var(--serif)}
+html body #ssDialog .ssBoard .ssCards .ssCard .ssInk b{height:auto;min-height:2.85em;overflow-wrap:anywhere;line-height:1.4}
+html body #ssDialog :is(.ssCard small,.ssBal){font:500 var(--fs-xs)/1.55 var(--sans);font-variant-numeric:tabular-nums}
+/* Manor typography. Keep scaled lettering on the actual artwork. */
+html body #familyHall{--song:var(--serif);font-size:var(--fs-b);font-family:var(--sans)}
+html body #familyHall :is(.audience .hallName,.audience .couplet,.wedSlip,.silkTag,.wScroll>strong){font-family:var(--kai)!important;font-weight:500}
+html body #familyHall :is(.manorPlaque,.hallLintel b,.childCard b,.studyScroll h3,.verse,.door b,.poem,.fairHead,.versePaper,.sibling b,.teaSlip strong,.teaSlip b,.altarTag,.pupil>span,.callingCard b,.studyLetter b,.friendRow b,.hanging b,.studyView figcaption,.siblings333 b){font-family:var(--serif)!important;font-weight:600;overflow-wrap:anywhere}
+html body #familyHall .hallLintel b{font-size:var(--fs-h);line-height:1.45;letter-spacing:.075em}
+html body #familyHall>section>h2{font-size:var(--fs-t);margin-block:.38em}
+html body #familyHall :is(.gardenRoom,.manorHall,.wedBook,.teaSlip,.fairDesk,.kinbox) h3{font-size:var(--fs-h)}
+html body #familyHall :is(.familyLetter,.studyLetter,.familyPaper,.studyScroll,.callingCard,.guestRoll,.kinbox,.story,.teaSlip,.versePaper,.fairDesk,.yearBook) :is(p,blockquote),
+html body #familyHall :is(.familyLetter,.story,.verseLine,.studyLetter,.yearBook,.poemChoices button){
+ font:400 var(--fs-n)/1.86 var(--serif)!important;letter-spacing:.02em;overflow-wrap:anywhere
+}
+html body #familyHall :is(.childCard b,.teaSlip strong,.teaSlip>b){font-size:var(--fs-name)}
+html body #familyHall :is(.lessonBook,.studyScroll,.wedBook,.childCard,.chwho,.callingCard,.studyLetter,.pupil,.childTabs,.careShelf,.siblings333,.friendRow,.fairDesk,.teaSlip) :is(b,span,small,button,summary){min-width:0;overflow-wrap:anywhere}
+html body #familyHall :is(.studyScroll,.lessonBook,.wedBook,.teaSlip,.kinbox,.studyMenu) :is(button,summary){font-size:var(--fs-control);line-height:1.5;min-height:44px}
+html body #familyHall :is(.childStats,.childStats dd,.dailyMark,.countdown,.childCard span,.fairRange,.pupil small,.studyScroll small,.studyView figcaption){font-variant-numeric:tabular-nums}
+html body #familyHall .childStats dd{font-family:var(--sans)}
+html body #familyHall .childCard>div{min-width:0}
+html body #familyHall :is(.childCard b,.siblings333 b,.studyView figcaption){white-space:normal;overflow-wrap:anywhere}
+html body #familyHall .siblings333 button{height:auto;max-width:7em}
+html body #familyHall .studyScroll .pupil>button{flex:none;white-space:nowrap}
+html body #familyHall .calendarLine{display:grid;gap:.22em;text-align:center;padding-block:.58em;line-height:1.45;overflow-wrap:anywhere}
+html body #familyHall .calendarLine strong{font:600 var(--fs-h)/1.48 var(--serif);letter-spacing:.11em}
+html body #familyHall .calendarLine span,html body #familyHall .fairRange{display:block;font:400 var(--fs-s)/1.65 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:.025em;color:inherit}
+html body #familyHall .wedBook>.calendarLine{margin-bottom:.6em;border-bottom:1px solid #ae804b80;color:#752c22}
+html body #familyHall .wedBook>.calendarLine strong{font-family:var(--kai)}
+html body #familyHall .wedBook .wedSlip{white-space:normal;max-width:100%;font-size:var(--fs-name)}
+html body #familyHall .countdown{font-size:var(--fs-h);letter-spacing:.07em;line-height:1.5;text-align:center}
+@media(max-width:540px){html body .shell .who .hbtns{margin-right:0!important;gap:1px}}

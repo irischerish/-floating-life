@@ -3383,9 +3383,11 @@ if(it==="dish")return dishIcon(q,na||36);
 // Drawing has an independent seed and never advances game time or randomness.
 const localViews=new Map();
 function landscape(state,heading=false){try{return drawView(state,heading)}catch(err){console.warn(err);return "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E"}}
+/* press336 */
+function landscapeSeason(state){return state.season??(((state.year||1)+(state.age||0))%4)}
 function drawView(state,heading,raw=false){
  const region=Object.hasOwn(Ta,state.region)?state.region:'cap',wide=matchMedia('(min-width:960px)').matches,
- season=state.season??(((state.year||1)+(state.age||0))%4),rich=state.prosp??state.rg?.[region]?.p??55,
+ season=landscapeSeason(state),rich=state.prosp??state.rg?.[region]?.p??55,
  poor=rich<36,busy=rich>=60,war=state.order<38,peace=state.order>=70,
  key=[wide,heading,region,season,poor,busy,war,peace].join('/');
  if(localViews.has(key))return localViews.get(key);
@@ -5345,7 +5347,7 @@ if(now-last<40||document.hidden){requestAnimationFrame(frame);return}
 		}
 		requestAnimationFrame(frame);
 	}
-	window.RGSCROLL = { heading: s=>landscape(s,true), scroll: an, bind: Na, paint: Ke, zd: (I) => (I ? zd25(I) : "") };
+	window.RGSCROLL = { seasonName:s=>Xe[landscapeSeason(s)], heading: s=>landscape(s,true), scroll: an, bind: Na, paint: Ke, zd: (I) => (I ? zd25(I) : "") };
 })(),
 	(function () {
 		"use strict";
@@ -5382,7 +5384,7 @@ if(now-last<40||document.hidden){requestAnimationFrame(frame);return}
 				String(a ?? "")
 					.split(/(⟦[^⟧]*⟧)/)
 					.map((f) => {
-						if (f[0] !== "⟦") return v(M(f));
+						if (f[0] !== "⟦") return v(M(f)).replace(/「[^「」]+」/g,'<span class="quotedLine">$&</span>');
 						const e = /^⟦~(\d):/.exec(f);
 						if (e) return `<b class="rar r${e[1]}">${M(f.slice(4, -1))}</b>`;
 						const t = f.slice(1, -1);
@@ -9334,7 +9336,12 @@ function Zi() {
 					: "")
 			);
 		}
-		function Ui() {
+		function chronAge(age){
+   if(age===0)return "襁褓之年";
+   const n=age>99&&age<200?"一百"+(age===100?"":(age<110?"零":age<120?"一":"")+q.cn(age-100)):q.cn(age);
+   return M(n+"歲");
+  }
+  function Ui() {
 			const a = p.omen && p.omen.y === p.year && !p.omen.done,
 				f = p.wd && p.year <= p.wd.to,
 				e = f ? `天下大勢：${p.wd.n}` : "",
@@ -9344,7 +9351,7 @@ function Zi() {
 				),
 				n = t.filter(Vn),
 				l = t.filter((o) => !Vn(o));
-			let i = `<div class="yr yrbig"><img class="yrLandscape" alt="" src="${window.RGSCROLL.heading(p)}"><h2><small>浮 生 年 記</small>${p.age === 0 ? "襁褓之年" : q.cn(p.age) + " 歲"}</h2></div>`;
+			let i = `<div class="yr yrbig"><img class="yrLandscape" alt="" src="${window.RGSCROLL.heading(p)}"><h2 class="annal"><small>${p.era&&p.year?M(q.eraLabel(p)):"浮生年記"}</small><span>${chronAge(p.age)}</span>${window.RGSCROLL.seasonName(p)?`<em>${window.RGSCROLL.seasonName(p)}</em>`:""}</h2></div>`;
 			(p.digest && p.digest.length && p.age > 0 && (i += `<p class="digest">去歲回顧：${M(p.digest.join(" "))}</p>`),
 				p.wd &&
 					p.year <= p.wd.to &&
@@ -14097,7 +14104,7 @@ ${g.w && g.w.length ? `<div style="font-size:12px;color:#a8977a;margin-top:4px">
 				e = -1;
 			return (
 				a.forEach((t) => {
-					(t.a !== e && ((e = t.a), (f += `<li class="stg">${_(t.a)}</li>`)),
+					(t.a !== e && ((e = t.a), (f += `<li class="stg yearMark"><span>${chronAge(t.a)}</span></li>`)),
 						(f += `<li class="${t.k === "a" ? "a" : ""} ${t.key ? "key" : ""}${t.k === "a" ? "" : gn(t.t)}">${logText(t)}</li>`));
 				}),
 				f + "</ul></div>"
@@ -32459,7 +32466,7 @@ ${
 					t: "人生一覽",
 					h: `<div class="col">${a.facts.map(([i, o]) => `<div class="it"><small>${M(i)}</small>${M(o)}</div>`).join("")}<div class="it"><small>人生評分</small>${a.score}</div></div><button class="btn" data-stone style="width:100%;margin-top:10px">塵世銘碑 · 查看與留名</button>`,
 				}));
-			const timelineRow=o=>`<li><span class="small muted">${_(o.a)}　</span>${logText(o)}</li>`;
+			const timelineRow=o=>`<li><span class="endAge">${chronAge(o.a)}</span>${logText(o)}</li>`;
    t.push({t:"一生要事",h:`<div class="card"><ul class="loglist">${(f.length?f:p.log.slice(0,1)).map(timelineRow).join("")}</ul></div>
     <details class="fullLife"><summary>展開完整年表（${p.log.length} 則）</summary><ul class="loglist">${p.log.map(timelineRow).join("")}</ul></details>`});
 			{
