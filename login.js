@@ -797,7 +797,7 @@ function refreshFair(){
  const now=Date.now()+taipeiOffset,week=Math.floor(now/fairWeekMs)
  const {i,title,skill,period}=fairInfo(week)
  banner.dataset.theme=i
- banner.innerHTML='<small>當期活動　·　天下盛會</small><strong>'+title+' <em>比'+skill+'</em></strong><span>'+period+'</span><b>'+(auth.id()?'前往報名':'登入參加')+' ›</b>'
+ banner.innerHTML='<small>天下盛會 · '+skill+'</small><strong>'+title+'</strong><span>'+period.replaceAll('／','/').replace(' 至 ',' – ')+'</span><b>'+(auth.id()?'前往報名':'登入參加')+' ›</b>'
  fairTimer=setTimeout(refreshFair,(week+1)*fairWeekMs-now)
 }
 function weeklyNotice(before){
@@ -1445,7 +1445,7 @@ function ornament(n,gem=false){
  function announcement(b){
   const a=document.createElement('button')
   a.type='button';a.className='familyRoll festivalGate'
-  a.innerHTML=game.banner(4)+'<img src="./swallow.png?v=272" alt="" width="49" height="49"><small>限時公告　·　聯姻有禮</small><strong>一線成雙</strong><span>首十組聯姻</span><b>查看公告 ›</b>'
+  a.innerHTML=game.banner(4)+'<img src="./swallow.png?v=272" alt="" width="49" height="49"><small>限時 · 聯姻有禮</small><strong>一線成雙</strong><span>首十組聯姻</span><b>查看公告 ›</b>'
   a.onclick=game.events
   b.before(a)
   api('festivalCount').then(r=>{if(r.count>=10)a.remove()}).catch(()=>{})
@@ -2988,9 +2988,9 @@ d.addEventListener('click',async e=>{
   const b=document.querySelector('#familyGate')
   if(!b)return
   const current=auth.id()
-  const update=(p,n)=>{if(p&&b.isConnected&&auth.id()===current)b.innerHTML=game.banner(0)+'莊園 · '+esc(p.name)+' ›<small>'+esc(p.house)+(n?' · 新庚帖與合傳 '+n+' 件':' · 童房 · 廟宇')+'</small>'}
+  const update=(p,n)=>{if(p&&b.isConnected&&auth.id()===current)b.innerHTML=game.banner(0)+'<strong>線上莊園</strong><small>'+esc(p.name)+' · '+esc(p.house)+(n?' · 新庚帖與合傳 '+n+' 件':' · 童房 · 廟宇')+'</small>'}
   b.disabled=!current
-  if(!current){b.innerHTML=game.banner(0)+'線上莊園<small>登入 Google 後開放</small>';return}
+  if(!current){b.innerHTML=game.banner(0)+'<strong>線上莊園</strong><small>登入 Google 後開放</small>';return}
   api('hallRead').then(r=>{if(r.profile){update(r.profile);updateNotices().then(x=>{if(x)update(r.profile,x.n)}).catch(()=>{})}}).catch(()=>{})
  }
  window.addEventListener('fslIdentity',()=>{refreshGate();const b=document.querySelector('#bloodBirth');if(b)b.disabled=!auth.id();if(!auth.id()&&d.open)d.close()})
@@ -3294,11 +3294,33 @@ html:not(.lt) #familyHall{
 #familyHall .dailyMark small{line-height:1.5}
 #familyHall .legacy button{margin:4px;min-height:42px}
 `
+ function arrangeNews(){
+  const board=document.querySelector('.lakeNews')
+  if(!board)return
+  const cover=board.closest('.inkStart'),desktop=document.documentElement.classList.contains('dk')
+  const target=cover.querySelector(desktop?'.lakeLeaf':'.stack')
+  if(board.parentElement!==target){
+   if(desktop)target.append(board)
+   else target.querySelector('.row2').after(board)
+  }
+ }
+ new MutationObserver(arrangeNews).observe(document.documentElement,{attributes:true,attributeFilter:['class']})
  function onlineAttach(){
   const home=document.querySelector('#stoneCover')
   if(home&&!document.querySelector('#familyGate')){
    const b=tile('莊園',null,'註生娘娘祠求子 · 月老祠結親')
-   b.id='familyGate';home.parentElement.before(b);weeklyNotice(b);announcement(b);refreshGate()
+   b.id='familyGate'
+   const cover=home.closest('.inkStart'),hero=cover.querySelector('.hero')
+   const leaf=document.createElement('div'),board=document.createElement('section')
+   leaf.className='lakeLeaf';hero.before(leaf);leaf.append(hero)
+   board.className='lakeNews';board.setAttribute('aria-label','人間新訊與歸家')
+   board.innerHTML='<h2>人間新訊</h2><div class="newsCards"></div><div class="homeSlip"><h2>歸家</h2></div>'
+   board.querySelector('.homeSlip').append(b)
+   leaf.append(board);arrangeNews()
+   const anchor=document.createElement('span')
+   board.querySelector('.newsCards').append(anchor)
+   weeklyNotice(anchor);announcement(anchor);anchor.remove()
+   refreshGate()
   }
   const again=document.querySelector('#again2')
   if(again&&!document.querySelector('#bloodBirth')){
