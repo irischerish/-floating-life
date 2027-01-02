@@ -1041,10 +1041,10 @@ function ornament(n,gem=false){
  const roomPositions=[[50,19],[19,30],[81,30],[17,52],[81,52],[69,86],[34,61]]
  const yardType=tier=>tier===0?0:tier<3?1:tier<6?2:3
  const yardPoints=[
-  [[[50,36],[18,21],[82,21],[18,53],[81,52],[51,87],[62,65]],
+  [[[50,36],[18,21],[82,21],[18,53],[83,46],[51,87],[64,62.6]],
    [[50,36],[18,21],[82,21],[18,53],[80,55],[51,87],[33,64]],
    [[50,36],[18,21],[82,21],[18,53],[80,55],[51,87],[33,64]],roomPositions],
-  [[[50,38],[16,34],[84,34],[12,69],[80,67],[68,84],[63,62]],
+  [[[50,38],[16,34],[84,34],[12,69],[80,67],[68,84],[64,58]],
    [[50,38],[16,34],[84,34],[12,69],[80,67],[72,84],[31,60]],
    [[50,38],[16,31],[84,31],[12,62],[85,59],[76,84],[30,56]],
    [[50,22],[26,34],[76,34],[23,57],[77,57],[64,86],[37,58]]]
@@ -1064,8 +1064,8 @@ function ornament(n,gem=false){
   const [u,v]=positions[1]
   map.style.setProperty('--nx',(wide?u+3:u+6)+'%')
   map.style.setProperty('--ny',(wide?v-19:v-9)+'%')
-  map.style.setProperty('--px',(style===0?(wide?x:x-9):wide?x:x+14)+'%')
-  map.style.setProperty('--py',(style===0?(wide?y-16:y-9):wide?y-17:y-7)+'%')
+  map.style.setProperty('--px',(style===0?(wide?x:x-17):wide?x:x+14)+'%')
+  map.style.setProperty('--py',(style===0?(wide?y-22:y-13):wide?y-17:y-7)+'%')
  }
  function loadManor(){
   const map=find('.courtyard .estateMap')
@@ -1298,16 +1298,20 @@ function ornament(n,gem=false){
  }
  let stopMotion=()=>{}
  const nurserySheets=new Map()
- function sheet334(name){
+ function sheet334(name,version=334){
   if(!nurserySheets.has(name)){
    const img=new Image()
-   img.src='./'+name+'334.webp'
+   img.src='./'+name+version+'.webp'
    nurserySheets.set(name,img)
   }
   return nurserySheets.get(name)
  }
  const toys334={bowl:[9,1073,237,176],spoon:[264,1111,239,91],ball:[541,1058,196,197],drum:[776,1064,239,186],book:[2,1309,251,196],leaf:[265,1308,235,198],strings:[511,1329,258,153],lamp:[823,1286,155,246],bundle:[769,1,254,254],feather:[257,514,254,258]}
  function playObject(id,c){
+  if(id==='milk'||id==='peek'){
+   const x=id==='milk'?320:0,y=c.g==='f'?320:0
+   return '<svg aria-hidden="true" viewBox="'+x+' '+y+' 320 320" overflow="hidden"><image href="./'+id+'335.webp" width="960" height="640"/></svg>'
+  }
   const box=[...(toys334[id]||toys334.book)]
   if(c.g==='f'&&id==='bundle')box[1]+=256
   if(c.g==='f'&&id==='feather')box[1]+=268
@@ -1324,6 +1328,7 @@ function ornament(n,gem=false){
   const g=cv.getContext('2d'),art=window.childArt[baby?'babies':'kids'],still=matchMedia('(prefers-reduced-motion:reduce)').matches
   g.scale(2,2);g.imageSmoothingQuality='high'
   const care=sheet334('baby'),poses=baby?care:sheet334('kids'),lessons=baby?care:sheet334('study')
+  const peek=baby&&sheet334('peek',335),milk=a.age===0&&sheet334('milk',335)
   const sex=a.row===5?1:0,row=(a.age<5?0:a.age<11?2:4)+(a.g==='m'?1:0)
   const size=baby?211+a.age*9:192+Math.min(14,a.age-3)*5
   let action='',start=0,last=-100,raf,stopped=false
@@ -1339,7 +1344,7 @@ function ornament(n,gem=false){
   const ease=x=>.5-.5*Math.cos(Math.PI*Math.max(0,Math.min(1,x)))
   function idle(t){
    const breath=2*Math.sin(t*3)
-   if(baby&&a.age===0){g.save();g.translate(230-cv.width/2,300-cv.height);window.fslCrawl(g,art,a.row,t);g.restore();return}
+   if(baby&&a.age===0){g.save();g.translate(230,270);g.scale(.9,.9);g.translate(-cv.width/2,-cv.height);window.fslCrawl(g,art,a.row,t);g.restore();return}
    if(baby)return draw(art,[544,sex?1279:258,204,256],230,277,size*.8,size+breath)
    const ys=[0,234,469,680,893,1082,1254],h=ys[row+1]-ys[row]
    draw(art,[a.g==='m'?438:647,ys[row],208,h],230,275,208*size/h,size+breath)
@@ -1354,7 +1359,10 @@ function ornament(n,gem=false){
    }else if(k==='art'&&a.age<5){
     pose(poses,baby?2+sex:row,beat>.55?3:2,226,277,size,size+6-10*beat,.026*s)
    }else if(baby){
-    if(k==='feed'){
+    if(k==='feed'&&milk){
+     const frame=t<.68?0:t<2.3?1:2
+     draw(milk,[320*frame,320*sex,320,320],230,282,240,238+2*Math.sin(t*9),-.025*s)
+    }else if(k==='feed'){
      const p=ease((t-.22)/.95)*ease((2.32-t)/.95),cx=192
      if(t<.8||t>1.67&&t<2.16)draw(care,[0,sex*256,179,256],cx-size*38.5/256,y,179*size/256,size)
      else pose(care,sex,t<1.68?1:2,cx,y,size,size+3*s)
@@ -1370,8 +1378,9 @@ function ornament(n,gem=false){
      pose(care,sex,t<1?1:2,210,y,size,size+3*s)
      draw(care,toys334.leaf,316-64*ease(t),211-22*ease(t)+3*s,76,63,-.32)
     }else if(k==='wit'){
-     pose(care,sex,beat>.56?2:1,228,y,size)
-     draw(care,toys334.book,228,295-101*beat,169)
+     const frame=t<.28?1:t<1.23?0:t<1.6?1:2
+     const laugh=frame===2?Math.abs(Math.sin((t-1.6)*10)):0
+     draw(peek,[320*frame,320*sex,320,320],230,275,size,size+7*laugh,.025*s)
     }else{
      const walk=k==='wu',lift=ease(t/.8)*ease((3.2-t)/.7)
      pose(care,sex,3,walk?158+146*ease(t/3):230+10*s,walk?292-13*beat:298-34*lift,size+21,size+21,.06*s)
@@ -1387,13 +1396,15 @@ function ornament(n,gem=false){
   }
   function paint(now){
    if(stopped||!cv.isConnected||!d.open)return
-   const ready=[care,poses,lessons].every(i=>i.naturalWidth)
+   const extra=action==='wit'?peek:action==='feed'?milk:null
+   const sheets=extra?[extra]:[care,poses,lessons]
+   const ready=sheets.every(i=>i.naturalWidth)
    if(!still||action||!art.naturalWidth)raf=requestAnimationFrame(paint)
    if(!art.naturalWidth||now-last<32)return
    last=now
    if(action&&!start&&ready)start=now
    const t=(now-start)/1000
-   if(action&&(start&&t>=3.2||!ready&&[care,poses,lessons].some(i=>i.complete&&!i.naturalWidth)))action=''
+   if(action&&(start&&t>=3.2||!ready&&sheets.some(i=>i.complete&&!i.naturalWidth)))action=''
    g.clearRect(0,0,460,300)
    const alpha=action&&start?(still?1:ease(t/.16)*ease((3.2-t)/.22)):0
    if(alpha<1){g.globalAlpha=1-alpha;idle(still ? .5 : now/1000)}
@@ -2213,14 +2224,15 @@ async function gardenPage(page='room',key='',target='',back=()=>view(),note=''){
  function childPanel(c){
   const seated=w.seated.includes(c.key),home=!seated&&!c.away,baby=c.age<3,young=c.age<5
   const actions=baby?['童謠哄睡',c.age===0?'玩彩球':'扶著學步','聞薄荷','藏貓貓','拍小鼓','抱一抱']:young?['認字','拍球','認花草','數數','拍小鼓','看圖說話']:['讀詩','習武','辨藥','弈棋','撫琴','看圖說書']
-  const names={...Object.fromEntries(Object.keys(skillNames).map((k,i)=>[k,actions[i]])),...(baby?{feed:'餵米糊'}:{})}
+  const names={...Object.fromEntries(Object.keys(skillNames).map((k,i)=>[k,actions[i]])),...(baby?{feed:c.age===0?'餵奶':'餵米糊'}:{})}
   const main=baby?['feed','mind','tal']:young?['mind','wu','art']:['mind','art','med']
-  const icons={feed:'bowl',mind:baby?'lamp':'book',tal:baby?'bundle':'book',wu:'ball',art:young?'drum':'strings',med:'leaf'}
+  const icons={feed:c.age===0?'milk':'bowl',mind:baby?'lamp':'book',tal:baby?'bundle':'book',wu:'ball',art:young?'drum':'strings',med:'leaf'}
   const props=main.map(k=>'<button type="button" data-grow="nurture" data-key="'+k+'">'+playObject(icons[k],c)+'<span>'+names[k]+'</span></button>').join('')
-  const toy=c.age===0?['pat','輕撫','feather']:c.age===1?['wit','藏貓貓','ball']:baby?['ball','滾彩球','ball']:young?['med','認花草','leaf']:['tal','看圖說書','book']
+  const toy=c.age===0?['pat','輕撫','feather']:c.age===1?['wit','藏貓貓','peek']:baby?['ball','滾彩球','ball']:young?['med','認花草','leaf']:['tal','看圖說書','book']
   const extra=Object.keys(names).filter(k=>!main.includes(k)&&k!==toy[0]).map(k=>btn(names[k],'nurture',k)).join('')
   const hotspot=home?'<button class="matToy" type="button" '+(toy[0]==='pat'||toy[0]==='ball'?'data-play="'+toy[0]+'"':'data-grow="nurture" data-key="'+toy[0]+'"')+'>'+playObject(toy[2],c)+'<span>'+toy[1]+'</span></button>':''
-  const scene=c.away?'<div class="sapling">'+gardenArt(c)+'</div>':seated?'<div class="hRoom emptyCot"><span>孩子正在書齋讀書，待歸來</span></div>':babyArt(c)
+  const location=c.studyHouse?'「'+esc(c.studyHouse)+'」':w.guests.find(x=>x.key===c.key)?.shared?'共讀書院':'內書房'
+  const scene=c.away?'<div class="sapling">'+gardenArt(c)+'</div>':seated?'<div class="hRoom emptyCot"><span>孩子正在'+location+'讀書'+(c.studyHouse?'<br>'+btn('接回家','recall',c.key):'，待歸來')+'</span></div>':babyArt(c)
   const stats=Object.entries(skillNames).map(([k,n])=>'<div><dt>'+n+(k===c.giftKey?'<i aria-label="天資所長">長</i>':'')+'</dt><dd><progress value="'+Number(c[k])+'" max="100" aria-label="'+n+'"></progress><span>'+esc(c[k])+'</span></dd></div>').join('')
   const panels=[]
   if(home){
@@ -2231,7 +2243,7 @@ async function gardenPage(page='room',key='',target='',back=()=>view(),note=''){
   panels.push(['years','經年','<div class="yearBook">'+[c.memory,...(c.notes||[]),c.place].filter(Boolean).map(t=>'<p>'+esc(t)+'</p>').join('')+'</div>'])
   const tabs=panels.map(([k,n],i)=>'<button type="button" data-child-tab="'+k+'" aria-pressed="'+(!i)+'" aria-controls="child-'+k+'">'+n+'</button>').join('')
   const body=panels.map(([k,,content],i)=>'<div id="child-'+k+'" data-child-panel="'+k+'" '+(i?'hidden':'')+'>'+content+'</div>').join('')
-  const status=seated?'在讀':c.away?'離家':'在家'
+  const status=seated?(c.studyHouse?'訪學':'在讀'):c.away?'離家':'在家'
   const card=plumSprig()+'<b>'+esc(c.name)+'</b><span>'+c.age+' 歲'+(c.nature?'　·　'+esc(c.nature):'')+'</span><i>'+status+'</i>'
   const choose=live.length>1&&!c.away
   const plaque='<div class="childCard"><div>'+card+'</div></div>'+(choose?'<div class="siblings333">'+live.map((k,i)=>'<button data-grow="child" data-key="'+esc(k.key)+'" aria-pressed="'+(k.key===c.key)+'"><canvas width="112" height="112" data-face="'+i+'"></canvas><b>'+esc(k.name)+'</b><small>'+(w.seated.includes(k.key)?'在讀':'在家')+'</small></button>').join('')+'</div>':'')
@@ -2265,14 +2277,16 @@ async function gardenPage(page='room',key='',target='',back=()=>view(),note=''){
  const residents=w.guests.filter(k=>k.resident),visitors=w.guests.filter(k=>!k.resident)
  const full=!am&&visitors.length>=2
  const young='孩子尚幼，年滿五歲便可入學'
- const list=inner?(residents.length?residents:[null]):[visitors[0],visitors[1]]
+ const studying=residents.filter(k=>!k.shared),company=residents.filter(k=>k.shared)
+ const list=inner?(studying.length?studying:[null]):[visitors[0],visitors[1],...company]
  const seats=list.map(k=>{
   const desk='<svg class="desk333" aria-hidden="true" viewBox="0 0 180 52"><path fill="#482515" d="M12 17h156v10H12zM18 26h10l-2 24H16zM152 26h10l2 24h-10z"/><path d="M4 22L20 4h140l16 18v5H4Z" fill="#985737" stroke="#552614"/><path stroke="#efb568" d="M6 22h168M18 31h144"/><path fill="#304d50" stroke="#dcc38c" d="M16 17l9-11h26l-4 11zM20 13l8-10h24l-4 10z"/><path fill="#ffebbd" stroke="#a98055" d="M51 18L60 4Q80 1 91 6Q102 1 122 4l9 14q-26-3-40 2-16-5-40-2M91 6v14"/><path stroke="#7e5a3c" stroke-dasharray="1 1" stroke-width="7" d="M64 10h19m16 0h18"/><ellipse cx="147" cy="12" rx="11" ry="4" fill="#272526"/><path d="M135 18l23-16" stroke="#e3bc72" stroke-width="3"/></svg>'
-  return '<figure>'+(k?reader(k):'<button type="button" class="studyWindow" data-desk333="roll"><span>'+(am&&!inner?'迎候同窗':'入座展卷')+'</span></button>')+desk+'<figcaption>'+(k?esc(k.name)+' · '+k.age+'歲':inner?'自家書案':'訪客空席')+'</figcaption></figure>'
+  return '<figure>'+(k?reader(k):'<button type="button" class="studyWindow" data-desk333="roll"><span>'+(am&&!inner?'迎候同窗':'入座展卷')+'</span></button>')+desk+'<figcaption>'+(k?(k.shared?(k.resident?'陪讀<br>':'訪客<br>'):'')+esc(k.name)+' · '+k.age+'歲':inner?'自家書案':'訪客空席')+'</figcaption></figure>'
  }).join('')
  const roll=live.map(k=>{
   if(k.age<5)return ''
   const here=w.seated.includes(k.key)
+  if(here&&k.studyHouse)return '<div class="pupil"><span>'+childLabel(k)+'<small>在「'+esc(k.studyHouse)+'」讀書</small></span>'+btn('接回','recall',k.key)+'</div>'
   const pupil=residents.find(x=>x.key===k.key)
   const join=!inner&&pupil&&!pupil.shared
   const label=join?'加入陪讀':here?(pupil?.shared?'陪讀中':pupil?'內書房':'在外讀書'):full?'客席已滿':am&&!inner?'入座陪讀':'入座'
@@ -2284,15 +2298,13 @@ async function gardenPage(page='room',key='',target='',back=()=>view(),note=''){
  const course=am?(inner?'年滿五歲皆可入座，不限自家人數。':'自家孩子可攜書陪讀，不占客席。'):w.teacher?'研讀'+esc(w.teacher.name)+'的手札，'+esc(w.teacher.label)+'加三。每人一生僅能向好友受教一次。':'此處未有手札，可與同窗相識。'
  const tab=(name,id,on)=>'<button type="button" data-wing="'+id+'" aria-pressed="'+on+'">'+name+'</button>'
  const tabs=am?'<div class="wings334">'+tab('內書房','',inner)+tab('共讀書院','academy',!inner)+'</div>':'<h3>共讀書院</h3>'
- const company=residents.filter(x=>x.shared).map(x=>esc(x.name)).join('、')
- const caption=inner?'自家在讀 · '+residents.length+' 人':'訪客 '+visitors.length+'／2'+(visitors.length===2?' · 客席已滿':'')+(company?'<br>陪讀 · '+company:'')
-
+ const caption=inner?'內書房在讀 · '+studying.length+' 人':'訪客 '+visitors.length+'／2'+(visitors.length===2?' · 客席已滿':'')+'　陪讀 '+company.length+' 人'
  h=tabs+'<div class="studyLayout"><div class="studyView"><div class="seats'+(list.length>2?' many334':list.length===1?' solo334':'')+'">'+seats+'</div><p>'+caption+'</p></div><article class="studyScroll"><h3>'+(inner?'入學名冊':am?'陪讀名冊':'訪學名冊')+'</h3><p>'+course+'</p>'+
  (roll.join('')||(!minor.length?'家中尚無孩子。':''))+
  (minor.length?'<div class="underage">'+minor.map(childLabel).join('、')+'<br>'+young+'</div>':'')+
- '<small>臺灣午夜散學，屋主亦可提前送別。</small></article>'+
+ '<small>臺灣午夜散學，家人可提前接回，屋主亦可送別。</small></article>'+
  '<div class="studyMenu"><details><summary>同窗名帖 · '+w.links.length+'</summary>'+(peers||'尚無同窗名帖。')+'</details><details><summary>信匣 · 家書 · '+w.letters.length+'</summary>'+(letters||'暫無新信。')+'</details>'+
- (am?'<details id="manage333"><summary>席位安排</summary>'+((inner?residents:visitors).map(k=>btn('送'+k.name+'返家','clear',k.key)).join('')||'尚無入座。')+'</details>':'')+'</div>'
+ (am?'<details id="manage333"><summary>席位安排</summary>'+((inner?studying:[...visitors,...company]).map(k=>btn('送'+k.name+'返家','clear',k.key)).join('')||'尚無入座。')+'</details>':'')+'</div>'
  }
  if(page==='vows'||page==='ties')h=w.links.map((l,i)=>({l,i})).sort((a,b)=>Number(!!b.l.planning)-Number(!!a.l.planning)).map(({l,i})=>{
  if((page==='vows')!==!!l.planning)return ''
@@ -2345,7 +2357,7 @@ async function gardenPage(page='room',key='',target='',back=()=>view(),note=''){
    if(!node.isConnected||!d.open||locking||owner!==auth.id())return
    try{
     const fresh=await gardenAPI('view')
-    if(node.isConnected&&!locking&&owner===auth.id()&&(fresh.stamp!==w.stamp||fresh.seated.join()!==w.seated.join()||fresh.letters.length!==w.letters.length))gardenPage('room',key)
+    if(node.isConnected&&!locking&&owner===auth.id()&&(fresh.stamp!==w.stamp||fresh.seated.join()!==w.seated.join()||fresh.mine.some(p=>{const old=w.mine.find(x=>x.key===p.key);return old?.room!==p.room||old?.companion!==p.companion})||fresh.letters.length!==w.letters.length))gardenPage('room',key)
    }catch(e){if(node.isConnected)warn(e)}
   }
   const onFocus=()=>{if(!document.hidden)syncRoom()}
@@ -2444,6 +2456,12 @@ async function gardenPage(page='room',key='',target='',back=()=>view(),note=''){
  if(k==='title')args.title=v||find('#customCall').value
  if(k==='receiveChild'){args.readyAt=w.prayer.readyAt;args.name=find('#babyName').value.trim();text='你將錦被裡的孩子抱進了家門。'}
  if(['study','accompany','clear'].includes(k)){args.own=v;args.target=target;args.companion=am&&key==='academy';text=k==='clear'?'已送孩子返家。':args.companion?'孩子攜書與同窗共讀。':'孩子坐到窗邊，輕輕翻開了書。'}
+ if(k==='recall'){
+  const pupil=live.find(x=>x.key===v)
+  if(!pupil?.studyHouse)return
+  args={own:v,room:pupil.room,stamp:w.stamp}
+  text='已接'+pupil.name+'回家。'
+ }
  if(k==='reserve')args.keep=!w.keep
  if(k==='nurture'){if(w.seated.includes(key))return;args.skill=v==='feed'?'tal':v;if(v==='feed')args.feed=true}
  if(k==='planSave'){task='plan';Object.assign(args,{matchToken:bond.matchToken,robe,menu,open:find('#wineOpen').checked})}
@@ -2568,8 +2586,17 @@ d.addEventListener('click',async e=>{
  }
  css.textContent+=`#familyHall .estateMap .school330{isolation:isolate;filter:drop-shadow(2px 4px 2px #462e2077) saturate(.87) contrast(.91);transform:translate(-50%,-57%) perspective(350px) rotateX(6deg)}
 #familyHall .school330:after{content:"";position:absolute;z-index:-1;inset:75% -9% -5%;background:radial-gradient(ellipse,#4926048c,transparent 70%);mix-blend-mode:multiply}
-#familyHall .estateMap[data-plan="0"] .school330{width:24%;height:11.4%;transform:translate(-50%,-56%) perspective(330px) rotateX(7deg) rotateY(-7deg) skewY(2deg)}
-@media(orientation:landscape){#familyHall .estateMap[data-plan="0"] .school330{width:15%;height:21%;transform:translate(-50%,-55%) perspective(470px) rotateX(8deg) rotateY(-6deg) skewY(2deg)}}
+#familyHall .estateMap[data-plan="0"] .school330{background:url(./cottage335.webp) center/100% 100% no-repeat;width:42%;height:19.6%;transform:translate(-50%,-57%);filter:drop-shadow(3px 5px 2px #41281382) saturate(.82) contrast(.95)}
+#familyHall .estateMap[data-plan="0"] .school330:after{inset:75% -5% -3%;background:radial-gradient(ellipse,#412916aa 12%,transparent 71%);transform:rotate(-5deg)}
+#familyHall>.courtyard .estateMap[data-plan="0"] button[data-spot="6"]{height:13%;width:32%;transform:translate(-50%,-16%)}
+#familyHall .studyView .many334 .studyWindow span{letter-spacing:0;font-size:14px;padding:4px 2px}
+#familyHall .studyScroll .pupil span{min-width:0;overflow-wrap:anywhere}
+#familyHall .studyScroll .pupil button{flex:none}
+#familyHall .emptyCot span{overflow-wrap:anywhere}
+@media(orientation:landscape){
+ #familyHall .estateMap[data-plan="0"] .school330{width:19%;height:30%;transform:translate(-50%,-52%)}
+ #familyHall>.courtyard .estateMap[data-plan="0"] button[data-spot="6"]{width:15%;height:18%;transform:translate(-50%,-10%)}
+}
 #familyHall .audience .token333{width:1.36em;height:1.36em;display:block;margin:auto;color:#ffd596}
 #familyHall .audience button.sceneObject[data-place=merit]{top:59%;height:18%;width:24%;left:1%}
 #familyHall .audience button.sceneObject[data-place=record]{width:24%;top:78%;left:1%;height:20%}
