@@ -69,7 +69,7 @@
   #fslLogin .fslSignIn{background:#31594f;color:#fff6e3}
   #fslLogin [role=status]{color:#853e2c;font-size:14px}
   #fslLogin .gis{display:flex;justify-content:center;min-width:0}
-  </style><div class="moon"><h2>浮生錄</h2>一世一卷　故人可尋
+  </style><div class="moon"><button type="button" class="loginBack">‹ 返回</button><h2>浮生錄</h2>一世一卷　故人可尋
   <svg viewBox="0 0 400 55" aria-hidden="true"><path fill="#819689" d="M0 9L54 21 86 14 209 46 339 8 400 29V55H0Z"/><path fill="#a8b099" d="M0 16L101 39 145 24 272 47 400 20V55H0Z"/><path fill="#faf3df" d="M0 35Q172 67 400 33V55H0Z"/></svg></div>
   <div class="fslLoginPane"><strong></strong><label style="display:block;margin:10px 0;font-size:15px"><input type="checkbox" checked id="keepLogin" style="width:auto"> 記住此裝置 30 天（共用裝置請取消）</label><div class="gis"></div><p role="status"></p><button class="fslSignIn"></button><button class="guest"></button><small>登入後同步一份進度。首次可轉入訪客存檔，已有進度時以雲端為準。共用裝置的其他使用者仍可讀取本機存檔。</small></div>`
   const get=s=>d.querySelector(s),title=get("strong"),note=get("[role=status]"),main=get(".fslSignIn"),guest=get(".guest"),gis=get(".gis")
@@ -83,6 +83,7 @@
   }
   document.body.append(d);d.showModal();render()
   d.onclose=()=>{serial++;d.remove()}
+  get('.loginBack').onclick=()=>{if(!busy)d.close()}
   d.oncancel=e=>{if(busy)e.preventDefault()}
   guest.onclick=async()=>{
    if(busy)return
@@ -800,16 +801,17 @@ function refreshFair(){
  banner.innerHTML='<small>天下盛會 · '+skill+'</small><strong>'+title+'</strong><span>'+period.replaceAll('／','/').replace(' 至 ',' – ')+'</span><b>'+(auth.id()?'前往報名':'登入參加')+' ›</b>'
  fairTimer=setTimeout(refreshFair,(week+1)*fairWeekMs-now)
 }
+function enterFromCover(banner,page){
+  if(auth.id())return gate(page)
+  document.querySelector('.fslSeal')?.click()
+  document.getElementById('fslLogin')?.addEventListener('close',()=>{
+   if(auth.id()&&banner.isConnected)gate(page)
+  },{once:true})
+}
 function weeklyNotice(before){
  const banner=document.createElement('button')
  banner.id='weeklyFair';banner.type='button'
- banner.onclick=()=>{
-  if(auth.id())return gate('fair')
-  document.querySelector('.fslSeal')?.click()
-  document.getElementById('fslLogin')?.addEventListener('close',()=>{
-   if(auth.id()&&banner.isConnected)gate('fair')
-  },{once:true})
- }
+ banner.onclick=()=>enterFromCover(banner,'fair')
  before.before(banner)
  refreshFair()
 }
@@ -1445,11 +1447,32 @@ function ornament(n,gem=false){
  function announcement(b){
   const a=document.createElement('button')
   a.type='button';a.className='familyRoll festivalGate'
-  a.innerHTML=game.banner(4)+'<img src="./swallow.png?v=272" alt="" width="49" height="49"><small>限時 · 聯姻有禮</small><strong>一線成雙</strong><span>首十組聯姻</span><b>查看公告 ›</b>'
+  a.innerHTML='<img src="./thread.png" alt=""><small>限時聯姻</small><strong>一線成雙</strong><span>首十組聯姻</span><b>查看公告 ›</b>'
   a.onclick=game.events
   b.before(a)
-  api('festivalCount').then(r=>{if(r.count>=10)a.remove()}).catch(()=>{})
+  checkPairSlots()
  }
+ // A fresh cover, a closed overlay and a foregrounded tab all use the same public count.
+ let pairTimer
+ function checkPairSlots(){
+  clearTimeout(pairTimer)
+  const card=document.querySelector('.lakeNews .festivalGate')
+  if(!card||document.hidden)return
+  pairTimer=setTimeout(async()=>{
+   if(!card.isConnected||document.hidden)return
+   try{
+    const r=await api('festivalCount')
+    if(card.isConnected&&r.count>=10)card.remove()
+   }catch{} // Keep the last known state if the request fails.
+  },90)
+ }
+ for(const event of ['pageshow','focus'])window.addEventListener(event,checkPairSlots)
+ document.addEventListener('visibilitychange',checkPairSlots)
+ document.addEventListener('close',checkPairSlots,true)
+ const coverOverlay=document.getElementById('layer')
+ if(coverOverlay)new MutationObserver(()=>{
+  if(!coverOverlay.childElementCount)checkPairSlots()
+ }).observe(coverOverlay,{childList:true})
  css.textContent+=`
  .familyRoll.festivalGate{display:flex;align-items:center;gap:14px;padding-block:10px;min-height:77px}
  .familyRoll.festivalGate:after{background:linear-gradient(90deg,#582333ed,#853b43bc 55%,#5b233422)}
@@ -2989,8 +3012,10 @@ d.addEventListener('click',async e=>{
   if(!b)return
   const current=auth.id()
   const update=(p,n)=>{if(p&&b.isConnected&&auth.id()===current)b.innerHTML=game.banner(0)+'<strong>線上莊園</strong><small>'+esc(p.name)+' · '+esc(p.house)+(n?' · 新庚帖與合傳 '+n+' 件':' · 童房 · 廟宇')+'</small>'}
-  b.disabled=!current
-  if(!current){b.innerHTML=game.banner(0)+'<strong>線上莊園</strong><small>登入 Google 後開放</small>';return}
+  b.disabled=false
+  b.onclick=()=>enterFromCover(b,null)
+  b.innerHTML=game.banner(0)+'<strong>線上莊園</strong><small>'+(current?'進入莊園':'<i class="gateLock" aria-hidden="true"></i>登入後進入莊園')+'</small>'
+  if(!current)return
   api('hallRead').then(r=>{if(r.profile){update(r.profile);updateNotices().then(x=>{if(x)update(r.profile,x.n)}).catch(()=>{})}}).catch(()=>{})
  }
  window.addEventListener('fslIdentity',()=>{refreshGate();const b=document.querySelector('#bloodBirth');if(b)b.disabled=!auth.id();if(!auth.id()&&d.open)d.close()})

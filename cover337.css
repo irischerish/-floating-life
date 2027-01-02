@@ -17,13 +17,11 @@ html body #app .inkStart .lakeNews button:is(#weeklyFair,.festivalGate,#familyGa
  font:400 var(--fs-xs)/1.36 var(--sans)!important;color:#f7da9f;letter-spacing:.025em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere
 }
 html body #app .inkStart .lakeNews :is(#weeklyFair,.festivalGate)>span{letter-spacing:0;color:#fff3d9}
-html body #app .inkStart .lakeNews :is(#weeklyFair,.festivalGate)>b{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0;border:0}
 #app .inkStart .lakeNews #weeklyFair:before{width:62%}
 #app .inkStart .lakeNews #weeklyFair:after{background:linear-gradient(90deg,#113831 38%,#133833eb 48%,#14333318 80%)}
 #app .inkStart .lakeNews .familyRoll .inkBand{position:absolute;inset:0 0 0 auto;width:64%;height:100%;aspect-ratio:auto;transform:none}
 #app .inkStart .lakeNews .festivalGate{background:#632937}
 #app .inkStart .lakeNews .festivalGate:after{background:linear-gradient(90deg,#652530 38%,#672839df 48%,#62212e35 84%)}
-#app .inkStart .lakeNews .festivalGate img{position:absolute;inset:50% 7% auto auto;transform:translateY(-50%);width:min(28%,54px);height:auto}
 #app .lakeNews .homeSlip{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;margin-top:3px}
 #app .lakeNews .homeSlip h2{writing-mode:vertical-rl;font-size:var(--fs-s);letter-spacing:.2em;border-inline:1px solid;padding:5px 0}
 html body #app .inkStart .lakeNews #familyGate{min-height:55px;padding:6px 12px;opacity:1}
@@ -33,7 +31,6 @@ html body #app .inkStart .lakeNews #familyGate strong{font-size:var(--fs-name)!i
 #app .lakeNews button:enabled:hover,#app .lakeNews button:focus-visible{outline:2px solid var(--accentInk);outline-offset:2px}
 html:not(.dk) #app .inkStart .lakeNews .newsCards button:after{background:linear-gradient(90deg,#0d302e 39%,#0d302ec9 59%,transparent 93%)}
 html:not(.dk) #app .inkStart .lakeNews .newsCards .festivalGate:after{background:linear-gradient(90deg,#642632 39%,#642632cd 60%,transparent 94%)}
-html:not(.dk) #app .inkStart .lakeNews .festivalGate img{right:3%;width:22%}
 html.dk #app .inkStart .lakeLeaf{
  grid-column:1;grid-row:1/span 8;display:flex;flex-direction:column;align-items:center;align-self:center;gap:clamp(18px,4vh,56px);min-width:0
 }
@@ -55,3 +52,26 @@ html:not(.dk) #app .inkStart .lakeNews .newsCards #weeklyFair:after{background:l
 }
 #app .inkStart .lakeLeaf .hero{position:relative;z-index:1}
 #app .inkStart .lakeLeaf .title{padding-block:.1em}
+/* 原圖左半為題字，只取橋上的新人。 */
+#app .inkStart .lakeNews .newsCards .festivalGate{background:#712c39}
+#app .inkStart .lakeNews .newsCards .festivalGate img{
+ position:absolute;z-index:-2;inset:0 -4% 0 auto;width:112%;max-width:none;height:100%;object-fit:cover;object-position:right 47%;filter:none
+}
+#app .inkStart .lakeNews .newsCards .festivalGate:after{
+ background:linear-gradient(90deg,#642632 43%,#702435e8 48%,#792f3922 63%,transparent 75%)
+}
+html:not(.dk) #app .inkStart .lakeNews .newsCards .festivalGate img{width:135%;right:-12%}
+html:not(.dk) #app .inkStart .lakeNews .newsCards .festivalGate:after{
+ background:linear-gradient(90deg,#642632 43%,#692535ec 55%,#73283618 70%,transparent)
+}
+#app .inkStart .lakeNews .newsCards button:before{pointer-events:none}
+html body #app .inkStart .lakeNews .newsCards :is(#weeklyFair,.festivalGate)>b{
+ position:absolute;clip-path:none;inset:auto 6px 5px auto;width:21px;height:21px;box-sizing:border-box;border:1px solid #f1ce8c;
+ border-radius:50%;background:#122f2bef;color:#ffedba;font-size:0!important;display:grid;place-items:center;box-shadow:0 1px 4px #32151355
+}
+html body #app .inkStart .lakeNews .newsCards .festivalGate>b{background:#762331f5}
+#app .lakeNews .newsCards button>b:after{content:"";width:6px;height:6px;border:solid currentColor;border-width:1.6px 1.6px 0 0;transform:translateX(-1px) rotate(45deg)}
+#app .lakeNews .newsCards button:hover>b{transform:translateX(2px)}
+#familyGate .gateLock{display:inline-block;position:relative;vertical-align:baseline;width:.8em;height:.6em;border:1.3px solid currentColor;border-radius:2px;margin-right:.46em}
+#familyGate .gateLock:before{content:"";position:absolute;bottom:100%;left:13%;right:13%;height:85%;border:1.3px solid currentColor;border-bottom:0;border-radius:1em 1em 0 0}
+#fslLogin .moon .loginBack{position:absolute;inset:6px auto auto 6px;width:auto;min-height:44px;padding:0 9px;margin:0;font:500 15px/1.4 var(--sans);background:#153536bb;color:#fff3ce;border:1px solid #edd8ac88}
