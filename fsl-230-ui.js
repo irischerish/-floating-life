@@ -6758,7 +6758,26 @@ window.rollUpdate={v:"v2.4.12",d:"百貨相通",t:"雁字往來",s:[
 ]};
 const lettersEdition=window.rollUpdate;
 window.rollUpdate={v:"v2.4.13",d:"百貨相通",t:"塵世銘碑",s:[["碑上留名",["走完一生後，可用當世角色的姓名刻碑。從前以雅號留下的成績仍在，旁邊會標明「舊碑」。"]],["循碑訪友",["想邀讀碑人登門，可在留名時勾選「附上宅邸」。客人可入正堂看家主小像與家訓，也可到珍寶閣賞玩。若想清靜，在好友名帖開啟請勿打擾即可暫閉宅門。"]],["浮生攻略",["封面上的遊戲介紹與攻略已合為一冊。初次遊玩可先看開局三步，遇到疑問也能輸入關鍵字查找。"]]]};
-const UPD = [{v:"v3.0.2",d:"庭前初啼",t:"一紙家書",s:[["莊園小記",["補齊書齋入口，修復部分莊園無法展卷的問題。婚後合傳附上畫頁，圓滿用朱箋，離別用素箋。"]]]},{v:"v3.0.1",d:"庭前初啼",t:"花燭成雙",s:[["喜事入門",["書齋初遇投緣，兩家各得一封家書。備喜時可選喜冠與婚服，從行囊端出親手做的菜。鴛鴦與金繡喜服可增添幸福，減少婚後波折。"]]]},{v:"v3.0.0",d:"庭前初啼",t:"莊園有兒女",s:[
+const UPD = [
+ {v:"v335",d:"2027/01/02",t:"庭院有新意・童房與書齋",s:[
+  ["推門回庭院",[
+   "寒門書屋重新入畫。茅簷高低、門窗大小，皆依院落的遠近重繪。隔著半開的木門，便能望見書案。",
+   "身在莊園各房，輕點右上角「回莊園」便可直返庭院。若正在好友家作客，回的也是主人家的庭院。"
+  ]],
+  ["膝下聽笑語",[
+   "給襁褓裡的小兒餵奶，喝飽了，他便心滿意足地瞇起眼睛。陪他玩藏貓貓，看他用小手蒙住眼，忽地張開雙臂，笑出聲來。",
+   "孩子伸手討抱抱，就攬他入懷，或滾一顆彩球陪他玩。待他漸長，再伴他讀書、撫琴。這回添了各年歲的神情與動作，也調整了嬰兒爬行的位置，小手小腳不再藏在名帖後頭。"
+  ]],
+  ["一院兩處書聲",[
+   "自家子女年滿五歲，便可一同入內書房讀書，人數不限。共讀書院另備兩席，專候好友家的孩子前來訪學。",
+   "自家孩子也能到書院陪讀，既不占客席，也保留內書房的入學資格。孩子在哪一處讀書，便只在那一處見得到他。",
+   "孩子到好友家讀書時，童房與書齋名冊都會寫明對方堂號。若想早些一家團聚，從這兩處都能提前接孩子回家。"
+  ]],
+  ["花燭照新緣",[
+   "再結良緣，眼前人不會再把前任配偶的遭遇當作自己的回憶。洞房花燭下，兩人的話語也會各依自己的婚史而有所不同。"
+  ]]
+ ]},
+ {v:"v3.0.2",d:"庭前初啼",t:"一紙家書",s:[["莊園小記",["補齊書齋入口，修復部分莊園無法展卷的問題。婚後合傳附上畫頁，圓滿用朱箋，離別用素箋。"]]]},{v:"v3.0.1",d:"庭前初啼",t:"花燭成雙",s:[["喜事入門",["書齋初遇投緣，兩家各得一封家書。備喜時可選喜冠與婚服，從行囊端出親手做的菜。鴛鴦與金繡喜服可增添幸福，減少婚後波折。"]]]},{v:"v3.0.0",d:"庭前初啼",t:"莊園有兒女",s:[
  ["求子與陪伴",["登入莊園，到廟宇的註生娘娘祠祈願擲筊。累計三個聖筊後，等候現實十二小時，再到主宅門前為嬰兒取名、迎入家門。庭中點孩子就能陪伴，每日第一次教養可增進能力。"]],
  ["兩家相識",["好友書齋可同坐兩人。先結交、再定親，十八歲後能成婚。孩子最遲二十歲離家，去向記在童房家譜。"]],
  ["一線成雙",["首十組結親兩家各得十連券。喜堂敬酒可得一點，翌日讀合傳，有後人再領投生帖。"]],
@@ -7168,8 +7187,7 @@ const UPD = [{v:"v3.0.2",d:"庭前初啼",t:"一紙家書",s:[["莊園小記",["
   input.oninput=()=>show()
   show(initial)
  }
- function chlogOpen(tab="new",auto=false){
- const prev=it("#clhide"),au=auto||!!prev,hid=prev?prev.checked:clHidden();
+ function chlogOpen(tab="new"){
  const u=UPD[0];
  if(tab==="new")try{localStorage.setItem("fsl.clv",u.v);it("#chlog")?.classList.remove("unread")}catch{}
  const card=([h,ls])=>`<section class="inkSection"><h3>${M(h)}</h3>${ls.map(y=>`<p class="point${y[0]==="!"?" emph":""}">${M(y.replace(/^!/,""))}</p>`).join("")}</section>`;
@@ -7179,7 +7197,7 @@ const UPD = [{v:"v3.0.2",d:"庭前初啼",t:"一紙家書",s:[["莊園小記",["
  const search=(ph)=>`<input type="search" aria-label="${ph}" id="bookSearch" placeholder="${ph}"><p class="small" hidden id="emptyBook">找不到相符內容，換個詞試試。</p>`;
  let body;
  if(tab==="new")body=localWarning()+`
- <div class="jHeading"><h3>${M(u.v)} · ${M(u.t)}</h3><small>${M(u.d)}</small></div>${authorNote()}${u.s.map(card).join('')}<details class="fslRibbon pair"><summary>聯姻活動 · 一線成雙</summary><div class="ribbonText"><p>莊園裡養大的孩子，可以和另一家的孩子結為伴侶。</p><h4>如何參加？</h4><p>登入 Google 建立莊園，到廟宇的註生娘娘祠祈願擲筊。雙方滿十八歲後，在天下婚帖遞帖、應帖，或由兩家到月老殿確認童年婚約。成婚才計名次。</p><p>結親後，到喜堂各自擇定同一天並記下喜服與菜色。兩家備妥後，婚期當日自動成婚。翌日合傳送達，有後人便可領投生帖。</p><h4>首十組結親有禮</h4><p>依全服締約先後，前十組的兩位家主各得一張三生石十連券。請回到封面，進「莊園」的正堂領券。同樣兩家只計第一次締約。</p><figure class="swallowAward"><img src="./swallow.png?v=272" width="68" height="68" alt="雙燕銜珠"><figcaption><strong>雙燕同心</strong><br>全服第一組締約的兩位家主各得一枚限定徽章，自動收入莊園的榮譽閣，隨時可以佩戴。兩人的雅名也會寫進下一版的茶樓傳說。</figcaption></figure></div></details><details class="fslRibbon jade"><summary>永久贈禮 · 燕歸時</summary><div class="ribbonText">${jadeBanner()}</div></details><details class="handbook"><summary>往期傳聞 · 北山有約</summary>
+ <div class="jHeading"><h3>${M(u.t)}</h3><small>${M(u.d)}</small></div>${u.s.map(card).join('')}${authorNote()}<details class="fslRibbon pair"><summary>聯姻活動 · 一線成雙</summary><div class="ribbonText"><p>莊園裡養大的孩子，可以和另一家的孩子結為伴侶。</p><h4>如何參加？</h4><p>登入 Google 建立莊園，到廟宇的註生娘娘祠祈願擲筊。雙方滿十八歲後，在天下婚帖遞帖、應帖，或由兩家到月老殿確認童年婚約。成婚才計名次。</p><p>結親後，到喜堂各自擇定同一天並記下喜服與菜色。兩家備妥後，婚期當日自動成婚。翌日合傳送達，有後人便可領投生帖。</p><h4>首十組結親有禮</h4><p>依全服締約先後，前十組的兩位家主各得一張三生石十連券。請回到封面，進「莊園」的正堂領券。同樣兩家只計第一次締約。</p><figure class="swallowAward"><img src="./swallow.png?v=272" width="68" height="68" alt="雙燕銜珠"><figcaption><strong>雙燕同心</strong><br>全服第一組締約的兩位家主各得一枚限定徽章，自動收入莊園的榮譽閣，隨時可以佩戴。兩人的雅名也會寫進下一版的茶樓傳說。</figcaption></figure></div></details><details class="fslRibbon jade"><summary>永久贈禮 · 燕歸時</summary><div class="ribbonText">${jadeBanner()}</div></details><details class="handbook"><summary>往期傳聞 · 北山有約</summary>
  <section id="northHint" style="background:#1c3438;color:#f8ecd1;border:4px double #bc9c67;margin:8px 0 16px;position:relative;isolation:isolate;padding:16px 16px 19px;font-family:var(--serif);line-height:1.8;overflow:hidden">
 <svg aria-hidden="true" viewBox="0 0 360 112" preserveAspectRatio="none" style="position:absolute;inset:auto 0 0;width:100%;height:104px;z-index:-1">
 <path fill="#365359" d="M0 32L28 18 62 48 96 31 145 70 184 54 210 63 264 22 277 30 308 8 360 43V112H0Z"/>
@@ -7194,17 +7212,15 @@ const UPD = [{v:"v3.0.2",d:"庭前初啼",t:"一紙家書",s:[["莊園小記",["
 <details style="margin-top:10px"><summary style="cursor:pointer;color:#fff0cc">窗外，月亮升起來了……</summary><div style="padding:8px 0">遠處山門深鎖。有人說，那裡從不收男子為徒。<br>老頭往窗外瞥了一眼。<br>「可凡事，總有例外。」</div></details></section></details>${help}
  <div class="jHeading"><h3>歷代紀要</h3><small>共 ${UPD.length-1} 版</small></div>
  ${search("找舊版本或關鍵字，例如「師門」")}
- ${UPD.slice(1).map(v=>`<details class="handbook oldEdition"><summary>${M(v.v)}　${M(v.d)}</summary>${v.s.map(card).join("")}</details>`).join("")}`;
+ ${UPD.slice(1).map(v=>`<details class="handbook oldEdition"><summary>${M(v.v)}　${M(v.d)}${v.t?" · "+M(v.t):""}</summary>${v.s.map(card).join("")}</details>`).join("")}`;
  else body=search("搜尋全部章節，試試「升職」「聯姻」")+guideBar()+GUIDE.map(faq).join("")+help;
- ee(`<div class="inkJournal"><header><h2 id="inkTitle">浮生手冊</h2><span>庭前初啼 · ${M(u.v)}</span></header>
+ ee(`<div class="inkJournal"><header><h2 id="inkTitle">浮生手冊</h2><span>莊園小記 · ${M(u.v)}</span></header>
  <nav aria-label="手冊分類" style="grid-template-columns:1fr 1fr">${tabs.map(([id,title])=>`<button data-cl="${id}" aria-pressed="${id===tab}">${title}</button>`).join("")}</nav>
  <div class="inkRead" tabindex="0">${body}</div>
- <footer>${au?`<label><input type="checkbox" id="clhide" ${hid?"checked":""}>今日不再顯示</label>`:""}<button class="btn primary" id="chlogx">知道了</button></footer></div>`);
+ <footer><button class="btn primary" id="chlogx">知道了</button></footer></div>`);
  const panel=vt.querySelector(".panel");
  panel.classList.add("inkPanel");panel.setAttribute("aria-labelledby","inkTitle");
  const sugar=panel.querySelector("#takeSugar");if(sugar)sugar.onclick=()=>sugarClick(sugar,false);
- const cb=it("#clhide");
- if(cb)cb.onchange=()=>{try{cb.checked?localStorage.setItem("fsl.clhide",clDay()):localStorage.removeItem("fsl.clhide")}catch{}};
  panel.querySelectorAll("[data-cl]").forEach(b=>b.onclick=()=>chlogOpen(b.dataset.cl));
  if(it("#pairClaim"))it("#pairClaim").onclick=jadeClaim;
  const searchBox=it("#bookSearch");
@@ -7223,18 +7239,14 @@ const UPD = [{v:"v3.0.2",d:"庭前初啼",t:"一紙家書",s:[["莊園小記",["
  it("#chlogx").onclick=ne;
 }
 
-function clDay() {
-			const d = new Date();
-			return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
-		}
-		function clHidden() {
-			try {
-				return clSeen() && localStorage.getItem("fsl.clhide") === clDay();
-			} catch {
-				return !1;
-			}
-		}
-		function clSeen() {
+function showNotice(){
+  if(document.readyState==="loading")return document.addEventListener("DOMContentLoaded",showNotice,{once:true});
+  if(xe!=="start"||clSeen()||vt.innerHTML.trim())return;
+  const pact=document.querySelector("dialog.fslPact[open]");
+  if(pact)pact.addEventListener("close",showNotice,{once:true});
+  else chlogOpen();
+ }
+ function clSeen() {
 			try {
 				return localStorage.getItem("fsl.clv") === UPD[0].v;
 			} catch {
@@ -7346,7 +7358,7 @@ function clDay() {
 }
 const cl = it("#chlog");
 				cl && (cl.onclick = () => chlogOpen());
-				clAuto || ((clAuto = 1), clHidden() || setTimeout(() => xe === "start" && !vt.innerHTML.trim() && chlogOpen("new", 1), 350));
+				clAuto || ((clAuto = 1), clSeen() || setTimeout(showNotice, 350));
 			}
 			if(it("#reborn"))it("#reborn").onclick = () => {
  const current=fe(me);
